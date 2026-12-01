@@ -56,11 +56,11 @@ Players see each other's bodies, which supports gestures and non-verbal communic
 | Small | Orchid or bromeliad | Calls and controls small animals (hummingbirds, butterflies, insects), since these flowers attract pollinators | Atlantic Forest: dense canopy, tight passages |
 | Swift | Golden trumpet tree (ipe-amarelo) | Makes flowers and trees grow fast, creating platforms to climb | Cerrado: open terrain, vertical climbs |
 | Lantern | Victoria water lily (vitoria-regia), which blooms at night | Light that reveals hidden paths and symbols | Amazon: dark, humid, night |
-| (final) | TBD | All four together | Pantanal or Pampa |
-| (secret) | TBD | Exploration | The remaining biome |
+| (final) | TBD | All four together | Pantanal: flooded wetlands full of life, the grand finale |
+| (secret) | TBD | Exploration | Pampa: open windy grasslands, a calm hidden area |
 
 Still open:
-- Which of Pantanal and Pampa is the final area and which is the secret area, and the flower for each.
+- The signature flower (if any) of the final area (Pantanal) and the secret area (Pampa).
 - Exact rules and limits of each flower magic (range, cooldown, energy cost).
 - Why the forest is dying (the hidden story the environment hints at, any antagonist force, the ending, what the final area reveals).
 
@@ -108,7 +108,9 @@ Still open:
 - Theme and look of each area (swamp, ruins, canopy, caves, ...) and the hub.
 - Which gates lock which areas, and the order of shortcuts.
 - Progression beyond shortcuts (collectibles, ability upgrades) or none.
-- Checkpoint design (lanterns or similar, shared by the group).
+- Exactly where hub checkpoints and shortcut checkpoints sit in each area.
+
+**Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back.
 
 Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should build the hub plus one area first, and the rest is added in order.
 
@@ -119,7 +121,7 @@ Volume depends on distance in the world. Gestures and emotes support it.
 ### 3.6 Danger and failure (decided: light hazards)
 No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send the group back to a checkpoint without a heavy penalty.
 
-Still open: are hazards per player or shared? Does the whole group respawn together?
+**Respawn (decided):** only the fairy who fell goes back, to the group's last checkpoint; the others carry on. A bot fairy follows the same rule.
 
 ### 3.7 Visual style (decided: stylized low-poly)
 Simple shapes with strong lighting and color to build the mysterious mood. Low art cost, which suits a small team.
@@ -139,7 +141,6 @@ Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit 
 Still open:
 - Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).
 - Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
-- Whether parked magic should drain energy (today it lasts forever, which may make puzzles too easy).
 - Whether grown plants should shrink back over time, and whether revealed platforms should stay revealed for a moment after the light leaves.
 
 ## 5. Technical notes
@@ -150,7 +151,7 @@ Still open:
 - Fairies: types and stats live in `Scripts/Fairy.cs`. All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
 - Players pick a starting fairy in the menu; the host gives the first bot fairy if the requested one is taken. A player who leaves turns their fairy back into a bot.
 - Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was, so she keeps pressing a plate (the "park" behavior, for plates only so far).
-- Bots have two orders: **wait** (the default) and **follow**. A fairy that a player swaps away from waits in place and keeps whatever she was doing: standing on a plate, holding an object, or keeping her magic on (parked magic does not drain energy).
+- Bots have two orders: **wait** (the default) and **follow**. A fairy that a player swaps away from waits in place and keeps whatever she was doing: standing on a plate, holding an object, or keeping her magic on. Parked magic drains energy more slowly than a player's (0.15/s instead of 0.5/s), so it eventually runs out: few-player groups can still solve big puzzles, but under time pressure.
 - Bot orders (prototype): aim at a bot and press `C` / gamepad `B` to toggle "follow me" / "wait here"; `Z` / D-pad up orders all bots to follow, `V` / D-pad down orders all to wait. Any player can order any bot; the host validates. A bot follows the *player*, so she keeps following after the player swaps fairies.
 - Following (prototype): straight-line steering with no pathfinding. The bot walks until about 2 m from her leader (more when carrying), hops when blocked by a wall, and teleports behind the leader after 2.5 s stuck or when more than 30 m behind. A following bot that holds an object carries it along, so two fairies can move the boulder with only one player. Magic stays on while following (e.g. a following Lantern lights the way).
 - Flower magic (prototype): held on LMB / RT, drains energy at 0.5/s (energy does not recharge while it is on). If energy runs out, the magic stays off until the button is released. Each fairy's input (magic on/off and aim point) is replicated; the host applies the effects and replicates the results.

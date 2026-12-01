@@ -12,7 +12,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 **Milestone 3: Bots and design lock.**
 
 1. ~~Bots follow the group, so a solo or 2-player group can carry the boulder and move as a team.~~ ✅
-2. Close the main open design questions (why the forest is dying, final and secret areas, parked-magic energy).
+2. Close the main open design questions: ~~final and secret areas~~ ✅, ~~parked-magic energy~~ ✅, ~~checkpoints and respawn~~ ✅, why the forest is dying (still open).
 3. Tune the four fairies and their magic in playtests.
 
 ---
@@ -38,10 +38,12 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 - ✅ Fairies: body + Brazilian flower magic + biome
 - ✅ Story premise: the forest is dying; sprouts planted in the hub make it bloom again
 - ✅ Controls and swapping rules
+- ✅ Final area: Pantanal; secret area: Pampa
+- ✅ Checkpoints only in the hub and at opened shortcuts; only the fairy who fell respawns
+- ✅ Parked magic drains slowly (0.15/s)
 - ⬜ **Next:** why the forest is dying, and the ending
-- ⬜ Final and secret areas (Pantanal / Pampa) and their flowers
+- ⬜ Signature flowers of the Pantanal and Pampa areas
 - ⬜ Exact numbers: carry weight, flight, energy, magic ranges
-- ⬜ Checkpoints and respawn rules
 
 ### 2. Core gameplay (movement and camera) ✅
 - ✅ Free third-person camera with spring arm
@@ -57,7 +59,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 - ✅ Lantern: light that reveals hidden platforms
 - ⬜ **Next:** playtest and tune values
 - ⬜ Small: control animals beyond the swarm (e.g. birds that carry things)
-- ⬜ Decide whether parked magic drains energy
+- ✅ Parked magic on bots drains slowly and runs out
 
 ### 4. Bots and swapping ✅ (first version)
 - ✅ Bot fairies, live swapping (aim or cycle), host-validated
@@ -135,5 +137,6 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Changelog
 
+- **2026-11-30:** Design decisions: Pantanal final area, Pampa secret area, hub/shortcut checkpoints, per-fairy respawn. Parked magic now drains slowly.
 - **2026-11-30:** Bots follow and wait on command, and keep carrying while following.
 - **2026-11-30:** Prototype, third-person camera, four fairies, bots and swapping, all four flower magics (first version), README, GDD, roadmap.

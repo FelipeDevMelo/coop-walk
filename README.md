@@ -25,7 +25,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 ## What works today
 
 - **LAN co-op for up to 4 players** over ENet, with the host deciding puzzle state.
-- **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
+- **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
 - **Flower magic for all four fairies,** each with a test station: carry stones and a boulder together, send a swarm into a cage, grow a seed into a climbable plant, and reveal a hidden staircase with light. The host simulates every effect and replicates it.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground.
@@ -70,7 +70,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--host` | Host a game on start |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
-| `--auto-swap` | Swap to the next free fairy one second after spawning (for automated tests) |
+| `--auto-swap[=seconds]` | Swap to the next free fairy after a delay (default 1 s; for automated tests) |
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--log-positions` | The host prints every fairy's position every two seconds |
 

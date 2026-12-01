@@ -23,6 +23,7 @@ public partial class Player : CharacterBody3D
     private const float Gravity = 20f;
     private const float FlyDrainPerSecond = 1f;
     private const float MagicDrainPerSecond = 0.5f;
+    private const float ParkedMagicDrainPerSecond = 0.15f;
     private const float RechargePerSecond = 2f;
     private const float FlyAcceleration = 30f;
     private const float CarrySpeedFactor = 0.6f;
@@ -69,7 +70,13 @@ public partial class Player : CharacterBody3D
     }
 
     public FairyStats Stats => _stats;
-    public float Energy => _energy;
+    /// <summary>Flight/magic energy. Replicated, so the host knows it when the fairy becomes a bot.</summary>
+    [Export]
+    public float Energy
+    {
+        get => _energy;
+        set => _energy = value;
+    }
     public float Radius => 0.4f * _stats.Scale;
     public float BodyHeight => 1.8f * _stats.Scale;
     public Vector3 Forward => -GlobalBasis.Z;
@@ -95,7 +102,7 @@ public partial class Player : CharacterBody3D
         BuildBody();
 
         var config = new SceneReplicationConfig();
-        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim" })
+        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim", ":Energy" })
         {
             config.AddProperty(path);
             config.PropertySetReplicationMode(path, SceneReplicationConfig.ReplicationMode.Always);
@@ -210,6 +217,16 @@ public partial class Player : CharacterBody3D
                 _energy = Mathf.Max(0, _energy - MagicDrainPerSecond * dt);
                 MagicAim = Rig?.AimPoint ?? GlobalPosition;
                 if (_energy <= 0) _magicExhausted = true;
+            }
+        }
+        else if (MagicActive)
+        {
+            // A bot keeps her parked magic on, but it slowly runs out
+            _energy = Mathf.Max(0, _energy - ParkedMagicDrainPerSecond * dt);
+            if (_energy <= 0)
+            {
+                MagicActive = false;
+                GD.Print($"{_stats.DisplayName}'s parked magic ran out");
             }
         }
 

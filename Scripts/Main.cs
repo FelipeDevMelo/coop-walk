@@ -94,10 +94,11 @@ public partial class Main : Node3D
 
     // --fairy=<name>   pick the starting fairy
     // --host / --join=<ip>
-    // --auto-swap      swap to the next free fairy one second after getting one
+    // --auto-swap[=s]  swap to the next free fairy s seconds (default 1) after getting one
     // --press=<a,b>    hold input actions (e.g. magic, grab, move_forward) from one second after getting a fairy
     // --log-positions  host prints every fairy's position every two seconds
     private bool _autoSwap;
+    private double _autoSwapDelay = 1.0;
     private string _autoPress;
     private double _autoTimer;
     private bool _logPositions;
@@ -112,6 +113,12 @@ public partial class Main : Node3D
                 System.Enum.TryParse<FairyType>(arg.Substring(8), true, out var fairy))
                 _fairyPicker.Select((int)fairy);
             else if (arg == "--auto-swap") _autoSwap = true;
+            else if (arg.StartsWith("--auto-swap=") && double.TryParse(arg.Substring(12),
+                         System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var delay))
+            {
+                _autoSwap = true;
+                _autoSwapDelay = delay;
+            }
             else if (arg.StartsWith("--press=")) _autoPress = arg.Substring(8);
             else if (arg == "--log-positions") _logPositions = true;
         }
@@ -127,7 +134,7 @@ public partial class Main : Node3D
         if (_rig.Target == null || (!_autoSwap && _autoPress == null)) return;
         _autoTimer += delta;
         if (_autoTimer < 1.0) return;
-        if (_autoSwap) { _autoSwap = false; SwapToNextBot(); }
+        if (_autoSwap && _autoTimer >= _autoSwapDelay) { _autoSwap = false; SwapToNextBot(); }
         if (_autoPress != null)
         {
             foreach (var action in _autoPress.Split(','))
