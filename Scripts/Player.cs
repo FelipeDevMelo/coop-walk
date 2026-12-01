@@ -99,6 +99,8 @@ public partial class Player : CharacterBody3D
     private OmniLight3D _light;
     private FairyModel _model;
     private Vector3 _lastPosition;
+    private ulong _talkingUntil;
+    private bool _talkingShown;
 
     public override void _Ready()
     {
@@ -126,6 +128,9 @@ public partial class Player : CharacterBody3D
         UpdateTag();
     }
 
+    /// <summary>Called when a voice packet from this fairy's player arrives; shows a talking marker briefly.</summary>
+    public void MarkTalking() => _talkingUntil = Time.GetTicksMsec() + 300;
+
     public void SetHighlighted(bool on)
     {
         _highlighted = on;
@@ -137,6 +142,7 @@ public partial class Player : CharacterBody3D
         if (_tag == null) return;
         string text = $"{_stats.DisplayName} ({_stats.Flower})";
         if (IsBot) text += $"\n[bot: {_botStatus}]";
+        if (_talkingShown) text = "(talking)\n" + text;
         _tag.Text = text;
         _tag.Modulate = _highlighted ? Colors.Yellow : Colors.White;
         _tag.FontSize = _highlighted ? 40 : 28;
@@ -335,6 +341,13 @@ public partial class Player : CharacterBody3D
         _lastPosition = GlobalPosition;
         bool airborne = Mathf.Abs(motion.Y) > 0.4f || (Role != ControlRole.Remote && !IsOnFloor());
         _model?.Animate(dt, airborne, new Vector2(motion.X, motion.Z).Length());
+
+        bool talking = Time.GetTicksMsec() < _talkingUntil;
+        if (talking != _talkingShown)
+        {
+            _talkingShown = talking;
+            UpdateTag();
+        }
 
         // Lantern shines brighter while her magic is on (visible on every peer)
         if (_light != null)

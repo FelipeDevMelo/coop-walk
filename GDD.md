@@ -28,7 +28,9 @@ A cooperative puzzle game inspired by *Big Walk*. Two to four fairies work toget
 | Structure | Hub with areas. The central hub is part of the map, and areas interconnect (Bloodborne-style interconnected world), not separate level select |
 | Player count | 2 to 4 (puzzles must scale with the number of players) |
 | Cooperation mechanics | Simultaneous actions, carrying/moving objects together, per-player abilities |
-| Voice | Proximity voice chat is a core pillar |
+| Voice | Proximity voice chat is a core pillar; our own implementation; fairy voices are pitched up |
+| Online | Steam (lobbies, invites, relay) as the online transport |
+| Local co-op | Split-screen for up to 4 players on one machine (planned) |
 | Danger | Light hazards only (e.g. falling, being caught sends players back to a checkpoint); no combat |
 | Visual style | Stylized low-poly |
 
@@ -116,7 +118,13 @@ Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should bu
 
 ### 3.5 Communication (decided: proximity voice is a pillar)
 Volume depends on distance in the world. Gestures and emotes support it.
-- Voice transport options: Steam Voice, Epic Online Services, WebRTC. To be chosen; implementation comes after the prototype (use external voice chat until then).
+- **Implementation (decided): our own voice chat in Godot**, sent over the game's network, so it works with ENet and with Steam. Microphone captured from a muted bus, 16 kHz mono, mu-law compression (128 kbps per speaker), 40 ms packets on an unreliable channel. Each voice plays from a 3D source on the speaker's fairy, heard from the listener's fairy (not the camera), fading out by 30 m.
+- **Fairy voices (decided):** all incoming voices get a higher pitch, so players sound like small fairies.
+- Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A "(talking)" marker shows over a speaking fairy.
+- Later: Opus compression for lower bandwidth, noise gate tuning, per-player volume, mute.
+
+### 3.9 Local split-screen co-op (planned)
+Besides online play, up to 4 players can play on one machine with **split-screen** (2 to 4 views), each with their own gamepad (keyboard + mouse for one of them). No internet needed. Voice chat is not needed locally. To do: per-player cameras and viewports, per-device input routing, and HUD per view.
 
 ### 3.6 Danger and failure (decided: light hazards)
 No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send the group back to a checkpoint without a heavy penalty.

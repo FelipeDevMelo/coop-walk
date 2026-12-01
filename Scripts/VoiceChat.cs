@@ -1,0 +1,227 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+namespace CoopWalk;
+
+/// <summary>
+/// Proximity voice chat, built on Godot audio and the game's own network:
+/// the microphone is captured from a muted audio bus, resampled to 16 kHz mono, compressed with
+/// mu-law (8 bits per sample, 128 kbps per speaker), and sent in 40 ms packets on an unreliable
+/// channel. Each receiver plays the voice from a 3D audio source on the speaker's fairy, so the
+/// volume falls off with distance in the world. Transport-agnostic: works over ENet or Steam.
+/// </summary>
+public partial class VoiceChat : Node
+{
+    private const int SampleRate = 16000;
+    private const int PacketSamples = 640;        // 40 ms
+    private const float VoiceThreshold = 0.015f;  // RMS level that counts as speech (open mic)
+    private const double VoiceHangover = 0.35;    // keep sending this long after speech stops
+    private const float HearingDistance = 30f;    // beyond this a fairy's voice is silent
+    private const int VoiceChannel = 1;
+    private const string FairyVoiceBus = "FairyVoice";
+    private const float FairyPitch = 1.45f;       // higher, "small" fairy voices
+
+    /// <summary>The fairy a peer currently controls, or null. Set by Main.</summary>
+    public Func<long, Player> FairyOfPeer { get; set; } = _ => null;
+
+    /// <summary>Whether we are in a game and controlling a fairy. Set by Main.</summary>
+    public Func<bool> CanTalk { get; set; } = () => false;
+
+    /// <summary>Open mic: send whenever speech is detected. Otherwise push-to-talk only.</summary>
+    public bool OpenMic { get; set; }
+
+    /// <summary>Testing: send a 440 Hz tone instead of the microphone.</summary>
+    public bool TestTone { get; set; }
+
+    public bool IsTalking { get; private set; }
+    public int PacketsReceived { get; private set; }
+
+    private AudioEffectCapture _capture;
+    private double _resamplePos;
+    private readonly List<float> _pending = new();
+    private double _hangover;
+    private double _tonePhase;
+    private readonly Dictionary<Player, AudioStreamGeneratorPlayback> _playbacks = new();
+
+    public override void _Ready()
+    {
+        // Fairy voices: incoming voices go through a pitch shift, so everyone sounds small and high
+        int voiceBus = AudioServer.BusCount;
+        AudioServer.AddBus();
+        AudioServer.SetBusName(voiceBus, FairyVoiceBus);
+        AudioServer.AddBusEffect(voiceBus, new AudioEffectPitchShift { PitchScale = FairyPitch });
+
+        // A muted bus with a capture effect: we read the microphone without hearing ourselves
+        int bus = AudioServer.BusCount;
+        AudioServer.AddBus();
+        AudioServer.SetBusName(bus, "Mic");
+        _capture = new AudioEffectCapture { BufferLength = 0.5f };
+        AudioServer.AddBusEffect(bus, _capture);
+        AudioServer.SetBusMute(bus, true);
+
+        var mic = new AudioStreamPlayer { Name = "Microphone", Stream = new AudioStreamMicrophone(), Bus = "Mic" };
+        AddChild(mic);
+        mic.Play();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Input.IsActionJustPressed(InputSetup.ToggleOpenMic))
+        {
+            OpenMic = !OpenMic;
+            GD.Print($"Open mic {(OpenMic ? "on" : "off")}");
+        }
+
+        var samples = TestTone ? MakeTone(delta) : ReadMicrophone();
+        if (!CanTalk())
+        {
+            _pending.Clear();
+            IsTalking = false;
+            return;
+        }
+
+        _pending.AddRange(samples);
+        bool pushToTalk = Input.IsActionPressed(InputSetup.PushToTalk);
+        while (_pending.Count >= PacketSamples)
+        {
+            var frame = _pending.GetRange(0, PacketSamples).ToArray();
+            _pending.RemoveRange(0, PacketSamples);
+
+            bool speech = Rms(frame) > VoiceThreshold;
+            if (TestTone || pushToTalk || (OpenMic && speech)) _hangover = VoiceHangover;
+            else _hangover -= PacketSamples / (double)SampleRate;
+
+            IsTalking = _hangover > 0;
+            if (IsTalking) Rpc(nameof(ReceiveVoice), Encode(frame));
+        }
+    }
+
+    /// <summary>Reads everything the microphone captured since last frame, as 16 kHz mono.</summary>
+    private float[] ReadMicrophone()
+    {
+        int available = _capture.GetFramesAvailable();
+        if (available < 2) return Array.Empty<float>();
+        var buffer = _capture.GetBuffer(available);
+
+        // Linear resampling from the mix rate (44.1 or 48 kHz) down to 16 kHz, mixing to mono
+        double step = AudioServer.GetMixRate() / SampleRate;
+        var output = new List<float>(available / 2);
+        while (_resamplePos < buffer.Length - 1)
+        {
+            int i = (int)_resamplePos;
+            float t = (float)(_resamplePos - i);
+            float a = (buffer[i].X + buffer[i].Y) * 0.5f;
+            float b = (buffer[i + 1].X + buffer[i + 1].Y) * 0.5f;
+            output.Add(a + (b - a) * t);
+            _resamplePos += step;
+        }
+        _resamplePos = Math.Max(0, _resamplePos - buffer.Length);
+        return output.ToArray();
+    }
+
+    private float[] MakeTone(double delta)
+    {
+        int count = (int)(delta * SampleRate);
+        var tone = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            tone[i] = 0.2f * Mathf.Sin((float)_tonePhase);
+            _tonePhase += Mathf.Tau * 440.0 / SampleRate;
+        }
+        return tone;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = false,
+         TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = VoiceChannel)]
+    private void ReceiveVoice(byte[] packet)
+    {
+        long sender = Multiplayer.GetRemoteSenderId();
+        var fairy = FairyOfPeer(sender);
+        if (fairy == null) return;
+
+        var playback = PlaybackFor(fairy);
+        var frames = Decode(packet);
+        if (playback.CanPushBuffer(frames.Length)) playback.PushBuffer(frames);
+        fairy.MarkTalking();
+
+        PacketsReceived++;
+        if (PacketsReceived == 1 || PacketsReceived % 50 == 0)
+            GD.Print($"Voice: {PacketsReceived} packets received (last from {fairy.Stats.DisplayName})");
+    }
+
+    /// <summary>A 3D voice source on the fairy: the voice comes from where she stands.</summary>
+    private AudioStreamGeneratorPlayback PlaybackFor(Player fairy)
+    {
+        if (_playbacks.TryGetValue(fairy, out var existing)) return existing;
+        var player = new AudioStreamPlayer3D
+        {
+            Name = "Voice",
+            Stream = new AudioStreamGenerator { MixRate = SampleRate, BufferLength = 0.5f },
+            MaxDistance = HearingDistance,
+            UnitSize = 8f,
+            AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance,
+            Position = new Vector3(0, fairy.BodyHeight * 0.8f, 0),
+            Bus = FairyVoiceBus,
+        };
+        fairy.AddChild(player);
+        player.Play();
+        var playback = (AudioStreamGeneratorPlayback)player.GetStreamPlayback();
+        _playbacks[fairy] = playback;
+        return playback;
+    }
+
+    private static float Rms(float[] frame)
+    {
+        double sum = 0;
+        foreach (var s in frame) sum += s * s;
+        return (float)Math.Sqrt(sum / frame.Length);
+    }
+
+    // ---------------------------------------------------------------- mu-law (G.711)
+
+    private static byte[] Encode(float[] samples)
+    {
+        var bytes = new byte[samples.Length];
+        for (int i = 0; i < samples.Length; i++)
+            bytes[i] = MuLawEncode((short)(Mathf.Clamp(samples[i], -1f, 1f) * 32767f));
+        return bytes;
+    }
+
+    private static Vector2[] Decode(byte[] bytes)
+    {
+        var frames = new Vector2[bytes.Length];
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            float s = MuLawDecode(bytes[i]) / 32768f;
+            frames[i] = new Vector2(s, s);
+        }
+        return frames;
+    }
+
+    private const int MuLawBias = 0x84;
+    private const int MuLawClip = 32635;
+
+    public static byte MuLawEncode(short pcm)
+    {
+        int sign = (pcm >> 8) & 0x80;
+        int sample = sign != 0 ? -pcm : pcm;
+        if (sample > MuLawClip) sample = MuLawClip;
+        sample += MuLawBias;
+        int exponent = 7;
+        for (int mask = 0x4000; (sample & mask) == 0 && exponent > 0; mask >>= 1) exponent--;
+        int mantissa = (sample >> (exponent + 3)) & 0x0F;
+        return (byte)~(sign | (exponent << 4) | mantissa);
+    }
+
+    public static short MuLawDecode(byte mulaw)
+    {
+        int value = ~mulaw;
+        int sign = value & 0x80;
+        int exponent = (value >> 4) & 0x07;
+        int mantissa = value & 0x0F;
+        int sample = ((mantissa << 3) + MuLawBias) << exponent;
+        sample -= MuLawBias;
+        return (short)(sign != 0 ? -sample : sample);
+    }
+}

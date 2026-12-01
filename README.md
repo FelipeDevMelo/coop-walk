@@ -30,6 +30,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Free third-person camera** with keyboard + mouse and gamepad support.
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground.
 - **First area, the Caatinga (greybox):** a canyon with four co-op puzzles (stone on a plate, a boulder step, a light bridge, a gate that needs everyone) and the area's sprout, which turns the dry forest green when collected. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn.
+- **Proximity voice chat:** microphone capture, mu-law compression and 3D playback from each fairy (louder when close, silent past 30 m), with a pitch shift that gives everyone a small fairy voice. Push-to-talk or open mic.
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
@@ -47,6 +48,8 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Swap to the next free fairy | `Q` | `LB` |
 | Aimed bot: follow me / wait here | `C` | `B` |
 | All bots follow / all bots wait | `Z` / `V` | D-pad up / down |
+| Push to talk (hold) | `T` | Left stick click |
+| Toggle open mic | `M` | D-pad left |
 | Free the mouse | `Esc` | - |
 
 ## Running the project
@@ -76,6 +79,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--log-positions` | The host prints every fairy's position every two seconds |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
+| `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 
 The game also runs headless, which is how the networking is smoke-tested:
 
@@ -100,6 +104,7 @@ Scripts/
   Checkpoint.cs        Group respawn point
   Sprout.cs            The reward at the end of an area
   Net.cs               Networking helpers (level sync gating)
+  VoiceChat.cs         Proximity voice chat
   Player.cs            A fairy: body, movement, flight, network sync, bot role
   CameraRig.cs         Local camera, HUD and swap targeting
   Fairy.cs             Fairy types and stats
@@ -115,7 +120,7 @@ docs/                  Design summary (PDF)
 
 ## Roadmap
 
-Current focus: **the vertical slice: playtesting the Caatinga area and building the hub.**
+Current focus: **online play over Steam and proximity voice chat.**
 
 | Milestone | Status |
 |---|---|
@@ -123,7 +128,7 @@ Current focus: **the vertical slice: playtesting the Caatinga area and building 
 | Fairies and magic: camera, four fairies, bots and swapping, all flower magic | ✅ |
 | Bots and design lock | 🟡 |
 | Vertical slice: hub + one biome area | 🟡 |
-| Online play and proximity voice | ⬜ |
+| Online play and proximity voice | 🟡 |
 | Content, polish, language option | ⬜ |
 
 The full plan, with every workstream and its status, is in [ROADMAP.md](ROADMAP.md).

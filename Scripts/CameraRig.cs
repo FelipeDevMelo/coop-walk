@@ -28,6 +28,12 @@ public partial class CameraRig : Node3D
     /// <summary>This instance's peer id, to word the bot order hint. Set by Main.</summary>
     public long LocalPeer { get; set; }
 
+    /// <summary>Microphone status line for the HUD. Set by Main.</summary>
+    public string MicStatus { get; set; } = "";
+
+    private AudioListener3D _listener;
+    private Label _micLabel;
+
     private float _pitch = -0.35f;
     private SpringArm3D _arm;
     private Camera3D _camera;
@@ -46,6 +52,12 @@ public partial class CameraRig : Node3D
         AddChild(_arm);
         _camera = new Camera3D { Current = true };
         _arm.AddChild(_camera);
+
+        // We hear the world from the fairy's head, not from the camera behind her,
+        // so proximity voice depends on where the fairies actually stand.
+        _listener = new AudioListener3D();
+        AddChild(_listener);
+        _listener.MakeCurrent();
 
         BuildHud();
     }
@@ -77,6 +89,12 @@ public partial class CameraRig : Node3D
         _fairyLabel.OffsetLeft = -200; _fairyLabel.OffsetRight = 200;
         _fairyLabel.OffsetTop = -66; _fairyLabel.OffsetBottom = -44;
         _hud.AddChild(_fairyLabel);
+
+        _micLabel = new Label();
+        _micLabel.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
+        _micLabel.OffsetLeft = 12; _micLabel.OffsetRight = 500;
+        _micLabel.OffsetTop = -36; _micLabel.OffsetBottom = -12;
+        _hud.AddChild(_micLabel);
 
         _energyBar = new ProgressBar { ShowPercentage = false };
         _energyBar.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
@@ -118,6 +136,9 @@ public partial class CameraRig : Node3D
             _pitch = Mathf.Clamp(_pitch - look.Y * StickSensitivity * dt, MinPitch, MaxPitch);
 
             GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
+            // Listener faces where the camera looks, so left/right voices pan correctly
+            _listener.GlobalRotation = new Vector3(0, Yaw, 0);
+            _micLabel.Text = MicStatus;
             _energyBar.MaxValue = Target.Stats.MaxEnergy;
             _energyBar.Value = Target.Energy;
             _fairyLabel.Text = $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy   |   Z / V: all bots follow / wait";

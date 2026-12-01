@@ -24,6 +24,8 @@ public static class InputSetup
     public const string BotToggle = "bot_toggle";
     public const string BotsFollowAll = "bots_follow_all";
     public const string BotsWaitAll = "bots_wait_all";
+    public const string PushToTalk = "push_to_talk";
+    public const string ToggleOpenMic = "toggle_open_mic";
 
     public static void Register()
     {
@@ -61,6 +63,10 @@ public static class InputSetup
         BindButton(BotToggle, Key.C, JoyButton.B);
         BindButton(BotsFollowAll, Key.Z, JoyButton.DpadUp);
         BindButton(BotsWaitAll, Key.V, JoyButton.DpadDown);
+
+        // Voice: hold T / left stick click to talk; M / D-pad left toggles open mic (voice activation)
+        BindButton(PushToTalk, Key.T, JoyButton.LeftStick);
+        BindButton(ToggleOpenMic, Key.M, JoyButton.DpadLeft);
     }
 
     private static void BindButton(string action, Key key, JoyButton button)

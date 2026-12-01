@@ -9,12 +9,13 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Current focus
 
-**Milestone 4: Vertical slice.** (The story question "why is the forest dying" is parked for later.)
+**Milestone 5: Online and voice** (pulled ahead of finishing the vertical slice).
 
-1. ~~First area greybox: Caatinga, with four co-op puzzles and its sprout~~ ✅
-2. ~~Placeholder flower-fairy models~~ ✅
-3. **Next:** playtest the Caatinga with 2 to 4 players and tune puzzles and fairy values.
-4. Greybox the central hub (Mother Tree) and plant the Caatinga sprout there.
+1. ~~Proximity voice chat with fairy voices~~ ✅
+2. **Next:** Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET).
+3. Playtest the Caatinga online with friends.
+
+Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ---
 
@@ -26,7 +27,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 | 2 | Fairies and magic | ✅ | Third-person camera, four fairies, bots and swapping, first version of all flower magic |
 | 3 | Bots and design lock | ✅ | Bots follow the group; main design questions closed (story parked for later) |
 | 4 | Vertical slice | 🟡 | ~~Caatinga greybox~~ ✅, ~~placeholder fairy models~~ ✅; hub greybox, playtests, first real art |
-| 5 | Online and voice | ⬜ | Play over the internet, proximity voice chat |
+| 5 | Online and voice | 🟡 | ~~Proximity voice chat~~ ✅; play over the internet with Steam |
 | 6 | Content | ⬜ | Remaining biome areas, final area, secret area |
 | 7 | Polish and release | 🧊 | Menus, settings, language option, performance, builds, trailer |
 
@@ -91,14 +92,18 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 ### 7. Networking ✅ (LAN) / ⬜ (online)
 - ✅ ENet LAN co-op, up to 4 players, host-authoritative world
 - ✅ Replicated fairy input, magic and world effects
-- ⬜ **Next (Milestone 5):** online play (Steam networking or a relay)
-- ⬜ Lobby, invites, reconnect handling
+- ⬜ **Next (Milestone 5):** online play with Steam (Steamworks.NET + a Steam multiplayer transport)
+- ⬜ Steam lobby, friend invites, reconnect handling
+- ⬜ Local split-screen co-op for up to 4 players (per-player cameras, viewports and input)
 - ⬜ Host migration or graceful host-leave
 
-### 8. Proximity voice chat ⬜
-- ⬜ Choose transport: Steam Voice, Epic Online Services or WebRTC
-- ⬜ Distance-based volume and 3D positioning
-- ⬜ Push-to-talk and voice-activity options
+### 8. Proximity voice chat 🟡
+- ✅ Own implementation over the game network (works with ENet and Steam)
+- ✅ Distance-based volume and 3D positioning from each fairy; listener on the player's fairy
+- ✅ Push-to-talk and open mic with voice activation; talking marker
+- ✅ Fairy voices: pitched-up incoming voices
+- ⬜ **Next:** test with real microphones online
+- 🧊 Opus compression, per-player volume and mute, noise gate tuning
 
 ### 9. Art and visuals ⬜
 - ✅ Fairy character style chosen: humanoid flower creatures (bloom head, petal dress, leaf arms, wings)
@@ -144,6 +149,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Changelog
 
+- **2026-11-30:** Proximity voice chat with pitched-up fairy voices; repository published on GitHub. Planned: Steam online play and local split-screen.
 - **2026-11-30:** First area (Caatinga greybox) with four co-op puzzles and its sprout; placeholder flower-fairy models; levels as editor scenes with network loading, checkpoints and respawn.
 - **2026-11-30:** Design decisions: Pantanal final area, Pampa secret area, hub/shortcut checkpoints, per-fairy respawn. Parked magic now drains slowly.
 - **2026-11-30:** Bots follow and wait on command, and keep carrying while following.

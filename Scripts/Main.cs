@@ -46,6 +46,7 @@ public partial class Main : Node3D
     private readonly List<GrowPlant> _plants = new();
     private readonly List<HiddenPlatform> _hidden = new();
     private Swarm _swarm;
+    private VoiceChat _voice;
 
     private Node3D _players;
     private CameraRig _rig;
@@ -68,6 +69,18 @@ public partial class Main : Node3D
         SpawnFairies();
         _swarm = new Swarm { Name = "Swarm", Position = new Vector3(0, -50, 0) };
         AddChild(_swarm);
+        _voice = new VoiceChat
+        {
+            Name = "Voice",
+            FairyOfPeer = peer =>
+            {
+                int index = System.Array.IndexOf(_controllers, peer);
+                return index >= 0 ? _fairies[index] : null;
+            },
+            CanTalk = () => _rig.Target != null &&
+                            Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
+        };
+        AddChild(_voice);
         _rig = new CameraRig { Name = "CameraRig" };
         AddChild(_rig);
         BuildMenu();
@@ -160,6 +173,7 @@ public partial class Main : Node3D
             else if (arg.StartsWith("--press=")) _autoPress = arg.Substring(8);
             else if (arg == "--log-positions") _logPositions = true;
             else if (arg.StartsWith("--photo=")) _photoPath = arg.Substring(8);
+            else if (arg == "--voice-tone") _voice.TestTone = true;
             else if (arg.StartsWith("--level="))
             {
                 int index = System.Array.FindIndex(Levels, l => l.Id == arg.Substring(8));
@@ -664,6 +678,9 @@ public partial class Main : Node3D
         TickTestShortcuts(delta);
         TickPositionLog(delta);
         TickPhoto(delta);
+        _rig.MicStatus = _voice.IsTalking
+            ? "Mic: talking"
+            : _voice.OpenMic ? "Mic: open (M / D-pad left to switch to push-to-talk)" : "Mic: hold T / L3 to talk (M: open mic)";
         HandleSwapInput();
         HandleBotOrderInput();
         HandleGrabInput();
