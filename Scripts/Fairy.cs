@@ -22,7 +22,8 @@ public readonly record struct FairyStats(
     float MaxEnergy,
     float FlyRiseSpeed,
     float MaxFlyHeight,
-    bool Glows);
+    bool Glows,
+    int Strength);
 
 public static class Fairies
 {
@@ -33,21 +34,21 @@ public static class Fairies
         FairyType.Heavy => new FairyStats(
             "Heavy", "Cactus", new Color(0.35f, 0.6f, 0.3f),
             Scale: 1.3f, Speed: 5f, JumpVelocity: 6f,
-            MaxEnergy: 1.5f, FlyRiseSpeed: 2.5f, MaxFlyHeight: 2f, Glows: false),
+            MaxEnergy: 1.5f, FlyRiseSpeed: 2.5f, MaxFlyHeight: 2f, Glows: false, Strength: 3),
 
         FairyType.Small => new FairyStats(
             "Small", "Orchid", new Color(0.8f, 0.45f, 0.85f),
             Scale: 0.6f, Speed: 6f, JumpVelocity: 7f,
-            MaxEnergy: 5f, FlyRiseSpeed: 4f, MaxFlyHeight: 8f, Glows: false),
+            MaxEnergy: 5f, FlyRiseSpeed: 4f, MaxFlyHeight: 8f, Glows: false, Strength: 1),
 
         FairyType.Swift => new FairyStats(
             "Swift", "Golden trumpet", new Color(0.98f, 0.8f, 0.15f),
             Scale: 0.9f, Speed: 9f, JumpVelocity: 8.5f,
-            MaxEnergy: 2.5f, FlyRiseSpeed: 3.5f, MaxFlyHeight: 4f, Glows: false),
+            MaxEnergy: 2.5f, FlyRiseSpeed: 3.5f, MaxFlyHeight: 4f, Glows: false, Strength: 1),
 
         _ => new FairyStats(
             "Lantern", "Water lily", new Color(0.95f, 0.85f, 0.9f),
             Scale: 1f, Speed: 6f, JumpVelocity: 7f,
-            MaxEnergy: 3f, FlyRiseSpeed: 3.5f, MaxFlyHeight: 4f, Glows: true),
+            MaxEnergy: 3f, FlyRiseSpeed: 3.5f, MaxFlyHeight: 4f, Glows: true, Strength: 1),
     };
 }

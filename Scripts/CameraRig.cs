@@ -19,6 +19,12 @@ public partial class CameraRig : Node3D
     public Player Target { get; private set; }
     public Player Highlighted { get; private set; }
 
+    /// <summary>World point under the crosshair (or the far end of the ray). Used to aim magic.</summary>
+    public Vector3 AimPoint { get; private set; }
+
+    /// <summary>Context help shown under the crosshair when no swap target is highlighted. Set by Main.</summary>
+    public string ContextHint { get; set; } = "";
+
     private float _pitch = -0.35f;
     private SpringArm3D _arm;
     private Camera3D _camera;
@@ -112,6 +118,12 @@ public partial class CameraRig : Node3D
             _energyBar.MaxValue = Target.Stats.MaxEnergy;
             _energyBar.Value = Target.Energy;
             _fairyLabel.Text = $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy";
+
+            // Swap hint wins; otherwise show what the player can do here
+            _swapHint.Text = Highlighted != null
+                ? $"E / Y: swap to {Highlighted.Stats.DisplayName}"
+                : ContextHint;
+            _swapHint.Visible = !string.IsNullOrEmpty(_swapHint.Text);
         }
         _arm.Rotation = new Vector3(_pitch, Yaw, 0);
     }
@@ -127,6 +139,8 @@ public partial class CameraRig : Node3D
         query.Exclude = new Godot.Collections.Array<Rid> { Target.GetRid() };
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
 
+        AimPoint = hit.Count > 0 ? hit["position"].AsVector3() : to;
+
         Player found = null;
         if (hit.Count > 0 && hit["collider"].AsGodotObject() is Player p && p.IsBot) found = p;
         SetHighlighted(found);
@@ -138,7 +152,5 @@ public partial class CameraRig : Node3D
         Highlighted?.SetHighlighted(false);
         Highlighted = fairy;
         fairy?.SetHighlighted(true);
-        _swapHint.Visible = fairy != null;
-        if (fairy != null) _swapHint.Text = $"E / Y: swap to {fairy.Stats.DisplayName}";
     }
 }

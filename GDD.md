@@ -139,7 +139,8 @@ Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit 
 Still open:
 - Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).
 - Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
-- How the "park" behavior extends beyond plates (keeping the light on, holding a carried object).
+- Whether parked magic should drain energy (today it lasts forever, which may make puzzles too easy).
+- Whether grown plants should shrink back over time, and whether revealed platforms should stay revealed for a moment after the light leaves.
 
 ## 5. Technical notes
 
@@ -149,7 +150,14 @@ Still open:
 - Fairies: types and stats live in `Scripts/Fairy.cs`. All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
 - Players pick a starting fairy in the menu; the host gives the first bot fairy if the requested one is taken. A player who leaves turns their fairy back into a bot.
 - Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was, so she keeps pressing a plate (the "park" behavior, for plates only so far).
-- Bots currently stand still and only obey gravity. Following the group and holding other actions (light, carried objects) come later.
+- Bots currently stand still and only obey gravity. They keep whatever they were doing when their player swapped away: standing on a plate, holding an object, or keeping their magic on (parked magic does not drain energy). Following the group comes later.
+- Flower magic (prototype): held on LMB / RT, drains energy at 0.5/s (energy does not recharge while it is on). If energy runs out, the magic stays off until the button is released. Each fairy's input (magic on/off and aim point) is replicated; the host applies the effects and replicates the results.
+  - **Heavy (strength):** her magic is lifting. Any fairy can grab a heavy object (hold F / X; Heavy can also use LMB / RT) and adds her strength (Heavy 3, others 1). The object lifts when the total reaches its weight: stones weigh 3 (Heavy alone), the boulder weighs 4 (Heavy plus one helper). Carriers move at 60% speed and cannot jump or fly. Objects also hold pressure plates down. Strength does not drain energy.
+  - **Small (animals):** a swarm of fireflies flies to her aim point (up to 15 m) and passes through walls and bars. Test station: a caged flower only the swarm can pollinate.
+  - **Swift (growth):** aiming at a seed within 15 m grows it into a climbable plant (2 m/s, up to 5 m). It keeps its height. Test station: a seed next to the 6 m ledge.
+  - **Lantern (light):** her light grows brighter and reveals hidden platforms within 10 m, which become visible and solid. Test station: a hidden staircase to the 6 m ledge.
+- Test stations are standalone demos; they are not yet chained into puzzles.
+- Testing shortcut: `--press=<action>` holds an input action (e.g. `magic`, `grab`) one second after getting a fairy.
 - The camera and HUD live in `Scripts/CameraRig.cs`, one per game instance, and follow whichever fairy the player controls.
 - Testing shortcut: `--auto-swap` swaps to the next free fairy one second after getting one.
 - Prototype fairy stats (placeholders, to tune in playtests):

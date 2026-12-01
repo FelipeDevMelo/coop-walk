@@ -5,16 +5,22 @@ using System.Linq;
 namespace CoopWalk;
 
 /// <summary>
-/// Main scene: network menu, prototype world, fairy control and puzzle logic.
+/// Main scene: network menu, prototype world, fairy control, flower magic and puzzle logic.
 /// All four fairies always exist. Each one is controlled by a player or by a bot (simulated by the host).
 /// Players can swap into a bot fairy at any time; the host validates every control change.
-/// Puzzle: two distant plates must be pressed AT THE SAME TIME to open the door (bots count, so a
-/// player can leave a fairy standing on a plate and swap away).
+/// The host runs all world effects (carried objects, swarm, growing plants, revealed platforms)
+/// and replicates them; clients only send their own fairy's input state.
 /// </summary>
 public partial class Main : Node3D
 {
     private const int Port = 7777;
     private const int MaxPlayers = 4;
+    private const float GrabReach = 1.0f;      // extra distance beyond touching
+    private const float GrabBreakSlack = 2.5f; // carriers this far from the object let go
+    private const float SwarmRange = 15f;
+    private const float PlantAimRadius = 2.5f;
+    private const float PlantCastRange = 15f;
+    private const float LanternRevealRadius = 10f;
 
     private readonly List<Area3D> _plates = new();
     private readonly Dictionary<Area3D, StandardMaterial3D> _plateMats = new();
@@ -27,6 +33,13 @@ public partial class Main : Node3D
     private long _localPeer; // 0 while offline
     private bool _isServer;
 
+    // Magic world objects
+    private readonly List<HeavyObject> _objects = new();
+    private readonly int[] _grabbedBy = Enumerable.Repeat(-1, Fairies.Count).ToArray(); // object index per fairy
+    private readonly List<GrowPlant> _plants = new();
+    private readonly List<HiddenPlatform> _hidden = new();
+    private Swarm _swarm;
+
     private Node3D _players;
     private CameraRig _rig;
     private Control _menu;
@@ -35,6 +48,7 @@ public partial class Main : Node3D
     private OptionButton _fairyPicker;
 
     private FairyType ChosenFairy => (FairyType)_fairyPicker.Selected;
+    private Player Fairy(FairyType type) => _fairies[(int)type];
 
     public override void _Ready()
     {
@@ -70,22 +84,48 @@ public partial class Main : Node3D
             GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
         };
 
-        // Testing shortcuts: godot -- --fairy=small --host  |  godot -- --fairy=heavy --join=127.0.0.1
+        ParseTestArgs();
+    }
+
+    // ---------------------------------------------------------------- testing shortcuts
+
+    // --fairy=<name>   pick the starting fairy
+    // --host / --join=<ip>
+    // --auto-swap      swap to the next free fairy one second after getting one
+    // --press=<action> hold an input action (e.g. magic, grab) from one second after getting a fairy
+    private bool _autoSwap;
+    private string _autoPress;
+    private double _autoTimer;
+
+    private void ParseTestArgs()
+    {
         var args = OS.GetCmdlineUserArgs();
         foreach (var arg in args)
         {
             if (arg.StartsWith("--fairy=") &&
                 System.Enum.TryParse<FairyType>(arg.Substring(8), true, out var fairy))
                 _fairyPicker.Select((int)fairy);
-        }
-        foreach (var arg in args)
-        {
-            if (arg == "--auto-swap") _autoSwap = true;
+            else if (arg == "--auto-swap") _autoSwap = true;
+            else if (arg.StartsWith("--press=")) _autoPress = arg.Substring(8);
         }
         foreach (var arg in args)
         {
             if (arg == "--host") Host();
             else if (arg.StartsWith("--join=")) Join(arg.Substring(7));
+        }
+    }
+
+    private void TickTestShortcuts(double delta)
+    {
+        if (_rig.Target == null || (!_autoSwap && _autoPress == null)) return;
+        _autoTimer += delta;
+        if (_autoTimer < 1.0) return;
+        if (_autoSwap) { _autoSwap = false; SwapToNextBot(); }
+        if (_autoPress != null && InputMap.HasAction(_autoPress))
+        {
+            Input.ActionPress(_autoPress);
+            GD.Print($"Test: holding '{_autoPress}'");
+            _autoPress = null;
         }
     }
 
@@ -99,6 +139,7 @@ public partial class Main : Node3D
         Multiplayer.MultiplayerPeer = peer;
         _localPeer = 1;
         _isServer = true;
+        foreach (var obj in _objects) obj.Simulate = true;
         _menu.Visible = false;
         Input.MouseMode = Input.MouseModeEnum.Captured;
         _status.Text = $"Hosting on port {Port}";
@@ -123,12 +164,13 @@ public partial class Main : Node3D
         // The new peer gets the world state now; it takes a fairy once it tells us which one it wants.
         RpcId(id, nameof(SetDoor), _doorOpen);
         RpcId(id, nameof(SyncControllers), _controllers.ToArray());
+        RpcId(id, nameof(SyncGrabs), _grabbedBy.ToArray());
     }
 
     private void OnPeerDisconnected(long id)
     {
         if (!_isServer) return;
-        // The leaving player's fairy becomes a bot again
+        // The leaving player's fairy becomes a bot again (and keeps doing what she was doing)
         for (int i = 0; i < Fairies.Count; i++)
             if (_controllers[i] == id) Rpc(nameof(SetController), i, 0L);
     }
@@ -140,6 +182,10 @@ public partial class Main : Node3D
     /// <summary>Client asks the host to swap into a bot fairy.</summary>
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RequestSwap(int target) => HandleSwap(Multiplayer.GetRemoteSenderId(), target);
+
+    /// <summary>Client asks the host to grab an object (index) or let go (-1) with its fairy.</summary>
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestGrab(int fairy, int obj) => HandleGrab(Multiplayer.GetRemoteSenderId(), fairy, obj);
 
     /// <summary>Host only. Gives the requested fairy if she is a bot, otherwise the first bot fairy.</summary>
     private void HandleFairyRequest(long sender, int requested)
@@ -164,10 +210,30 @@ public partial class Main : Node3D
         Rpc(nameof(SetController), target, sender);
     }
 
+    /// <summary>Host only. Validates that the sender controls the fairy and is close enough.</summary>
+    private void HandleGrab(long sender, int fairy, int obj)
+    {
+        if (!_isServer || fairy < 0 || fairy >= Fairies.Count || _controllers[fairy] != sender) return;
+        if (obj >= _objects.Count) return;
+        if (obj >= 0)
+        {
+            var f = _fairies[fairy];
+            var o = _objects[obj];
+            if (f.GlobalPosition.DistanceTo(o.GlobalPosition) > ReachOf(f, o) + 0.5f) return;
+        }
+        if (_grabbedBy[fairy] != obj) Rpc(nameof(SetGrab), fairy, obj);
+    }
+
     private void AskToSwap(int target)
     {
         if (_isServer) HandleSwap(1, target);
         else RpcId(1, nameof(RequestSwap), target);
+    }
+
+    private void AskToGrab(int fairy, int obj)
+    {
+        if (_isServer) HandleGrab(1, fairy, obj);
+        else RpcId(1, nameof(RequestGrab), fairy, obj);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -188,6 +254,31 @@ public partial class Main : Node3D
             _fairies[i].SetController(controllers[i]);
         }
         UpdateRoles();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SetGrab(int fairy, int obj)
+    {
+        ApplyGrab(fairy, obj);
+        GD.Print(obj >= 0
+            ? $"{(FairyType)fairy} grabs {_objects[obj].DisplayName}"
+            : $"{(FairyType)fairy} lets go");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SyncGrabs(int[] grabs)
+    {
+        for (int i = 0; i < Fairies.Count; i++) ApplyGrab(i, grabs[i]);
+    }
+
+    private void ApplyGrab(int fairy, int obj)
+    {
+        var f = _fairies[fairy];
+        int old = _grabbedBy[fairy];
+        if (old >= 0) _objects[old].RemoveCarrier(f);
+        _grabbedBy[fairy] = obj;
+        f.Carrying = obj >= 0 ? _objects[obj] : null;
+        if (obj >= 0) _objects[obj].AddCarrier(f);
     }
 
     /// <summary>Recomputes who simulates each fairy on this instance and points the camera at ours.</summary>
@@ -237,20 +328,16 @@ public partial class Main : Node3D
         }
     }
 
-    // ---------------------------------------------------------------- fairy swapping
+    // ---------------------------------------------------------------- local input: swap and grab
 
     private void HandleSwapInput()
     {
         if (_rig.Target == null) return;
 
         if (Input.IsActionJustPressed(InputSetup.Swap) && _rig.Highlighted != null)
-        {
             AskToSwap((int)_rig.Highlighted.Fairy);
-        }
         else if (Input.IsActionJustPressed(InputSetup.SwapCycle))
-        {
             SwapToNextBot();
-        }
     }
 
     /// <summary>Fallback swap: the next bot fairy after the current one.</summary>
@@ -264,22 +351,82 @@ public partial class Main : Node3D
         }
     }
 
-    // Testing shortcut (--auto-swap): swap once, one second after getting a fairy
-    private bool _autoSwap;
-    private double _autoSwapTimer;
+    private static float ReachOf(Player f, HeavyObject o) => o.Size / 2 + f.Radius + GrabReach;
 
-    private void TickAutoSwap(double delta)
+    private int NearestObjectInReach(Player f)
     {
-        if (!_autoSwap || _rig.Target == null) return;
-        _autoSwapTimer += delta;
-        if (_autoSwapTimer < 1.0) return;
-        _autoSwap = false;
-        SwapToNextBot();
+        int best = -1;
+        float bestDist = float.MaxValue;
+        for (int i = 0; i < _objects.Count; i++)
+        {
+            float d = f.GlobalPosition.DistanceTo(_objects[i].GlobalPosition);
+            if (d <= ReachOf(f, _objects[i]) && d < bestDist) { best = i; bestDist = d; }
+        }
+        return best;
     }
 
-    // ---------------------------------------------------------------- puzzle logic
+    /// <summary>
+    /// Grab is held: pressing grabs the nearest object, releasing lets go. Heavy can also use her
+    /// magic button, since her flower magic is strength. Swapping away while holding keeps the
+    /// old fairy holding (she becomes a parked bot); only the player's current fairy is released.
+    /// </summary>
+    private void HandleGrabInput()
+    {
+        var me = _rig.Target;
+        if (me == null) return;
+        int idx = (int)me.Fairy;
+        bool isHeavy = me.Fairy == FairyType.Heavy;
 
-    private static bool IsPressed(Area3D plate) => plate.GetOverlappingBodies().Any(b => b is Player);
+        bool pressed = Input.IsActionJustPressed(InputSetup.Grab) ||
+                       (isHeavy && Input.IsActionJustPressed(InputSetup.Magic));
+        bool held = Input.IsActionPressed(InputSetup.Grab) ||
+                    (isHeavy && Input.IsActionPressed(InputSetup.Magic));
+
+        if (pressed && _grabbedBy[idx] < 0)
+        {
+            int obj = NearestObjectInReach(me);
+            if (obj >= 0) AskToGrab(idx, obj);
+        }
+        else if (!held && _grabbedBy[idx] >= 0)
+        {
+            AskToGrab(idx, -1);
+        }
+
+        _rig.ContextHint = BuildHint(me, idx);
+    }
+
+    private string BuildHint(Player me, int idx)
+    {
+        if (_grabbedBy[idx] >= 0)
+        {
+            var o = _objects[_grabbedBy[idx]];
+            return o.IsLifted
+                ? $"Carrying {o.DisplayName}. Release to drop it."
+                : $"Too heavy: strength {o.Strength}/{o.Weight}. Ask for help!";
+        }
+
+        int near = NearestObjectInReach(me);
+        if (near >= 0)
+        {
+            var o = _objects[near];
+            return me.Fairy == FairyType.Heavy
+                ? $"Hold LMB / RT (or F / X): lift {o.DisplayName} (weight {o.Weight}, your strength {me.Stats.Strength})"
+                : $"Hold F / X: help carry {o.DisplayName} (+{me.Stats.Strength} strength, weight {o.Weight})";
+        }
+
+        return me.Fairy switch
+        {
+            FairyType.Small => "Hold LMB / RT: send your animal swarm where you aim",
+            FairyType.Swift => "Aim at a seed and hold LMB / RT: make it grow",
+            FairyType.Lantern => "Hold LMB / RT: shine and reveal hidden paths",
+            _ => "",
+        };
+    }
+
+    // ---------------------------------------------------------------- host simulation
+
+    private static bool IsPressed(Area3D plate) =>
+        plate.GetOverlappingBodies().Any(b => b is Player || b is HeavyObject);
 
     public override void _PhysicsProcess(double delta)
     {
@@ -287,14 +434,66 @@ public partial class Main : Node3D
         var peer = Multiplayer.MultiplayerPeer;
         if (peer == null || peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected) return;
         if (!_isServer) return;
+        float dt = (float)delta;
+
+        SimulateMagic(dt);
+        ReleaseOverstretchedGrabs();
+
         bool shouldOpen = _plates.All(IsPressed);
         if (shouldOpen != _doorOpen) Rpc(nameof(SetDoor), shouldOpen);
     }
 
+    /// <summary>Host only. Applies each fairy's replicated magic state to the world.</summary>
+    private void SimulateMagic(float dt)
+    {
+        // Small: the swarm flies to her aim point (limited range), or rests with her
+        var small = Fairy(FairyType.Small);
+        var home = small.GlobalPosition + Vector3.Up * small.BodyHeight;
+        var aim = small.MagicAim;
+        if (home.DistanceTo(aim) > SwarmRange) aim = home + (aim - home).Normalized() * SwarmRange;
+        _swarm.Steer(small.MagicActive ? aim : home, small.MagicActive, dt);
+
+        // Swift: grows the seed she is aiming at, if it is within range
+        var swift = Fairy(FairyType.Swift);
+        if (swift.MagicActive)
+        {
+            foreach (var plant in _plants)
+            {
+                bool aimed = new Vector2(swift.MagicAim.X - plant.GlobalPosition.X, swift.MagicAim.Z - plant.GlobalPosition.Z).Length() < PlantAimRadius;
+                bool inRange = swift.GlobalPosition.DistanceTo(plant.GlobalPosition) < PlantCastRange;
+                if (aimed && inRange) plant.Grow(dt);
+            }
+        }
+
+        // Lantern: her light reveals hidden platforms around her
+        var lantern = Fairy(FairyType.Lantern);
+        foreach (var platform in _hidden)
+        {
+            platform.Revealed = lantern.MagicActive &&
+                                lantern.GlobalPosition.DistanceTo(platform.GlobalPosition) < LanternRevealRadius;
+        }
+    }
+
+    /// <summary>Host only. A carrier who walks away from a stuck object lets go.</summary>
+    private void ReleaseOverstretchedGrabs()
+    {
+        for (int i = 0; i < Fairies.Count; i++)
+        {
+            int obj = _grabbedBy[i];
+            if (obj < 0) continue;
+            var f = _fairies[i];
+            var o = _objects[obj];
+            if (f.GlobalPosition.DistanceTo(o.GlobalPosition) > ReachOf(f, o) + GrabBreakSlack)
+                Rpc(nameof(SetGrab), i, -1);
+        }
+    }
+
     public override void _Process(double delta)
     {
+        // Test shortcuts first, so an injected press counts as "just pressed" this frame
+        TickTestShortcuts(delta);
         HandleSwapInput();
-        TickAutoSwap(delta);
+        HandleGrabInput();
         foreach (var plate in _plates)
             _plateMats[plate].AlbedoColor = IsPressed(plate) ? Colors.LimeGreen : Colors.OrangeRed;
     }
@@ -362,7 +561,7 @@ public partial class Main : Node3D
         MakeBox("WallR", new Vector3(11, 2, -12), new Vector3(18, 4, 0.5f), wallColor);
         _door = MakeBox("Door", new Vector3(0, 2, -12), new Vector3(4, 4, 0.5f), new Color(0.55f, 0.3f, 0.15f));
 
-        // Two widely separated plates: players must coordinate
+        // Two widely separated plates: players (or stones, or parked bot fairies) must hold both
         foreach (var x in new[] { -8f, 8f })
         {
             var plate = new Area3D { Position = new Vector3(x, 0.1f, 0) };
@@ -385,6 +584,8 @@ public partial class Main : Node3D
         AddSign("3 m ledge", new Vector3(15, 3.8f, 8.5f));
         AddSign("6 m ledge", new Vector3(15, 6.8f, 0));
 
+        BuildMagicStations();
+
         // Reward behind the door
         AddChild(new Label3D
         {
@@ -394,6 +595,60 @@ public partial class Main : Node3D
             Position = new Vector3(0, 2.5f, -17),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
         });
+    }
+
+    /// <summary>One small test station per flower magic. Names are fixed so every peer builds the same tree.</summary>
+    private void BuildMagicStations()
+    {
+        // Heavy: stones she lifts alone (weight 3) and a boulder that needs her plus one helper (weight 4).
+        // Stones also hold pressure plates down.
+        AddObject("StoneA", "Stone", 3, 1.2f, new Vector3(-3, 0.6f, 6));
+        AddObject("StoneB", "Stone", 3, 1.2f, new Vector3(5, 0.6f, 3));
+        AddObject("Boulder", "Boulder", 4, 1.8f, new Vector3(0, 0.9f, 2));
+
+        // Small: a flower locked in a cage; only her swarm can pass through the bars
+        var cageColor = new Color(0.4f, 0.35f, 0.3f);
+        var c = new Vector3(-6, 0, -6);
+        MakeBox("CageN", c + new Vector3(0, 1.25f, -1.4f), new Vector3(3, 2.5f, 0.2f), cageColor);
+        MakeBox("CageS", c + new Vector3(0, 1.25f, 1.4f), new Vector3(3, 2.5f, 0.2f), cageColor);
+        MakeBox("CageW", c + new Vector3(-1.4f, 1.25f, 0), new Vector3(0.2f, 2.5f, 3), cageColor);
+        MakeBox("CageE", c + new Vector3(1.4f, 1.25f, 0), new Vector3(0.2f, 2.5f, 3), cageColor);
+        MakeBox("CageRoof", c + new Vector3(0, 2.6f, 0), new Vector3(3, 0.2f, 3), cageColor);
+        AddChild(new FlowerSwitch { Name = "CagedFlower", Position = c + new Vector3(0, 0.6f, 0) });
+        _swarm = new Swarm { Name = "Swarm", Position = new Vector3(0, -20, 0) };
+        AddChild(_swarm);
+
+        // Swift: a seed next to the 6 m ledge; grown, it lets anyone climb up
+        var plant = new GrowPlant { Name = "SeedA", Position = new Vector3(19, 0, 0) };
+        AddChild(plant);
+        _plants.Add(plant);
+
+        // Lantern: a hidden staircase of platforms leading up to the 6 m ledge
+        var steps = new[]
+        {
+            new Vector3(7, 1.4f, 4), new Vector3(8.5f, 2.8f, 3), new Vector3(10, 4.2f, 2), new Vector3(11.6f, 5.6f, 1),
+        };
+        for (int i = 0; i < steps.Length; i++)
+        {
+            var platform = new HiddenPlatform { Name = $"HiddenStep{i}", Position = steps[i] };
+            AddChild(platform);
+            _hidden.Add(platform);
+        }
+        AddSign("Lantern: hidden path", new Vector3(7, 2.4f, 5));
+    }
+
+    private void AddObject(string name, string displayName, int weight, float size, Vector3 pos)
+    {
+        var obj = new HeavyObject
+        {
+            Name = name,
+            DisplayName = displayName,
+            Weight = weight,
+            Size = size,
+            Position = pos,
+        };
+        AddChild(obj);
+        _objects.Add(obj);
     }
 
     private void BuildMenu()
@@ -427,7 +682,7 @@ public partial class Main : Node3D
         join.Pressed += () => Join(_ip.Text.Trim());
         _menu.AddChild(join);
 
-        _status.Text = "WASD / left stick: move. Mouse / right stick: camera. Space / A: jump, press again in the air and hold to fly. " +
-                       "E / Y: swap to the bot fairy you aim at. Q / LB: next free fairy. Esc: free mouse.";
+        _status.Text = "WASD / left stick: move. Mouse / right stick: camera. Space / A: jump, again in the air and hold to fly. " +
+                       "LMB / RT: flower magic (hold). F / X: grab (hold). E / Y: swap to the fairy you aim at. Q / LB: next free fairy. Esc: free mouse.";
     }
 }

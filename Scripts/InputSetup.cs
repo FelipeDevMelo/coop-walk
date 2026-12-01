@@ -19,6 +19,8 @@ public static class InputSetup
     public const string Jump = "jump";
     public const string Swap = "swap";
     public const string SwapCycle = "swap_cycle";
+    public const string Magic = "magic";
+    public const string Grab = "grab";
 
     public static void Register()
     {
@@ -43,6 +45,14 @@ public static class InputSetup
         BindButton(Swap, Key.E, JoyButton.Y);
         // Fallback: cycle to the next free bot fairy: Q / gamepad LB
         BindButton(SwapCycle, Key.Q, JoyButton.LeftShoulder);
+
+        // Flower magic, held while in use: left mouse button / right trigger
+        Ensure(Magic);
+        InputMap.ActionAddEvent(Magic, new InputEventMouseButton { ButtonIndex = MouseButton.Left });
+        InputMap.ActionAddEvent(Magic, new InputEventJoypadMotion { Axis = JoyAxis.TriggerRight, AxisValue = 1f });
+
+        // Grab / help carry a heavy object, held: F / gamepad X (Heavy can also use her magic button)
+        BindButton(Grab, Key.F, JoyButton.X);
     }
 
     private static void BindButton(string action, Key key, JoyButton button)
