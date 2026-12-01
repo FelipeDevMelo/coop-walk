@@ -30,7 +30,7 @@ A cooperative puzzle game inspired by *Big Walk*. Two to four fairies work toget
 | Cooperation mechanics | Simultaneous actions, carrying/moving objects together, per-player abilities |
 | Voice | Proximity voice chat is a core pillar; our own implementation; fairy voices are pitched up |
 | Online | Steam (lobbies, invites, relay) as the online transport; LAN / direct IP kept for local play and testing |
-| Local co-op | Split-screen for up to 4 players on one machine (planned) |
+| Local co-op | Split-screen for up to 4 players on one machine, one device each |
 | Danger | Light hazards only (e.g. falling, being caught sends players back to a checkpoint); no combat |
 | Visual style | Stylized low-poly |
 
@@ -123,8 +123,12 @@ Volume depends on distance in the world. Gestures and emotes support it.
 - Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A "(talking)" marker shows over a speaking fairy.
 - Later: Opus compression for lower bandwidth, noise gate tuning, per-player volume, mute.
 
-### 3.9 Local split-screen co-op (planned)
-Besides online play, up to 4 players can play on one machine with **split-screen** (2 to 4 views), each with their own gamepad (keyboard + mouse for one of them). No internet needed. Voice chat is not needed locally. To do: per-player cameras and viewports, per-device input routing, and HUD per view.
+### 3.9 Local split-screen co-op (first version done)
+Besides online play, up to 4 players can play on one machine with **split-screen** (2 to 4 views), each with their own device. No internet needed, and no voice chat (everyone is in the same room).
+- Layout: 2 players side by side; 3 or 4 players in a 2x2 grid (the fourth quarter is empty with 3).
+- Devices: gamepads first; if there are fewer gamepads than players, player 1 uses keyboard + mouse. A slot with no device shows "connect a gamepad" and its fairy stands still.
+- Each view has its own camera, HUD, swap targeting and hints. Fairies left without a player are bots, as online.
+- Still open: hot-plugging gamepads mid-game, picking devices in a lobby screen, split-screen combined with online play.
 
 ### 3.6 Danger and failure (decided: light hazards)
 No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send the group back to a checkpoint without a heavy penalty.

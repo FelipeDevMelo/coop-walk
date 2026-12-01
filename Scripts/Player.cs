@@ -46,6 +46,9 @@ public partial class Player : CharacterBody3D
     /// <summary>The local camera, used for camera-relative movement and aiming. Only set while LocalPlayer.</summary>
     public CameraRig Rig { get; set; }
 
+    /// <summary>The local player's controls. Only set while LocalPlayer.</summary>
+    public PlayerInput Controls { get; set; }
+
     /// <summary>Flower magic is on (held button). Replicated; the host applies the effect.</summary>
     [Export] public bool MagicActive { get; set; }
 
@@ -201,7 +204,7 @@ public partial class Player : CharacterBody3D
         // Running out of energy locks the magic until the button is released, so it doesn't flicker.
         if (local)
         {
-            bool held = Input.IsActionPressed(InputSetup.Magic);
+            bool held = Controls?.Held(GameAction.Magic) ?? false;
             if (!held) _magicExhausted = false;
             bool wants = HasChanneledMagic && held && !_magicExhausted && _energy > 0;
             MagicActive = wants;
@@ -229,10 +232,10 @@ public partial class Player : CharacterBody3D
         bool jumpHeld, jumpPressed;
         if (local)
         {
-            var input = Input.GetVector(InputSetup.MoveLeft, InputSetup.MoveRight, InputSetup.MoveForward, InputSetup.MoveBack);
+            var input = Controls?.Move() ?? Vector2.Zero;
             dir = new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Rig?.Yaw ?? 0f);
-            jumpHeld = Input.IsActionPressed(InputSetup.Jump);
-            jumpPressed = Input.IsActionJustPressed(InputSetup.Jump);
+            jumpHeld = Controls?.Held(GameAction.Jump) ?? false;
+            jumpPressed = Controls?.Consume(GameAction.Jump) ?? false;
         }
         else
         {

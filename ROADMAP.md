@@ -97,7 +97,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Steam lobbies (friends-only), overlay invites, friends-list "Join Game", join by lobby ID
 - ⬜ **Next:** first real test between two Steam accounts
 - ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
-- ⬜ Local split-screen co-op for up to 4 players (per-player cameras, viewports and input)
+- ✅ Local split-screen co-op for 2 to 4 players (per-player viewports, cameras, HUD and device input)
+- ⬜ Split-screen: hot-plug gamepads, device picker, split-screen combined with online
 - ⬜ Host migration or graceful host-leave
 
 ### 8. Proximity voice chat 🟡
@@ -152,6 +153,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-01:** Local split-screen for 2 to 4 players with per-player input.
 - **2026-12-01:** Online play over Steam: lobbies, invites, join by lobby ID, custom Steam transport (first version).
 - **2026-11-30:** Proximity voice chat with pitched-up fairy voices; repository published on GitHub. Planned: Steam online play and local split-screen.
 - **2026-11-30:** First area (Caatinga greybox) with four co-op puzzles and its sprout; placeholder flower-fairy models; levels as editor scenes with network loading, checkpoints and respawn.

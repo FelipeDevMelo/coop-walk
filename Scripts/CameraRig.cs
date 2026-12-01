@@ -28,6 +28,12 @@ public partial class CameraRig : Node3D
     /// <summary>This instance's peer id, to word the bot order hint. Set by Main.</summary>
     public long LocalPeer { get; set; }
 
+    /// <summary>This view's player controls (camera stick, and whether the mouse turns this camera).</summary>
+    public PlayerInput Controls { get; set; }
+
+    /// <summary>Split-screen: which player and device this view belongs to, shown in the corner.</summary>
+    public string PlayerLabel { get; set; } = "";
+
     /// <summary>Microphone status line for the HUD. Set by Main.</summary>
     public string MicStatus { get; set; } = "";
 
@@ -117,7 +123,8 @@ public partial class CameraRig : Node3D
     public override void _UnhandledInput(InputEvent @event)
     {
         if (Target == null) return;
-        if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured &&
+            (Controls?.UsesMouse ?? true))
         {
             Yaw -= motion.Relative.X * MouseSensitivity;
             _pitch = Mathf.Clamp(_pitch - motion.Relative.Y * MouseSensitivity, MinPitch, MaxPitch);
@@ -130,18 +137,20 @@ public partial class CameraRig : Node3D
         {
             // Right stick orbits the camera (mouse look is handled in _UnhandledInput)
             float dt = (float)delta;
-            var look = Input.GetVector(
-                InputSetup.CamLeft, InputSetup.CamRight, InputSetup.CamUp, InputSetup.CamDown);
+            var look = Controls?.Look() ?? Vector2.Zero;
             Yaw -= look.X * StickSensitivity * dt;
             _pitch = Mathf.Clamp(_pitch - look.Y * StickSensitivity * dt, MinPitch, MaxPitch);
 
             GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
             // Listener faces where the camera looks, so left/right voices pan correctly
             _listener.GlobalRotation = new Vector3(0, Yaw, 0);
-            _micLabel.Text = MicStatus;
+            _micLabel.Text = string.IsNullOrEmpty(PlayerLabel) ? MicStatus : PlayerLabel;
             _energyBar.MaxValue = Target.Stats.MaxEnergy;
             _energyBar.Value = Target.Energy;
-            _fairyLabel.Text = $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy   |   Z / V: all bots follow / wait";
+            // Split-screen views are narrow: keep the line short there
+            _fairyLabel.Text = string.IsNullOrEmpty(PlayerLabel)
+                ? $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy   |   Z / V: all bots follow / wait"
+                : $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})";
 
             // Bot hint wins; otherwise show what the player can do here
             _swapHint.Text = Highlighted != null

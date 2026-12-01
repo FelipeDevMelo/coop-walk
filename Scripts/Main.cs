@@ -50,6 +50,11 @@ public partial class Main : Node3D
     private SteamPeer _steamPeer;
     private Label _steamLabel;
 
+    // Local players on this machine: one in online / single player, up to four in split-screen
+    private readonly List<LocalSlot> _slots = new();
+    private bool _splitScreen;
+    private OptionButton _splitPicker;
+
     private Node3D _players;
     private CameraRig _rig;
     private Control _menu;
@@ -79,12 +84,15 @@ public partial class Main : Node3D
                 int index = System.Array.IndexOf(_controllers, peer);
                 return index >= 0 ? _fairies[index] : null;
             },
-            CanTalk = () => _rig.Target != null &&
+            // No voice in local split-screen: everyone is in the same room
+            CanTalk = () => !_splitScreen && _rig.Target != null &&
                             Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
         };
         AddChild(_voice);
-        _rig = new CameraRig { Name = "CameraRig" };
+        var controls = new ActionInput();
+        _rig = new CameraRig { Name = "CameraRig", Controls = controls };
         AddChild(_rig);
+        _slots.Add(new LocalSlot { Id = 0, Controls = controls, Rig = _rig });
         BuildMenu();
 
         Multiplayer.PeerConnected += OnPeerConnected;
@@ -157,7 +165,8 @@ public partial class Main : Node3D
     {
         if (_photoPath == null || _level == null) return;
         _photoTimer += delta;
-        if (_photoCamera == null && _photoTimer > 1.5)
+        // In split-screen the photo is just the whole screen (all views)
+        if (_photoCamera == null && _photoTimer > 1.5 && !_splitScreen)
         {
             var spawn = _level.SpawnPoint;
             _photoCamera = new Camera3D { Current = true, Fov = 40 };
@@ -204,6 +213,7 @@ public partial class Main : Node3D
         {
             if (arg == "--host") Host();
             else if (arg.StartsWith("--join=")) Join(arg.Substring(7));
+            else if (arg.StartsWith("--split=") && int.TryParse(arg.Substring(8), out int players)) StartSplitScreen(players);
         }
     }
 
@@ -212,7 +222,7 @@ public partial class Main : Node3D
         if (_rig.Target == null || (!_autoSwap && _autoPress == null)) return;
         _autoTimer += delta;
         if (_autoTimer < 1.0) return;
-        if (_autoSwap && _autoTimer >= _autoSwapDelay) { _autoSwap = false; SwapToNextBot(); }
+        if (_autoSwap && _autoTimer >= _autoSwapDelay) { _autoSwap = false; SwapToNextBot(_slots[0]); }
         if (_autoPress != null)
         {
             foreach (var action in _autoPress.Split(','))
@@ -379,9 +389,9 @@ public partial class Main : Node3D
         if (_botFollow[fairy] != leader) Rpc(nameof(SetBotOrder), fairy, leader);
     }
 
-    private void AskBotOrder(int fairy, bool follow)
+    private void AskBotOrder(long sender, int fairy, bool follow)
     {
-        if (_isServer) HandleBotOrder(1, fairy, follow);
+        if (_isServer) HandleBotOrder(sender, fairy, follow);
         else RpcId(1, nameof(RequestBotOrder), fairy, follow);
     }
 
@@ -475,15 +485,17 @@ public partial class Main : Node3D
         if (_grabbedBy[fairy] != obj) Rpc(nameof(SetGrab), fairy, obj);
     }
 
-    private void AskToSwap(int target)
+    // The host handles its local players' requests directly (sender = the local slot id);
+    // a client sends them over the network (the host sees the client's peer id).
+    private void AskToSwap(long sender, int target)
     {
-        if (_isServer) HandleSwap(1, target);
+        if (_isServer) HandleSwap(sender, target);
         else RpcId(1, nameof(RequestSwap), target);
     }
 
-    private void AskToGrab(int fairy, int obj)
+    private void AskToGrab(long sender, int fairy, int obj)
     {
-        if (_isServer) HandleGrab(1, fairy, obj);
+        if (_isServer) HandleGrab(sender, fairy, obj);
         else RpcId(1, nameof(RequestGrab), fairy, obj);
     }
 
@@ -539,14 +551,18 @@ public partial class Main : Node3D
     /// <summary>Recomputes who simulates each fairy on this instance and points the camera at ours.</summary>
     private void UpdateRoles()
     {
-        Player mine = null;
+        // Online / single player: the one local slot is this peer
+        if (!_splitScreen) _slots[0].Id = _localPeer;
+
+        var targets = new Dictionary<LocalSlot, Player>();
         for (int i = 0; i < Fairies.Count; i++)
         {
             var fairy = _fairies[i];
-            if (_localPeer != 0 && _controllers[i] == _localPeer)
+            var slot = _slots.FirstOrDefault(s => s.Id != 0 && s.Id == _controllers[i]);
+            if (slot != null)
             {
                 fairy.Role = ControlRole.LocalPlayer;
-                mine = fairy;
+                targets[slot] = fairy;
             }
             else if (_isServer && _controllers[i] == 0)
             {
@@ -556,10 +572,14 @@ public partial class Main : Node3D
             {
                 fairy.Role = ControlRole.Remote;
             }
-            fairy.Rig = fairy == mine ? _rig : null;
+            fairy.Rig = slot?.Rig;
+            fairy.Controls = slot?.Controls;
         }
-        _rig.LocalPeer = _localPeer;
-        _rig.SetTarget(mine);
+        foreach (var slot in _slots)
+        {
+            slot.Rig.LocalPeer = slot.Id;
+            slot.Rig.SetTarget(targets.GetValueOrDefault(slot));
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -577,41 +597,43 @@ public partial class Main : Node3D
 
     // ---------------------------------------------------------------- local input: swap and grab
 
-    private void HandleSwapInput()
+    private void HandleSwapInput(LocalSlot slot)
     {
-        if (_rig.Target == null) return;
+        if (slot.Rig.Target == null) return;
 
-        if (Input.IsActionJustPressed(InputSetup.Swap) && _rig.Highlighted != null)
-            AskToSwap((int)_rig.Highlighted.Fairy);
-        else if (Input.IsActionJustPressed(InputSetup.SwapCycle))
-            SwapToNextBot();
+        if (slot.Controls.Consume(GameAction.Swap) && slot.Rig.Highlighted != null)
+            AskToSwap(slot.Id, (int)slot.Rig.Highlighted.Fairy);
+        else if (slot.Controls.Consume(GameAction.SwapCycle))
+            SwapToNextBot(slot);
     }
 
-    private void HandleBotOrderInput()
+    private void HandleBotOrderInput(LocalSlot slot)
     {
-        if (_rig.Target == null) return;
+        if (slot.Rig.Target == null) return;
 
-        if (Input.IsActionJustPressed(InputSetup.BotToggle) && _rig.Highlighted != null)
+        if (slot.Controls.Consume(GameAction.BotToggle) && slot.Rig.Highlighted != null)
         {
-            var bot = _rig.Highlighted;
-            AskBotOrder((int)bot.Fairy, bot.FollowPeer != _localPeer);
+            var bot = slot.Rig.Highlighted;
+            AskBotOrder(slot.Id, (int)bot.Fairy, bot.FollowPeer != slot.Id);
         }
-        else if (Input.IsActionJustPressed(InputSetup.BotsFollowAll) || Input.IsActionJustPressed(InputSetup.BotsWaitAll))
+        bool followAll = slot.Controls.Consume(GameAction.BotsFollowAll);
+        bool waitAll = slot.Controls.Consume(GameAction.BotsWaitAll);
+        if (followAll || waitAll)
         {
-            bool follow = Input.IsActionJustPressed(InputSetup.BotsFollowAll);
             for (int i = 0; i < Fairies.Count; i++)
-                if (_controllers[i] == 0) AskBotOrder(i, follow);
+                if (_controllers[i] == 0) AskBotOrder(slot.Id, i, followAll);
         }
     }
 
     /// <summary>Fallback swap: the next bot fairy after the current one.</summary>
-    private void SwapToNextBot()
+    private void SwapToNextBot(LocalSlot slot)
     {
-        int current = (int)_rig.Target.Fairy;
+        if (slot.Rig.Target == null) return;
+        int current = (int)slot.Rig.Target.Fairy;
         for (int step = 1; step < Fairies.Count; step++)
         {
             int next = (current + step) % Fairies.Count;
-            if (_controllers[next] == 0) { AskToSwap(next); return; }
+            if (_controllers[next] == 0) { AskToSwap(slot.Id, next); return; }
         }
     }
 
@@ -634,29 +656,28 @@ public partial class Main : Node3D
     /// magic button, since her flower magic is strength. Swapping away while holding keeps the
     /// old fairy holding (she becomes a parked bot); only the player's current fairy is released.
     /// </summary>
-    private void HandleGrabInput()
+    private void HandleGrabInput(LocalSlot slot)
     {
-        var me = _rig.Target;
+        var me = slot.Rig.Target;
         if (me == null) return;
         int idx = (int)me.Fairy;
         bool isHeavy = me.Fairy == FairyType.Heavy;
+        var c = slot.Controls;
 
-        bool pressed = Input.IsActionJustPressed(InputSetup.Grab) ||
-                       (isHeavy && Input.IsActionJustPressed(InputSetup.Magic));
-        bool held = Input.IsActionPressed(InputSetup.Grab) ||
-                    (isHeavy && Input.IsActionPressed(InputSetup.Magic));
+        bool pressed = c.Consume(GameAction.Grab) | (isHeavy && c.Consume(GameAction.Magic));
+        bool held = c.Held(GameAction.Grab) || (isHeavy && c.Held(GameAction.Magic));
 
         if (pressed && _grabbedBy[idx] < 0)
         {
             int obj = NearestObjectInReach(me);
-            if (obj >= 0) AskToGrab(idx, obj);
+            if (obj >= 0) AskToGrab(slot.Id, idx, obj);
         }
         else if (!held && _grabbedBy[idx] >= 0)
         {
-            AskToGrab(idx, -1);
+            AskToGrab(slot.Id, idx, -1);
         }
 
-        _rig.ContextHint = BuildHint(me, idx);
+        slot.Rig.ContextHint = BuildHint(me, idx);
     }
 
     private string BuildHint(Player me, int idx)
@@ -779,12 +800,100 @@ public partial class Main : Node3D
         TickTestShortcuts(delta);
         TickPositionLog(delta);
         TickPhoto(delta);
-        _rig.MicStatus = _voice.IsTalking
+        _rig.MicStatus = _splitScreen ? "" : _voice.IsTalking
             ? "Mic: talking"
             : _voice.OpenMic ? "Mic: open (M / D-pad left to switch to push-to-talk)" : "Mic: hold T / L3 to talk (M: open mic)";
-        HandleSwapInput();
-        HandleBotOrderInput();
-        HandleGrabInput();
+
+        foreach (var slot in _slots)
+        {
+            slot.Controls.Update();
+            HandleSwapInput(slot);
+            HandleBotOrderInput(slot);
+            HandleGrabInput(slot);
+        }
+    }
+
+    // ---------------------------------------------------------------- local split-screen
+
+    /// <summary>One local player: their controls and their camera/HUD. Id = the controller id used in _controllers.</summary>
+    private sealed class LocalSlot
+    {
+        public long Id;
+        public PlayerInput Controls;
+        public CameraRig Rig;
+    }
+
+    /// <summary>
+    /// Offline local co-op for 2 to 4 players on one machine. Each player gets a viewport, a camera
+    /// and their own device: gamepads first; if there are not enough, player 1 uses keyboard + mouse.
+    /// The game runs as its own host with no network; local players use controller ids 1 to 4.
+    /// </summary>
+    private void StartSplitScreen(int players)
+    {
+        players = Mathf.Clamp(players, 1, 4);
+        _splitScreen = true;
+        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        _localPeer = 1;
+        _isServer = true;
+        LoadLevel(Levels[_levelPicker.Selected].Id);
+
+        // Devices: all gamepads if there are enough, otherwise keyboard + mouse for player 1
+        var pads = Input.GetConnectedJoypads();
+        var devices = new List<PlayerInput>();
+        bool keyboardFirst = pads.Count < players;
+        if (keyboardFirst) devices.Add(new KeyboardMouseInput());
+        foreach (var pad in pads)
+            if (devices.Count < players) devices.Add(new JoypadInput(pad));
+        while (devices.Count < players) devices.Add(new NoInput());
+
+        // The single-player camera is replaced by one camera per viewport
+        _slots.Clear();
+        _rig.QueueFree();
+
+        var layer = new CanvasLayer { Name = "SplitScreen", Layer = -1 };
+        AddChild(layer);
+        var grid = new GridContainer { Columns = players == 1 ? 1 : 2 };
+        grid.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        grid.AddThemeConstantOverride("h_separation", 4);
+        grid.AddThemeConstantOverride("v_separation", 4);
+        layer.AddChild(grid);
+
+        for (int i = 0; i < players; i++)
+        {
+            var container = new SubViewportContainer
+            {
+                Stretch = true,
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            };
+            grid.AddChild(container);
+            var viewport = new SubViewport { Name = $"Player{i + 1}View", AudioListenerEnable3D = i == 0 };
+            container.AddChild(viewport);
+
+            var rig = new CameraRig { Name = "CameraRig", Controls = devices[i], PlayerLabel = $"P{i + 1}: {devices[i].DeviceName}" };
+            viewport.AddChild(rig);
+            _slots.Add(new LocalSlot { Id = i + 1, Controls = devices[i], Rig = rig });
+        }
+        if (players == 3)
+        {
+            // Fill the fourth quarter so the layout stays a clean 2x2 grid
+            grid.AddChild(new ColorRect
+            {
+                Color = new Color(0.08f, 0.1f, 0.08f),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            });
+        }
+        _rig = _slots[0].Rig;
+
+        // Each local player takes a fairy, in order
+        for (int i = 0; i < players; i++) HandleFairyRequest(_slots[i].Id, ((int)ChosenFairy + i) % Fairies.Count);
+        UpdateRoles();
+
+        _menu.Visible = false;
+        if (keyboardFirst) Input.MouseMode = Input.MouseModeEnum.Captured;
+        _status.Text = $"Local split-screen: {players} players on {_level.DisplayName}";
+        GD.Print($"Split-screen started: {string.Join(", ", devices.Select((d, i) => $"P{i + 1} {d.DeviceName}"))}");
     }
 
     // ---------------------------------------------------------------- levels
@@ -931,6 +1040,21 @@ public partial class Main : Node3D
             _fairyPicker.AddItem($"{stats.DisplayName} ({stats.Flower})", i);
         }
         _menu.AddChild(_fairyPicker);
+
+        // Local split-screen (offline, one device per player)
+        _menu.AddChild(new HSeparator());
+        var splitRow = new HBoxContainer();
+        _splitPicker = new OptionButton();
+        for (int n = 2; n <= 4; n++) _splitPicker.AddItem($"{n} players");
+        splitRow.AddChild(_splitPicker);
+        var playLocal = new Button { Text = "Play local split-screen" };
+        playLocal.Pressed += () => StartSplitScreen(_splitPicker.Selected + 2);
+        splitRow.AddChild(playLocal);
+        _menu.AddChild(splitRow);
+        _menu.AddChild(new Label
+        {
+            Text = $"Gamepads connected: {Input.GetConnectedJoypads().Count} (player 1 uses keyboard + mouse if there are not enough)",
+        });
 
         // Online over Steam (friends-only lobby, invites, no port forwarding)
         _menu.AddChild(new HSeparator());
