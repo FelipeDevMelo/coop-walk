@@ -99,9 +99,15 @@ docs/                  Design summary (PDF)
 
 ## Roadmap
 
-1. ~~Prototype: walking, LAN co-op, one two-player puzzle~~
-2. ~~Third-person camera, four fairies, bots and swapping~~
-3. ~~Flower magic for all four fairies (first version)~~
-4. Vertical slice: the central hub and one polished biome area
-5. Proximity voice chat and online play beyond LAN
-6. Remaining areas, polish and a language option
+Current focus: **bots that follow the group, and locking the open design questions.**
+
+| Milestone | Status |
+|---|---|
+| Prototype: walking, LAN co-op, first puzzle | ✅ |
+| Fairies and magic: camera, four fairies, bots and swapping, all flower magic | ✅ |
+| Bots and design lock | 🟡 |
+| Vertical slice: hub + one biome area | ⬜ |
+| Online play and proximity voice | ⬜ |
+| Content, polish, language option | ⬜ |
+
+The full plan, with every workstream and its status, is in [ROADMAP.md](ROADMAP.md).

@@ -173,8 +173,12 @@ Still open:
 
 ## 6. Roadmap
 
-1. **Prototype (done):** walking character, two players over LAN, one two-player puzzle (two plates open a door).
-2. **Design lock:** resolve the open decisions in section 3.
-3. **Vertical slice:** final camera and controls, one polished area with 2 to 3 puzzles.
-4. **Voice chat and online play** beyond LAN.
-5. **Content, polish, language option.**
+The detailed, up-to-date plan with every workstream is in [ROADMAP.md](ROADMAP.md). Summary:
+
+1. **Prototype (done):** walking character, LAN co-op, one two-player puzzle.
+2. **Fairies and magic (done):** third-person camera, four fairies, bots and swapping, first version of all flower magic.
+3. **Bots and design lock (in progress):** bots follow the group; open decisions in section 3 resolved.
+4. **Vertical slice:** the hub plus one polished biome area with 2 to 3 chained puzzles.
+5. **Online play and proximity voice chat.**
+6. **Content:** remaining areas, final and secret areas.
+7. **Polish and release:** menus, settings, language option, builds.
