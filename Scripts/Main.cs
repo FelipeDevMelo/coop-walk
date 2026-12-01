@@ -33,6 +33,9 @@ public partial class Main : Node3D
     private long _localPeer; // 0 while offline
     private bool _isServer;
 
+    // Bot orders: _botFollow[i] is the peer id bot fairy i follows, or 0 to wait in place
+    private readonly long[] _botFollow = new long[Fairies.Count];
+
     // Magic world objects
     private readonly List<HeavyObject> _objects = new();
     private readonly int[] _grabbedBy = Enumerable.Repeat(-1, Fairies.Count).ToArray(); // object index per fairy
@@ -92,10 +95,13 @@ public partial class Main : Node3D
     // --fairy=<name>   pick the starting fairy
     // --host / --join=<ip>
     // --auto-swap      swap to the next free fairy one second after getting one
-    // --press=<action> hold an input action (e.g. magic, grab) from one second after getting a fairy
+    // --press=<a,b>    hold input actions (e.g. magic, grab, move_forward) from one second after getting a fairy
+    // --log-positions  host prints every fairy's position every two seconds
     private bool _autoSwap;
     private string _autoPress;
     private double _autoTimer;
+    private bool _logPositions;
+    private double _logTimer;
 
     private void ParseTestArgs()
     {
@@ -107,6 +113,7 @@ public partial class Main : Node3D
                 _fairyPicker.Select((int)fairy);
             else if (arg == "--auto-swap") _autoSwap = true;
             else if (arg.StartsWith("--press=")) _autoPress = arg.Substring(8);
+            else if (arg == "--log-positions") _logPositions = true;
         }
         foreach (var arg in args)
         {
@@ -121,12 +128,26 @@ public partial class Main : Node3D
         _autoTimer += delta;
         if (_autoTimer < 1.0) return;
         if (_autoSwap) { _autoSwap = false; SwapToNextBot(); }
-        if (_autoPress != null && InputMap.HasAction(_autoPress))
+        if (_autoPress != null)
         {
-            Input.ActionPress(_autoPress);
-            GD.Print($"Test: holding '{_autoPress}'");
+            foreach (var action in _autoPress.Split(','))
+            {
+                if (!InputMap.HasAction(action)) continue;
+                Input.ActionPress(action);
+                GD.Print($"Test: holding '{action}'");
+            }
             _autoPress = null;
         }
+    }
+
+    private void TickPositionLog(double delta)
+    {
+        if (!_logPositions || !_isServer) return;
+        _logTimer += delta;
+        if (_logTimer < 2.0) return;
+        _logTimer = 0;
+        GD.Print("Positions: " + string.Join("  ", _fairies.Select(f =>
+            $"{f.Stats.DisplayName}({f.GlobalPosition.X:0.0}, {f.GlobalPosition.Z:0.0})")));
     }
 
     // ---------------------------------------------------------------- networking
@@ -165,14 +186,79 @@ public partial class Main : Node3D
         RpcId(id, nameof(SetDoor), _doorOpen);
         RpcId(id, nameof(SyncControllers), _controllers.ToArray());
         RpcId(id, nameof(SyncGrabs), _grabbedBy.ToArray());
+        RpcId(id, nameof(SyncBotOrders), _botFollow.ToArray());
     }
 
     private void OnPeerDisconnected(long id)
     {
         if (!_isServer) return;
-        // The leaving player's fairy becomes a bot again (and keeps doing what she was doing)
+        // The leaving player's fairy becomes a bot again (and keeps doing what she was doing);
+        // bots that followed them wait in place.
         for (int i = 0; i < Fairies.Count; i++)
+        {
             if (_controllers[i] == id) Rpc(nameof(SetController), i, 0L);
+            if (_botFollow[i] == id) Rpc(nameof(SetBotOrder), i, 0L);
+        }
+    }
+
+    /// <summary>Client orders a bot fairy to follow them (true) or wait in place (false).</summary>
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestBotOrder(int fairy, bool follow) => HandleBotOrder(Multiplayer.GetRemoteSenderId(), fairy, follow);
+
+    /// <summary>Host only. Any player may order any bot.</summary>
+    private void HandleBotOrder(long sender, int fairy, bool follow)
+    {
+        if (!_isServer || fairy < 0 || fairy >= Fairies.Count) return;
+        if (_controllers[fairy] != 0 || !_controllers.Contains(sender)) return;
+        long leader = follow ? sender : 0;
+        if (_botFollow[fairy] != leader) Rpc(nameof(SetBotOrder), fairy, leader);
+    }
+
+    private void AskBotOrder(int fairy, bool follow)
+    {
+        if (_isServer) HandleBotOrder(1, fairy, follow);
+        else RpcId(1, nameof(RequestBotOrder), fairy, follow);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SetBotOrder(int fairy, long leader)
+    {
+        _botFollow[fairy] = leader;
+        RefreshBotStatus();
+        GD.Print($"{(FairyType)fairy} {(leader == 0 ? "waits" : $"follows peer {leader}")}");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SyncBotOrders(long[] orders)
+    {
+        for (int i = 0; i < Fairies.Count; i++) _botFollow[i] = orders[i];
+        RefreshBotStatus();
+    }
+
+    /// <summary>Updates every bot's name tag ("following Swift" / "waiting").</summary>
+    private void RefreshBotStatus()
+    {
+        for (int i = 0; i < Fairies.Count; i++)
+        {
+            int leaderFairy = _botFollow[i] != 0 ? System.Array.IndexOf(_controllers, _botFollow[i]) : -1;
+            string status = leaderFairy >= 0 ? $"following {_fairies[leaderFairy].Stats.DisplayName}" : "waiting";
+            _fairies[i].SetBotStatus(_botFollow[i], status);
+        }
+    }
+
+    /// <summary>Host only. Points each following bot at the fairy its leader currently controls.</summary>
+    private void AssignFollowTargets()
+    {
+        for (int i = 0; i < Fairies.Count; i++)
+        {
+            Player target = null;
+            if (_controllers[i] == 0 && _botFollow[i] != 0)
+            {
+                int leaderFairy = System.Array.IndexOf(_controllers, _botFollow[i]);
+                if (leaderFairy >= 0) target = _fairies[leaderFairy];
+            }
+            _fairies[i].FollowTarget = target;
+        }
     }
 
     /// <summary>Client asks the host for its starting fairy.</summary>
@@ -241,8 +327,11 @@ public partial class Main : Node3D
     {
         _controllers[fairy] = peer;
         _fairies[fairy].SetController(peer);
+        // A fairy that changes hands starts with no bot order: a freshly parked bot waits in place
+        _botFollow[fairy] = 0;
         GD.Print($"{(FairyType)fairy} -> {(peer == 0 ? "bot" : $"peer {peer}")}");
         UpdateRoles();
+        RefreshBotStatus();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -254,6 +343,7 @@ public partial class Main : Node3D
             _fairies[i].SetController(controllers[i]);
         }
         UpdateRoles();
+        RefreshBotStatus();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -303,6 +393,7 @@ public partial class Main : Node3D
             }
             fairy.Rig = fairy == mine ? _rig : null;
         }
+        _rig.LocalPeer = _localPeer;
         _rig.SetTarget(mine);
     }
 
@@ -338,6 +429,23 @@ public partial class Main : Node3D
             AskToSwap((int)_rig.Highlighted.Fairy);
         else if (Input.IsActionJustPressed(InputSetup.SwapCycle))
             SwapToNextBot();
+    }
+
+    private void HandleBotOrderInput()
+    {
+        if (_rig.Target == null) return;
+
+        if (Input.IsActionJustPressed(InputSetup.BotToggle) && _rig.Highlighted != null)
+        {
+            var bot = _rig.Highlighted;
+            AskBotOrder((int)bot.Fairy, bot.FollowPeer != _localPeer);
+        }
+        else if (Input.IsActionJustPressed(InputSetup.BotsFollowAll) || Input.IsActionJustPressed(InputSetup.BotsWaitAll))
+        {
+            bool follow = Input.IsActionJustPressed(InputSetup.BotsFollowAll);
+            for (int i = 0; i < Fairies.Count; i++)
+                if (_controllers[i] == 0) AskBotOrder(i, follow);
+        }
     }
 
     /// <summary>Fallback swap: the next bot fairy after the current one.</summary>
@@ -436,6 +544,7 @@ public partial class Main : Node3D
         if (!_isServer) return;
         float dt = (float)delta;
 
+        AssignFollowTargets();
         SimulateMagic(dt);
         ReleaseOverstretchedGrabs();
 
@@ -492,7 +601,9 @@ public partial class Main : Node3D
     {
         // Test shortcuts first, so an injected press counts as "just pressed" this frame
         TickTestShortcuts(delta);
+        TickPositionLog(delta);
         HandleSwapInput();
+        HandleBotOrderInput();
         HandleGrabInput();
         foreach (var plate in _plates)
             _plateMats[plate].AlbedoColor = IsPressed(plate) ? Colors.LimeGreen : Colors.OrangeRed;
@@ -683,6 +794,7 @@ public partial class Main : Node3D
         _menu.AddChild(join);
 
         _status.Text = "WASD / left stick: move. Mouse / right stick: camera. Space / A: jump, again in the air and hold to fly. " +
-                       "LMB / RT: flower magic (hold). F / X: grab (hold). E / Y: swap to the fairy you aim at. Q / LB: next free fairy. Esc: free mouse.";
+                       "LMB / RT: flower magic (hold). F / X: grab (hold). E / Y: swap to the fairy you aim at. Q / LB: next free fairy. " +
+                       "C / B: aimed bot follows or waits. Z / D-pad up: all bots follow. V / D-pad down: all bots wait. Esc: free mouse.";
     }
 }

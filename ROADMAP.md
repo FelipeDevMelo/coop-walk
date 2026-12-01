@@ -11,7 +11,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 **Milestone 3: Bots and design lock.**
 
-1. Bots follow the group, so a solo or 2-player group can carry the boulder and move as a team.
+1. ~~Bots follow the group, so a solo or 2-player group can carry the boulder and move as a team.~~ ✅
 2. Close the main open design questions (why the forest is dying, final and secret areas, parked-magic energy).
 3. Tune the four fairies and their magic in playtests.
 
@@ -23,7 +23,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 |---|---|---|---|
 | 1 | Prototype | ✅ | Walk, LAN co-op, one two-player puzzle |
 | 2 | Fairies and magic | ✅ | Third-person camera, four fairies, bots and swapping, first version of all flower magic |
-| 3 | Bots and design lock | 🟡 | Bots follow the group; open design questions closed; fairies tuned |
+| 3 | Bots and design lock | 🟡 | ~~Bots follow the group~~ ✅; open design questions closed; fairies tuned |
 | 4 | Vertical slice | ⬜ | The hub plus one polished biome area with 2 to 3 chained puzzles, first real art |
 | 5 | Online and voice | ⬜ | Play over the internet, proximity voice chat |
 | 6 | Content | ⬜ | Remaining biome areas, final area, secret area |
@@ -59,12 +59,14 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 - ⬜ Small: control animals beyond the swarm (e.g. birds that carry things)
 - ⬜ Decide whether parked magic drains energy
 
-### 4. Bots and swapping 🟡
+### 4. Bots and swapping ✅ (first version)
 - ✅ Bot fairies, live swapping (aim or cycle), host-validated
 - ✅ Parked bots keep pressing plates, holding objects and keeping magic on
-- ⬜ **Next:** bots follow the group
-- ⬜ Bots help carry: a bot holding an object follows its other carrier
-- ⬜ Simple commands for bots (wait here, come)
+- ✅ Bots follow the group (straight-line steering, hop over walls, catch-up teleport)
+- ✅ Bots help carry: a following bot keeps carrying what she holds
+- ✅ Commands: aimed bot follow/wait, all bots follow/wait
+- ⬜ **Next:** pathfinding (navigation mesh) so bots walk around obstacles instead of teleporting
+- 🧊 Bots that fly or use their magic on their own
 
 ### 5. Puzzles and level design 🟡
 - ✅ Two-plate door puzzle
@@ -133,4 +135,5 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Changelog
 
+- **2026-11-30:** Bots follow and wait on command, and keep carrying while following.
 - **2026-11-30:** Prototype, third-person camera, four fairies, bots and swapping, all four flower magics (first version), README, GDD, roadmap.

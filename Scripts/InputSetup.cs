@@ -21,6 +21,9 @@ public static class InputSetup
     public const string SwapCycle = "swap_cycle";
     public const string Magic = "magic";
     public const string Grab = "grab";
+    public const string BotToggle = "bot_toggle";
+    public const string BotsFollowAll = "bots_follow_all";
+    public const string BotsWaitAll = "bots_wait_all";
 
     public static void Register()
     {
@@ -53,6 +56,11 @@ public static class InputSetup
 
         // Grab / help carry a heavy object, held: F / gamepad X (Heavy can also use her magic button)
         BindButton(Grab, Key.F, JoyButton.X);
+
+        // Bot orders: toggle follow/wait on the bot you aim at, or order all bots at once
+        BindButton(BotToggle, Key.C, JoyButton.B);
+        BindButton(BotsFollowAll, Key.Z, JoyButton.DpadUp);
+        BindButton(BotsWaitAll, Key.V, JoyButton.DpadDown);
     }
 
     private static void BindButton(string action, Key key, JoyButton button)

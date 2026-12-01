@@ -25,6 +25,9 @@ public partial class CameraRig : Node3D
     /// <summary>Context help shown under the crosshair when no swap target is highlighted. Set by Main.</summary>
     public string ContextHint { get; set; } = "";
 
+    /// <summary>This instance's peer id, to word the bot order hint. Set by Main.</summary>
+    public long LocalPeer { get; set; }
+
     private float _pitch = -0.35f;
     private SpringArm3D _arm;
     private Camera3D _camera;
@@ -117,11 +120,11 @@ public partial class CameraRig : Node3D
             GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
             _energyBar.MaxValue = Target.Stats.MaxEnergy;
             _energyBar.Value = Target.Energy;
-            _fairyLabel.Text = $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy";
+            _fairyLabel.Text = $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy   |   Z / V: all bots follow / wait";
 
-            // Swap hint wins; otherwise show what the player can do here
+            // Bot hint wins; otherwise show what the player can do here
             _swapHint.Text = Highlighted != null
-                ? $"E / Y: swap to {Highlighted.Stats.DisplayName}"
+                ? $"E / Y: swap to {Highlighted.Stats.DisplayName}   |   C / B: {(Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me")}"
                 : ContextHint;
             _swapHint.Visible = !string.IsNullOrEmpty(_swapHint.Text);
         }

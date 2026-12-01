@@ -25,7 +25,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 ## What works today
 
 - **LAN co-op for up to 4 players** over ENet, with the host deciding puzzle state.
-- **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on). This lets 2 players handle puzzles designed for 4.
+- **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
 - **Flower magic for all four fairies,** each with a test station: carry stones and a boulder together, send a swarm into a cage, grow a seed into a climbable plant, and reveal a hidden staircase with light. The host simulates every effect and replicates it.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground.
@@ -44,6 +44,8 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Grab / help carry (hold) | `F` | `X` |
 | Swap to the bot fairy you aim at | `E` | `Y` |
 | Swap to the next free fairy | `Q` | `LB` |
+| Aimed bot: follow me / wait here | `C` | `B` |
+| All bots follow / all bots wait | `Z` / `V` | D-pad up / down |
 | Free the mouse | `Esc` | - |
 
 ## Running the project
@@ -69,7 +71,8 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
 | `--auto-swap` | Swap to the next free fairy one second after spawning (for automated tests) |
-| `--press=magic` / `grab` | Hold an input action one second after spawning (for automated tests) |
+| `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
+| `--log-positions` | The host prints every fairy's position every two seconds |
 
 The game also runs headless, which is how the networking is smoke-tested:
 
@@ -99,7 +102,7 @@ docs/                  Design summary (PDF)
 
 ## Roadmap
 
-Current focus: **bots that follow the group, and locking the open design questions.**
+Current focus: **locking the open design questions and tuning the fairies.**
 
 | Milestone | Status |
 |---|---|

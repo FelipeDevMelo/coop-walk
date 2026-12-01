@@ -27,6 +27,11 @@ public partial class Player : CharacterBody3D
     private const float FlyAcceleration = 30f;
     private const float CarrySpeedFactor = 0.6f;
 
+    // Bot following
+    private const float FollowStopDistance = 2.2f;
+    private const float StuckTeleportSeconds = 2.5f;
+    private const float CatchUpDistance = 30f;
+
     /// <summary>Must be set before the node enters the tree.</summary>
     public FairyType Fairy { get; set; }
 
@@ -49,6 +54,20 @@ public partial class Player : CharacterBody3D
     /// <summary>Heavy object this fairy is holding, if any. Set on every peer by Main.</summary>
     public HeavyObject Carrying { get; set; }
 
+    /// <summary>Host only: the fairy this bot follows, or null to wait in place. Set by Main each frame.</summary>
+    public Player FollowTarget { get; set; }
+
+    /// <summary>Peer id of the player this bot follows (0 = waiting). Set on every peer by Main.</summary>
+    public long FollowPeer { get; private set; }
+
+    /// <summary>Short bot status for the name tag, e.g. "following Heavy". Set on every peer by Main.</summary>
+    public void SetBotStatus(long followPeer, string status)
+    {
+        FollowPeer = followPeer;
+        _botStatus = status;
+        UpdateTag();
+    }
+
     public FairyStats Stats => _stats;
     public float Energy => _energy;
     public float Radius => 0.4f * _stats.Scale;
@@ -63,6 +82,8 @@ public partial class Player : CharacterBody3D
     private bool _jumpReleasedInAir;
     private bool _magicExhausted;
     private float _takeoffY;
+    private float _stuckTime;
+    private string _botStatus = "waiting";
     private bool _highlighted;
     private Label3D _tag;
     private OmniLight3D _light;
@@ -103,7 +124,7 @@ public partial class Player : CharacterBody3D
     {
         if (_tag == null) return;
         string text = $"{_stats.DisplayName} ({_stats.Flower})";
-        if (IsBot) text += "\n[bot]";
+        if (IsBot) text += $"\n[bot: {_botStatus}]";
         _tag.Text = text;
         _tag.Modulate = _highlighted ? Colors.Yellow : Colors.White;
         _tag.FontSize = _highlighted ? 60 : 48;
@@ -192,22 +213,30 @@ public partial class Player : CharacterBody3D
             }
         }
 
-        // Movement is relative to where the camera is looking. Bots get no input, so they
-        // stay where they were left (e.g. still standing on a plate) and only obey gravity.
-        var input = local
-            ? Input.GetVector(InputSetup.MoveLeft, InputSetup.MoveRight, InputSetup.MoveForward, InputSetup.MoveBack)
-            : Vector2.Zero;
-        float yaw = Rig?.Yaw ?? 0f;
-        var dir = new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, yaw);
+        // Movement: players move relative to the camera. A waiting bot gets no input, so she stays
+        // where she was left (e.g. on a plate); a following bot steers toward her leader.
+        Vector3 dir;
+        bool jumpHeld, jumpPressed;
+        if (local)
+        {
+            var input = Input.GetVector(InputSetup.MoveLeft, InputSetup.MoveRight, InputSetup.MoveForward, InputSetup.MoveBack);
+            dir = new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Rig?.Yaw ?? 0f);
+            jumpHeld = Input.IsActionPressed(InputSetup.Jump);
+            jumpPressed = Input.IsActionJustPressed(InputSetup.Jump);
+        }
+        else
+        {
+            dir = FollowSteering(out jumpPressed);
+            jumpHeld = false;
+        }
+
+        // No jumping or flying while carrying something heavy
+        if (carrying) { jumpHeld = false; jumpPressed = false; }
 
         float speed = _stats.Speed * (carrying ? CarrySpeedFactor : 1f);
         var vel = Velocity;
         vel.X = dir.X * speed;
         vel.Z = dir.Z * speed;
-
-        // No jumping or flying while carrying something heavy
-        bool jumpHeld = local && !carrying && Input.IsActionPressed(InputSetup.Jump);
-        bool jumpPressed = local && !carrying && Input.IsActionJustPressed(InputSetup.Jump);
         if (IsOnFloor())
         {
             if (!MagicActive) _energy = Mathf.Min(_stats.MaxEnergy, _energy + RechargePerSecond * dt);
@@ -242,7 +271,51 @@ public partial class Player : CharacterBody3D
             Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, target, 12f * dt), 0);
         }
 
+        if (!local) UnstickFollower(dir, dt);
+
         if (Position.Y < -10) Position = new Vector3(0, 2, 8);
+    }
+
+    /// <summary>
+    /// Host only, for bots. Straight-line steering toward the leader (no pathfinding yet):
+    /// walk until close enough, and hop when blocked by a wall.
+    /// </summary>
+    private Vector3 FollowSteering(out bool jump)
+    {
+        jump = false;
+        if (FollowTarget == null) return Vector3.Zero;
+
+        var to = FollowTarget.GlobalPosition - GlobalPosition;
+        to.Y = 0;
+        // Keep a little more room when carrying, so the object fits between carriers
+        float stop = FollowStopDistance + (Carrying != null ? Carrying.Size : 0f);
+        if (to.Length() <= stop) return Vector3.Zero;
+
+        jump = IsOnFloor() && IsOnWall();
+        return to.Normalized();
+    }
+
+    /// <summary>
+    /// Host only, for bots. Without pathfinding a follower can get stuck (walls, ledges the leader
+    /// flew up to), so after a short time stuck, or when far behind, she catches up behind the leader.
+    /// </summary>
+    private void UnstickFollower(Vector3 dir, float dt)
+    {
+        if (FollowTarget == null || Carrying != null) { _stuckTime = 0; return; }
+
+        float distance = GlobalPosition.DistanceTo(FollowTarget.GlobalPosition);
+        var real = GetRealVelocity();
+        bool trying = dir != Vector3.Zero;
+        bool barelyMoving = new Vector2(real.X, real.Z).Length() < 0.5f;
+        _stuckTime = trying && barelyMoving ? _stuckTime + dt : 0;
+
+        if (_stuckTime > StuckTeleportSeconds || distance > CatchUpDistance)
+        {
+            GlobalPosition = FollowTarget.GlobalPosition - FollowTarget.Forward * 1.5f + Vector3.Up * 0.5f;
+            Velocity = Vector3.Zero;
+            _stuckTime = 0;
+            GD.Print($"{_stats.DisplayName} caught up with {FollowTarget.Stats.DisplayName}");
+        }
     }
 
     public override void _Process(double delta)
