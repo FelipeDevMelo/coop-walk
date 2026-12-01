@@ -55,6 +55,9 @@ public partial class Player : CharacterBody3D
     /// <summary>Heavy object this fairy is holding, if any. Set on every peer by Main.</summary>
     public HeavyObject Carrying { get; set; }
 
+    /// <summary>Where this fairy reappears after falling: the group's last checkpoint. Set by Main.</summary>
+    public Vector3 RespawnPoint { get; set; } = new(0, 1, 8);
+
     /// <summary>Host only: the fairy this bot follows, or null to wait in place. Set by Main each frame.</summary>
     public Player FollowTarget { get; set; }
 
@@ -94,6 +97,8 @@ public partial class Player : CharacterBody3D
     private bool _highlighted;
     private Label3D _tag;
     private OmniLight3D _light;
+    private FairyModel _model;
+    private Vector3 _lastPosition;
 
     public override void _Ready()
     {
@@ -134,10 +139,10 @@ public partial class Player : CharacterBody3D
         if (IsBot) text += $"\n[bot: {_botStatus}]";
         _tag.Text = text;
         _tag.Modulate = _highlighted ? Colors.Yellow : Colors.White;
-        _tag.FontSize = _highlighted ? 60 : 48;
+        _tag.FontSize = _highlighted ? 40 : 28;
     }
 
-    /// <summary>Placeholder body: a capsule sized and colored by fairy type.</summary>
+    /// <summary>Capsule collider plus the placeholder low-poly flower fairy model, scaled by fairy size.</summary>
     private void BuildBody()
     {
         float s = _stats.Scale;
@@ -150,27 +155,9 @@ public partial class Player : CharacterBody3D
             Position = new Vector3(0, height / 2, 0),
         });
 
-        var mat = new StandardMaterial3D { AlbedoColor = _stats.Color };
-        if (_stats.Glows)
-        {
-            mat.EmissionEnabled = true;
-            mat.Emission = _stats.Color;
-            mat.EmissionEnergyMultiplier = 1.5f;
-        }
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new CapsuleMesh { Radius = radius, Height = height },
-            MaterialOverride = mat,
-            Position = new Vector3(0, height / 2, 0),
-        });
-
-        // "Nose" marks the facing direction (-Z)
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.2f, 0.2f, 0.4f) * s },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = Colors.White },
-            Position = new Vector3(0, height * 0.78f, -radius - 0.1f * s),
-        });
+        _model = new FairyModel { Fairy = Fairy, Scale = Vector3.One * s };
+        AddChild(_model);
+        _lastPosition = Position;
 
         if (_stats.Glows)
         {
@@ -290,7 +277,12 @@ public partial class Player : CharacterBody3D
 
         if (!local) UnstickFollower(dir, dt);
 
-        if (Position.Y < -10) Position = new Vector3(0, 2, 8);
+        // Falling out of the world: only this fairy respawns, at the group's last checkpoint
+        if (GlobalPosition.Y < -12)
+        {
+            GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
+            Velocity = Vector3.Zero;
+        }
     }
 
     /// <summary>
@@ -337,6 +329,13 @@ public partial class Player : CharacterBody3D
 
     public override void _Process(double delta)
     {
+        // Animate from observed motion, so remote fairies animate too
+        float dt = Mathf.Max((float)delta, 0.0001f);
+        var motion = (GlobalPosition - _lastPosition) / dt;
+        _lastPosition = GlobalPosition;
+        bool airborne = Mathf.Abs(motion.Y) > 0.4f || (Role != ControlRole.Remote && !IsOnFloor());
+        _model?.Animate(dt, airborne, new Vector2(motion.X, motion.Z).Length());
+
         // Lantern shines brighter while her magic is on (visible on every peer)
         if (_light != null)
         {

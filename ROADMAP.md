@@ -9,11 +9,12 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Current focus
 
-**Milestone 3: Bots and design lock.**
+**Milestone 4: Vertical slice.** (The story question "why is the forest dying" is parked for later.)
 
-1. ~~Bots follow the group, so a solo or 2-player group can carry the boulder and move as a team.~~ ✅
-2. Close the main open design questions: ~~final and secret areas~~ ✅, ~~parked-magic energy~~ ✅, ~~checkpoints and respawn~~ ✅, why the forest is dying (still open).
-3. Tune the four fairies and their magic in playtests.
+1. ~~First area greybox: Caatinga, with four co-op puzzles and its sprout~~ ✅
+2. ~~Placeholder flower-fairy models~~ ✅
+3. **Next:** playtest the Caatinga with 2 to 4 players and tune puzzles and fairy values.
+4. Greybox the central hub (Mother Tree) and plant the Caatinga sprout there.
 
 ---
 
@@ -23,8 +24,8 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 |---|---|---|---|
 | 1 | Prototype | ✅ | Walk, LAN co-op, one two-player puzzle |
 | 2 | Fairies and magic | ✅ | Third-person camera, four fairies, bots and swapping, first version of all flower magic |
-| 3 | Bots and design lock | 🟡 | ~~Bots follow the group~~ ✅; open design questions closed; fairies tuned |
-| 4 | Vertical slice | ⬜ | The hub plus one polished biome area with 2 to 3 chained puzzles, first real art |
+| 3 | Bots and design lock | ✅ | Bots follow the group; main design questions closed (story parked for later) |
+| 4 | Vertical slice | 🟡 | ~~Caatinga greybox~~ ✅, ~~placeholder fairy models~~ ✅; hub greybox, playtests, first real art |
 | 5 | Online and voice | ⬜ | Play over the internet, proximity voice chat |
 | 6 | Content | ⬜ | Remaining biome areas, final area, secret area |
 | 7 | Polish and release | 🧊 | Menus, settings, language option, performance, builds, trailer |
@@ -73,14 +74,17 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 ### 5. Puzzles and level design 🟡
 - ✅ Two-plate door puzzle
 - ✅ One test station per magic
-- ⬜ **Next:** chained puzzles that combine fairies (e.g. Swift grows a plant, Heavy carries a stone up, Lantern lights the way)
+- ✅ Chained puzzles in the Caatinga: stone on a plate, boulder step, light bridge, all-together gate, seed elevator to the sprout
+- ✅ Editor-ready puzzle nodes: plates (fairy or stone-only), doors with trigger lists, checkpoints, sprout
+- ⬜ **Next:** playtest and tune the Caatinga puzzles
 - ⬜ Puzzles that scale from 2 to 4 players
 - ⬜ Puzzle design document per area
 
-### 6. World, hub and biomes ⬜
+### 6. World, hub and biomes 🟡
+- ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected
+- ✅ Level loading over the network, checkpoints and per-fairy respawn
 - ⬜ **Next:** greybox of the central hub (Mother Tree clearing)
 - ⬜ Sprout planting and the hub blooming as progress
-- ⬜ First biome area greybox (pick one for the vertical slice)
 - ⬜ Shortcuts and doors that open from the inside
 - 🧊 Remaining biomes, final and secret areas
 
@@ -97,8 +101,10 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 - ⬜ Push-to-talk and voice-activity options
 
 ### 9. Art and visuals ⬜
+- ✅ Fairy character style chosen: humanoid flower creatures (bloom head, petal dress, leaf arms, wings)
+- ✅ Placeholder fairy models built from primitives
 - ⬜ Art direction board (low-poly, Brazilian flora, Pan's Labyrinth / Ocarina mood)
-- ⬜ Fairy character models (four flowers)
+- ⬜ Real fairy character models (four flowers)
 - ⬜ Environment kit per biome
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
@@ -124,7 +130,8 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 - ✅ Git repository, English-only codebase
 - ✅ Headless multi-instance smoke tests with launch arguments
 - ⬜ Export presets and a Windows build
-- ⬜ Move world building from code to editor scenes for level design
+- ✅ Levels as editor scenes; the old playground kept as a code-built test course
+- ✅ `--photo` shortcut to screenshot the fairy models
 - 🧊 Automated test script, CI
 
 ### 14. Portfolio 🟡
@@ -137,6 +144,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Changelog
 
+- **2026-11-30:** First area (Caatinga greybox) with four co-op puzzles and its sprout; placeholder flower-fairy models; levels as editor scenes with network loading, checkpoints and respawn.
 - **2026-11-30:** Design decisions: Pantanal final area, Pampa secret area, hub/shortcut checkpoints, per-fairy respawn. Parked magic now drains slowly.
 - **2026-11-30:** Bots follow and wait on command, and keep carrying while following.
 - **2026-11-30:** Prototype, third-person camera, four fairies, bots and swapping, all four flower magics (first version), README, GDD, roadmap.

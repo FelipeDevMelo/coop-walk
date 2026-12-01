@@ -3,21 +3,23 @@ using Godot;
 namespace CoopWalk;
 
 /// <summary>
-/// Swift's magic target: a seed that grows into a climbable plant while she channels her magic at it.
-/// It keeps its height when she stops. The host grows it and replicates the height.
+/// Swift's magic target: a seed that grows into a tall plant while she channels her magic at it.
+/// Its leaf pad works as an elevator: a fairy standing on it is lifted as it grows. It keeps its
+/// height when Swift stops. The host grows it and replicates the height. Origin at floor level.
 /// </summary>
-public partial class GrowPlant : StaticBody3D
+public partial class GrowPlant : Node3D
 {
-    public const float MaxHeight = 5f;
     public const float GrowSpeed = 2f;
-    private const float MinHeight = 0.1f;
-    private const float Width = 1.3f;
+    private const float MinHeight = 0.15f;
+
+    [Export] public float MaxHeight { get; set; } = 5f;
 
     private float _height = MinHeight;
-    private BoxShape3D _shape;
-    private BoxMesh _mesh;
-    private CollisionShape3D _shapeNode;
-    private MeshInstance3D _meshNode;
+    private BoxShape3D _stemShape;
+    private CylinderMesh _stemMesh;
+    private CollisionShape3D _stemShapeNode;
+    private MeshInstance3D _stemMeshNode;
+    private AnimatableBody3D _pad;
     private Label3D _tag;
 
     [Export]
@@ -33,31 +35,35 @@ public partial class GrowPlant : StaticBody3D
 
     public override void _Ready()
     {
-        _shape = new BoxShape3D();
-        _shapeNode = new CollisionShape3D { Shape = _shape };
-        AddChild(_shapeNode);
-        _mesh = new BoxMesh();
-        _meshNode = new MeshInstance3D
+        // Stem: solid, so the plant can't be walked through
+        var stem = new StaticBody3D();
+        AddChild(stem);
+        _stemShape = new BoxShape3D();
+        _stemShapeNode = new CollisionShape3D { Shape = _stemShape };
+        stem.AddChild(_stemShapeNode);
+        _stemMesh = new CylinderMesh { TopRadius = 0.25f, BottomRadius = 0.35f, RadialSegments = 7 };
+        _stemMeshNode = new MeshInstance3D
         {
-            Mesh = _mesh,
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.6f, 0.25f) },
+            Mesh = _stemMesh,
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.55f, 0.25f) },
         };
-        AddChild(_meshNode);
-        _tag = new Label3D
+        AddChild(_stemMeshNode);
+
+        // Leaf pad on top: an animatable body, so fairies standing on it ride up
+        _pad = new AnimatableBody3D { SyncToPhysics = true };
+        AddChild(_pad);
+        _pad.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.8f, 0.2f, 1.8f) } });
+        _pad.AddChild(new MeshInstance3D
         {
-            Text = "Seed\n(Swift's magic)",
-            PixelSize = 0.01f,
-            FontSize = 44,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-        };
+            Mesh = new CylinderMesh { TopRadius = 0.95f, BottomRadius = 0.85f, Height = 0.2f, RadialSegments = 8 },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.38f, 0.68f, 0.3f) },
+        });
+
+        _tag = Net.Sign("Seed\n(Swift's magic: stand on it, Swift makes it grow)", 40);
         AddChild(_tag);
         ApplyHeight();
 
-        var config = new SceneReplicationConfig();
-        config.AddProperty(":Height");
-        config.PropertySetReplicationMode(":Height", SceneReplicationConfig.ReplicationMode.OnChange);
-        AddChild(new MultiplayerSynchronizer { Name = "Sync", ReplicationConfig = config });
+        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Height"));
     }
 
     /// <summary>Host only.</summary>
@@ -65,12 +71,12 @@ public partial class GrowPlant : StaticBody3D
 
     private void ApplyHeight()
     {
-        if (_shape == null) return;
-        var size = new Vector3(Width, _height, Width);
-        _shape.Size = size;
-        _mesh.Size = size;
-        _shapeNode.Position = new Vector3(0, _height / 2, 0);
-        _meshNode.Position = new Vector3(0, _height / 2, 0);
-        _tag.Position = new Vector3(0, _height + 0.6f, 0);
+        if (_pad == null) return;
+        _stemShape.Size = new Vector3(0.6f, _height, 0.6f);
+        _stemShapeNode.Position = new Vector3(0, _height / 2, 0);
+        _stemMesh.Height = _height;
+        _stemMeshNode.Position = new Vector3(0, _height / 2, 0);
+        _pad.Position = new Vector3(0, _height + 0.1f, 0);
+        _tag.Position = new Vector3(0, _height + 1.4f, 0);
     }
 }

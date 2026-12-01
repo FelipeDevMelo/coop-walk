@@ -126,6 +126,24 @@ No combat or enemies that defeat players. Hazards (falls, traps, creatures that 
 ### 3.7 Visual style (decided: stylized low-poly)
 Simple shapes with strong lighting and color to build the mysterious mood. Low art cost, which suits a small team.
 
+**Fairy character style (decided):** humanoid flower creatures, in the spirit of the flower species in *Pokémon* (Bellossom, Lilligant, Roserade, Florges). The bloom is the head and hair, the body is a stem, the dress is made of petals or leaves, the arms are leaves, and the face is simple with big eyes. Our fairies add translucent wings.
+- Heavy: a round ribbed cactus body with spines and cactus arms, a big white mandacaru bloom on top.
+- Small: slender, purple orchid dress, large orchid petals framing the face.
+- Swift: slim bark-brown body, yellow petal dress, a crown of golden trumpet flowers.
+- Lantern: a lily-pad hem, white petal dress, a glowing white-and-pink water lily bloom.
+
+Current models are placeholders built from primitive meshes in code (`Scripts/FairyModel.cs`), to be replaced by real art.
+
+### 3.8 First area: Caatinga (greybox)
+A narrow canyon (walls too high to fly over) with four beats, each teaching or combining fairies, ending at the area's sprout:
+1. **Stone on a plate (Heavy alone):** Heavy carries a stone onto a plate to open the first gate.
+2. **Boulder step (Heavy + helper):** the plateau is too high for Heavy to fly up; Heavy and a helper carry a boulder to the cliff as a step. Others can fly up on their own. Checkpoint on the plateau.
+3. **Light bridge (Lantern for Heavy):** a 14 m pit Heavy cannot fly across; Lantern reveals a hidden bridge. Checkpoint after it.
+4. **All together:** the final gate needs a boulder on a stone-only plate (Heavy + helper), a fairy on another plate, and Small's swarm on a caged flower.
+5. **Sprout:** on a 5 m pillar; Swift grows a seed whose leaf pad lifts a friend up (Small can also fly there). Collecting it makes the dry Caatinga turn green.
+
+The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector (plates, doors with trigger lists, heavy objects, hidden platforms, flower switches, seeds, checkpoints, sprout).
+
 ## 4. Controls
 
 **Decided:**
@@ -157,9 +175,10 @@ Still open:
 - Flower magic (prototype): held on LMB / RT, drains energy at 0.5/s (energy does not recharge while it is on). If energy runs out, the magic stays off until the button is released. Each fairy's input (magic on/off and aim point) is replicated; the host applies the effects and replicates the results.
   - **Heavy (strength):** her magic is lifting. Any fairy can grab a heavy object (hold F / X; Heavy can also use LMB / RT) and adds her strength (Heavy 3, others 1). The object lifts when the total reaches its weight: stones weigh 3 (Heavy alone), the boulder weighs 4 (Heavy plus one helper). Carriers move at 60% speed and cannot jump or fly. Objects also hold pressure plates down. Strength does not drain energy.
   - **Small (animals):** a swarm of fireflies flies to her aim point (up to 15 m) and passes through walls and bars. Test station: a caged flower only the swarm can pollinate.
-  - **Swift (growth):** aiming at a seed within 15 m grows it into a climbable plant (2 m/s, up to 5 m). It keeps its height. Test station: a seed next to the 6 m ledge.
+  - **Swift (growth):** aiming at a seed within 15 m grows it (2 m/s, up to 5 m). Its leaf pad is an elevator: a fairy standing on it rides up. It keeps its height.
   - **Lantern (light):** her light grows brighter and reveals hidden platforms within 10 m, which become visible and solid. Test station: a hidden staircase to the 6 m ledge.
-- Test stations are standalone demos; they are not yet chained into puzzles.
+- Levels: the host picks a level in the menu (Caatinga or the test course); joining clients load the same level before anything else, and level objects only replicate to peers that finished loading. The test course keeps one standalone station per magic.
+- Respawn: a fairy who falls out of the world reappears at the group's last checkpoint (the highest-order checkpoint any fairy has reached).
 - Testing shortcuts: `--press=<a,b>` holds input actions (e.g. `magic`, `grab`, `bots_follow_all,move_forward`) one second after getting a fairy; `--log-positions` makes the host print every fairy's position every two seconds.
 - The camera and HUD live in `Scripts/CameraRig.cs`, one per game instance, and follow whichever fairy the player controls.
 - Testing shortcut: `--auto-swap` swaps to the next free fairy one second after getting one.

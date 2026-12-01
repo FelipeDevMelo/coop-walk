@@ -22,10 +22,14 @@ public partial class Main : Node3D
     private const float PlantCastRange = 15f;
     private const float LanternRevealRadius = 10f;
 
-    private readonly List<Area3D> _plates = new();
-    private readonly Dictionary<Area3D, StandardMaterial3D> _plateMats = new();
-    private StaticBody3D _door;
-    private bool _doorOpen;
+    // Current level and its elements (collected by type when the level loads)
+    private Level _level;
+    private string _levelId;
+    private readonly List<Door> _doors = new();
+    private readonly List<Checkpoint> _checkpoints = new();
+    private readonly List<Sprout> _sprouts = new();
+    private int _respawnOrder;
+    private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
 
     // Fairy control: _controllers[i] is the peer id driving fairy i, or 0 for a bot
     private readonly Player[] _fairies = new Player[Fairies.Count];
@@ -49,6 +53,8 @@ public partial class Main : Node3D
     private Label _status;
     private LineEdit _ip;
     private OptionButton _fairyPicker;
+    private OptionButton _levelPicker;
+    private Label _banner;
 
     private FairyType ChosenFairy => (FairyType)_fairyPicker.Selected;
     private Player Fairy(FairyType type) => _fairies[(int)type];
@@ -56,8 +62,12 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         InputSetup.Register();
-        BuildWorld();
+        Net.IsPeerReady = peer => peer == 1 || _readyPeers.Contains(peer);
+        _players = new Node3D { Name = "Players" };
+        AddChild(_players);
         SpawnFairies();
+        _swarm = new Swarm { Name = "Swarm", Position = new Vector3(0, -50, 0) };
+        AddChild(_swarm);
         _rig = new CameraRig { Name = "CameraRig" };
         AddChild(_rig);
         BuildMenu();
@@ -68,9 +78,9 @@ public partial class Main : Node3D
         {
             _localPeer = Multiplayer.GetUniqueId();
             _isServer = false;
-            _status.Text = "Connected!";
+            _status.Text = "Connected! Loading level...";
             UpdateRoles();
-            RpcId(1, nameof(RequestFairy), (int)ChosenFairy);
+            // The host answers with ClientLoadLevel; we pick a fairy once the level is loaded
         };
         Multiplayer.ConnectionFailed += () =>
         {
@@ -92,6 +102,7 @@ public partial class Main : Node3D
 
     // ---------------------------------------------------------------- testing shortcuts
 
+    // --level=<id>     pick the level to host (caatinga, test)
     // --fairy=<name>   pick the starting fairy
     // --host / --join=<ip>
     // --auto-swap[=s]  swap to the next free fairy s seconds (default 1) after getting one
@@ -103,6 +114,33 @@ public partial class Main : Node3D
     private double _autoTimer;
     private bool _logPositions;
     private double _logTimer;
+
+    // --photo=<file.png>  (windowed, with --host) photograph the four fairies from the front, save, quit
+    private string _photoPath;
+    private double _photoTimer;
+    private Camera3D _photoCamera;
+
+    private void TickPhoto(double delta)
+    {
+        if (_photoPath == null || _level == null) return;
+        _photoTimer += delta;
+        if (_photoCamera == null && _photoTimer > 1.5)
+        {
+            var spawn = _level.SpawnPoint;
+            _photoCamera = new Camera3D { Current = true, Fov = 40 };
+            AddChild(_photoCamera);
+            _photoCamera.GlobalPosition = spawn + new Vector3(0, 1.6f, -6.5f);
+            _photoCamera.LookAt(spawn + new Vector3(0, 1.0f, 0), Vector3.Up);
+            foreach (var fairy in _fairies) fairy.Rotation = Vector3.Zero; // face the camera (-Z)
+        }
+        if (_photoTimer > 2.5)
+        {
+            var err = GetViewport().GetTexture().GetImage().SavePng(_photoPath);
+            GD.Print(err == Error.Ok ? $"Photo saved to {_photoPath}" : $"Photo failed: {err}");
+            _photoPath = null;
+            GetTree().Quit();
+        }
+    }
 
     private void ParseTestArgs()
     {
@@ -121,6 +159,12 @@ public partial class Main : Node3D
             }
             else if (arg.StartsWith("--press=")) _autoPress = arg.Substring(8);
             else if (arg == "--log-positions") _logPositions = true;
+            else if (arg.StartsWith("--photo=")) _photoPath = arg.Substring(8);
+            else if (arg.StartsWith("--level="))
+            {
+                int index = System.Array.FindIndex(Levels, l => l.Id == arg.Substring(8));
+                if (index >= 0) _levelPicker.Select(index);
+            }
         }
         foreach (var arg in args)
         {
@@ -167,10 +211,10 @@ public partial class Main : Node3D
         Multiplayer.MultiplayerPeer = peer;
         _localPeer = 1;
         _isServer = true;
-        foreach (var obj in _objects) obj.Simulate = true;
+        LoadLevel(Levels[_levelPicker.Selected].Id);
         _menu.Visible = false;
         Input.MouseMode = Input.MouseModeEnum.Captured;
-        _status.Text = $"Hosting on port {Port}";
+        _status.Text = $"Hosting {_level.DisplayName} on port {Port}";
         UpdateRoles();
         HandleFairyRequest(1, (int)ChosenFairy);
     }
@@ -189,8 +233,9 @@ public partial class Main : Node3D
     private void OnPeerConnected(long id)
     {
         if (!_isServer) return;
-        // The new peer gets the world state now; it takes a fairy once it tells us which one it wants.
-        RpcId(id, nameof(SetDoor), _doorOpen);
+        // The new peer loads the level first (same reliable channel, so later RPCs arrive after it),
+        // then gets the world state; it takes a fairy once its level is loaded.
+        RpcId(id, nameof(ClientLoadLevel), _levelId);
         RpcId(id, nameof(SyncControllers), _controllers.ToArray());
         RpcId(id, nameof(SyncGrabs), _grabbedBy.ToArray());
         RpcId(id, nameof(SyncBotOrders), _botFollow.ToArray());
@@ -199,6 +244,7 @@ public partial class Main : Node3D
     private void OnPeerDisconnected(long id)
     {
         if (!_isServer) return;
+        _readyPeers.Remove(id);
         // The leaving player's fairy becomes a bot again (and keeps doing what she was doing);
         // bots that followed them wait in place.
         for (int i = 0; i < Fairies.Count; i++)
@@ -404,15 +450,6 @@ public partial class Main : Node3D
         _rig.SetTarget(mine);
     }
 
-    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void SetDoor(bool open)
-    {
-        _doorOpen = open;
-        var tween = CreateTween();
-        tween.TweenProperty(_door, "position:y", open ? 6f : 2f, 0.6);
-        _door.GetNode<CollisionShape3D>("Shape").SetDeferred("disabled", open);
-    }
-
     public override void _UnhandledInput(InputEvent @event)
     {
         // Escape frees the mouse; clicking the game window captures it again
@@ -538,14 +575,16 @@ public partial class Main : Node3D
         };
     }
 
-    // ---------------------------------------------------------------- host simulation
-
-    private static bool IsPressed(Area3D plate) =>
-        plate.GetOverlappingBodies().Any(b => b is Player || b is HeavyObject);
+    // ---------------------------------------------------------------- simulation
 
     public override void _PhysicsProcess(double delta)
     {
-        // Skip while offline or still connecting (unique id is not available yet)
+        if (_level == null) return;
+
+        // Every peer tracks checkpoints itself, since each one respawns the fairies it simulates
+        UpdateCheckpoints();
+
+        // The rest runs on the host only. Skip while offline or still connecting.
         var peer = Multiplayer.MultiplayerPeer;
         if (peer == null || peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected) return;
         if (!_isServer) return;
@@ -554,9 +593,6 @@ public partial class Main : Node3D
         AssignFollowTargets();
         SimulateMagic(dt);
         ReleaseOverstretchedGrabs();
-
-        bool shouldOpen = _plates.All(IsPressed);
-        if (shouldOpen != _doorOpen) Rpc(nameof(SetDoor), shouldOpen);
     }
 
     /// <summary>Host only. Applies each fairy's replicated magic state to the world.</summary>
@@ -604,19 +640,128 @@ public partial class Main : Node3D
         }
     }
 
+    /// <summary>The highest-order checkpoint any fairy has reached becomes everyone's respawn point.</summary>
+    private void UpdateCheckpoints()
+    {
+        foreach (var checkpoint in _checkpoints)
+        {
+            if (checkpoint.Order <= _respawnOrder || !checkpoint.HasFairyInside) continue;
+            checkpoint.Activate();
+            _respawnOrder = checkpoint.Order;
+            SetRespawnPoint(checkpoint.GlobalPosition);
+            ShowBanner("Checkpoint reached");
+        }
+    }
+
+    private void SetRespawnPoint(Vector3 point)
+    {
+        foreach (var fairy in _fairies) fairy.RespawnPoint = point;
+    }
+
     public override void _Process(double delta)
     {
         // Test shortcuts first, so an injected press counts as "just pressed" this frame
         TickTestShortcuts(delta);
         TickPositionLog(delta);
+        TickPhoto(delta);
         HandleSwapInput();
         HandleBotOrderInput();
         HandleGrabInput();
-        foreach (var plate in _plates)
-            _plateMats[plate].AlbedoColor = IsPressed(plate) ? Colors.LimeGreen : Colors.OrangeRed;
     }
 
-    // ---------------------------------------------------------------- world
+    // ---------------------------------------------------------------- levels
+
+    private static readonly (string Id, string Name)[] Levels =
+    {
+        ("caatinga", "Caatinga (first area)"),
+        ("test", "Test course"),
+    };
+
+    /// <summary>
+    /// Instantiates a level under Main (always named "Level", so node paths match on every peer)
+    /// and collects its puzzle elements by type. Tree order is the same everywhere, so list
+    /// indexes (used in RPCs) match too.
+    /// </summary>
+    private void LoadLevel(string id)
+    {
+        if (_level != null)
+        {
+            RemoveChild(_level);
+            _level.QueueFree();
+        }
+        _objects.Clear(); _plants.Clear(); _hidden.Clear(); _doors.Clear(); _checkpoints.Clear(); _sprouts.Clear();
+
+        _levelId = id;
+        _level = id == "test"
+            ? new TestCourse()
+            : GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>();
+        _level.Name = "Level";
+        AddChild(_level);
+        Collect(_level);
+
+        foreach (var obj in _objects) obj.Simulate = _isServer;
+        foreach (var door in _doors) door.Simulate = _isServer;
+        foreach (var sprout in _sprouts)
+        {
+            sprout.Simulate = _isServer;
+            sprout.Collected += () =>
+            {
+                ShowBanner($"Sprout collected! The {_level.DisplayName} blooms again.");
+                _level.Restore();
+            };
+        }
+
+        _respawnOrder = 0;
+        SetRespawnPoint(_level.SpawnPoint);
+        if (_isServer)
+        {
+            for (int i = 0; i < Fairies.Count; i++)
+                _fairies[i].GlobalPosition = _level.SpawnPoint + new Vector3(i * 1.6f - 2.4f, 0.1f, 0);
+        }
+        GD.Print($"Loaded level {_level.DisplayName}: {_objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
+    }
+
+    private void Collect(Node node)
+    {
+        switch (node)
+        {
+            case HeavyObject o: _objects.Add(o); break;
+            case GrowPlant p: _plants.Add(p); break;
+            case HiddenPlatform h: _hidden.Add(h); break;
+            case Door d: _doors.Add(d); break;
+            case Checkpoint c: _checkpoints.Add(c); break;
+            case Sprout s: _sprouts.Add(s); break;
+        }
+        foreach (var child in node.GetChildren()) Collect(child);
+    }
+
+    /// <summary>Host tells a joining client which level to load.</summary>
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ClientLoadLevel(string id)
+    {
+        LoadLevel(id);
+        _status.Text = $"Playing {_level.DisplayName}";
+        RpcId(1, nameof(LevelReady));
+        RpcId(1, nameof(RequestFairy), (int)ChosenFairy);
+    }
+
+    /// <summary>Client tells the host its level is loaded, so level objects start replicating to it.</summary>
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void LevelReady()
+    {
+        if (_isServer) _readyPeers.Add(Multiplayer.GetRemoteSenderId());
+    }
+
+    private void ShowBanner(string text)
+    {
+        _banner.Text = text;
+        _banner.Modulate = Colors.White;
+        var tween = CreateTween();
+        tween.TweenInterval(3.0);
+        tween.TweenProperty(_banner, "modulate:a", 0f, 1.5);
+    }
+
+    // ---------------------------------------------------------------- setup
 
     private void SpawnFairies()
     {
@@ -626,147 +771,11 @@ public partial class Main : Node3D
             {
                 Name = ((FairyType)i).ToString(),
                 Fairy = (FairyType)i,
-                Position = new Vector3(i * 2f - 3f, 0.1f, 8f),
+                Position = new Vector3(i * 2f - 3f, -50f, 8f), // parked out of sight until a level places them
             };
             _players.AddChild(fairy);
             _fairies[i] = fairy;
         }
-    }
-
-    private StaticBody3D MakeBox(string name, Vector3 pos, Vector3 size, Color color)
-    {
-        var body = new StaticBody3D { Name = name, Position = pos };
-        body.AddChild(new CollisionShape3D { Name = "Shape", Shape = new BoxShape3D { Size = size } });
-        body.AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = size },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = color },
-        });
-        AddChild(body);
-        return body;
-    }
-
-    private void AddSign(string text, Vector3 pos)
-    {
-        AddChild(new Label3D
-        {
-            Text = text,
-            FontSize = 64,
-            PixelSize = 0.01f,
-            Position = pos,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-        });
-    }
-
-    private void BuildWorld()
-    {
-        _players = new Node3D { Name = "Players" };
-        AddChild(_players);
-
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 35, 0), ShadowEnabled = true });
-        var env = new Godot.Environment
-        {
-            AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = Colors.White,
-            AmbientLightEnergy = 0.4f,
-        };
-        AddChild(new WorldEnvironment { Environment = env });
-
-        // 40x40 floor and a wall with a 4m gap (where the door sits)
-        MakeBox("Floor", new Vector3(0, -0.5f, 0), new Vector3(40, 1, 40), new Color(0.45f, 0.65f, 0.4f));
-        var wallColor = new Color(0.7f, 0.65f, 0.6f);
-        MakeBox("WallL", new Vector3(-11, 2, -12), new Vector3(18, 4, 0.5f), wallColor);
-        MakeBox("WallR", new Vector3(11, 2, -12), new Vector3(18, 4, 0.5f), wallColor);
-        _door = MakeBox("Door", new Vector3(0, 2, -12), new Vector3(4, 4, 0.5f), new Color(0.55f, 0.3f, 0.15f));
-
-        // Two widely separated plates: players (or stones, or parked bot fairies) must hold both
-        foreach (var x in new[] { -8f, 8f })
-        {
-            var plate = new Area3D { Position = new Vector3(x, 0.1f, 0) };
-            plate.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(2.5f, 0.4f, 2.5f) } });
-            var mat = new StandardMaterial3D { AlbedoColor = Colors.OrangeRed };
-            plate.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(2.5f, 0.2f, 2.5f) }, MaterialOverride = mat });
-            AddChild(plate);
-            _plates.Add(plate);
-            _plateMats[plate] = mat;
-        }
-
-        // Fairy test course: a low tunnel only Small fits through, and two ledges to compare flight heights
-        var testColor = new Color(0.5f, 0.45f, 0.55f);
-        MakeBox("TunnelRoof", new Vector3(-15, 1.55f, 4), new Vector3(3, 0.5f, 6), testColor);
-        MakeBox("TunnelWallL", new Vector3(-16.75f, 0.65f, 4), new Vector3(0.5f, 1.3f, 6), testColor);
-        MakeBox("TunnelWallR", new Vector3(-13.25f, 0.65f, 4), new Vector3(0.5f, 1.3f, 6), testColor);
-        MakeBox("LedgeLow", new Vector3(15, 1.5f, 6), new Vector3(4, 3, 4), testColor);
-        MakeBox("LedgeHigh", new Vector3(15, 3f, 0), new Vector3(4, 6, 4), testColor);
-        AddSign("Small only", new Vector3(-15, 2.6f, 7.5f));
-        AddSign("3 m ledge", new Vector3(15, 3.8f, 8.5f));
-        AddSign("6 m ledge", new Vector3(15, 6.8f, 0));
-
-        BuildMagicStations();
-
-        // Reward behind the door
-        AddChild(new Label3D
-        {
-            Text = "You did it!",
-            FontSize = 128,
-            PixelSize = 0.02f,
-            Position = new Vector3(0, 2.5f, -17),
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-        });
-    }
-
-    /// <summary>One small test station per flower magic. Names are fixed so every peer builds the same tree.</summary>
-    private void BuildMagicStations()
-    {
-        // Heavy: stones she lifts alone (weight 3) and a boulder that needs her plus one helper (weight 4).
-        // Stones also hold pressure plates down.
-        AddObject("StoneA", "Stone", 3, 1.2f, new Vector3(-3, 0.6f, 6));
-        AddObject("StoneB", "Stone", 3, 1.2f, new Vector3(5, 0.6f, 3));
-        AddObject("Boulder", "Boulder", 4, 1.8f, new Vector3(0, 0.9f, 2));
-
-        // Small: a flower locked in a cage; only her swarm can pass through the bars
-        var cageColor = new Color(0.4f, 0.35f, 0.3f);
-        var c = new Vector3(-6, 0, -6);
-        MakeBox("CageN", c + new Vector3(0, 1.25f, -1.4f), new Vector3(3, 2.5f, 0.2f), cageColor);
-        MakeBox("CageS", c + new Vector3(0, 1.25f, 1.4f), new Vector3(3, 2.5f, 0.2f), cageColor);
-        MakeBox("CageW", c + new Vector3(-1.4f, 1.25f, 0), new Vector3(0.2f, 2.5f, 3), cageColor);
-        MakeBox("CageE", c + new Vector3(1.4f, 1.25f, 0), new Vector3(0.2f, 2.5f, 3), cageColor);
-        MakeBox("CageRoof", c + new Vector3(0, 2.6f, 0), new Vector3(3, 0.2f, 3), cageColor);
-        AddChild(new FlowerSwitch { Name = "CagedFlower", Position = c + new Vector3(0, 0.6f, 0) });
-        _swarm = new Swarm { Name = "Swarm", Position = new Vector3(0, -20, 0) };
-        AddChild(_swarm);
-
-        // Swift: a seed next to the 6 m ledge; grown, it lets anyone climb up
-        var plant = new GrowPlant { Name = "SeedA", Position = new Vector3(19, 0, 0) };
-        AddChild(plant);
-        _plants.Add(plant);
-
-        // Lantern: a hidden staircase of platforms leading up to the 6 m ledge
-        var steps = new[]
-        {
-            new Vector3(7, 1.4f, 4), new Vector3(8.5f, 2.8f, 3), new Vector3(10, 4.2f, 2), new Vector3(11.6f, 5.6f, 1),
-        };
-        for (int i = 0; i < steps.Length; i++)
-        {
-            var platform = new HiddenPlatform { Name = $"HiddenStep{i}", Position = steps[i] };
-            AddChild(platform);
-            _hidden.Add(platform);
-        }
-        AddSign("Lantern: hidden path", new Vector3(7, 2.4f, 5));
-    }
-
-    private void AddObject(string name, string displayName, int weight, float size, Vector3 pos)
-    {
-        var obj = new HeavyObject
-        {
-            Name = name,
-            DisplayName = displayName,
-            Weight = weight,
-            Size = size,
-            Position = pos,
-        };
-        AddChild(obj);
-        _objects.Add(obj);
     }
 
     private void BuildMenu()
@@ -777,8 +786,24 @@ public partial class Main : Node3D
         _status = new Label { Position = new Vector2(12, 8) };
         layer.AddChild(_status);
 
+        _banner = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Modulate = new Color(1, 1, 1, 0),
+        };
+        _banner.AddThemeFontSizeOverride("font_size", 36);
+        _banner.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _banner.OffsetLeft = -500; _banner.OffsetRight = 500;
+        _banner.OffsetTop = 80; _banner.OffsetBottom = 130;
+        layer.AddChild(_banner);
+
         _menu = new VBoxContainer { Position = new Vector2(12, 40) };
         layer.AddChild(_menu);
+
+        _menu.AddChild(new Label { Text = "Level (host):" });
+        _levelPicker = new OptionButton();
+        foreach (var (_, name) in Levels) _levelPicker.AddItem(name);
+        _menu.AddChild(_levelPicker);
 
         _menu.AddChild(new Label { Text = "Starting fairy:" });
         _fairyPicker = new OptionButton();
@@ -805,3 +830,4 @@ public partial class Main : Node3D
                        "C / B: aimed bot follows or waits. Z / D-pad up: all bots follow. V / D-pad down: all bots wait. Esc: free mouse.";
     }
 }
+

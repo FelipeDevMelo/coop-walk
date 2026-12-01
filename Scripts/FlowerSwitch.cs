@@ -7,9 +7,10 @@ namespace CoopWalk;
 /// A flower that only pollinators can trigger: it turns on while Small's active swarm touches it.
 /// Each peer computes the state from the replicated swarm, like the pressure plates.
 /// </summary>
-public partial class FlowerSwitch : Area3D
+public partial class FlowerSwitch : Area3D, ITrigger
 {
     public bool On { get; private set; }
+    public bool IsActive => On;
 
     private StandardMaterial3D _mat;
     private Label3D _tag;

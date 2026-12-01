@@ -16,9 +16,9 @@ public partial class HeavyObject : CharacterBody3D
     private const float MaxSpeed = 10f;
     private const float LiftHeight = 0.3f;
 
-    public string DisplayName { get; set; } = "Stone";
-    public int Weight { get; set; } = 3;
-    public float Size { get; set; } = 1.2f;
+    [Export] public string DisplayName { get; set; } = "Stone";
+    [Export] public int Weight { get; set; } = 3;
+    [Export] public float Size { get; set; } = 1.2f;
 
     /// <summary>True on the host, which runs the physics.</summary>
     public bool Simulate { get; set; }
@@ -52,10 +52,7 @@ public partial class HeavyObject : CharacterBody3D
         AddChild(_tag);
         UpdateTag();
 
-        var config = new SceneReplicationConfig();
-        config.AddProperty(":position");
-        config.PropertySetReplicationMode(":position", SceneReplicationConfig.ReplicationMode.Always);
-        AddChild(new MultiplayerSynchronizer { Name = "Sync", ReplicationConfig = config });
+        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.Always, ":position"));
     }
 
     /// <summary>Applied on every peer, so collisions between carrier and object are ignored everywhere.</summary>

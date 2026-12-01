@@ -1,0 +1,38 @@
+using Godot;
+
+namespace CoopWalk;
+
+/// <summary>
+/// Root of a level scene. Main finds the puzzle elements under it by type, and the fairy
+/// spawn point as a child Marker3D named "Spawn". When the area's sprout is collected the
+/// level "blooms": the dry palette turns green, showing the forest coming back to life.
+/// </summary>
+public partial class Level : Node3D
+{
+    [Export] public string DisplayName { get; set; } = "Level";
+
+    /// <summary>Optional: the material of the dry ground, tinted green when the area is restored.</summary>
+    [Export] public StandardMaterial3D GroundMaterial { get; set; }
+
+    /// <summary>Optional: the level's environment; its sky and ambient light turn greener when restored.</summary>
+    [Export] public Environment Environment { get; set; }
+
+    [Export] public Color RestoredGround { get; set; } = new(0.38f, 0.62f, 0.3f);
+    [Export] public Color RestoredSky { get; set; } = new(0.6f, 0.85f, 0.75f);
+
+    public Vector3 SpawnPoint => GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? new Vector3(0, 1, 8);
+
+    /// <summary>Plays the "forest blooms again" transition.</summary>
+    public void Restore()
+    {
+        var tween = CreateTween().SetParallel();
+        if (GroundMaterial != null)
+            tween.TweenProperty(GroundMaterial, "albedo_color", RestoredGround, 3.0);
+        if (Environment != null)
+        {
+            tween.TweenProperty(Environment, "background_color", RestoredSky, 3.0);
+            tween.TweenProperty(Environment, "ambient_light_color", RestoredSky, 3.0);
+            tween.TweenProperty(Environment, "fog_light_color", RestoredSky, 3.0);
+        }
+    }
+}

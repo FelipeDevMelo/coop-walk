@@ -1,0 +1,367 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Level.cs" id="s_level"]
+[ext_resource type="Script" path="res://Scripts/PressurePlate.cs" id="s_plate"]
+[ext_resource type="Script" path="res://Scripts/Door.cs" id="s_door"]
+[ext_resource type="Script" path="res://Scripts/HeavyObject.cs" id="s_heavy"]
+[ext_resource type="Script" path="res://Scripts/HiddenPlatform.cs" id="s_hidden"]
+[ext_resource type="Script" path="res://Scripts/FlowerSwitch.cs" id="s_flower"]
+[ext_resource type="Script" path="res://Scripts/GrowPlant.cs" id="s_plant"]
+[ext_resource type="Script" path="res://Scripts/Checkpoint.cs" id="s_checkpoint"]
+[ext_resource type="Script" path="res://Scripts/Sprout.cs" id="s_sprout"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.92, 0.78, 0.58, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.95, 0.8, 0.6, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_light_color = Color(0.9, 0.75, 0.55, 1)
+fog_density = 0.006
+
+[sub_resource type="StandardMaterial3D" id="m_ground"]
+albedo_color = Color(0.78, 0.56, 0.33, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_cliff"]
+albedo_color = Color(0.66, 0.45, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_wall"]
+albedo_color = Color(0.6, 0.44, 0.32, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_cactus"]
+albedo_color = Color(0.32, 0.56, 0.32, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_rock"]
+albedo_color = Color(0.5, 0.45, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_cage"]
+albedo_color = Color(0.35, 0.27, 0.2, 1)
+
+[node name="Caatinga" type="Node3D"]
+script = ExtResource("s_level")
+DisplayName = "Caatinga"
+GroundMaterial = SubResource("m_ground")
+Environment = SubResource("env")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.94, 0, 0.342, 0.262, 0.643, -0.72, -0.22, 0.766, 0.604, 0, 20, 0)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 1.3
+shadow_enabled = true
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 6)
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Ground" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -11)
+use_collision = true
+size = Vector3(16, 1, 44)
+material = SubResource("m_ground")
+
+[node name="Plateau" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -34)
+use_collision = true
+size = Vector3(16, 3.5, 8)
+material = SubResource("m_cliff")
+
+[node name="Arena" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -66)
+use_collision = true
+size = Vector3(16, 3.5, 28)
+material = SubResource("m_ground")
+
+[node name="WallLeft" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -35)
+use_collision = true
+size = Vector3(1, 40, 93)
+material = SubResource("m_wall")
+
+[node name="WallRight" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -35)
+use_collision = true
+size = Vector3(1, 40, 93)
+material = SubResource("m_wall")
+
+[node name="WallBack" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.5)
+use_collision = true
+size = Vector3(18, 40, 1)
+material = SubResource("m_wall")
+
+[node name="WallEnd" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80.5)
+use_collision = true
+size = Vector3(18, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate1WallL" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -12)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate1WallR" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -12)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate2WallL" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -70)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate2WallR" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -70)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="SproutPillar" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 6, -76)
+use_collision = true
+size = Vector3(2, 5, 2)
+material = SubResource("m_cliff")
+
+[node name="CageN" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -67.4)
+use_collision = true
+size = Vector3(3, 2.5, 0.2)
+material = SubResource("m_cage")
+
+[node name="CageS" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -64.6)
+use_collision = true
+size = Vector3(3, 2.5, 0.2)
+material = SubResource("m_cage")
+
+[node name="CageW" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 4.75, -66)
+use_collision = true
+size = Vector3(0.2, 2.5, 3)
+material = SubResource("m_cage")
+
+[node name="CageE" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 4.75, -66)
+use_collision = true
+size = Vector3(0.2, 2.5, 3)
+material = SubResource("m_cage")
+
+[node name="CageRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -66)
+use_collision = true
+size = Vector3(3, 0.2, 3)
+material = SubResource("m_cage")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Cactus1" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.3, 3)
+use_collision = true
+radius = 0.35
+height = 2.6
+sides = 8
+material = SubResource("m_cactus")
+
+[node name="Cactus2" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 1.3, -3)
+use_collision = true
+radius = 0.35
+height = 2.6
+sides = 8
+material = SubResource("m_cactus")
+
+[node name="Cactus3" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 1.3, -20)
+use_collision = true
+radius = 0.35
+height = 2.6
+sides = 8
+material = SubResource("m_cactus")
+
+[node name="Cactus4" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.3, -26)
+use_collision = true
+radius = 0.35
+height = 2.6
+sides = 8
+material = SubResource("m_cactus")
+
+[node name="Cactus5" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4.8, -60)
+use_collision = true
+radius = 0.35
+height = 2.6
+sides = 8
+material = SubResource("m_cactus")
+
+[node name="Cactus6" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 4.8, -75)
+use_collision = true
+radius = 0.35
+height = 2.6
+sides = 8
+material = SubResource("m_cactus")
+
+[node name="Rock1" type="CSGBox3D" parent="Decor"]
+transform = Transform3D(0.9, 0, 0.44, 0, 1, 0, -0.44, 0, 0.9, 6, 0.5, 7)
+use_collision = true
+size = Vector3(1.6, 1, 1.2)
+material = SubResource("m_rock")
+
+[node name="Rock2" type="CSGBox3D" parent="Decor"]
+transform = Transform3D(0.8, 0, -0.6, 0, 1, 0, 0.6, 0, 0.8, -6, 0.6, -16)
+use_collision = true
+size = Vector3(1.4, 1.2, 1.4)
+material = SubResource("m_rock")
+
+[node name="Puzzle1_StoneOnPlate" type="Node3D" parent="."]
+
+[node name="Plate1" type="Area3D" parent="Puzzle1_StoneOnPlate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -6)
+script = ExtResource("s_plate")
+
+[node name="Stone1" type="CharacterBody3D" parent="Puzzle1_StoneOnPlate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, -1)
+script = ExtResource("s_heavy")
+DisplayName = "Stone"
+Weight = 3
+Size = 1.2
+
+[node name="Gate1" type="AnimatableBody3D" parent="Puzzle1_StoneOnPlate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+script = ExtResource("s_door")
+Size = Vector3(4, 20, 1)
+Triggers = Array[NodePath]([NodePath("../Plate1")])
+
+[node name="Hint" type="Label3D" parent="Puzzle1_StoneOnPlate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -9)
+billboard = 1
+pixel_size = 0.01
+text = "Heavy: carry the stone onto the plate
+(hold LMB / RT near it)"
+font_size = 56
+
+[node name="Puzzle2_BoulderStep" type="Node3D" parent="."]
+
+[node name="Boulder1" type="CharacterBody3D" parent="Puzzle2_BoulderStep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -22)
+script = ExtResource("s_heavy")
+DisplayName = "Boulder"
+Weight = 4
+Size = 1.8
+
+[node name="Hint" type="Label3D" parent="Puzzle2_BoulderStep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -27)
+billboard = 1
+pixel_size = 0.01
+text = "Too high for Heavy to fly.
+Carry the boulder to the cliff as a step (Heavy + a helper)."
+font_size = 56
+
+[node name="Checkpoint1" type="Area3D" parent="Puzzle2_BoulderStep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -34)
+script = ExtResource("s_checkpoint")
+Order = 1
+
+[node name="Puzzle3_LightBridge" type="Node3D" parent="."]
+
+[node name="Step1" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -40)
+script = ExtResource("s_hidden")
+
+[node name="Step2" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -43)
+script = ExtResource("s_hidden")
+
+[node name="Step3" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -46)
+script = ExtResource("s_hidden")
+
+[node name="Step4" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -49)
+script = ExtResource("s_hidden")
+
+[node name="Hint" type="Label3D" parent="Puzzle3_LightBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -37)
+billboard = 1
+pixel_size = 0.01
+text = "Heavy can't fly across.
+Lantern: light the hidden bridge."
+font_size = 56
+
+[node name="Checkpoint2" type="Area3D" parent="Puzzle3_LightBridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -55)
+script = ExtResource("s_checkpoint")
+Order = 2
+
+[node name="Puzzle4_AllTogether" type="Node3D" parent="."]
+
+[node name="Boulder2" type="CharacterBody3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.4, -57)
+script = ExtResource("s_heavy")
+DisplayName = "Boulder"
+Weight = 4
+Size = 1.8
+
+[node name="StonePlate" type="Area3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -62)
+script = ExtResource("s_plate")
+RequiresObject = true
+
+[node name="FairyPlate" type="Area3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -62)
+script = ExtResource("s_plate")
+
+[node name="CagedFlower" type="Area3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -66)
+script = ExtResource("s_flower")
+
+[node name="Gate2" type="AnimatableBody3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -70)
+script = ExtResource("s_door")
+Size = Vector3(4, 16.5, 1)
+Triggers = Array[NodePath]([NodePath("../StonePlate"), NodePath("../FairyPlate"), NodePath("../CagedFlower")])
+
+[node name="Hint" type="Label3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -68.5)
+billboard = 1
+pixel_size = 0.01
+text = "Open it together:
+the boulder on the stone plate, a fairy on the other plate,
+and Small's swarm on the caged flower."
+font_size = 56
+
+[node name="Finale_Sprout" type="Node3D" parent="."]
+
+[node name="Seed" type="Node3D" parent="Finale_Sprout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 3.5, -76)
+script = ExtResource("s_plant")
+MaxHeight = 5.0
+
+[node name="Sprout" type="Area3D" parent="Finale_Sprout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 8.5, -76)
+script = ExtResource("s_sprout")
+
+[node name="Hint" type="Label3D" parent="Finale_Sprout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7, -73)
+billboard = 1
+pixel_size = 0.01
+text = "Swift: grow the seed
+to lift a friend to the sprout."
+font_size = 56
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 2)
+billboard = 1
+pixel_size = 0.01
+text = "Caatinga
+the dry forest"
+font_size = 110

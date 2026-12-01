@@ -9,7 +9,7 @@ namespace CoopWalk;
 /// </summary>
 public partial class HiddenPlatform : StaticBody3D
 {
-    public Vector3 Size { get; set; } = new(1.6f, 0.3f, 1.6f);
+    [Export] public Vector3 Size { get; set; } = new(1.6f, 0.3f, 1.6f);
 
     private bool _revealed;
     private CollisionShape3D _shapeNode;
@@ -41,10 +41,7 @@ public partial class HiddenPlatform : StaticBody3D
         AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Size }, MaterialOverride = _mat });
         ApplyState();
 
-        var config = new SceneReplicationConfig();
-        config.AddProperty(":Revealed");
-        config.PropertySetReplicationMode(":Revealed", SceneReplicationConfig.ReplicationMode.OnChange);
-        AddChild(new MultiplayerSynchronizer { Name = "Sync", ReplicationConfig = config });
+        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Revealed"));
     }
 
     private void ApplyState()

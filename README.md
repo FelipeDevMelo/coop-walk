@@ -29,8 +29,9 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Flower magic for all four fairies,** each with a test station: carry stones and a boulder together, send a swarm into a cage, grow a seed into a climbable plant, and reveal a hidden staircase with light. The host simulates every effect and replicates it.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground.
-- **A first co-op puzzle:** two distant plates must be pressed at the same time to open a door.
-- **A fairy test course:** a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
+- **First area, the Caatinga (greybox):** a canyon with four co-op puzzles (stone on a plate, a boulder step, a light bridge, a gate that needs everyone) and the area's sprout, which turns the dry forest green when collected. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn.
+- **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
+- **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
 ## Controls
 
@@ -68,11 +69,13 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | Argument | Effect |
 |---|---|
 | `--host` | Host a game on start |
+| `--level=caatinga` / `test` | Pick the level to host |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
 | `--auto-swap[=seconds]` | Swap to the next free fairy after a delay (default 1 s; for automated tests) |
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--log-positions` | The host prints every fairy's position every two seconds |
+| `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 
 The game also runs headless, which is how the networking is smoke-tested:
 
@@ -85,8 +88,18 @@ godot --headless --path . -- --fairy=heavy --join=127.0.0.1
 
 ```
 Main.tscn              Entry scene
+Levels/
+  Caatinga.tscn        First area (greybox), editable in the editor
 Scripts/
-  Main.cs              Network menu, world, fairy control and swapping, puzzle logic
+  Main.cs              Network menu, level loading, fairy control and swapping, magic simulation
+  Level.cs             Level root: spawn point and the "blooms again" transition
+  TestCourse.cs        Code-built test level
+  FairyModel.cs        Placeholder flower-fairy models
+  PressurePlate.cs     Plate pressed by fairies or stones
+  Door.cs              Gate opened by a list of triggers
+  Checkpoint.cs        Group respawn point
+  Sprout.cs            The reward at the end of an area
+  Net.cs               Networking helpers (level sync gating)
   Player.cs            A fairy: body, movement, flight, network sync, bot role
   CameraRig.cs         Local camera, HUD and swap targeting
   Fairy.cs             Fairy types and stats
@@ -94,7 +107,7 @@ Scripts/
   HeavyObject.cs       Stones and boulders carried together (Heavy's strength)
   Swarm.cs             Small's firefly swarm
   FlowerSwitch.cs      Caged flower only the swarm can reach
-  GrowPlant.cs         Seed that Swift grows into a climbable plant
+  GrowPlant.cs         Seed that Swift grows; its leaf pad lifts fairies
   HiddenPlatform.cs    Platform revealed by Lantern's light
 GDD.md                 Game Design Document
 docs/                  Design summary (PDF)
@@ -102,14 +115,14 @@ docs/                  Design summary (PDF)
 
 ## Roadmap
 
-Current focus: **locking the open design questions and tuning the fairies.**
+Current focus: **the vertical slice: playtesting the Caatinga area and building the hub.**
 
 | Milestone | Status |
 |---|---|
 | Prototype: walking, LAN co-op, first puzzle | ✅ |
 | Fairies and magic: camera, four fairies, bots and swapping, all flower magic | ✅ |
 | Bots and design lock | 🟡 |
-| Vertical slice: hub + one biome area | ⬜ |
+| Vertical slice: hub + one biome area | 🟡 |
 | Online play and proximity voice | ⬜ |
 | Content, polish, language option | ⬜ |
 
