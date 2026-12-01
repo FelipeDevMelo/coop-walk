@@ -24,7 +24,8 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 ## What works today
 
-- **LAN co-op for up to 4 players** over ENet, with the host deciding puzzle state.
+- **Online co-op over Steam:** friends-only Steam lobbies, invites from the Steam overlay (`F2`) or the friends list, or joining by lobby ID. Traffic goes peer-to-peer through Valve's relay network with a custom Godot multiplayer transport (`SteamPeer`), so nobody opens ports. Development uses Valve's test app 480 (Spacewar).
+- **LAN / direct IP co-op for up to 4 players** over ENet, with the host deciding puzzle state.
 - **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
 - **Flower magic for all four fairies,** each with a test station: carry stones and a boulder together, send a swarm into a cage, grow a seed into a climbable plant, and reveal a hidden staircase with light. The host simulates every effect and replicates it.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
@@ -50,6 +51,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | All bots follow / all bots wait | `Z` / `V` | D-pad up / down |
 | Push to talk (hold) | `T` | Left stick click |
 | Toggle open mic | `M` | D-pad left |
+| Invite Steam friends | `F2` | Back / View |
 | Free the mouse | `Esc` | - |
 
 ## Running the project
@@ -58,6 +60,13 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 - [Godot 4.7, .NET edition](https://godotengine.org/download)
 - [.NET SDK 8](https://dotnet.microsoft.com/download)
+- For online play: the Steam client running and signed in (each player needs their own Steam account). `steam_api64.dll` (Steamworks SDK 1.60, redistributable) is included in the project root.
+
+**Playing online over Steam**
+
+1. Open Steam. The menu shows "Steam: signed in as ...".
+2. The host clicks **Host on Steam (friends)**, then presses `F2` in game to invite friends. The lobby ID is also copied to the clipboard.
+3. Friends accept the invite, use "Join Game" in the Steam friends list, or paste the lobby ID and click **Join Steam lobby ID**.
 
 **Steps**
 
@@ -105,6 +114,8 @@ Scripts/
   Sprout.cs            The reward at the end of an area
   Net.cs               Networking helpers (level sync gating)
   VoiceChat.cs         Proximity voice chat
+  SteamService.cs      Steam init, lobbies and invites (Steamworks.NET)
+  SteamPeer.cs         Godot multiplayer transport over Steam networking
   Player.cs            A fairy: body, movement, flight, network sync, bot role
   CameraRig.cs         Local camera, HUD and swap targeting
   Fairy.cs             Fairy types and stats

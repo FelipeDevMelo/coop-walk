@@ -12,8 +12,9 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 **Milestone 5: Online and voice** (pulled ahead of finishing the vertical slice).
 
 1. ~~Proximity voice chat with fairy voices~~ ✅
-2. **Next:** Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET).
-3. Playtest the Caatinga online with friends.
+2. ~~Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET)~~ ✅ (first version, untested between two Steam accounts)
+3. **Next:** test Steam online with a friend (two PCs, two Steam accounts), with real microphones.
+4. Playtest the Caatinga online.
 
 Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
@@ -92,8 +93,10 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ### 7. Networking ✅ (LAN) / ⬜ (online)
 - ✅ ENet LAN co-op, up to 4 players, host-authoritative world
 - ✅ Replicated fairy input, magic and world effects
-- ⬜ **Next (Milestone 5):** online play with Steam (Steamworks.NET + a Steam multiplayer transport)
-- ⬜ Steam lobby, friend invites, reconnect handling
+- ✅ Steam transport: `SteamPeer` (Godot MultiplayerPeerExtension over ISteamNetworkingMessages, relay, no port forwarding)
+- ✅ Steam lobbies (friends-only), overlay invites, friends-list "Join Game", join by lobby ID
+- ⬜ **Next:** first real test between two Steam accounts
+- ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
 - ⬜ Local split-screen co-op for up to 4 players (per-player cameras, viewports and input)
 - ⬜ Host migration or graceful host-leave
 
@@ -149,6 +152,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-01:** Online play over Steam: lobbies, invites, join by lobby ID, custom Steam transport (first version).
 - **2026-11-30:** Proximity voice chat with pitched-up fairy voices; repository published on GitHub. Planned: Steam online play and local split-screen.
 - **2026-11-30:** First area (Caatinga greybox) with four co-op puzzles and its sprout; placeholder flower-fairy models; levels as editor scenes with network loading, checkpoints and respawn.
 - **2026-11-30:** Design decisions: Pantanal final area, Pampa secret area, hub/shortcut checkpoints, per-fairy respawn. Parked magic now drains slowly.

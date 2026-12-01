@@ -47,6 +47,8 @@ public partial class Main : Node3D
     private readonly List<HiddenPlatform> _hidden = new();
     private Swarm _swarm;
     private VoiceChat _voice;
+    private SteamPeer _steamPeer;
+    private Label _steamLabel;
 
     private Node3D _players;
     private CameraRig _rig;
@@ -106,11 +108,29 @@ public partial class Main : Node3D
         Multiplayer.ServerDisconnected += () =>
         {
             Multiplayer.MultiplayerPeer = null;
+            SteamService.LeaveLobby();
             Input.MouseMode = Input.MouseModeEnum.Visible;
             GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
         };
 
+        // Steam is optional: without the Steam client, LAN/IP play still works
+        if (SteamService.Init())
+        {
+            SteamService.LobbyCreated += OnSteamLobbyCreated;
+            SteamService.LobbyJoined += OnSteamLobbyJoined;
+            SteamService.JoinRequested += OnSteamJoinRequested;
+            SteamService.MemberLeft += OnSteamMemberLeft;
+            SteamService.Failed += OnSteamFailed;
+        }
+        _steamLabel.Text = SteamService.IsReady
+            ? $"Steam: signed in as {SteamService.MyName}"
+            : SteamService.InitError;
+
         ParseTestArgs();
+
+        // Launched from a Steam invite ("+connect_lobby <id>")
+        var inviteLobby = SteamService.LobbyFromCommandLine();
+        if (SteamService.IsReady && inviteLobby != Steamworks.CSteamID.Nil) SteamService.JoinLobby(inviteLobby);
     }
 
     // ---------------------------------------------------------------- testing shortcuts
@@ -217,31 +237,109 @@ public partial class Main : Node3D
 
     // ---------------------------------------------------------------- networking
 
+    /// <summary>Host over the local network / IP (ENet).</summary>
     private void Host()
     {
         var peer = new ENetMultiplayerPeer();
         var err = peer.CreateServer(Port, MaxPlayers);
         if (err != Error.Ok) { _status.Text = $"Failed to host: {err}"; return; }
+        StartHosting(peer);
+        _status.Text = $"Hosting {_level.DisplayName} on port {Port}";
+    }
+
+    /// <summary>Join over the local network / IP (ENet).</summary>
+    private void Join(string address)
+    {
+        var peer = new ENetMultiplayerPeer();
+        var err = peer.CreateClient(address, Port);
+        if (err != Error.Ok) { _status.Text = $"Failed to join: {err}"; return; }
+        StartJoining(peer, "Connecting...");
+    }
+
+    /// <summary>Common hosting setup, whatever the transport (ENet or Steam).</summary>
+    private void StartHosting(MultiplayerPeer peer)
+    {
         Multiplayer.MultiplayerPeer = peer;
         _localPeer = 1;
         _isServer = true;
         LoadLevel(Levels[_levelPicker.Selected].Id);
         _menu.Visible = false;
         Input.MouseMode = Input.MouseModeEnum.Captured;
-        _status.Text = $"Hosting {_level.DisplayName} on port {Port}";
         UpdateRoles();
         HandleFairyRequest(1, (int)ChosenFairy);
     }
 
-    private void Join(string address)
+    private void StartJoining(MultiplayerPeer peer, string status)
     {
-        var peer = new ENetMultiplayerPeer();
-        var err = peer.CreateClient(address, Port);
-        if (err != Error.Ok) { _status.Text = $"Failed to join: {err}"; return; }
         Multiplayer.MultiplayerPeer = peer;
         _menu.Visible = false;
         Input.MouseMode = Input.MouseModeEnum.Captured;
-        _status.Text = "Connecting...";
+        _status.Text = status;
+    }
+
+    // ---------------------------------------------------------------- Steam
+
+    /// <summary>Host over Steam: create a friends-only lobby; the game starts once it exists.</summary>
+    private void HostSteam()
+    {
+        if (!SteamService.IsReady) { _status.Text = SteamService.InitError; return; }
+        _status.Text = "Creating Steam lobby...";
+        SteamService.CreateLobby(Levels[_levelPicker.Selected].Id);
+    }
+
+    private void OnSteamLobbyCreated(Steamworks.CSteamID lobby)
+    {
+        var peer = new SteamPeer();
+        peer.CreateServer();
+        _steamPeer = peer;
+        StartHosting(peer);
+        DisplayServer.ClipboardSet(lobby.m_SteamID.ToString());
+        _status.Text = $"Hosting {_level.DisplayName} on Steam. F2 / Back: invite friends. " +
+                       $"Lobby ID {lobby.m_SteamID} (copied to clipboard)";
+        ShowBanner("Steam lobby ready: press F2 to invite friends");
+    }
+
+    /// <summary>Join a Steam lobby by its ID (fallback when the overlay invite is not available).</summary>
+    private void JoinSteamLobby(string text)
+    {
+        if (!SteamService.IsReady) { _status.Text = SteamService.InitError; return; }
+        if (!ulong.TryParse(text.Trim(), out var id)) { _status.Text = "Paste the host's Steam lobby ID in the field first."; return; }
+        _status.Text = "Joining Steam lobby...";
+        SteamService.JoinLobby(new Steamworks.CSteamID(id));
+    }
+
+    /// <summary>A friend's invite was accepted while the game is running.</summary>
+    private void OnSteamJoinRequested(Steamworks.CSteamID lobby)
+    {
+        if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer or SteamPeer) return; // already in a game
+        _status.Text = "Joining your friend's Steam lobby...";
+        SteamService.JoinLobby(lobby);
+    }
+
+    private void OnSteamLobbyJoined(Steamworks.CSteamID lobby, Steamworks.CSteamID host)
+    {
+        var peer = new SteamPeer();
+        peer.CreateClient(host);
+        _steamPeer = peer;
+        StartJoining(peer, $"Connecting to {SteamService.FriendName(host)} over Steam...");
+    }
+
+    private void OnSteamMemberLeft(Steamworks.CSteamID user) => _steamPeer?.OnSteamUserLeft(user);
+
+    private void OnSteamFailed(string message)
+    {
+        _status.Text = message;
+        _menu.Visible = true;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    public override void _ExitTree()
+    {
+        SteamService.LobbyCreated -= OnSteamLobbyCreated;
+        SteamService.LobbyJoined -= OnSteamLobbyJoined;
+        SteamService.JoinRequested -= OnSteamJoinRequested;
+        SteamService.MemberLeft -= OnSteamMemberLeft;
+        SteamService.Failed -= OnSteamFailed;
     }
 
     private void OnPeerConnected(long id)
@@ -674,6 +772,9 @@ public partial class Main : Node3D
 
     public override void _Process(double delta)
     {
+        SteamService.RunCallbacks();
+        if (Input.IsActionJustPressed(InputSetup.InviteFriends)) SteamService.OpenInviteDialog();
+
         // Test shortcuts first, so an injected press counts as "just pressed" this frame
         TickTestShortcuts(delta);
         TickPositionLog(delta);
@@ -831,16 +932,30 @@ public partial class Main : Node3D
         }
         _menu.AddChild(_fairyPicker);
 
-        var host = new Button { Text = "Host" };
+        // Online over Steam (friends-only lobby, invites, no port forwarding)
+        _menu.AddChild(new HSeparator());
+        _steamLabel = new Label();
+        _menu.AddChild(_steamLabel);
+        var hostSteam = new Button { Text = "Host on Steam (friends)" };
+        hostSteam.Pressed += HostSteam;
+        _menu.AddChild(hostSteam);
+
+        // Local network / direct IP (ENet)
+        _menu.AddChild(new HSeparator());
+        var host = new Button { Text = "Host on LAN / IP" };
         host.Pressed += Host;
         _menu.AddChild(host);
 
-        _ip = new LineEdit { Text = "127.0.0.1", CustomMinimumSize = new Vector2(180, 0) };
+        _menu.AddChild(new Label { Text = "IP address or Steam lobby ID:" });
+        _ip = new LineEdit { Text = "127.0.0.1", CustomMinimumSize = new Vector2(260, 0) };
         _menu.AddChild(_ip);
 
-        var join = new Button { Text = "Join" };
+        var join = new Button { Text = "Join by IP" };
         join.Pressed += () => Join(_ip.Text.Trim());
         _menu.AddChild(join);
+        var joinSteam = new Button { Text = "Join Steam lobby ID" };
+        joinSteam.Pressed += () => JoinSteamLobby(_ip.Text);
+        _menu.AddChild(joinSteam);
 
         _status.Text = "WASD / left stick: move. Mouse / right stick: camera. Space / A: jump, again in the air and hold to fly. " +
                        "LMB / RT: flower magic (hold). F / X: grab (hold). E / Y: swap to the fairy you aim at. Q / LB: next free fairy. " +

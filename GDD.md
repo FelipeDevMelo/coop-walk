@@ -29,7 +29,7 @@ A cooperative puzzle game inspired by *Big Walk*. Two to four fairies work toget
 | Player count | 2 to 4 (puzzles must scale with the number of players) |
 | Cooperation mechanics | Simultaneous actions, carrying/moving objects together, per-player abilities |
 | Voice | Proximity voice chat is a core pillar; our own implementation; fairy voices are pitched up |
-| Online | Steam (lobbies, invites, relay) as the online transport |
+| Online | Steam (lobbies, invites, relay) as the online transport; LAN / direct IP kept for local play and testing |
 | Local co-op | Split-screen for up to 4 players on one machine (planned) |
 | Danger | Light hazards only (e.g. falling, being caught sends players back to a checkpoint); no combat |
 | Visual style | Stylized low-poly |

@@ -26,6 +26,7 @@ public static class InputSetup
     public const string BotsWaitAll = "bots_wait_all";
     public const string PushToTalk = "push_to_talk";
     public const string ToggleOpenMic = "toggle_open_mic";
+    public const string InviteFriends = "invite_friends";
 
     public static void Register()
     {
@@ -67,6 +68,9 @@ public static class InputSetup
         // Voice: hold T / left stick click to talk; M / D-pad left toggles open mic (voice activation)
         BindButton(PushToTalk, Key.T, JoyButton.LeftStick);
         BindButton(ToggleOpenMic, Key.M, JoyButton.DpadLeft);
+
+        // Steam: open the overlay's invite dialog for our lobby
+        BindButton(InviteFriends, Key.F2, JoyButton.Back);
     }
 
     private static void BindButton(string action, Key key, JoyButton button)
