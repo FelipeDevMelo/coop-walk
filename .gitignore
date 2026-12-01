@@ -7,6 +7,9 @@
 bin/
 obj/
 
+# Exported game builds
+build/
+
 # IDE
 .vs/
 .vscode/

@@ -138,7 +138,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ### 13. Tech and infrastructure 🟡
 - ✅ Git repository, English-only codebase
 - ✅ Headless multi-instance smoke tests with launch arguments
-- ⬜ Export presets and a Windows build
+- ✅ Windows export preset and a first shareable build (zip with instructions)
+- ⬜ Automate the build (script that exports, copies the Steam DLL and zips)
 - ✅ Levels as editor scenes; the old playground kept as a code-built test course
 - ✅ `--photo` shortcut to screenshot the fairy models
 - 🧊 Automated test script, CI
@@ -153,6 +154,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-01:** First Windows build to share with friends (no Godot install needed).
 - **2026-12-01:** Local split-screen for 2 to 4 players with per-player input.
 - **2026-12-01:** Online play over Steam: lobbies, invites, join by lobby ID, custom Steam transport (first version).
 - **2026-11-30:** Proximity voice chat with pitched-up fairy voices; repository published on GitHub. Planned: Steam online play and local split-screen.

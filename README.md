@@ -75,6 +75,16 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 2. Build the C# solution (`Alt+B`, or the hammer icon).
 3. Press `F5`. Pick a starting fairy, then **Host** or **Join** (default IP `127.0.0.1`).
 
+**Exporting a Windows build**
+
+Install the Godot 4.7.2 .NET export templates once (Editor > Manage Export Templates), then:
+
+```
+godot --headless --path . --export-release "Windows Desktop" build/windows/CoopWalk.exe
+```
+
+Copy `steam_api64.dll` next to `CoopWalk.exe`. The `build/` folder is ignored by git.
+
 **Testing multiplayer on one machine**
 
 Use *Debug > Customize Run Instances*, enable multiple instances and give each one launch arguments:
