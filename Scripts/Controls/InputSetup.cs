@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Controls;
 
 /// <summary>
 /// Registers all input actions in code (keyboard + mouse + gamepad) so that

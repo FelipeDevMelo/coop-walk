@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-namespace CoopWalk;
+namespace CoopWalk.Controls;
 
 /// <summary>Gameplay actions a local player can trigger.</summary>
 public enum GameAction

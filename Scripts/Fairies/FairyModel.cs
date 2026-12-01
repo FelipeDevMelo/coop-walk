@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Fairies;
 
 /// <summary>
 /// Placeholder low-poly fairy model, built from primitive meshes in the style of humanoid flower

@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Level.cs" id="s_level"]
-[ext_resource type="Script" path="res://Scripts/PressurePlate.cs" id="s_plate"]
-[ext_resource type="Script" path="res://Scripts/Door.cs" id="s_door"]
-[ext_resource type="Script" path="res://Scripts/HeavyObject.cs" id="s_heavy"]
-[ext_resource type="Script" path="res://Scripts/HiddenPlatform.cs" id="s_hidden"]
-[ext_resource type="Script" path="res://Scripts/FlowerSwitch.cs" id="s_flower"]
-[ext_resource type="Script" path="res://Scripts/GrowPlant.cs" id="s_plant"]
-[ext_resource type="Script" path="res://Scripts/Checkpoint.cs" id="s_checkpoint"]
-[ext_resource type="Script" path="res://Scripts/Sprout.cs" id="s_sprout"]
+[ext_resource type="Script" path="res://Scripts/Levels/Level.cs" id="s_level"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/PressurePlate.cs" id="s_plate"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/Door.cs" id="s_door"]
+[ext_resource type="Script" path="res://Scripts/Magic/HeavyObject.cs" id="s_heavy"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/HiddenPlatform.cs" id="s_hidden"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/FlowerSwitch.cs" id="s_flower"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/GrowPlant.cs" id="s_plant"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/Checkpoint.cs" id="s_checkpoint"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/Sprout.cs" id="s_sprout"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1

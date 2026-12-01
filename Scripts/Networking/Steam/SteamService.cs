@@ -4,7 +4,7 @@ using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace CoopWalk;
+namespace CoopWalk.Networking.Steam;
 
 /// <summary>
 /// Thin layer over Steamworks.NET: initialization, lobbies and invites.

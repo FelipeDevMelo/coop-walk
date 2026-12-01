@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// Swift's magic target: a seed that grows into a tall plant while she channels her magic at it.

@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace CoopWalk;
+namespace CoopWalk.Magic;
 
 /// <summary>
 /// A heavy object (stone, boulder) that fairies can carry together.
@@ -23,7 +23,7 @@ public partial class HeavyObject : CharacterBody3D
     /// <summary>True on the host, which runs the physics.</summary>
     public bool Simulate { get; set; }
 
-    public List<Player> Carriers { get; } = new();
+    public List<FairyCharacter> Carriers { get; } = new();
     public int Strength => Carriers.Sum(c => c.Stats.Strength);
     public bool IsLifted => Carriers.Count > 0 && Strength >= Weight;
 
@@ -56,7 +56,7 @@ public partial class HeavyObject : CharacterBody3D
     }
 
     /// <summary>Applied on every peer, so collisions between carrier and object are ignored everywhere.</summary>
-    public void AddCarrier(Player fairy)
+    public void AddCarrier(FairyCharacter fairy)
     {
         if (Carriers.Contains(fairy)) return;
         Carriers.Add(fairy);
@@ -65,7 +65,7 @@ public partial class HeavyObject : CharacterBody3D
         UpdateTag();
     }
 
-    public void RemoveCarrier(Player fairy)
+    public void RemoveCarrier(FairyCharacter fairy)
     {
         if (!Carriers.Remove(fairy)) return;
         RemoveCollisionExceptionWith(fairy);

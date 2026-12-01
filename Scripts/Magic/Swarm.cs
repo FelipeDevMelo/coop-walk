@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Magic;
 
 /// <summary>
 /// Small's magic: a swarm of small animals (fireflies, butterflies) that flies where she aims.

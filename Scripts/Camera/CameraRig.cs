@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Camera;
 
 /// <summary>
 /// The local player's camera and HUD. There is one rig per game instance; it follows whichever
@@ -16,8 +16,8 @@ public partial class CameraRig : Node3D
     private const float SwapRange = 40f;
 
     public float Yaw { get; private set; }
-    public Player Target { get; private set; }
-    public Player Highlighted { get; private set; }
+    public FairyCharacter Target { get; private set; }
+    public FairyCharacter Highlighted { get; private set; }
 
     /// <summary>World point under the crosshair (or the far end of the ray). Used to aim magic.</summary>
     public Vector3 AimPoint { get; private set; }
@@ -110,7 +110,7 @@ public partial class CameraRig : Node3D
     }
 
     /// <summary>Follow a new fairy (or none). The camera keeps its angle so the swap feels continuous.</summary>
-    public void SetTarget(Player target)
+    public void SetTarget(FairyCharacter target)
     {
         if (Target == target) return;
         Target = target;
@@ -174,12 +174,12 @@ public partial class CameraRig : Node3D
 
         AimPoint = hit.Count > 0 ? hit["position"].AsVector3() : to;
 
-        Player found = null;
-        if (hit.Count > 0 && hit["collider"].AsGodotObject() is Player p && p.IsBot) found = p;
+        FairyCharacter found = null;
+        if (hit.Count > 0 && hit["collider"].AsGodotObject() is FairyCharacter p && p.IsBot) found = p;
         SetHighlighted(found);
     }
 
-    private void SetHighlighted(Player fairy)
+    private void SetHighlighted(FairyCharacter fairy)
     {
         if (Highlighted == fairy) return;
         Highlighted?.SetHighlighted(false);

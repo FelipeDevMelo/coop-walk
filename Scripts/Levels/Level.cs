@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels;
 
 /// <summary>
 /// Root of a level scene. Main finds the puzzle elements under it by type, and the fairy

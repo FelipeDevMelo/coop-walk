@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels;
 
 /// <summary>
 /// The original prototype playground, built in code: a two-plate door, one station per

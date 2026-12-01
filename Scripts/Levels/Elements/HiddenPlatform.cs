@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// Lantern's magic target: a platform that only exists while her light reveals it.

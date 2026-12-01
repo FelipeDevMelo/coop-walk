@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-namespace CoopWalk;
+namespace CoopWalk.Audio;
 
 /// <summary>
 /// Proximity voice chat, built on Godot audio and the game's own network:
@@ -23,7 +23,7 @@ public partial class VoiceChat : Node
     private const float FairyPitch = 1.45f;       // higher, "small" fairy voices
 
     /// <summary>The fairy a peer currently controls, or null. Set by Main.</summary>
-    public Func<long, Player> FairyOfPeer { get; set; } = _ => null;
+    public Func<long, FairyCharacter> FairyOfPeer { get; set; } = _ => null;
 
     /// <summary>Whether we are in a game and controlling a fairy. Set by Main.</summary>
     public Func<bool> CanTalk { get; set; } = () => false;
@@ -42,7 +42,7 @@ public partial class VoiceChat : Node
     private readonly List<float> _pending = new();
     private double _hangover;
     private double _tonePhase;
-    private readonly Dictionary<Player, AudioStreamGeneratorPlayback> _playbacks = new();
+    private readonly Dictionary<FairyCharacter, AudioStreamGeneratorPlayback> _playbacks = new();
 
     public override void _Ready()
     {
@@ -151,7 +151,7 @@ public partial class VoiceChat : Node
     }
 
     /// <summary>A 3D voice source on the fairy: the voice comes from where she stands.</summary>
-    private AudioStreamGeneratorPlayback PlaybackFor(Player fairy)
+    private AudioStreamGeneratorPlayback PlaybackFor(FairyCharacter fairy)
     {
         if (_playbacks.TryGetValue(fairy, out var existing)) return existing;
         var player = new AudioStreamPlayer3D

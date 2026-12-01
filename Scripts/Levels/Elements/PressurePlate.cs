@@ -1,7 +1,7 @@
 using Godot;
 using System.Linq;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// A plate on the ground. Active while a fairy or a heavy object stands on it
@@ -15,7 +15,7 @@ public partial class PressurePlate : Area3D, ITrigger
     /// <summary>Only stones and boulders press it (fairies are too light).</summary>
     [Export] public bool RequiresObject { get; set; }
 
-    public bool IsActive => GetOverlappingBodies().Any(b => b is HeavyObject || (!RequiresObject && b is Player));
+    public bool IsActive => GetOverlappingBodies().Any(b => b is HeavyObject || (!RequiresObject && b is FairyCharacter));
 
     private StandardMaterial3D _mat;
 

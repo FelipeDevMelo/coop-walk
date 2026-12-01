@@ -32,17 +32,17 @@ public partial class Main : Node3D
     private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
 
     // Fairy control: _controllers[i] is the peer id driving fairy i, or 0 for a bot
-    private readonly Player[] _fairies = new Player[Fairies.Count];
-    private readonly long[] _controllers = new long[Fairies.Count];
+    private readonly FairyCharacter[] _fairies = new FairyCharacter[FairyCatalog.Count];
+    private readonly long[] _controllers = new long[FairyCatalog.Count];
     private long _localPeer; // 0 while offline
     private bool _isServer;
 
     // Bot orders: _botFollow[i] is the peer id bot fairy i follows, or 0 to wait in place
-    private readonly long[] _botFollow = new long[Fairies.Count];
+    private readonly long[] _botFollow = new long[FairyCatalog.Count];
 
     // Magic world objects
     private readonly List<HeavyObject> _objects = new();
-    private readonly int[] _grabbedBy = Enumerable.Repeat(-1, Fairies.Count).ToArray(); // object index per fairy
+    private readonly int[] _grabbedBy = Enumerable.Repeat(-1, FairyCatalog.Count).ToArray(); // object index per fairy
     private readonly List<GrowPlant> _plants = new();
     private readonly List<HiddenPlatform> _hidden = new();
     private Swarm _swarm;
@@ -65,7 +65,7 @@ public partial class Main : Node3D
     private Label _banner;
 
     private FairyType ChosenFairy => (FairyType)_fairyPicker.Selected;
-    private Player Fairy(FairyType type) => _fairies[(int)type];
+    private FairyCharacter Fairy(FairyType type) => _fairies[(int)type];
 
     public override void _Ready()
     {
@@ -369,7 +369,7 @@ public partial class Main : Node3D
         _readyPeers.Remove(id);
         // The leaving player's fairy becomes a bot again (and keeps doing what she was doing);
         // bots that followed them wait in place.
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
             if (_controllers[i] == id) Rpc(nameof(SetController), i, 0L);
             if (_botFollow[i] == id) Rpc(nameof(SetBotOrder), i, 0L);
@@ -383,7 +383,7 @@ public partial class Main : Node3D
     /// <summary>Host only. Any player may order any bot.</summary>
     private void HandleBotOrder(long sender, int fairy, bool follow)
     {
-        if (!_isServer || fairy < 0 || fairy >= Fairies.Count) return;
+        if (!_isServer || fairy < 0 || fairy >= FairyCatalog.Count) return;
         if (_controllers[fairy] != 0 || !_controllers.Contains(sender)) return;
         long leader = follow ? sender : 0;
         if (_botFollow[fairy] != leader) Rpc(nameof(SetBotOrder), fairy, leader);
@@ -406,14 +406,14 @@ public partial class Main : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SyncBotOrders(long[] orders)
     {
-        for (int i = 0; i < Fairies.Count; i++) _botFollow[i] = orders[i];
+        for (int i = 0; i < FairyCatalog.Count; i++) _botFollow[i] = orders[i];
         RefreshBotStatus();
     }
 
     /// <summary>Updates every bot's name tag ("following Swift" / "waiting").</summary>
     private void RefreshBotStatus()
     {
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
             int leaderFairy = _botFollow[i] != 0 ? System.Array.IndexOf(_controllers, _botFollow[i]) : -1;
             string status = leaderFairy >= 0 ? $"following {_fairies[leaderFairy].Stats.DisplayName}" : "waiting";
@@ -424,9 +424,9 @@ public partial class Main : Node3D
     /// <summary>Host only. Points each following bot at the fairy its leader currently controls.</summary>
     private void AssignFollowTargets()
     {
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
-            Player target = null;
+            FairyCharacter target = null;
             if (_controllers[i] == 0 && _botFollow[i] != 0)
             {
                 int leaderFairy = System.Array.IndexOf(_controllers, _botFollow[i]);
@@ -452,7 +452,7 @@ public partial class Main : Node3D
     private void HandleFairyRequest(long sender, int requested)
     {
         if (!_isServer || _controllers.Contains(sender)) return;
-        int wanted = Mathf.Clamp(requested, 0, Fairies.Count - 1);
+        int wanted = Mathf.Clamp(requested, 0, FairyCatalog.Count - 1);
         if (_controllers[wanted] != 0)
         {
             wanted = System.Array.IndexOf(_controllers, 0L);
@@ -464,7 +464,7 @@ public partial class Main : Node3D
     /// <summary>Host only. Moves a player into a bot fairy; their old fairy becomes a bot.</summary>
     private void HandleSwap(long sender, int target)
     {
-        if (!_isServer || target < 0 || target >= Fairies.Count) return;
+        if (!_isServer || target < 0 || target >= FairyCatalog.Count) return;
         if (_controllers[target] != 0) return; // someone else took her first
         int old = System.Array.IndexOf(_controllers, sender);
         if (old >= 0) Rpc(nameof(SetController), old, 0L);
@@ -474,7 +474,7 @@ public partial class Main : Node3D
     /// <summary>Host only. Validates that the sender controls the fairy and is close enough.</summary>
     private void HandleGrab(long sender, int fairy, int obj)
     {
-        if (!_isServer || fairy < 0 || fairy >= Fairies.Count || _controllers[fairy] != sender) return;
+        if (!_isServer || fairy < 0 || fairy >= FairyCatalog.Count || _controllers[fairy] != sender) return;
         if (obj >= _objects.Count) return;
         if (obj >= 0)
         {
@@ -514,7 +514,7 @@ public partial class Main : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SyncControllers(long[] controllers)
     {
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
             _controllers[i] = controllers[i];
             _fairies[i].SetController(controllers[i]);
@@ -535,7 +535,7 @@ public partial class Main : Node3D
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SyncGrabs(int[] grabs)
     {
-        for (int i = 0; i < Fairies.Count; i++) ApplyGrab(i, grabs[i]);
+        for (int i = 0; i < FairyCatalog.Count; i++) ApplyGrab(i, grabs[i]);
     }
 
     private void ApplyGrab(int fairy, int obj)
@@ -554,8 +554,8 @@ public partial class Main : Node3D
         // Online / single player: the one local slot is this peer
         if (!_splitScreen) _slots[0].Id = _localPeer;
 
-        var targets = new Dictionary<LocalSlot, Player>();
-        for (int i = 0; i < Fairies.Count; i++)
+        var targets = new Dictionary<LocalSlot, FairyCharacter>();
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
             var fairy = _fairies[i];
             var slot = _slots.FirstOrDefault(s => s.Id != 0 && s.Id == _controllers[i]);
@@ -620,7 +620,7 @@ public partial class Main : Node3D
         bool waitAll = slot.Controls.Consume(GameAction.BotsWaitAll);
         if (followAll || waitAll)
         {
-            for (int i = 0; i < Fairies.Count; i++)
+            for (int i = 0; i < FairyCatalog.Count; i++)
                 if (_controllers[i] == 0) AskBotOrder(slot.Id, i, followAll);
         }
     }
@@ -630,16 +630,16 @@ public partial class Main : Node3D
     {
         if (slot.Rig.Target == null) return;
         int current = (int)slot.Rig.Target.Fairy;
-        for (int step = 1; step < Fairies.Count; step++)
+        for (int step = 1; step < FairyCatalog.Count; step++)
         {
-            int next = (current + step) % Fairies.Count;
+            int next = (current + step) % FairyCatalog.Count;
             if (_controllers[next] == 0) { AskToSwap(slot.Id, next); return; }
         }
     }
 
-    private static float ReachOf(Player f, HeavyObject o) => o.Size / 2 + f.Radius + GrabReach;
+    private static float ReachOf(FairyCharacter f, HeavyObject o) => o.Size / 2 + f.Radius + GrabReach;
 
-    private int NearestObjectInReach(Player f)
+    private int NearestObjectInReach(FairyCharacter f)
     {
         int best = -1;
         float bestDist = float.MaxValue;
@@ -680,7 +680,7 @@ public partial class Main : Node3D
         slot.Rig.ContextHint = BuildHint(me, idx);
     }
 
-    private string BuildHint(Player me, int idx)
+    private string BuildHint(FairyCharacter me, int idx)
     {
         if (_grabbedBy[idx] >= 0)
         {
@@ -762,7 +762,7 @@ public partial class Main : Node3D
     /// <summary>Host only. A carrier who walks away from a stuck object lets go.</summary>
     private void ReleaseOverstretchedGrabs()
     {
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
             int obj = _grabbedBy[i];
             if (obj < 0) continue;
@@ -867,7 +867,7 @@ public partial class Main : Node3D
                 SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             };
             grid.AddChild(container);
-            var viewport = new SubViewport { Name = $"Player{i + 1}View", AudioListenerEnable3D = i == 0 };
+            var viewport = new SubViewport { Name = $"FairyCharacter{i + 1}View", AudioListenerEnable3D = i == 0 };
             container.AddChild(viewport);
 
             var rig = new CameraRig { Name = "CameraRig", Controls = devices[i], PlayerLabel = $"P{i + 1}: {devices[i].DeviceName}" };
@@ -887,7 +887,7 @@ public partial class Main : Node3D
         _rig = _slots[0].Rig;
 
         // Each local player takes a fairy, in order
-        for (int i = 0; i < players; i++) HandleFairyRequest(_slots[i].Id, ((int)ChosenFairy + i) % Fairies.Count);
+        for (int i = 0; i < players; i++) HandleFairyRequest(_slots[i].Id, ((int)ChosenFairy + i) % FairyCatalog.Count);
         UpdateRoles();
 
         _menu.Visible = false;
@@ -942,7 +942,7 @@ public partial class Main : Node3D
         SetRespawnPoint(_level.SpawnPoint);
         if (_isServer)
         {
-            for (int i = 0; i < Fairies.Count; i++)
+            for (int i = 0; i < FairyCatalog.Count; i++)
                 _fairies[i].GlobalPosition = _level.SpawnPoint + new Vector3(i * 1.6f - 2.4f, 0.1f, 0);
         }
         GD.Print($"Loaded level {_level.DisplayName}: {_objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
@@ -992,9 +992,9 @@ public partial class Main : Node3D
 
     private void SpawnFairies()
     {
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
-            var fairy = new Player
+            var fairy = new FairyCharacter
             {
                 Name = ((FairyType)i).ToString(),
                 Fairy = (FairyType)i,
@@ -1034,9 +1034,9 @@ public partial class Main : Node3D
 
         _menu.AddChild(new Label { Text = "Starting fairy:" });
         _fairyPicker = new OptionButton();
-        for (int i = 0; i < Fairies.Count; i++)
+        for (int i = 0; i < FairyCatalog.Count; i++)
         {
-            var stats = Fairies.Get((FairyType)i);
+            var stats = FairyCatalog.Get((FairyType)i);
             _fairyPicker.AddItem($"{stats.DisplayName} ({stats.Flower})", i);
         }
         _menu.AddChild(_fairyPicker);

@@ -1,7 +1,7 @@
 using Godot;
 using System.Linq;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// A flower that only pollinators can trigger: it turns on while Small's active swarm touches it.

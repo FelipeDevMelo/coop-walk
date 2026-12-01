@@ -1,7 +1,7 @@
 using Godot;
 using System.Linq;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// A group checkpoint (placed at the hub and at opened shortcuts). When any fairy reaches it,
@@ -17,7 +17,7 @@ public partial class Checkpoint : Area3D
     private StandardMaterial3D _flame;
     private OmniLight3D _light;
 
-    public bool HasFairyInside => GetOverlappingBodies().Any(b => b is Player);
+    public bool HasFairyInside => GetOverlappingBodies().Any(b => b is FairyCharacter);
 
     public override void _Ready()
     {

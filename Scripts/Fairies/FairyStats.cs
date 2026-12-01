@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Fairies;
 
 /// <summary>The four playable fairies. Each one pairs a body type with the magic of a Brazilian flower.</summary>
 public enum FairyType
@@ -25,7 +25,7 @@ public readonly record struct FairyStats(
     bool Glows,
     int Strength);
 
-public static class Fairies
+public static class FairyCatalog
 {
     public const int Count = 4;
 

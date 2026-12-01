@@ -1,12 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
-
-/// <summary>Something that can open a door: a pressure plate, a pollinated flower, ...</summary>
-public interface ITrigger
-{
-    bool IsActive { get; }
-}
+namespace CoopWalk.Networking;
 
 /// <summary>Networking helpers shared by level objects.</summary>
 public static class Net

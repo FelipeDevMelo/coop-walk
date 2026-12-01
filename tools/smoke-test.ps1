@@ -1,0 +1,69 @@
+# Headless smoke test: builds the C# project, then runs real game instances and checks their logs.
+#   1. LAN session on the test course: host (Heavy) + client (Swift) that orders bots to follow,
+#      walks, swaps fairy and sends a voice test tone.
+#   2. Local split-screen with 4 players on the Caatinga.
+# Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
+#
+# Usage (from the project root):  powershell -ExecutionPolicy Bypass -File tools/smoke-test.ps1
+
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+
+$godot = $env:GODOT
+if (-not $godot) {
+    $godot = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter "Godot_v*_mono_win64_console.exe" -ErrorAction SilentlyContinue |
+        Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $godot) { throw "Godot .NET not found. Set `$env:GODOT to Godot_v4.x_mono_win64_console.exe." }
+
+$logs = Join-Path $env:TEMP "coopwalk-smoke"
+New-Item -ItemType Directory -Force $logs | Out-Null
+$failures = @()
+
+function Run-Game([string]$name, [string[]]$gameArgs, [int]$frames) {
+    $all = @("--headless", "--path", $root, "--quit-after", "$frames", "--") + $gameArgs
+    Start-Process $godot -ArgumentList $all -PassThru -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $logs "$name.log") -RedirectStandardError (Join-Path $logs "$name.err")
+}
+
+function Read-Log([string]$name) {
+    (Get-Content (Join-Path $logs "$name.log"), (Join-Path $logs "$name.err") -ErrorAction SilentlyContinue) -join "`n"
+}
+
+function Expect([string]$name, [string[]]$patterns) {
+    $text = Read-Log $name
+    foreach ($p in $patterns) {
+        if ($text -notmatch $p) { $script:failures += "${name}: missing '$p'" }
+    }
+    foreach ($line in ($text -split "`n")) {
+        if ($line -match "ERROR|Exception" -and $line -notmatch "Steam") { $script:failures += "${name}: $line" }
+    }
+}
+
+Write-Host "Building..."
+Push-Location $root
+$build = dotnet build 2>&1
+Pop-Location
+if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Write-Host $_ }; throw "Build failed" }
+
+Write-Host "1/2 LAN session (host + client)..."
+$hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions", "--host") 2500
+Start-Sleep 5
+$client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
+$hostProc, $client | Wait-Process -Timeout 240
+Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+")
+Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Test: holding 'bots_follow_all'")
+
+Write-Host "2/2 Local split-screen (4 players)..."
+$split = Run-Game "split" @("--level=caatinga", "--split=4") 600
+$split | Wait-Process -Timeout 120
+Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Lantern -> peer 4")
+
+if ($failures.Count -gt 0) {
+    Write-Host "SMOKE TEST FAILED ($($failures.Count)):" -ForegroundColor Red
+    $failures | ForEach-Object { Write-Host "  $_" }
+    Write-Host "Logs: $logs"
+    exit 1
+}
+Write-Host "SMOKE TEST PASSED" -ForegroundColor Green

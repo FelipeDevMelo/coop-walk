@@ -1,7 +1,7 @@
 using Godot;
 using System.Linq;
 
-namespace CoopWalk;
+namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// The reward at the end of an area: a magic sprout that the fairies bring back to the hub.
@@ -80,6 +80,6 @@ public partial class Sprout : Area3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Simulate && !_collected && GetOverlappingBodies().Any(b => b is Player)) IsCollected = true;
+        if (Simulate && !_collected && GetOverlappingBodies().Any(b => b is FairyCharacter)) IsCollected = true;
     }
 }

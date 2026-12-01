@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace CoopWalk;
+namespace CoopWalk.Networking.Steam;
 
 /// <summary>
 /// Godot multiplayer transport over Steam (ISteamNetworkingMessages): peer-to-peer through Valve's

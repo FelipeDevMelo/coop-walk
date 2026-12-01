@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk;
+namespace CoopWalk.Fairies;
 
 /// <summary>Who drives a fairy on this game instance.</summary>
 public enum ControlRole
@@ -17,7 +17,7 @@ public enum ControlRole
 /// A bot keeps whatever she was doing when her player left (standing on a plate, holding an object,
 /// keeping her magic on), which is how fewer than four players can solve four-fairy puzzles.
 /// </summary>
-public partial class Player : CharacterBody3D
+public partial class FairyCharacter : CharacterBody3D
 {
     // Shared tuning (per-fairy values live in FairyStats)
     private const float Gravity = 20f;
@@ -62,7 +62,7 @@ public partial class Player : CharacterBody3D
     public Vector3 RespawnPoint { get; set; } = new(0, 1, 8);
 
     /// <summary>Host only: the fairy this bot follows, or null to wait in place. Set by Main each frame.</summary>
-    public Player FollowTarget { get; set; }
+    public FairyCharacter FollowTarget { get; set; }
 
     /// <summary>Peer id of the player this bot follows (0 = waiting). Set on every peer by Main.</summary>
     public long FollowPeer { get; private set; }
@@ -107,7 +107,7 @@ public partial class Player : CharacterBody3D
 
     public override void _Ready()
     {
-        _stats = Fairies.Get(Fairy);
+        _stats = FairyCatalog.Get(Fairy);
         _energy = _stats.MaxEnergy;
         BuildBody();
 
