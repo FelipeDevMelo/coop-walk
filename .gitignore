@@ -13,6 +13,10 @@ obj/
 .idea/
 *.user
 
+# Reference material (usually third-party, copyrighted): local only, except the folder README
+references/*
+!references/README.md
+
 # Local-only documents (kept out of the portfolio repo)
 docs/GDD-Resumo.*
 CLAUDE.md
