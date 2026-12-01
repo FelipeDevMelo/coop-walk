@@ -1,0 +1,29 @@
+CoopWalk - prototype build
+==========================
+
+1. Extract the whole folder (do not run it from inside the .zip).
+2. Open CoopWalk.exe.
+   If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+   (The executable is not code-signed yet, so Windows warns about it.)
+
+GAME MODES (menu on the left)
+- Play local split-screen: 2 to 4 players on one PC, one gamepad each
+  (player 1 uses keyboard + mouse if there are not enough gamepads).
+  Connect the gamepads BEFORE opening the game.
+- Host on Steam (friends): play online through Steam. Steam must be open.
+  The host presses F2 in game to invite friends. A friend can also paste the
+  "Lobby ID" into the text field and click "Join Steam lobby ID".
+- Host on LAN / IP and Join by IP: local network or direct IP (UDP port 7777).
+
+CONTROLS (keyboard / gamepad)
+- Move: WASD / left stick
+- Camera: mouse / right stick
+- Jump: Space / A. In the air, press again and hold to fly (uses energy).
+- Flower magic (hold): left mouse button / RT
+- Grab and help carry stones (hold): F / X
+- Swap to the fairy you are aiming at: E / Y
+- Next free fairy: Q / LB
+- Aimed bot follows or waits: C / B
+- All bots follow / wait: Z / V
+- Talk (hold): T / left stick click. M toggles open mic.
+- Free the mouse: Esc

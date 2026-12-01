@@ -6,6 +6,10 @@ Four fairies, each one a flower of the Brazilian flora, work together to revive 
 
 > **Status:** early prototype. The core co-op loop, networking, fairy swapping and a first version of all four flower magics work; art and the real areas are still to come. See the [Game Design Document](GDD.md).
 
+## Download
+
+**[Latest Windows build](https://github.com/FelipeDevMelo/coop-walk/releases/tag/latest)**: download `CoopWalk-windows.zip`, extract it and open `CoopWalk.exe`. No install needed. It is rebuilt automatically on every push to `main`.
+
 ## Inspirations
 
 - **Gameplay:** *Big Walk*, *It Takes Two*, *Split Fiction*
@@ -75,15 +79,10 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 2. Build the C# solution (`Alt+B`, or the hammer icon).
 3. Press `F5`. Pick a starting fairy, then **Host** or **Join** (default IP `127.0.0.1`).
 
-**Exporting a Windows build**
+**Builds**
 
-Install the Godot 4.7.2 .NET export templates once (Editor > Manage Export Templates), then:
-
-```
-godot --headless --path . --export-release "Windows Desktop" build/windows/CoopWalk.exe
-```
-
-Copy `steam_api64.dll` next to `CoopWalk.exe`. The `build/` folder is ignored by git.
+- **Automatic:** the GitHub Actions workflow (`.github/workflows/release.yml`) exports the Windows build on every push to `main` and publishes it as the `latest` pre-release.
+- **Local:** with the Godot 4.7.2 .NET export templates installed (Editor > Manage Export Templates), run `powershell -ExecutionPolicy Bypass -File tools/build.ps1`. It writes `build/CoopWalk-windows.zip` (the `build/` folder is ignored by git).
 
 **Testing multiplayer on one machine**
 
@@ -138,6 +137,10 @@ Scripts/
   FlowerSwitch.cs      Caged flower only the swarm can reach
   GrowPlant.cs         Seed that Swift grows; its leaf pad lifts fairies
   HiddenPlatform.cs    Platform revealed by Lantern's light
+tools/
+  build.ps1            Local Windows build and zip
+  release/             Files shipped with every build (HOW_TO_PLAY.txt)
+.github/workflows/     Automatic build and release
 GDD.md                 Game Design Document
 docs/                  Design summary (PDF)
 ```

@@ -139,7 +139,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Git repository, English-only codebase
 - ✅ Headless multi-instance smoke tests with launch arguments
 - ✅ Windows export preset and a first shareable build (zip with instructions)
-- ⬜ Automate the build (script that exports, copies the Steam DLL and zips)
+- ✅ Automatic builds: GitHub Actions publishes the Windows build as the `latest` release on every push; `tools/build.ps1` for local builds
 - ✅ Levels as editor scenes; the old playground kept as a code-built test course
 - ✅ `--photo` shortcut to screenshot the fairy models
 - 🧊 Automated test script, CI

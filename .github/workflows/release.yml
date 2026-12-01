@@ -1,0 +1,83 @@
+# Builds the Windows version of the game on every push to main and publishes it
+# as the rolling "latest" pre-release, so testers always download the newest build.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "references/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  windows-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # The editor and the 1.2 GB template package are downloaded once and cached
+      - name: Cache Godot and export templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-windows-templates
+
+      - name: Download Godot (.NET) and the Windows export templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSL -o editor.zip "$base/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          unzip -q editor.zip && rm editor.zip
+          curl -sSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono
+          mkdir -p "$dest"
+          unzip -j -q templates.tpz "templates/version.txt" "templates/windows_*_x86_64*.exe" -d "$dest"
+          rm templates.tpz
+
+      - name: Export the Windows build
+        run: |
+          GODOT=$(ls ~/godot/Godot_v*/Godot_v*_mono_linux.x86_64)
+          dotnet restore
+          # First run imports the project assets; it may exit non-zero without a real error
+          "$GODOT" --headless --path . --import || true
+          mkdir -p build/CoopWalk
+          "$GODOT" --headless --path . --export-release "Windows Desktop" build/CoopWalk/CoopWalk.exe
+          # Fail the job if the .NET data folder is missing (the game would not start)
+          test -d build/CoopWalk/data_CoopWalk_windows_x86_64
+          cp steam_api64.dll tools/release/HOW_TO_PLAY.txt build/CoopWalk/
+          cd build && zip -qr CoopWalk-windows.zip CoopWalk
+
+      - name: Publish the "latest" pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n\n%s\n%s\n' \
+            "Automatic build of commit ${GITHUB_SHA::7} ($(date -u +'%Y-%m-%d %H:%M UTC'))." \
+            'Download **CoopWalk-windows.zip**, extract it and open `CoopWalk.exe`. See `HOW_TO_PLAY.txt` inside.' \
+            'This is a prototype: expect bugs.' > notes.md
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest build/CoopWalk-windows.zip \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Latest build" \
+            --notes-file notes.md
