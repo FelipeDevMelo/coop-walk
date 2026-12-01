@@ -28,10 +28,6 @@ public partial class FairyCharacter : CharacterBody3D
     private const float FlyAcceleration = 30f;
     private const float CarrySpeedFactor = 0.6f;
 
-    // Bot following
-    private const float FollowStopDistance = 2.2f;
-    private const float StuckTeleportSeconds = 2.5f;
-    private const float CatchUpDistance = 30f;
 
     /// <summary>Must be set before the node enters the tree.</summary>
     public FairyType Fairy { get; set; }
@@ -95,7 +91,7 @@ public partial class FairyCharacter : CharacterBody3D
     private bool _jumpReleasedInAir;
     private bool _magicExhausted;
     private float _takeoffY;
-    private float _stuckTime;
+    private readonly BotFollower _follower = new();
     private string _botStatus = "waiting";
     private bool _highlighted;
     private Label3D _tag;
@@ -239,7 +235,7 @@ public partial class FairyCharacter : CharacterBody3D
         }
         else
         {
-            dir = FollowSteering(out jumpPressed);
+            dir = _follower.Steer(this, FollowTarget, out jumpPressed);
             jumpHeld = false;
         }
 
@@ -284,55 +280,13 @@ public partial class FairyCharacter : CharacterBody3D
             Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, target, 12f * dt), 0);
         }
 
-        if (!local) UnstickFollower(dir, dt);
+        if (!local) _follower.Unstick(this, FollowTarget, dir, dt);
 
         // Falling out of the world: only this fairy respawns, at the group's last checkpoint
         if (GlobalPosition.Y < -12)
         {
             GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
             Velocity = Vector3.Zero;
-        }
-    }
-
-    /// <summary>
-    /// Host only, for bots. Straight-line steering toward the leader (no pathfinding yet):
-    /// walk until close enough, and hop when blocked by a wall.
-    /// </summary>
-    private Vector3 FollowSteering(out bool jump)
-    {
-        jump = false;
-        if (FollowTarget == null) return Vector3.Zero;
-
-        var to = FollowTarget.GlobalPosition - GlobalPosition;
-        to.Y = 0;
-        // Keep a little more room when carrying, so the object fits between carriers
-        float stop = FollowStopDistance + (Carrying != null ? Carrying.Size : 0f);
-        if (to.Length() <= stop) return Vector3.Zero;
-
-        jump = IsOnFloor() && IsOnWall();
-        return to.Normalized();
-    }
-
-    /// <summary>
-    /// Host only, for bots. Without pathfinding a follower can get stuck (walls, ledges the leader
-    /// flew up to), so after a short time stuck, or when far behind, she catches up behind the leader.
-    /// </summary>
-    private void UnstickFollower(Vector3 dir, float dt)
-    {
-        if (FollowTarget == null || Carrying != null) { _stuckTime = 0; return; }
-
-        float distance = GlobalPosition.DistanceTo(FollowTarget.GlobalPosition);
-        var real = GetRealVelocity();
-        bool trying = dir != Vector3.Zero;
-        bool barelyMoving = new Vector2(real.X, real.Z).Length() < 0.5f;
-        _stuckTime = trying && barelyMoving ? _stuckTime + dt : 0;
-
-        if (_stuckTime > StuckTeleportSeconds || distance > CatchUpDistance)
-        {
-            GlobalPosition = FollowTarget.GlobalPosition - FollowTarget.Forward * 1.5f + Vector3.Up * 0.5f;
-            Velocity = Vector3.Zero;
-            _stuckTime = 0;
-            GD.Print($"{_stats.DisplayName} caught up with {FollowTarget.Stats.DisplayName}");
         }
     }
 

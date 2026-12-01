@@ -1,0 +1,92 @@
+using Godot;
+
+namespace CoopWalk.Core;
+
+/// <summary>
+/// Composition root of the game (the "Main" scene). It only creates the systems, holds the
+/// session-wide state they share, and runs the per-frame host simulation in a fixed order.
+///
+/// Systems are child nodes with fixed names, because RPCs are addressed by node path and the
+/// path must be identical on every peer. All four fairies always exist; each is controlled by a
+/// player or by a bot simulated by the host. The host runs the world and replicates it.
+/// </summary>
+public partial class Game : Node3D
+{
+    public const int MaxPlayers = 4;
+
+    /// <summary>True on the host (also in offline split-screen).</summary>
+    public bool IsServer { get; set; }
+
+    /// <summary>This instance's peer id (1 for the host), or 0 before any session starts.</summary>
+    public long LocalPeer { get; set; }
+
+    /// <summary>Offline local split-screen session (several local players, no network).</summary>
+    public bool SplitScreen { get; set; }
+
+    public FairyRoster Roster { get; private set; }
+    public MagicSystem Magic { get; private set; }
+    public CarrySystem Carry { get; private set; }
+    public LevelManager Levels { get; private set; }
+    public VoiceChat Voice { get; private set; }
+    public LocalPlayers Locals { get; private set; }
+    public MainMenu Menu { get; private set; }
+    public SessionManager Session { get; private set; }
+
+    /// <summary>Host-only simulation runs only while hosting with a live multiplayer peer.</summary>
+    public bool IsActiveHost =>
+        IsServer && Multiplayer.MultiplayerPeer is { } peer &&
+        peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected;
+
+    public override void _Ready()
+    {
+        InputSetup.Register();
+
+        // Creation order matters: each system may use the ones created before it in its _Ready.
+        Roster = Add(new FairyRoster { Name = "Roster", Game = this });
+        Magic = Add(new MagicSystem { Name = "Magic", Game = this });
+        Carry = Add(new CarrySystem { Name = "Carry", Game = this });
+        Levels = Add(new LevelManager { Name = "Levels", Game = this });
+        Voice = Add(new VoiceChat
+        {
+            Name = "Voice",
+            FairyOfPeer = Roster.FairyOfPeer,
+            // No voice in local split-screen: everyone is in the same room
+            CanTalk = () => !SplitScreen && Locals.Primary.Target != null &&
+                            Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
+        });
+        Locals = Add(new LocalPlayers { Name = "LocalPlayers", Game = this });
+        Menu = Add(new MainMenu { Name = "Menu", Game = this });
+        Session = Add(new SessionManager { Name = "Session", Game = this });
+        // Last: it may start a session from the command line, which needs everything above
+        Add(new Debugging.DebugShortcuts { Name = "Debug", Game = this });
+    }
+
+    private T Add<T>(T node) where T : Node
+    {
+        AddChild(node);
+        return node;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Levels.Current == null) return;
+
+        // Every peer tracks checkpoints itself, since each one respawns the fairies it simulates
+        Levels.UpdateCheckpoints();
+
+        if (!IsActiveHost) return;
+        float dt = (float)delta;
+        Roster.AssignFollowTargets();
+        Magic.Simulate(dt);
+        Carry.ReleaseOverstretchedGrabs();
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        // Escape frees the mouse; clicking the game window captures it again
+        if (@event is InputEventKey { Pressed: true, Keycode: Key.Escape })
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        else if (@event is InputEventMouseButton { Pressed: true } && !Menu.IsOpen)
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+}

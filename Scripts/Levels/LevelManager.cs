@@ -1,0 +1,134 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CoopWalk.Levels;
+
+/// <summary>
+/// Loads levels and runs their session-wide rules: checkpoints, respawn and the area's sprout.
+/// The level is always a child named "Level", so node paths match on every peer, and its elements
+/// are collected in tree order, which is also identical everywhere (list indexes are used in RPCs).
+///
+/// Joining: the host sends ClientLoadLevel first; the client loads, answers LevelReady (from then on
+/// level objects replicate to it, see <see cref="Net.IsPeerReady"/>) and asks for a fairy.
+/// </summary>
+public partial class LevelManager : Node
+{
+    /// <summary>Levels the host can pick. Add new levels here.</summary>
+    public static readonly (string Id, string Name)[] Catalog =
+    {
+        ("caatinga", "Caatinga (first area)"),
+        ("test", "Test course"),
+    };
+
+    public Game Game { get; set; }
+
+    public Level Current { get; private set; }
+    public string CurrentId { get; private set; }
+
+    private readonly List<Door> _doors = new();
+    private readonly List<Checkpoint> _checkpoints = new();
+    private readonly List<Sprout> _sprouts = new();
+    private int _respawnOrder;
+    private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
+
+    public override void _Ready()
+    {
+        Net.IsPeerReady = peer => peer == 1 || _readyPeers.Contains(peer);
+    }
+
+    private static Level Instantiate(string id) => id switch
+    {
+        "test" => new TestCourse(),
+        _ => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
+    };
+
+    /// <summary>Loads a level and hands its elements to the systems that use them.</summary>
+    public void Load(string id)
+    {
+        if (Current != null)
+        {
+            Game.RemoveChild(Current);
+            Current.QueueFree();
+        }
+
+        CurrentId = id;
+        Current = Instantiate(id);
+        Current.Name = "Level";
+        Game.AddChild(Current);
+
+        var nodes = new List<Node>();
+        CollectAll(Current, nodes);
+        bool host = Game.IsServer;
+
+        var objects = nodes.OfType<HeavyObject>().ToList();
+        foreach (var o in objects) o.Simulate = host;
+        Game.Carry.SetObjects(objects);
+        Game.Magic.SetTargets(nodes.OfType<GrowPlant>(), nodes.OfType<HiddenPlatform>());
+
+        _doors.Clear();
+        _doors.AddRange(nodes.OfType<Door>());
+        foreach (var door in _doors) door.Simulate = host;
+        _checkpoints.Clear();
+        _checkpoints.AddRange(nodes.OfType<Checkpoint>());
+        _sprouts.Clear();
+        _sprouts.AddRange(nodes.OfType<Sprout>());
+        foreach (var sprout in _sprouts)
+        {
+            sprout.Simulate = host;
+            sprout.Collected += OnSproutCollected;
+        }
+
+        _respawnOrder = 0;
+        Game.Roster.SetRespawnPoint(Current.SpawnPoint);
+        if (host) Game.Roster.PlaceAt(Current.SpawnPoint);
+        GD.Print($"Loaded level {Current.DisplayName}: {objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
+    }
+
+    private static void CollectAll(Node node, List<Node> into)
+    {
+        into.Add(node);
+        foreach (var child in node.GetChildren()) CollectAll(child, into);
+    }
+
+    private void OnSproutCollected()
+    {
+        Game.Menu.ShowBanner($"Sprout collected! The {Current.DisplayName} blooms again.");
+        Current.Restore();
+    }
+
+    /// <summary>The highest-order checkpoint any fairy has reached becomes everyone's respawn point.</summary>
+    public void UpdateCheckpoints()
+    {
+        foreach (var checkpoint in _checkpoints)
+        {
+            if (checkpoint.Order <= _respawnOrder || !checkpoint.HasFairyInside) continue;
+            checkpoint.Activate();
+            _respawnOrder = checkpoint.Order;
+            Game.Roster.SetRespawnPoint(checkpoint.GlobalPosition);
+            Game.Menu.ShowBanner("Checkpoint reached");
+        }
+    }
+
+    // ---------------------------------------------------------------- joining
+
+    /// <summary>Host: tell a joining peer which level to load (sent before any other state).</summary>
+    public void SendLevelTo(long peer) => RpcId(peer, nameof(ClientLoadLevel), CurrentId);
+
+    public void OnPeerLeft(long peer) => _readyPeers.Remove(peer);
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ClientLoadLevel(string id)
+    {
+        Load(id);
+        Game.Menu.SetStatus($"Playing {Current.DisplayName}");
+        RpcId(1, nameof(LevelReady));
+        Game.Roster.RequestStartingFairy(Game.Menu.ChosenFairy);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void LevelReady()
+    {
+        if (Game.IsServer) _readyPeers.Add(Multiplayer.GetRemoteSenderId());
+    }
+}

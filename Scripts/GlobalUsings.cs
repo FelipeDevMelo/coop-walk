@@ -8,3 +8,6 @@ global using CoopWalk.Levels.Elements;
 global using CoopWalk.Magic;
 global using CoopWalk.Networking;
 global using CoopWalk.Networking.Steam;
+global using CoopWalk.Core;
+global using CoopWalk.UI;
+global using CoopWalk.Bots;

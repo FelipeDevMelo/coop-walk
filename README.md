@@ -110,39 +110,35 @@ godot --headless --path . -- --fairy=heavy --join=127.0.0.1
 
 ## Project structure
 
+The game is split into small systems wired together by a composition root (`Scripts/Core/Game.cs`).
+The host is authoritative: clients send requests, the host validates them and replicates the result.
+
 ```
-Main.tscn              Entry scene
-Levels/
-  Caatinga.tscn        First area (greybox), editable in the editor
+Main.tscn                Entry scene (runs Core/Game.cs)
+Levels/                  Level scenes, built with CSG blocks and puzzle element nodes
+  Caatinga.tscn          First area (greybox)
 Scripts/
-  Main.cs              Network menu, level loading, fairy control and swapping, magic simulation
-  Level.cs             Level root: spawn point and the "blooms again" transition
-  TestCourse.cs        Code-built test level
-  FairyModel.cs        Placeholder flower-fairy models
-  PressurePlate.cs     Plate pressed by fairies or stones
-  Door.cs              Gate opened by a list of triggers
-  Checkpoint.cs        Group respawn point
-  Sprout.cs            The reward at the end of an area
-  Net.cs               Networking helpers (level sync gating)
-  VoiceChat.cs         Proximity voice chat
-  SteamService.cs      Steam init, lobbies and invites (Steamworks.NET)
-  SteamPeer.cs         Godot multiplayer transport over Steam networking
-  Player.cs            A fairy: body, movement, flight, network sync, bot role
-  CameraRig.cs         Local camera, HUD and swap targeting
-  Fairy.cs             Fairy types and stats
-  InputSetup.cs        Keyboard, mouse and gamepad bindings
-  PlayerInput.cs       Per-player controls (one device per split-screen player)
-  HeavyObject.cs       Stones and boulders carried together (Heavy's strength)
-  Swarm.cs             Small's firefly swarm
-  FlowerSwitch.cs      Caged flower only the swarm can reach
-  GrowPlant.cs         Seed that Swift grows; its leaf pad lifts fairies
-  HiddenPlatform.cs    Platform revealed by Lantern's light
+  Core/                  Game (composition root), LocalPlayers (local players, split-screen views)
+  Networking/            SessionManager (LAN, Steam, split-screen sessions), level sync gating
+    Steam/               Steamworks init, lobbies and invites; Godot transport over Steam
+  Fairies/               FairyCharacter (movement, flight, magic input, sync), stats, placeholder models,
+                         FairyRoster (who controls which fairy, swaps, bot orders)
+  Bots/                  Follow steering for bot fairies
+  Magic/                 Magic simulation, carrying heavy objects, Small's swarm
+  Levels/                Level root, level loading, checkpoints and sprouts, code-built test course
+    Elements/            Puzzle elements: plates, doors, checkpoints, sprout, seeds, hidden platforms, flower switch
+  Controls/              Input map and per-player devices
+  Camera/                Camera, HUD and swap targeting
+  Audio/                 Proximity voice chat
+  UI/                    Main menu
+  Debugging/             Command-line test shortcuts
 tools/
-  build.ps1            Local Windows build and zip
-  release/             Files shipped with every build (HOW_TO_PLAY.txt)
-.github/workflows/     Automatic build and release
-GDD.md                 Game Design Document
-docs/                  Design summary (PDF)
+  smoke-test.ps1         Builds and runs headless LAN and split-screen sessions, checking the logs
+  build.ps1              Local Windows build and zip
+  release/               Files shipped with every build (HOW_TO_PLAY.txt)
+.github/workflows/       Automatic build and release
+GDD.md                   Game Design Document
+ROADMAP.md               Workstreams, status and changelog
 ```
 
 ## Roadmap

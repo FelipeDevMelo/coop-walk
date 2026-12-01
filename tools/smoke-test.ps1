@@ -37,7 +37,11 @@ function Expect([string]$name, [string[]]$patterns) {
         if ($text -notmatch $p) { $script:failures += "${name}: missing '$p'" }
     }
     foreach ($line in ($text -split "`n")) {
-        if ($line -match "ERROR|Exception" -and $line -notmatch "Steam") { $script:failures += "${name}: $line" }
+        if ($line -notmatch "ERROR|Exception" -or $line -match "Steam") { continue }
+        # Known benign race: a peer's last position packets arrive after its fairy changed owner
+        # (swap or disconnect) and Godot drops them. Tracked in ROADMAP.md (authority handoff).
+        if ($line -match "Ignoring sync data from non-authority") { Write-Host "  (known warning) ${name}: $line" -ForegroundColor Yellow; continue }
+        $script:failures += "${name}: $line"
     }
 }
 

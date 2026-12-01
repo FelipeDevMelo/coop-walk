@@ -97,6 +97,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Steam lobbies (friends-only), overlay invites, friends-list "Join Game", join by lobby ID
 - ⬜ **Next:** first real test between two Steam accounts
 - ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
+- ⬜ Authority handoff on swap/disconnect: the old owner's last position packets arrive after the
+  fairy changed owner and Godot logs "Ignoring sync data from non-authority" (harmless, intermittent)
 - ✅ Local split-screen co-op for 2 to 4 players (per-player viewports, cameras, HUD and device input)
 - ⬜ Split-screen: hot-plug gamepads, device picker, split-screen combined with online
 - ⬜ Host migration or graceful host-leave
@@ -141,6 +143,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Windows export preset and a first shareable build (zip with instructions)
 - ✅ Automatic builds: GitHub Actions publishes the Windows build as the `latest` release on every push; `tools/build.ps1` for local builds
 - ✅ Levels as editor scenes; the old playground kept as a code-built test course
+- ✅ Code restructured into modules (Core, Networking, Fairies, Bots, Magic, Levels, Controls, Camera, Audio, UI, Debugging); `Main.cs` split into small systems
+- ✅ `tools/smoke-test.ps1`: automatic headless check of LAN and split-screen sessions
 - ✅ `--photo` shortcut to screenshot the fairy models
 - 🧊 Automated test script, CI
 
@@ -154,6 +158,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-01:** Code restructured into modules with a composition root; smoke test script; automatic releases.
 - **2026-12-01:** First Windows build to share with friends (no Godot install needed).
 - **2026-12-01:** Local split-screen for 2 to 4 players with per-player input.
 - **2026-12-01:** Online play over Steam: lobbies, invites, join by lobby ID, custom Steam transport (first version).

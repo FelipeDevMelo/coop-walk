@@ -1,0 +1,219 @@
+using Godot;
+using Steamworks;
+
+namespace CoopWalk.Networking;
+
+/// <summary>
+/// Starts and ends play sessions, whatever the transport:
+/// LAN / direct IP (ENet), Steam lobbies (<see cref="SteamPeer"/>) or offline local split-screen.
+/// Also reacts to the multiplayer signals (peers joining and leaving, connection lost) and
+/// hands joining peers to the systems that must bring them up to date.
+/// </summary>
+public partial class SessionManager : Node
+{
+    public const int Port = 7777;
+
+    public Game Game { get; set; }
+
+    private SteamPeer _steamPeer;
+
+    public override void _Ready()
+    {
+        Multiplayer.PeerConnected += OnPeerConnected;
+        Multiplayer.PeerDisconnected += OnPeerDisconnected;
+        Multiplayer.ConnectedToServer += OnConnectedToServer;
+        Multiplayer.ConnectionFailed += OnConnectionFailed;
+        Multiplayer.ServerDisconnected += OnServerDisconnected;
+
+        // Steam is optional: without the Steam client, LAN/IP and split-screen still work
+        if (SteamService.Init())
+        {
+            SteamService.LobbyCreated += OnSteamLobbyCreated;
+            SteamService.LobbyJoined += OnSteamLobbyJoined;
+            SteamService.JoinRequested += OnSteamJoinRequested;
+            SteamService.MemberLeft += OnSteamMemberLeft;
+            SteamService.Failed += OnSteamFailed;
+        }
+        Game.Menu.SetSteamStatus(SteamService.IsReady ? $"Steam: signed in as {SteamService.MyName}" : SteamService.InitError);
+
+        // Launched from a Steam invite ("+connect_lobby <id>")
+        var inviteLobby = SteamService.LobbyFromCommandLine();
+        if (SteamService.IsReady && inviteLobby != CSteamID.Nil) SteamService.JoinLobby(inviteLobby);
+    }
+
+    public override void _ExitTree()
+    {
+        SteamService.LobbyCreated -= OnSteamLobbyCreated;
+        SteamService.LobbyJoined -= OnSteamLobbyJoined;
+        SteamService.JoinRequested -= OnSteamJoinRequested;
+        SteamService.MemberLeft -= OnSteamMemberLeft;
+        SteamService.Failed -= OnSteamFailed;
+    }
+
+    public override void _Process(double delta)
+    {
+        SteamService.RunCallbacks();
+        if (Input.IsActionJustPressed(InputSetup.InviteFriends)) SteamService.OpenInviteDialog();
+    }
+
+    // ---------------------------------------------------------------- LAN / IP
+
+    public void HostLan()
+    {
+        var peer = new ENetMultiplayerPeer();
+        var err = peer.CreateServer(Port, Game.MaxPlayers);
+        if (err != Error.Ok) { Game.Menu.SetStatus($"Failed to host: {err}"); return; }
+        StartHosting(peer);
+        Game.Menu.SetStatus($"Hosting {Game.Levels.Current.DisplayName} on port {Port}");
+    }
+
+    public void JoinLan(string address)
+    {
+        var peer = new ENetMultiplayerPeer();
+        var err = peer.CreateClient(address, Port);
+        if (err != Error.Ok) { Game.Menu.SetStatus($"Failed to join: {err}"); return; }
+        StartJoining(peer, "Connecting...");
+    }
+
+    // ---------------------------------------------------------------- Steam
+
+    /// <summary>Host over Steam: create a friends-only lobby; the game starts once it exists.</summary>
+    public void HostSteam()
+    {
+        if (!SteamService.IsReady) { Game.Menu.SetStatus(SteamService.InitError); return; }
+        Game.Menu.SetStatus("Creating Steam lobby...");
+        SteamService.CreateLobby(Game.Menu.ChosenLevelId);
+    }
+
+    /// <summary>Join a Steam lobby by its ID (fallback when the overlay invite is not available).</summary>
+    public void JoinSteamLobby(string text)
+    {
+        if (!SteamService.IsReady) { Game.Menu.SetStatus(SteamService.InitError); return; }
+        if (!ulong.TryParse(text.Trim(), out var id)) { Game.Menu.SetStatus("Paste the host's Steam lobby ID in the field first."); return; }
+        Game.Menu.SetStatus("Joining Steam lobby...");
+        SteamService.JoinLobby(new CSteamID(id));
+    }
+
+    private void OnSteamLobbyCreated(CSteamID lobby)
+    {
+        _steamPeer = new SteamPeer();
+        _steamPeer.CreateServer();
+        StartHosting(_steamPeer);
+        DisplayServer.ClipboardSet(lobby.m_SteamID.ToString());
+        Game.Menu.SetStatus($"Hosting {Game.Levels.Current.DisplayName} on Steam. F2 / Back: invite friends. " +
+                            $"Lobby ID {lobby.m_SteamID} (copied to clipboard)");
+        Game.Menu.ShowBanner("Steam lobby ready: press F2 to invite friends");
+    }
+
+    /// <summary>A friend's invite was accepted while the game is running.</summary>
+    private void OnSteamJoinRequested(CSteamID lobby)
+    {
+        if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer or SteamPeer) return; // already in a game
+        Game.Menu.SetStatus("Joining your friend's Steam lobby...");
+        SteamService.JoinLobby(lobby);
+    }
+
+    private void OnSteamLobbyJoined(CSteamID lobby, CSteamID host)
+    {
+        _steamPeer = new SteamPeer();
+        _steamPeer.CreateClient(host);
+        StartJoining(_steamPeer, $"Connecting to {SteamService.FriendName(host)} over Steam...");
+    }
+
+    private void OnSteamMemberLeft(CSteamID user) => _steamPeer?.OnSteamUserLeft(user);
+
+    private void OnSteamFailed(string message)
+    {
+        Game.Menu.SetStatus(message);
+        Game.Menu.Open();
+    }
+
+    // ---------------------------------------------------------------- local split-screen
+
+    /// <summary>
+    /// Offline local co-op for 2 to 4 players on one machine. The game is its own host with no
+    /// network; local players use controller ids 1 to 4.
+    /// </summary>
+    public void StartSplitScreen(int players)
+    {
+        players = Mathf.Clamp(players, 1, Game.MaxPlayers);
+        Game.SplitScreen = true;
+        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        Game.LocalPeer = 1;
+        Game.IsServer = true;
+        Game.Levels.Load(Game.Menu.ChosenLevelId);
+
+        bool keyboardFirst = Game.Locals.SetupSplitScreen(players);
+        // Each local player takes a fairy, in order
+        var slots = Game.Locals.Slots;
+        for (int i = 0; i < slots.Count; i++)
+            Game.Roster.HandleFairyRequest(slots[i].Id, ((int)Game.Menu.ChosenFairy + i) % FairyCatalog.Count);
+        Game.Roster.UpdateRoles();
+
+        Game.Menu.Close(captureMouse: keyboardFirst);
+        Game.Menu.SetStatus($"Local split-screen: {players} players on {Game.Levels.Current.DisplayName}");
+    }
+
+    // ---------------------------------------------------------------- common
+
+    /// <summary>Common hosting setup, whatever the transport.</summary>
+    private void StartHosting(MultiplayerPeer peer)
+    {
+        Multiplayer.MultiplayerPeer = peer;
+        Game.LocalPeer = 1;
+        Game.IsServer = true;
+        Game.Levels.Load(Game.Menu.ChosenLevelId);
+        Game.Menu.Close(captureMouse: true);
+        Game.Roster.UpdateRoles();
+        Game.Roster.HandleFairyRequest(1, (int)Game.Menu.ChosenFairy);
+    }
+
+    private void StartJoining(MultiplayerPeer peer, string status)
+    {
+        Multiplayer.MultiplayerPeer = peer;
+        Game.Menu.Close(captureMouse: true);
+        Game.Menu.SetStatus(status);
+    }
+
+    private void OnPeerConnected(long id)
+    {
+        if (!Game.IsServer) return;
+        // The level goes first (same reliable channel, so later RPCs arrive after it);
+        // the peer takes a fairy once its level is loaded.
+        Game.Levels.SendLevelTo(id);
+        Game.Roster.SendStateTo(id);
+        Game.Carry.SendStateTo(id);
+    }
+
+    private void OnPeerDisconnected(long id)
+    {
+        if (!Game.IsServer) return;
+        Game.Levels.OnPeerLeft(id);
+        Game.Roster.OnPeerLeft(id);
+    }
+
+    private void OnConnectedToServer()
+    {
+        Game.LocalPeer = Multiplayer.GetUniqueId();
+        Game.IsServer = false;
+        Game.Menu.SetStatus("Connected! Loading level...");
+        Game.Roster.UpdateRoles();
+        // The host answers with the level to load; we pick a fairy once it is loaded
+    }
+
+    private void OnConnectionFailed()
+    {
+        Game.Menu.SetStatus("Connection failed.");
+        Game.Menu.Open();
+        Multiplayer.MultiplayerPeer = null;
+    }
+
+    /// <summary>Simplest clean reset: drop the connection and reload the whole scene.</summary>
+    private void OnServerDisconnected()
+    {
+        Multiplayer.MultiplayerPeer = null;
+        SteamService.LeaveLobby();
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+    }
+}
