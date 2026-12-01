@@ -1,0 +1,144 @@
+using Godot;
+
+namespace CoopWalk;
+
+/// <summary>
+/// The local player's camera and HUD. There is one rig per game instance; it follows whichever
+/// fairy this player currently controls, so swapping fairies just changes the target.
+/// It also finds the bot fairy under the crosshair, which is the swap target.
+/// </summary>
+public partial class CameraRig : Node3D
+{
+    private const float MouseSensitivity = 0.003f;
+    private const float StickSensitivity = 3f;
+    private const float MinPitch = -1.2f;
+    private const float MaxPitch = 0.5f;
+    private const float SwapRange = 40f;
+
+    public float Yaw { get; private set; }
+    public Player Target { get; private set; }
+    public Player Highlighted { get; private set; }
+
+    private float _pitch = -0.35f;
+    private SpringArm3D _arm;
+    private Camera3D _camera;
+    private Control _hud;
+    private ProgressBar _energyBar;
+    private Label _fairyLabel;
+    private Label _swapHint;
+
+    public override void _Ready()
+    {
+        // Overview position until the player controls a fairy
+        Position = new Vector3(0, 2, 8);
+
+        // The spring arm pulls the camera in when walls are behind the fairy
+        _arm = new SpringArm3D { SpringLength = 6f, Margin = 0.3f };
+        AddChild(_arm);
+        _camera = new Camera3D { Current = true };
+        _arm.AddChild(_camera);
+
+        BuildHud();
+    }
+
+    private void BuildHud()
+    {
+        var layer = new CanvasLayer();
+        AddChild(layer);
+        _hud = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _hud.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _hud.Visible = false;
+        layer.AddChild(_hud);
+
+        var crosshair = new Label { Text = "+", HorizontalAlignment = HorizontalAlignment.Center };
+        crosshair.SetAnchorsPreset(Control.LayoutPreset.Center);
+        crosshair.OffsetLeft = -10; crosshair.OffsetRight = 10;
+        crosshair.OffsetTop = -12; crosshair.OffsetBottom = 12;
+        _hud.AddChild(crosshair);
+
+        _swapHint = new Label { HorizontalAlignment = HorizontalAlignment.Center, Visible = false };
+        _swapHint.SetAnchorsPreset(Control.LayoutPreset.Center);
+        _swapHint.OffsetLeft = -200; _swapHint.OffsetRight = 200;
+        _swapHint.OffsetTop = 16; _swapHint.OffsetBottom = 40;
+        _swapHint.Modulate = Colors.Yellow;
+        _hud.AddChild(_swapHint);
+
+        _fairyLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _fairyLabel.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
+        _fairyLabel.OffsetLeft = -200; _fairyLabel.OffsetRight = 200;
+        _fairyLabel.OffsetTop = -66; _fairyLabel.OffsetBottom = -44;
+        _hud.AddChild(_fairyLabel);
+
+        _energyBar = new ProgressBar { ShowPercentage = false };
+        _energyBar.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
+        _energyBar.OffsetLeft = -110; _energyBar.OffsetRight = 110;
+        _energyBar.OffsetTop = -40; _energyBar.OffsetBottom = -24;
+        _hud.AddChild(_energyBar);
+    }
+
+    /// <summary>Follow a new fairy (or none). The camera keeps its angle so the swap feels continuous.</summary>
+    public void SetTarget(Player target)
+    {
+        if (Target == target) return;
+        Target = target;
+        _arm.ClearExcludedObjects();
+        if (target != null) _arm.AddExcludedObject(target.GetRid());
+        _hud.Visible = target != null;
+        if (target == null) SetHighlighted(null);
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (Target == null) return;
+        if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
+        {
+            Yaw -= motion.Relative.X * MouseSensitivity;
+            _pitch = Mathf.Clamp(_pitch - motion.Relative.Y * MouseSensitivity, MinPitch, MaxPitch);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Target != null)
+        {
+            // Right stick orbits the camera (mouse look is handled in _UnhandledInput)
+            float dt = (float)delta;
+            var look = Input.GetVector(
+                InputSetup.CamLeft, InputSetup.CamRight, InputSetup.CamUp, InputSetup.CamDown);
+            Yaw -= look.X * StickSensitivity * dt;
+            _pitch = Mathf.Clamp(_pitch - look.Y * StickSensitivity * dt, MinPitch, MaxPitch);
+
+            GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
+            _energyBar.MaxValue = Target.Stats.MaxEnergy;
+            _energyBar.Value = Target.Energy;
+            _fairyLabel.Text = $"You are {Target.Stats.DisplayName} ({Target.Stats.Flower})   |   Q / LB: next free fairy";
+        }
+        _arm.Rotation = new Vector3(_pitch, Yaw, 0);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Target == null) return;
+
+        // Ray from the center of the screen: the first bot fairy hit is the swap target
+        var from = _camera.GlobalPosition;
+        var to = from - _camera.GlobalBasis.Z * SwapRange;
+        var query = PhysicsRayQueryParameters3D.Create(from, to);
+        query.Exclude = new Godot.Collections.Array<Rid> { Target.GetRid() };
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+
+        Player found = null;
+        if (hit.Count > 0 && hit["collider"].AsGodotObject() is Player p && p.IsBot) found = p;
+        SetHighlighted(found);
+    }
+
+    private void SetHighlighted(Player fairy)
+    {
+        if (Highlighted == fairy) return;
+        Highlighted?.SetHighlighted(false);
+        Highlighted = fairy;
+        fairy?.SetHighlighted(true);
+        _swapHint.Visible = fairy != null;
+        if (fairy != null) _swapHint.Text = $"E / Y: swap to {fairy.Stats.DisplayName}";
+    }
+}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GDD Summary</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1c2a22; font-size: 10.5pt; line-height: 1.45; }
+  h1 { font-size: 22pt; margin: 0 0 2pt; color: #1f4d36; }
+  .sub { color: #5b6b62; margin-bottom: 14pt; }
+  h2 { font-size: 13pt; color: #1f4d36; border-bottom: 1.5px solid #9cc7ae; padding-bottom: 2pt; margin: 14pt 0 6pt; }
+  ul { margin: 4pt 0 4pt 16pt; padding: 0; }
+  li { margin: 2pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #c9d8cf; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e4f1e9; }
+  .open { background: #fff6dd; border-left: 3px solid #e0b43a; padding: 4pt 8pt; margin-top: 6pt; }
+  .tag { font-size: 9pt; color: #5b6b62; }
+</style>
+</head>
+<body>
+<h1>Game Design Document: Summary</h1>
+<div class="sub">Working title: TBD &middot; Cooperative 3D puzzle game &middot; Godot 4.7 (.NET) with C# &middot; Early draft</div>
+
+<h2>Vision</h2>
+<p>A cooperative puzzle game inspired by <i>Big Walk</i>. Two to four fairies must escape an enchanted forest, working together through an interconnected map. No puzzle can be solved by a single player.</p>
+<ul>
+  <li><b>Cooperation first:</b> every puzzle needs more than one player.</li>
+  <li><b>Communication is the game:</b> proximity voice chat and body language.</li>
+  <li><b>Atmosphere over complexity:</b> simple low-poly visuals with a mysterious mood.</li>
+</ul>
+
+<h2>Key decisions</h2>
+<table>
+  <tr><th style="width:28%">Area</th><th>Decision</th></tr>
+  <tr><td>Camera</td><td>Third person</td></tr>
+  <tr><td>Tone and visuals</td><td>Mysterious and atmospheric; stylized low-poly</td></tr>
+  <tr><td>Setting</td><td>Enchanted forest; the player characters are fairies</td></tr>
+  <tr><td>Story</td><td>Told only through the environment (no narrator, no dialogue text)</td></tr>
+  <tr><td>Players</td><td>2 to 4; fairies without a player are controlled by AI</td></tr>
+  <tr><td>Structure</td><td>Central hub that is part of the map; areas interconnect, Bloodborne style. Shortcuts and doors that open from the inside loop back to the hub</td></tr>
+  <tr><td>Danger</td><td>Light hazards only (falls, traps); the group returns to a checkpoint. No combat</td></tr>
+  <tr><td>Voice</td><td>Proximity voice chat is a core pillar</td></tr>
+  <tr><td>Networking</td><td>Godot high-level multiplayer (ENet), host-authoritative puzzle state</td></tr>
+</table>
+
+<h2>Cooperation and the four fairies</h2>
+<p>Core mechanics: simultaneous actions, carrying or moving objects together, and fixed per-fairy abilities. Fairies have limited flight, limited by an energy bar that recharges on the ground.</p>
+<table>
+  <tr><th>Fairy</th><th>Strengths</th><th>Weaknesses</th></tr>
+  <tr><td><b>Heavy</b> (chubby)</td><td>Lifts and moves heavy objects</td><td>Flies low and briefly</td></tr>
+  <tr><td><b>Small</b> (tiny)</td><td>Fits through small gaps; flies high and long</td><td>Cannot lift heavy things</td></tr>
+  <tr><td><b>Swift</b></td><td>Fast; long hops or dashes</td><td>Carries little; medium flight</td></tr>
+  <tr><td><b>Lantern</b></td><td>Glow reveals hidden paths and symbols in dark areas</td><td>The light attracts hazards</td></tr>
+</table>
+
+<h2>Inspirations</h2>
+<ul>
+  <li><b>Ambience:</b> <i>Pan's Labyrinth</i>, <i>The Legend of Zelda: Ocarina of Time</i> (Kokiri Forest, Lost Woods).</li>
+  <li><b>Gameplay:</b> <i>Big Walk</i>, <i>Split Fiction</i>, <i>It Takes Two</i>.</li>
+</ul>
+
+<h2>Current state</h2>
+<p>A playable LAN prototype exists: walking character, two players over ENet, and one two-player puzzle (two plates must be pressed at the same time to open a door). It still uses a top-down placeholder camera, which must be replaced by the third-person camera.</p>
+
+<h2>Open questions</h2>
+<div class="open">
+<ul>
+  <li>Why the fairies are trapped, and what the forest is (hidden story, antagonist force, ending).</li>
+  <li>Exact numbers: carry weight, flight height, energy bar size.</li>
+  <li>AI fairy behavior and how puzzles stay solvable with only 2 players.</li>
+  <li>Number of areas and their themes; progression beyond shortcuts.</li>
+  <li>Checkpoint design and whether hazards and respawns are per player or shared.</li>
+  <li>Voice transport (Steam Voice, Epic Online Services or WebRTC); deferred until after the prototype.</li>
+</ul>
+</div>
+
+<h2>Roadmap</h2>
+<ol>
+  <li><b>Prototype (done):</b> walking, LAN co-op, one two-player puzzle.</li>
+  <li><b>Design lock:</b> resolve the open decisions.</li>
+  <li><b>Vertical slice:</b> final camera and controls, one polished area with 2 to 3 puzzles.</li>
+  <li><b>Voice chat and online play</b> beyond LAN.</li>
+  <li><b>Content, polish and language option.</b></li>
+</ol>
+</body>
+</html>

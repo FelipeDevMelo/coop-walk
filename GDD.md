@@ -1,0 +1,172 @@
+# Game Design Document
+
+> Working title: **TBD**
+> Status: early draft. Items marked **[OPEN]** are undecided and need a design decision.
+> Language rule: everything in this project (code, comments, UI, docs) is written in English. A language option is planned for later.
+
+## 1. Vision
+
+A cooperative puzzle game inspired by *Big Walk*. Two to four fairies work together to revive their dying enchanted forest, solving puzzles that can only be solved as a team.
+
+**Pillars** (draft, to be confirmed):
+- **Cooperation first:** no puzzle can be solved by a single player.
+- **Communication is the game:** players coordinate through voice and body language.
+- **Atmosphere over complexity:** simple, readable low-poly visuals that carry a mysterious, atmospheric mood.
+
+## 2. Decisions made
+
+| Area | Decision |
+|---|---|
+| Engine | Godot 4.7 (.NET build) |
+| Language | C# |
+| Dimension | 3D, low-poly / stylized |
+| Genre | Cooperative puzzle |
+| Networking | Godot high-level multiplayer (ENet), host-authoritative puzzle state |
+| Portfolio target | International audience, English-first |
+| Camera | Third person |
+| Tone | Mysterious / atmospheric |
+| Structure | Hub with areas. The central hub is part of the map, and areas interconnect (Bloodborne-style interconnected world), not separate level select |
+| Player count | 2 to 4 (puzzles must scale with the number of players) |
+| Cooperation mechanics | Simultaneous actions, carrying/moving objects together, per-player abilities |
+| Voice | Proximity voice chat is a core pillar |
+| Danger | Light hazards only (e.g. falling, being caught sends players back to a checkpoint); no combat |
+| Visual style | Stylized low-poly |
+
+## 3. Open design decisions
+
+### 3.1 Camera (decided: third person)
+Players see each other's bodies, which supports gestures and non-verbal communication. The current prototype still uses a top-down placeholder camera and must be changed.
+
+### 3.2 Setting and story (decided)
+- **Characters:** fairies. Each fairy represents a flower of the Brazilian flora.
+- **World identity:** each area represents a part of the Brazilian flora (Brazilian biomes). The forest is Brazilian, not a generic fantasy forest. This is a distinctive hook for an international portfolio.
+- **Setting:** an enchanted forest.
+- **Goal:** the fairies live in this forest and must save it, working together through its interconnected areas. They do not escape; the goal is to revive their home.
+- **Story premise:** the forest is dying and withering. Each area the group completes yields a **sprout**, which the fairies plant in the central hub. Each planted sprout makes that part of the forest grow and bloom again, so the hub visibly heals as the game progresses.
+- **Ambience references:** *Pan's Labyrinth* (dark fairy-tale mood), *The Legend of Zelda: Ocarina of Time* (Kokiri Forest, Lost Woods: misty, magical, mysterious woods).
+- **Gameplay references:** *Big Walk* (open cooperative exploration, proximity voice), *Split Fiction* and *It Takes Two* (puzzle and traversal design built around two or more players needing each other).
+
+- **Storytelling:** environmental only. No narrator or dialogue text; ruins, symbols and scenery tell the story.
+
+**Fairy flowers, magic and biomes (decided).** Physical identity (above) plus flower magic. The user's own examples: the cactus fairy is the strong one who moves heavy objects; another fairy controls animals; another makes flowers and trees grow so the group can climb. Six Brazilian biomes fit the 6 planned areas:
+
+| Fairy | Flower | Flower magic | Area / biome |
+|---|---|---|---|
+| Heavy | Cactus (mandacaru) | Great strength: moves and holds heavy objects | Caatinga: rocky, dry, heavy blocks |
+| Small | Orchid or bromeliad | Calls and controls small animals (hummingbirds, butterflies, insects), since these flowers attract pollinators | Atlantic Forest: dense canopy, tight passages |
+| Swift | Golden trumpet tree (ipe-amarelo) | Makes flowers and trees grow fast, creating platforms to climb | Cerrado: open terrain, vertical climbs |
+| Lantern | Victoria water lily (vitoria-regia), which blooms at night | Light that reveals hidden paths and symbols | Amazon: dark, humid, night |
+| (final) | TBD | All four together | Pantanal or Pampa |
+| (secret) | TBD | Exploration | The remaining biome |
+
+Still open:
+- Which of Pantanal and Pampa is the final area and which is the secret area, and the flower for each.
+- Exact rules and limits of each flower magic (range, cooldown, energy cost).
+- Why the forest is dying (the hidden story the environment hints at, any antagonist force, the ending, what the final area reveals).
+
+### 3.3 Core cooperation mechanics (decided)
+- **Simultaneous actions** (current prototype: two pressure plates).
+- **Carrying or moving objects together.**
+- **Per-player abilities:** each player has a distinct ability or role.
+
+Not chosen for now: asymmetric information (one player sees what the other cannot). It may return later.
+
+- **Movement:** fairies have limited flight (e.g. glide, long hops or a short flight with a limit). The ground still matters. Exact limit mechanic is open.
+- **Abilities:** fixed per fairy for the whole game (the It Takes Two approach), which gives each player an identity and makes them depend on each other.
+
+**Fairy roster.** Each fairy combines a **physical identity** (body type with a built-in trade-off between strength and flight) and a **magical identity** (the power of her flower). The four fairies keep their names and roles; the flowers evolve them rather than replace them. Physical part:
+
+| Fairy | Body | Strengths | Weaknesses | Status |
+|---|---|---|---|---|
+| Heavy | Chubby, big | Lifts and moves heavy objects | Flies low and for a short time | Decided |
+| Small | Tiny, light | Fits through small gaps, flies high and for a long time | Cannot lift or move heavy things | Decided |
+| Swift | Medium | Fast, with long hops or dashes; reaches plates and gaps quickly | Carries little; medium flight | Decided |
+| Lantern | Medium | Her glow reveals hidden paths and symbols in dark areas | The light attracts hazards; normal speed | Decided |
+
+- **Flight limit:** an energy bar that recharges on the ground. Each fairy has her own bar size (Heavy smallest, Small largest).
+- **Fewer than 4 players (decided):** fairies without a player are controlled by bots, like in Left 4 Dead. Players can **swap into a bot fairy on the fly**, so with 2 or 3 players each person switches between fairies as the puzzle needs. Playing with 4 is the intended experience.
+- **Puzzles may require all 4 fairies.** Puzzles are NOT limited to what 2 players can solve alone, because that would erase each fairy's identity and the area themes. Players are never stuck because bots and swapping cover the missing fairies.
+- **Abilities come from the flower.** Each fairy's powers are defined by her plant, not only by her body (e.g. one fairy is strong and moves heavy objects, another controls animals, another makes flowers and trees grow so the group can climb). The body trade-offs in the table below are provisional and will be re-checked against the flower powers.
+
+Still open:
+- Exact numbers for carry weight, flight height and energy bar size.
+- Bot behavior: how a bot holds an action while the player is swapped out (e.g. stays on a plate, keeps the light on, keeps holding an object), how she follows the group and how the swap is triggered (button, radial menu).
+- How puzzles that need several fairies at the same time work with 2 players (a swapped-out bot holding its action is the proposed answer).
+
+### 3.4 Structure (decided: interconnected hub-and-areas map; 2 to 4 players)
+- **Unlocking:** the map opens through shortcuts and doors that only open from the inside, looping back to the hub (Bloodborne/Dark Souls style).
+
+- **Area count:** 5 to 6 areas, not counting the hub.
+- **Areas and fairies:** each area highlights one fairy (e.g. darkness for Lantern, tight passages for Small, heavy objects for Heavy, speed/gaps for Swift), but still requires the whole group.
+- **Order:** free exploration with gated doors. The group chooses the order, but some areas open only after shortcuts or puzzles (Bloodborne style).
+- **Area size:** compact and dense. A few minutes to cross, many secrets and shortcuts.
+
+- **Progression loop:** completing an area gives a sprout. The sprout is planted in the central hub, and the hub (plus the connected areas) grows and blooms. Progress is therefore shown visually in the world, with no HUD or text. Wilted areas look dead and dark; restored ones are lush and glowing.
+- **Area roster:** 4 fairy-themed areas (one per fairy), plus 1 **final area** that requires all 4 abilities together, plus 1 optional **secret area** focused on exploration. That makes 5 to 6 areas.
+
+Still open:
+- Theme and look of each area (swamp, ruins, canopy, caves, ...) and the hub.
+- Which gates lock which areas, and the order of shortcuts.
+- Progression beyond shortcuts (collectibles, ability upgrades) or none.
+- Checkpoint design (lanterns or similar, shared by the group).
+
+Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should build the hub plus one area first, and the rest is added in order.
+
+### 3.5 Communication (decided: proximity voice is a pillar)
+Volume depends on distance in the world. Gestures and emotes support it.
+- Voice transport options: Steam Voice, Epic Online Services, WebRTC. To be chosen; implementation comes after the prototype (use external voice chat until then).
+
+### 3.6 Danger and failure (decided: light hazards)
+No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send the group back to a checkpoint without a heavy penalty.
+
+Still open: are hazards per player or shared? Does the whole group respawn together?
+
+### 3.7 Visual style (decided: stylized low-poly)
+Simple shapes with strong lighting and color to build the mysterious mood. Low art cost, which suits a small team.
+
+## 4. Controls
+
+**Decided:**
+- **Input:** keyboard and mouse plus gamepad, both supported from the start.
+- **Camera:** free third-person camera controlled by the player (mouse or right stick orbits around the fairy).
+- **Swapping fairies:** look at the bot fairy and confirm. The target is chosen by aiming the camera at her.
+- **Flower magic:** hold the button to use it. The magic stays active while the button is held and drains the fairy's energy.
+
+- **Swap assists (decided):** the bot fairy under the crosshair is highlighted, and a fallback button cycles through bot fairies when aiming is impractical.
+
+Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` frees the mouse, clicking captures it again. Flight values are placeholders shared by all fairies for now.
+
+Still open:
+- Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).
+- Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
+- How the "park" behavior extends beyond plates (keeping the light on, holding a carried object).
+
+## 5. Technical notes
+
+- Project root: `D:\coop-walk`.
+- Network: the host runs the puzzle logic; clients receive results through RPCs. Player position and rotation are replicated by the owning peer.
+- Testing: Debug > Customize Run Instances. Instance 1 argument `--host`, instance 2 argument `--join=127.0.0.1`. Add `--fairy=heavy|small|swift|lantern` to pick a fairy.
+- Fairies: types and stats live in `Scripts/Fairy.cs`. All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
+- Players pick a starting fairy in the menu; the host gives the first bot fairy if the requested one is taken. A player who leaves turns their fairy back into a bot.
+- Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was, so she keeps pressing a plate (the "park" behavior, for plates only so far).
+- Bots currently stand still and only obey gravity. Following the group and holding other actions (light, carried objects) come later.
+- The camera and HUD live in `Scripts/CameraRig.cs`, one per game instance, and follow whichever fairy the player controls.
+- Testing shortcut: `--auto-swap` swaps to the next free fairy one second after getting one.
+- Prototype fairy stats (placeholders, to tune in playtests):
+
+| Fairy | Size | Speed | Jump | Energy (s) | Max flight height |
+|---|---|---|---|---|---|
+| Heavy | 1.3x | 5 | 6 | 1.5 | 2 m |
+| Small | 0.6x | 6 | 7 | 5 | 8 m |
+| Swift | 0.9x | 9 | 8.5 | 2.5 | 4 m |
+| Lantern | 1.0x | 6 | 7 | 3 | 4 m (glows, emits light) |
+
+- Test course in the prototype world: a low tunnel only Small fits through, a 3 m ledge (all but Heavy can reach) and a 6 m ledge (only Small can reach).
+
+## 6. Roadmap
+
+1. **Prototype (done):** walking character, two players over LAN, one two-player puzzle (two plates open a door).
+2. **Design lock:** resolve the open decisions in section 3.
+3. **Vertical slice:** final camera and controls, one polished area with 2 to 3 puzzles.
+4. **Voice chat and online play** beyond LAN.
+5. **Content, polish, language option.**

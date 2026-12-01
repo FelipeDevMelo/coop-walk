@@ -1,0 +1,17 @@
+# Godot
+.godot/
+.mono/
+*.translation
+
+# .NET build output
+bin/
+obj/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Local-only documents (not in English; kept out of the portfolio repo)
+docs/GDD-Resumo.*
