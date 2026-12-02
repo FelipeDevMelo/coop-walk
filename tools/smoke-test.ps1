@@ -52,6 +52,9 @@ $build = dotnet build 2>&1
 Pop-Location
 if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Write-Host $_ }; throw "Build failed" }
 
+# Import new or changed assets (SVG art) so the headless runs can load them
+& $godot --headless --path $root --import 2>&1 | Out-Null
+
 Write-Host "1/3 LAN session (host + client)..."
 $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions", "--nav-test", "--host") 2500
 Start-Sleep 5

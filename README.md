@@ -38,6 +38,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **First area, the Caatinga (greybox):** a canyon with four co-op puzzles (stone on a plate, a boulder step, a light bridge, a gate that needs everyone) and the area's sprout, which turns the dry forest green when collected. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn.
 - **Proximity voice chat:** microphone capture, mu-law compression and 3D playback from each fairy (louder when close, silent past 30 m), with a pitch shift that gives everyone a small fairy voice. Push-to-talk or open mic.
 - **Main menu and pause menu:** a title screen with one page per way to play (local co-op, host online, join online) plus a controls page, and an in-game pause menu (`Esc` / `Start`) with resume, controls, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
+- **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon. All drawn as SVG in `Assets/`.
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
@@ -127,6 +128,7 @@ The host is authoritative: clients send requests, the host validates them and re
 
 ```
 Main.tscn                Entry scene (runs Core/Game.cs)
+Assets/                  2D art as SVG: game icon (+ icon.ico for the .exe), fairy emblems, HUD icons
 Levels/                  Level scenes, built with CSG blocks and puzzle element nodes
   Caatinga.tscn          First area (greybox)
 Scripts/

@@ -131,6 +131,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ### 11. UI and UX 🟡
 - ✅ Placeholder menu (fairy pick, host, join) and HUD (energy, hints, swap target)
 - ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
+- ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ⬜ Lobby screen (who joined, fairy picks before starting)
 - ⬜ Settings (sensitivity, invert, audio, key rebinding)
 - 🧊 Language option (English first)
@@ -165,6 +166,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Game icon (window and .exe), a flower emblem per fairy, and a new HUD: fairy card with emblem and flight energy in her color, crosshair, hint chips and a mic icon.
 
 - **2026-12-02:** Bot pathfinding: bots follow routes on a navigation map baked from the level geometry instead of walking straight into walls. Smoke test checks a detour around the test wall.
 

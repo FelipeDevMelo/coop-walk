@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- CoopWalk icon: four petal-wings, one per fairy flower, around a fairy light -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#2c5638"/>
+      <stop offset="0.6" stop-color="#17301f"/>
+      <stop offset="1" stop-color="#0a140f"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.9"/>
+      <stop offset="0.35" stop-color="#fac740" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#fac740" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="#fac740" stroke-opacity="0.35" stroke-width="4"/>
+  <!-- Upper wings (bigger) and lower wings: one petal per fairy flower -->
+  <g transform="translate(128 134)">
+    <g transform="rotate(-48)"><path d="M0 0 C -34 -24 -38 -80 0 -108 C 38 -80 34 -24 0 0 Z" fill="#4f9440"/><path d="M0 -14 C -18 -30 -20 -70 0 -92 C 20 -70 18 -30 0 -14 Z" fill="#8fd06c"/><path d="M0 -8 L0 -60" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/></g>
+    <g transform="rotate(48)"><path d="M0 0 C -34 -24 -38 -80 0 -108 C 38 -80 34 -24 0 0 Z" fill="#a24fbd"/><path d="M0 -14 C -18 -30 -20 -70 0 -92 C 20 -70 18 -30 0 -14 Z" fill="#e3a2ee"/><path d="M0 -8 L0 -60" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/></g>
+    <g transform="rotate(-135)"><path d="M0 0 C -26 -18 -30 -60 0 -82 C 30 -60 26 -18 0 0 Z" fill="#ec9f14"/><path d="M0 -12 C -13 -24 -15 -52 0 -68 C 15 -52 13 -24 0 -12 Z" fill="#ffe066"/><path d="M0 -8 L0 -46" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/></g>
+    <g transform="rotate(135)"><path d="M0 0 C -26 -18 -30 -60 0 -82 C 30 -60 26 -18 0 0 Z" fill="#d9739f"/><path d="M0 -12 C -13 -24 -15 -52 0 -68 C 15 -52 13 -24 0 -12 Z" fill="#fbe3ee"/><path d="M0 -8 L0 -46" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/></g>
+  </g>
+  <!-- Fairy light -->
+  <circle cx="128" cy="134" r="52" fill="url(#glow)"/>
+  <circle cx="128" cy="134" r="15" fill="#fac740"/>
+  <circle cx="128" cy="134" r="8" fill="#fffbe8"/>
+  <!-- Sparkles -->
+  <g fill="#ffe28a">
+    <path d="M200 52 L204 62 L214 66 L204 70 L200 80 L196 70 L186 66 L196 62 Z"/>
+    <path d="M56 196 L59 203 L66 206 L59 209 L56 216 L53 209 L46 206 L53 203 Z" fill-opacity="0.8"/>
+    <circle cx="212" cy="190" r="4" fill-opacity="0.7"/>
+    <circle cx="48" cy="60" r="3" fill-opacity="0.6"/>
+  </g>
+</svg>

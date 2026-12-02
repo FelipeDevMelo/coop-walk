@@ -25,6 +25,10 @@ public static class UiTheme
     public const string Header = "HeaderLabel";
     public const string Hint = "HintLabel";
 
+    /// <summary>One theme instance for every HUD and menu (Theme resources are shared, not copied).</summary>
+    public static Theme Shared => _shared ??= Create();
+    private static Theme _shared;
+
     public static Theme Create()
     {
         var theme = new Theme { DefaultFontSize = 20 };
@@ -33,6 +37,7 @@ public static class UiTheme
         {
             ButtonColors(theme, type, Leaf, LeafLight, Forest, Text);
             theme.SetConstant("h_separation", type, 10);
+            theme.SetConstant("icon_max_width", type, 28);
         }
         theme.SetTypeVariation(Primary, "Button");
         ButtonColors(theme, Primary, Gold, GoldLight, new Color(0.85f, 0.64f, 0.15f), Night, focus: Text);
@@ -50,6 +55,7 @@ public static class UiTheme
         theme.SetColor("font_color", "PopupMenu", Text);
         theme.SetColor("font_hover_color", "PopupMenu", Text);
         theme.SetFontSize("font_size", "PopupMenu", 18);
+        theme.SetConstant("icon_max_width", "PopupMenu", 28);
         theme.SetStylebox("separator", "HSeparator", new StyleBoxLine { Color = new Color(Leaf, 0.8f), Thickness = 2 });
         theme.SetConstant("separation", "HSeparator", 18);
 

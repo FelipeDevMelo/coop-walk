@@ -114,7 +114,7 @@ public partial class MainMenu : Node
 
     private void Build()
     {
-        var theme = UiTheme.Create();
+        var theme = UiTheme.Shared;
         BuildHud(theme);
 
         var layer = new CanvasLayer { Layer = 10 };
@@ -133,7 +133,17 @@ public partial class MainMenu : Node
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 8);
         margin.AddChild(column);
-        UiTheme.AddLabel(column, "CoopWalk", UiTheme.Title);
+        var titleRow = new HBoxContainer();
+        titleRow.AddThemeConstantOverride("separation", 20);
+        column.AddChild(titleRow);
+        titleRow.AddChild(new TextureRect
+        {
+            Texture = GameArt.Icon,
+            CustomMinimumSize = new Vector2(96, 96),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        });
+        UiTheme.AddLabel(titleRow, "CoopWalk", UiTheme.Title, wrap: false).SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         UiTheme.AddLabel(column, "Four flower fairies, one dying forest. A co-op adventure for 2 to 4 players.", UiTheme.Hint);
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 32) });
 
@@ -289,7 +299,7 @@ public partial class MainMenu : Node
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
             var stats = FairyCatalog.Get((FairyType)i);
-            picker.AddItem($"{stats.DisplayName} ({stats.Flower})", i);
+            picker.AddIconItem(GameArt.Emblem((FairyType)i), $"{stats.DisplayName} ({stats.Flower})", i);
         }
         picker.Select(_fairy);
         picker.ItemSelected += index => SetFairy((int)index);

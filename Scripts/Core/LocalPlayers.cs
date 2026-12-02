@@ -29,6 +29,7 @@ public partial class LocalPlayers : Node
     public override void _Process(double delta)
     {
         var voice = Game.Voice;
+        Primary.MicTalking = voice.IsTalking;
         Primary.MicStatus = Game.SplitScreen ? "" : voice.IsTalking
             ? "Mic: talking"
             : voice.OpenMic ? "Mic: open (M / D-pad left to switch to push-to-talk)" : "Mic: hold T / L3 to talk (M: open mic)";

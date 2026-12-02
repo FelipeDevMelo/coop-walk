@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Flight energy: one fairy wing (white, tinted in code) -->
+  <g fill="#ffffff">
+    <path d="M10 50 C 8 30 20 10 56 6 C 50 24 40 40 10 50 Z"/>
+    <path d="M12 54 C 22 46 36 44 50 48 C 40 58 24 60 12 54 Z" fill-opacity="0.75"/>
+  </g>
+  <g fill="none" stroke="#000000" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round">
+    <path d="M12 48 C 24 36 36 24 50 10"/><path d="M22 40 L 36 34"/>
+  </g>
+</svg>

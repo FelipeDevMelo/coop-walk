@@ -81,7 +81,7 @@ public partial class PauseMenu : Node
     {
         var layer = new CanvasLayer { Layer = 15 };
         AddChild(layer);
-        _root = new Control { Theme = UiTheme.Create(), Visible = false };
+        _root = new Control { Theme = UiTheme.Shared, Visible = false };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(_root);
         _root.AddChild(UiTheme.Backdrop(0.75f));

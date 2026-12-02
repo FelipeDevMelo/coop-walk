@@ -146,6 +146,8 @@ Simple shapes with strong lighting and color to build the mysterious mood. Low a
 
 Current models are placeholders built from primitive meshes in code (`Scripts/FairyModel.cs`), to be replaced by real art.
 
+**2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card and the fairy pickers; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color.
+
 ### 3.8 First area: Caatinga (greybox)
 A narrow canyon (walls too high to fly over) with four beats, each teaching or combining fairies, ending at the area's sprout:
 1. **Stone on a plate (Heavy alone):** Heavy carries a stone onto a plate to open the first gate.

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Lantern: Victoria water lily on its pad, glowing -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff6d6" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#ffd98a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pink" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#d9608f"/><stop offset="1" stop-color="#f7bcd5"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f3d6e3"/><stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- Pad with raised rim -->
+  <ellipse cx="64" cy="96" rx="58" ry="20" fill="#3f7a38" stroke="#1f3d1a" stroke-width="3"/>
+  <ellipse cx="64" cy="94" rx="50" ry="15" fill="#5c9e48"/>
+  <path d="M64 94 L60 79 L68 79 Z" fill="#1f3d1a" fill-opacity="0.35"/>
+  <circle cx="64" cy="62" r="46" fill="url(#glow)"/>
+  <g stroke="#9c3a63" stroke-width="2" stroke-linejoin="round">
+    <g fill="url(#pink)">
+      <path d="M64 88 C 52 74 54 56 64 40 C 74 56 76 74 64 88 Z" transform="rotate(-66 64 88)"/>
+      <path d="M64 88 C 52 74 54 56 64 40 C 74 56 76 74 64 88 Z" transform="rotate(66 64 88)"/>
+      <path d="M64 88 C 52 74 54 56 64 40 C 74 56 76 74 64 88 Z" transform="rotate(-36 64 88)"/>
+      <path d="M64 88 C 52 74 54 56 64 40 C 74 56 76 74 64 88 Z" transform="rotate(36 64 88)"/>
+    </g>
+    <g fill="url(#white)" stroke="#c9849f">
+      <path d="M64 88 C 54 76 55 60 64 46 C 73 60 74 76 64 88 Z" transform="rotate(-18 64 88)"/>
+      <path d="M64 88 C 54 76 55 60 64 46 C 73 60 74 76 64 88 Z" transform="rotate(18 64 88)"/>
+      <path d="M64 88 C 54 76 55 60 64 42 C 73 60 74 76 64 88 Z"/>
+    </g>
+  </g>
+  <circle cx="64" cy="78" r="6" fill="#fac740"/>
+</svg>
