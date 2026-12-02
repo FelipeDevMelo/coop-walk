@@ -55,6 +55,8 @@ jobs:
           rm templates.tpz
 
       - name: Export the Windows build
+        env:
+          REPORT_WEBHOOK_URL: ${{ secrets.REPORT_WEBHOOK_URL }}
         run: |
           GODOT=$(ls ~/godot/Godot_v*/Godot_v*_mono_linux.x86_64)
           dotnet restore
@@ -65,6 +67,11 @@ jobs:
           # Fail the job if the .NET data folder is missing (the game would not start)
           test -d build/CoopWalk/data_CoopWalk_windows_x86_64
           cp steam_api64.dll tools/release/HOW_TO_PLAY.txt build/CoopWalk/
+          # version.txt lets the game know which commit it is (self-update, reports)
+          printf '%s' "$GITHUB_SHA" > build/CoopWalk/version.txt
+          # Optional: where F9 / "Send report" uploads logs. Set the REPORT_WEBHOOK_URL repository secret
+          # (a Discord webhook). The URL ships inside the zip, so use a private channel you can rotate.
+          if [ -n "$REPORT_WEBHOOK_URL" ]; then printf '%s' "$REPORT_WEBHOOK_URL" > build/CoopWalk/report_endpoint.txt; fi
           cd build && zip -qr CoopWalk-windows.zip CoopWalk
 
       - name: Publish the "latest" pre-release

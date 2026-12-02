@@ -1,7 +1,7 @@
 # Headless smoke test: builds the C# project, then runs real game instances and checks their logs.
 #   1. LAN session on the test course: host (Heavy) + client (Swift) that orders bots to follow,
 #      walks, swaps fairy and sends a voice test tone.
-#   2. Local split-screen with 4 players on the Caatinga.
+#   2. Local split-screen with 4 players on the Caatinga, which also builds a problem report (zip of the logs).
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
 # Usage (from the project root):  powershell -ExecutionPolicy Bypass -File tools/smoke-test.ps1
@@ -60,9 +60,9 @@ Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/2 Local split-screen (4 players)..."
-$split = Run-Game "split" @("--level=caatinga", "--split=4") 600
+$split = Run-Game "split" @("--level=caatinga", "--split=4", "--report") 600
 $split | Wait-Process -Timeout 120
-Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Lantern -> peer 4")
+Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Lantern -> peer 4", "Report saved: .*report-.*\.zip")
 
 if ($failures.Count -gt 0) {
     Write-Host "SMOKE TEST FAILED ($($failures.Count)):" -ForegroundColor Red

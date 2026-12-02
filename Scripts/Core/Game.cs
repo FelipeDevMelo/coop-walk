@@ -30,6 +30,8 @@ public partial class Game : Node3D
     public VoiceChat Voice { get; private set; }
     public LocalPlayers Locals { get; private set; }
     public MainMenu Menu { get; private set; }
+    public ReportService Reports { get; private set; }
+    public Updater Updater { get; private set; }
     public SessionManager Session { get; private set; }
 
     /// <summary>Host-only simulation runs only while hosting with a live multiplayer peer.</summary>
@@ -55,7 +57,9 @@ public partial class Game : Node3D
                             Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
         });
         Locals = Add(new LocalPlayers { Name = "LocalPlayers", Game = this });
+        Updater = Add(new Updater { Name = "Updater" });
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
+        Reports = Add(new ReportService { Name = "Reports", Game = this });
         Session = Add(new SessionManager { Name = "Session", Game = this });
         // Last: it may start a session from the command line, which needs everything above
         Add(new Debugging.DebugShortcuts { Name = "Debug", Game = this });

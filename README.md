@@ -58,6 +58,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Toggle open mic | `M` | D-pad left |
 | Invite Steam friends | `F2` | Back / View |
 | Free the mouse | `Esc` | - |
+| Send a problem report (logs) | `F9` | - |
 
 ## Running the project
 
@@ -79,6 +80,12 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 2. Build the C# solution (`Alt+B`, or the hammer icon).
 3. Press `F5`. Pick a starting fairy, then **Host** or **Join** (default IP `127.0.0.1`).
 
+**Playtest tooling**
+
+- **Self-update:** release builds check the `latest` release at startup. When a newer commit exists the menu shows **Update and restart**: it downloads the zip, replaces the install folder and relaunches. Local and editor builds never update.
+- **Problem reports:** `F9` (or the menu button) zips the Godot logs plus a small info file (build, OS, GPU, Steam state). With a `REPORT_WEBHOOK_URL` repository secret (a Discord webhook) the build uploads it; without one it saves the zip under the game's user folder and opens it.
+- Logs are always written to `%APPDATA%\Godotpp_userdata\CoopWalk\logs`.
+
 **Builds**
 
 - **Automatic:** the GitHub Actions workflow (`.github/workflows/release.yml`) exports the Windows build on every push to `main` and publishes it as the `latest` pre-release.
@@ -98,6 +105,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--auto-swap[=seconds]` | Swap to the next free fairy after a delay (default 1 s; for automated tests) |
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--log-positions` | The host prints every fairy's position every two seconds |
+| `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 

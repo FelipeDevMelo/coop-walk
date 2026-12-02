@@ -13,6 +13,7 @@ namespace CoopWalk.Debugging;
 ///   --press=&lt;a,b&gt;       hold input actions (e.g. magic, grab, move_forward) after one second
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
+///   --report            send a problem report two seconds after start (saved locally without an upload address)
 ///   --photo=&lt;file.png&gt;  windowed only: photograph the fairies (or the split-screen), save, quit
 /// </summary>
 public partial class DebugShortcuts : Node
@@ -25,6 +26,8 @@ public partial class DebugShortcuts : Node
     private double _autoTimer;
     private bool _logPositions;
     private double _logTimer;
+    private bool _sendReport;
+    private double _reportTimer;
     private string _photoPath;
     private double _photoTimer;
     private Camera3D _photoCamera;
@@ -48,6 +51,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--press=")) _autoPress = arg[8..];
             else if (arg == "--log-positions") _logPositions = true;
             else if (arg.StartsWith("--photo=")) _photoPath = arg[8..];
+            else if (arg == "--report") _sendReport = true;
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
         }
         foreach (var arg in args)
@@ -63,6 +67,11 @@ public partial class DebugShortcuts : Node
         TickAutoInput(delta);
         TickPositionLog(delta);
         TickPhoto(delta);
+        if (_sendReport && (_reportTimer += delta) > 2.0)
+        {
+            _sendReport = false;
+            Game.Reports.SendReport();
+        }
     }
 
     private void TickAutoInput(double delta)

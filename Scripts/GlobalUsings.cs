@@ -11,3 +11,5 @@ global using CoopWalk.Networking.Steam;
 global using CoopWalk.Core;
 global using CoopWalk.UI;
 global using CoopWalk.Bots;
+global using CoopWalk.Diagnostics;
+global using CoopWalk.Updates;

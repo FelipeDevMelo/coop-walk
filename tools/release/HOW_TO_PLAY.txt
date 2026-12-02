@@ -15,6 +15,14 @@ GAME MODES (menu on the left)
   "Lobby ID" into the text field and click "Join Steam lobby ID".
 - Host on LAN / IP and Join by IP: local network or direct IP (UDP port 7777).
 
+UPDATES AND PROBLEMS
+- The menu shows your build. When a newer build exists, an "Update and restart"
+  button appears: click it and the game updates itself. No new download needed.
+- Something broke? Press F9 (or click "Send report (logs)" in the menu). The game
+  collects its logs and sends them to the developer. If it cannot send them, it saves
+  a .zip and opens its folder: send that file by hand.
+- Everyone playing together must be on the same build.
+
 CONTROLS (keyboard / gamepad)
 - Move: WASD / left stick
 - Camera: mouse / right stick
@@ -27,3 +35,4 @@ CONTROLS (keyboard / gamepad)
 - All bots follow / wait: Z / V
 - Talk (hold): T / left stick click. M toggles open mic.
 - Free the mouse: Esc
+- Send a problem report: F9

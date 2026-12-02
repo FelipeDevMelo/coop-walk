@@ -148,6 +148,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Code restructured into modules (Core, Networking, Fairies, Bots, Magic, Levels, Controls, Camera, Audio, UI, Debugging); `Main.cs` split into small systems
 - ✅ `tools/smoke-test.ps1`: automatic headless check of LAN and split-screen sessions
 - ✅ `--photo` shortcut to screenshot the fairy models
+- ✅ Playtest tooling: log files, `F9` problem report (upload to a webhook or save a zip), self-update from the `latest` release, build stamp (`version.txt`)
+- ⬜ Reject joining with a different build version; pick the report destination (webhook secret not set yet)
 - 🧊 Automated test script, CI
 
 ### 14. Portfolio 🟡
@@ -159,6 +161,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Playtest tooling: log files, `F9` problem report (webhook upload or local zip), in-game self-update from the `latest` release, build version stamp.
 
 - **2026-12-02:** `F2` no longer depends on the Steam overlay (it never attaches when the game starts from a plain `.exe`): it invites friends who are in the game directly and always shows feedback.
 

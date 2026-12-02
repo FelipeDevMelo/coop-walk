@@ -18,6 +18,8 @@ public partial class MainMenu : Node
     private Label _status;
     private Label _banner;
     private Label _steamStatus;
+    private Label _updateStatus;
+    private Button _updateButton;
     private LineEdit _address;
     private OptionButton _fairyPicker;
     private OptionButton _levelPicker;
@@ -25,6 +27,15 @@ public partial class MainMenu : Node
     private Tween _bannerTween;
 
     public override void _Ready() => Build();
+
+    public override void _Process(double delta)
+    {
+        var updater = Game.Updater;
+        _updateStatus.Text = updater.State == Updater.UpdateState.Downloading
+            ? $"{updater.Message} {updater.Progress:P0}"
+            : updater.Message;
+        _updateButton.Visible = updater.State == Updater.UpdateState.Available;
+    }
 
     public void SetStatus(string text) => _status.Text = text;
     public void SetSteamStatus(string text) => _steamStatus.Text = text;
@@ -120,6 +131,15 @@ public partial class MainMenu : Node
         _menu.AddChild(_address);
         AddButton(_menu, "Join by IP", () => Game.Session.JoinLan(_address.Text.Trim()));
         AddButton(_menu, "Join Steam lobby ID", () => Game.Session.JoinSteamLobby(_address.Text));
+
+        // Build version, self-update and problem reports (F9 works anywhere in the game)
+        _menu.AddChild(new HSeparator());
+        _updateStatus = new Label();
+        _menu.AddChild(_updateStatus);
+        _updateButton = new Button { Text = "Update and restart" };
+        _updateButton.Pressed += () => Game.Updater.Install();
+        _menu.AddChild(_updateButton);
+        AddButton(_menu, "Send report (logs), or press F9", () => Game.Reports.SendReport());
 
         _status.Text = "WASD / left stick: move. Mouse / right stick: camera. Space / A: jump, again in the air and hold to fly. " +
                        "LMB / RT: flower magic (hold). F / X: grab (hold). E / Y: swap to the fairy you aim at. Q / LB: next free fairy. " +
