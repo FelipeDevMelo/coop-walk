@@ -53,7 +53,11 @@ public partial class SessionManager : Node
     public override void _Process(double delta)
     {
         SteamService.RunCallbacks();
-        if (Input.IsActionJustPressed(InputSetup.InviteFriends)) SteamService.OpenInviteDialog();
+        if (Input.IsActionJustPressed(InputSetup.InviteFriends))
+        {
+            var message = SteamService.InviteFriends();
+            if (message != "") Game.Menu.ShowBanner(message);
+        }
     }
 
     // ---------------------------------------------------------------- LAN / IP

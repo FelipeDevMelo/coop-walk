@@ -96,7 +96,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Steam transport: `SteamPeer` (Godot MultiplayerPeerExtension over ISteamNetworkingMessages, relay, no port forwarding)
 - ✅ Steam lobbies (friends-only), overlay invites, friends-list "Join Game", join by lobby ID
 - 🟡 First test between Steam accounts done: connection works, level-load bug fixed (client requests the level); retest needed
-- ⬜ **Next:** investigate why `F2` (invite friends) did nothing in that test
+- ✅ `F2` invite works without the Steam overlay (invites friends who are in the game); retest with friends
+- ⬜ **Next:** retest the level-load fix and `F2` with friends
 - ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
 - ⬜ Authority handoff on swap/disconnect: the old owner's last position packets arrive after the
   fairy changed owner and Godot logs "Ignoring sync data from non-authority" (harmless, intermittent)
@@ -158,6 +159,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** `F2` no longer depends on the Steam overlay (it never attaches when the game starts from a plain `.exe`): it invites friends who are in the game directly and always shows feedback.
 
 - **2026-12-02:** Fixed clients stuck on "Connected! Loading level..." over Steam: the client now asks the host for the level and session state after connecting, instead of the host pushing it on `peer_connected` (those early packets were lost). Found in the first Steam test with friends; the `F2` invite shortcut also did not work there (still to investigate).
 

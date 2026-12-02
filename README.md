@@ -70,7 +70,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 **Playing online over Steam**
 
 1. Open Steam. The menu shows "Steam: signed in as ...".
-2. The host clicks **Host on Steam (friends)**, then presses `F2` in game to invite friends. The lobby ID is also copied to the clipboard.
+2. The host clicks **Host on Steam (friends)**, then presses `F2` in game to invite friends. With the Steam overlay it opens the invite dialog; started from the plain `.exe` (no overlay) it invites the friends who are in the game right now. The lobby ID is also copied to the clipboard.
 3. Friends accept the invite, use "Join Game" in the Steam friends list, or paste the lobby ID and click **Join Steam lobby ID**.
 
 **Steps**

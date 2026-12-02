@@ -173,10 +173,33 @@ public static class SteamService
         Lobby = CSteamID.Nil;
     }
 
-    /// <summary>Opens the Steam overlay's invite dialog for our lobby (needs the overlay to be available).</summary>
-    public static void OpenInviteDialog()
+    /// <summary>
+    /// Invites friends to our lobby. Returns a message for the player.
+    /// The Steam overlay only attaches when Steam launched the game; started from a plain .exe it never
+    /// opens (the old F2 did nothing). Then we invite the friends who are in this game right now
+    /// directly; others can use "Join Game" in the friends list or the lobby ID.
+    /// </summary>
+    public static string InviteFriends()
     {
-        if (IsReady && InLobby) SteamFriends.ActivateGameOverlayInviteDialog(Lobby);
+        if (!IsReady) return "Steam is not available.";
+        if (!InLobby) return "Host on Steam first, then invite friends.";
+        if (SteamUtils.IsOverlayEnabled())
+        {
+            SteamFriends.ActivateGameOverlayInviteDialog(Lobby);
+            return "";
+        }
+
+        int invited = 0;
+        int count = SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagImmediate);
+        for (int i = 0; i < count; i++)
+        {
+            var friend = SteamFriends.GetFriendByIndex(i, EFriendFlags.k_EFriendFlagImmediate);
+            if (!SteamFriends.GetFriendGamePlayed(friend, out var game) || game.m_gameID.AppID().m_AppId != DevAppId) continue;
+            if (SteamMatchmaking.InviteUserToLobby(Lobby, friend)) invited++;
+        }
+        return invited > 0
+            ? $"Invited {invited} friend(s) who are in the game. Others: Join Game in the Steam friends list, or send them the lobby ID."
+            : "No friends are in the game right now. Use Join Game in the Steam friends list, or send them the lobby ID.";
     }
 
     public static string FriendName(CSteamID id) => IsReady ? SteamFriends.GetFriendPersonaName(id) : id.ToString();
