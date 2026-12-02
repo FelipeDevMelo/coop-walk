@@ -15,7 +15,9 @@ namespace CoopWalk.Debugging;
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
 ///   --report            send a problem report two seconds after start (saved locally without an upload address)
-///   --photo=&lt;file.png&gt;  windowed only: photograph the fairies (or the split-screen), save, quit
+///   --photo=&lt;file.png&gt;  windowed only: photograph the fairies (or the split-screen, or the main menu
+///                       when no session starts), save, quit
+///   --pause             open the pause menu once the level is loaded (with --photo: check its look)
 /// </summary>
 public partial class DebugShortcuts : Node
 {
@@ -32,9 +34,11 @@ public partial class DebugShortcuts : Node
     private string _photoPath;
     private double _photoTimer;
     private Camera3D _photoCamera;
+    private bool _openPause;
 
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always; // photos and timers also while the game is paused
         var args = OS.GetCmdlineUserArgs();
         // Options first, then the session start, so the options apply to it
         foreach (var arg in args)
@@ -54,6 +58,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--photo=")) _photoPath = arg[8..];
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--report") _sendReport = true;
+            else if (arg == "--pause") _openPause = true;
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
         }
         foreach (var arg in args)
@@ -69,6 +74,12 @@ public partial class DebugShortcuts : Node
         TickAutoInput(delta);
         TickPositionLog(delta);
         TickPhoto(delta);
+        if (_openPause && Game.Levels.Current != null && !Game.Pause.IsOpen)
+        {
+            _openPause = false;
+            Game.Pause.Open();
+            GD.Print("Test: pause menu opened");
+        }
         if (_sendReport && (_reportTimer += delta) > 2.0)
         {
             _sendReport = false;
@@ -112,10 +123,10 @@ public partial class DebugShortcuts : Node
     private void TickPhoto(double delta)
     {
         var level = Game.Levels.Current;
-        if (_photoPath == null || level == null) return;
+        if (_photoPath == null) return;
         _photoTimer += delta;
-        // In split-screen the photo is just the whole screen (all views)
-        if (_photoCamera == null && _photoTimer > 1.5 && !Game.SplitScreen)
+        // In split-screen the photo is just the whole screen (all views); with no level, the menu
+        if (_photoCamera == null && _photoTimer > 1.5 && level != null && !Game.SplitScreen && !Game.Pause.IsOpen)
         {
             var spawn = level.SpawnPoint;
             _photoCamera = new Camera3D { Current = true, Fov = 40 };

@@ -37,6 +37,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground.
 - **First area, the Caatinga (greybox):** a canyon with four co-op puzzles (stone on a plate, a boulder step, a light bridge, a gate that needs everyone) and the area's sprout, which turns the dry forest green when collected. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn.
 - **Proximity voice chat:** microphone capture, mu-law compression and 3D playback from each fairy (louder when close, silent past 30 m), with a pitch shift that gives everyone a small fairy voice. Push-to-talk or open mic.
+- **Main menu and pause menu:** a title screen with one page per way to play (local co-op, host online, join online) plus a controls page, and an in-game pause menu (`Esc` / `Start`) with resume, controls, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
@@ -57,7 +58,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Push to talk (hold) | `T` | Left stick click |
 | Toggle open mic | `M` | D-pad left |
 | Invite Steam friends | `F2` | Back / View |
-| Free the mouse | `Esc` | - |
+| Pause menu (frees the mouse) | `Esc` | Start / Menu |
 | Send a problem report (logs) | `F9` | - |
 
 ## Running the project
@@ -71,8 +72,8 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 **Playing online over Steam**
 
 1. Open Steam. The menu shows "Steam: signed in as ...".
-2. The host clicks **Host on Steam (friends)**, then presses `F2` in game to invite friends. With the Steam overlay it opens the invite dialog; started from the plain `.exe` (no overlay) it invites the friends who are in the game right now. The lobby ID is also copied to the clipboard.
-3. Friends accept the invite, use "Join Game" in the Steam friends list, or paste the lobby ID and click **Join Steam lobby ID**.
+2. The host opens **Host online game** and clicks **Host on Steam (friends only)**, then presses `F2` in game to invite friends. With the Steam overlay it opens the invite dialog; started from the plain `.exe` (no overlay) it invites the friends who are in the game right now. The lobby ID is also copied to the clipboard.
+3. Friends accept the invite, use "Join Game" in the Steam friends list, or open **Join online game**, paste the lobby ID and click **Join Steam lobby ID**.
 
 **Steps**
 
@@ -141,7 +142,7 @@ Scripts/
   Controls/              Input map and per-player devices
   Camera/                Camera, HUD and swap targeting
   Audio/                 Proximity voice chat
-  UI/                    Main menu
+  UI/                    Main menu, pause menu, shared theme
   Debugging/             Command-line test shortcuts
 tools/
   smoke-test.ps1         Builds and runs headless LAN and split-screen sessions, checking the logs

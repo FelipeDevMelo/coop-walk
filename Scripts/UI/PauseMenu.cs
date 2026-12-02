@@ -1,0 +1,131 @@
+using Godot;
+
+namespace CoopWalk.UI;
+
+/// <summary>
+/// In-game pause menu (Esc / Start): resume, controls, problem report, leave, quit. Leaving and
+/// quitting ask for confirmation first. Local split-screen really pauses the game; online the world
+/// keeps running for the other players, so only this player's controls are suspended.
+/// </summary>
+public partial class PauseMenu : Node
+{
+    public Game Game { get; set; }
+
+    public bool IsOpen => _root.Visible;
+
+    private Control _root;
+    private PageStack _pages;
+    private Label _subtitle;
+    private Label _confirmText;
+    private Button _confirmButton;
+    private System.Action _confirmAction;
+
+    public override void _Ready()
+    {
+        // Must keep handling input while the tree is paused (split-screen)
+        ProcessMode = ProcessModeEnum.Always;
+        Build();
+    }
+
+    public override void _ExitTree()
+    {
+        // Static and the scene reloads when leaving a session: never leave players frozen
+        PlayerInput.Suspended = false;
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        // Esc is both the pause action and ui_cancel; gamepad B is ui_cancel only (it orders bots in game)
+        bool pause = @event.IsActionPressed(InputSetup.Pause);
+        bool cancel = IsOpen && @event.IsActionPressed("ui_cancel");
+        if (!pause && !cancel) return;
+
+        if (IsOpen)
+        {
+            if (!_pages.Back()) Resume();
+        }
+        else if (!Game.Menu.IsOpen) Open();
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
+
+    public void Open()
+    {
+        _root.Visible = true;
+        _subtitle.Text = Game.SplitScreen
+            ? "The game is paused."
+            : "Online games keep running for the other players while this menu is open.";
+        _pages.OpenHome();
+        if (Game.SplitScreen) GetTree().Paused = true;
+        PlayerInput.Suspended = true;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    public void Resume()
+    {
+        _root.Visible = false;
+        GetTree().Paused = false;
+        PlayerInput.Suspended = false;
+        if (Game.Locals.Slots[0].Controls.UsesMouse) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    private void Confirm(string text, string action, System.Action onConfirm)
+    {
+        _confirmText.Text = text;
+        _confirmButton.Text = action;
+        _confirmAction = onConfirm;
+        _pages.Open("confirm");
+    }
+
+    private void Build()
+    {
+        var layer = new CanvasLayer { Layer = 15 };
+        AddChild(layer);
+        _root = new Control { Theme = UiTheme.Create(), Visible = false };
+        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(_root);
+        _root.AddChild(UiTheme.Backdrop(0.75f));
+
+        var center = new CenterContainer();
+        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _root.AddChild(center);
+        var card = new PanelContainer();
+        center.AddChild(card);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 8);
+        card.AddChild(column);
+
+        UiTheme.AddLabel(column, "Paused", UiTheme.Header);
+        _subtitle = UiTheme.AddLabel(column, "", UiTheme.Hint);
+        _subtitle.CustomMinimumSize = new Vector2(440, 0);
+        column.AddChild(new HSeparator());
+        _pages = new PageStack();
+        column.AddChild(_pages);
+
+        var home = _pages.AddPage("home");
+        UiTheme.AddButton(home, "Resume", Resume, UiTheme.Primary);
+        UiTheme.AddButton(home, "Controls", () => _pages.Open("controls"));
+        UiTheme.AddButton(home, "Report a problem", () => Game.Reports.SendReport());
+        UiTheme.AddButton(home, "Leave to main menu", () => Confirm(
+            Game.IsServer && !Game.SplitScreen
+                ? "Leave the game? You are the host: everyone else will be disconnected too."
+                : "Leave the game and go back to the main menu?",
+            "Leave", () => Game.Session.LeaveSession()));
+        UiTheme.AddButton(home, "Quit to desktop", () => Confirm(
+            Game.IsServer && !Game.SplitScreen
+                ? "Quit CoopWalk? You are the host: everyone else will be disconnected too."
+                : "Quit CoopWalk?",
+            "Quit", () => Game.Session.QuitGame()));
+
+        var controls = _pages.AddPage("controls");
+        controls.AddChild(ControlsTable.Build());
+        UiTheme.AddButton(controls, "Back", () => _pages.Back());
+
+        var confirm = _pages.AddPage("confirm");
+        _confirmText = UiTheme.AddLabel(confirm, "");
+        _confirmText.CustomMinimumSize = new Vector2(440, 0);
+        // Cancel first, so the default focus is the safe choice
+        UiTheme.AddButton(confirm, "Cancel", () => _pages.Back());
+        _confirmButton = UiTheme.AddButton(confirm, "", () => _confirmAction?.Invoke(), UiTheme.DangerButton);
+    }
+}

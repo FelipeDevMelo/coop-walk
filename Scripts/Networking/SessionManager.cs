@@ -235,6 +235,27 @@ public partial class SessionManager : Node
         Game.Menu.Open();
     }
 
+    /// <summary>
+    /// The player chose to leave (pause menu). Same clean reset as losing the host: reload the whole
+    /// scene. A leaving host ends the session, so its clients get ServerDisconnected and reset too.
+    /// </summary>
+    public void LeaveSession()
+    {
+        GD.Print("Left the session from the pause menu");
+        Multiplayer.MultiplayerPeer = null;
+        SteamService.LeaveLobby();
+        GetTree().Paused = false;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+    }
+
+    public void QuitGame()
+    {
+        Multiplayer.MultiplayerPeer = null;
+        SteamService.LeaveLobby();
+        GetTree().Quit();
+    }
+
     /// <summary>Simplest clean reset: drop the connection and reload the whole scene.</summary>
     private void OnServerDisconnected()
     {

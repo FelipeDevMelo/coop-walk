@@ -27,6 +27,7 @@ public static class InputSetup
     public const string PushToTalk = "push_to_talk";
     public const string ToggleOpenMic = "toggle_open_mic";
     public const string InviteFriends = "invite_friends";
+    public const string Pause = "pause";
 
     public static void Register()
     {
@@ -71,6 +72,9 @@ public static class InputSetup
 
         // Steam: open the overlay's invite dialog for our lobby
         BindButton(InviteFriends, Key.F2, JoyButton.Back);
+
+        // Pause menu: Esc / gamepad Start
+        BindButton(Pause, Key.Escape, JoyButton.Start);
     }
 
     private static void BindButton(string action, Key key, JoyButton button)

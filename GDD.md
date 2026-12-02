@@ -166,12 +166,14 @@ The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puz
 
 - **Swap assists (decided):** the bot fairy under the crosshair is highlighted, and a fallback button cycles through bot fairies when aiming is impractical.
 
-Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` frees the mouse, clicking captures it again. Flight values are placeholders shared by all fairies for now.
+Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` / `Start` opens the pause menu (which frees the mouse); resuming or clicking the game captures it again. Flight values are placeholders shared by all fairies for now.
 
 Still open:
 - Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).
 - Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
 - Whether grown plants should shrink back over time, and whether revealed platforms should stay revealed for a moment after the light leaves.
+
+**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; level and fairy choices are shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back).
 
 ## 5. Technical notes
 

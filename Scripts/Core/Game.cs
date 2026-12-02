@@ -30,6 +30,7 @@ public partial class Game : Node3D
     public VoiceChat Voice { get; private set; }
     public LocalPlayers Locals { get; private set; }
     public MainMenu Menu { get; private set; }
+    public PauseMenu Pause { get; private set; }
     public ReportService Reports { get; private set; }
     public Updater Updater { get; private set; }
     public SessionManager Session { get; private set; }
@@ -59,6 +60,7 @@ public partial class Game : Node3D
         Locals = Add(new LocalPlayers { Name = "LocalPlayers", Game = this });
         Updater = Add(new Updater { Name = "Updater" });
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
+        Pause = Add(new PauseMenu { Name = "Pause", Game = this });
         Reports = Add(new ReportService { Name = "Reports", Game = this });
         Session = Add(new SessionManager { Name = "Session", Game = this });
         // Last: it may start a session from the command line, which needs everything above
@@ -87,10 +89,8 @@ public partial class Game : Node3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        // Escape frees the mouse; clicking the game window captures it again
-        if (@event is InputEventKey { Pressed: true, Keycode: Key.Escape })
-            Input.MouseMode = Input.MouseModeEnum.Visible;
-        else if (@event is InputEventMouseButton { Pressed: true } && !Menu.IsOpen)
+        // Esc opens the pause menu (PauseMenu), which frees the mouse; clicking the game captures it again
+        if (@event is InputEventMouseButton { Pressed: true } && !Menu.IsOpen && !Pause.IsOpen)
             Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 }

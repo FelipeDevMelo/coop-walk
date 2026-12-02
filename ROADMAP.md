@@ -129,7 +129,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ### 11. UI and UX 🟡
 - ✅ Placeholder menu (fairy pick, host, join) and HUD (energy, hints, swap target)
-- ⬜ Real main menu and lobby
+- ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
+- ⬜ Lobby screen (who joined, fairy picks before starting)
 - ⬜ Settings (sensitivity, invert, audio, key rebinding)
 - 🧊 Language option (English first)
 
@@ -163,6 +164,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** New main menu and pause menu: one page per way to play, a controls page, and `Esc` / `Start` to pause (resume, leave, quit) with full gamepad support.
 
 - **2026-12-02:** Discord workflows: a build announcement after each release and a roadmap post when `ROADMAP.md` changes (or on demand). Both skip quietly without their webhook secret.
 

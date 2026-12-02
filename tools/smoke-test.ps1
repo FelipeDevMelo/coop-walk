@@ -61,9 +61,9 @@ Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/3 Local split-screen (4 players)..."
-$split = Run-Game "split" @("--level=caatinga", "--split=4", "--report") 600
+$split = Run-Game "split" @("--level=caatinga", "--split=4", "--report", "--pause") 600
 $split | Wait-Process -Timeout 120
-Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Lantern -> peer 4", "Report saved: .*report-.*\.zip")
+Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Lantern -> peer 4", "Test: pause menu opened", "Report saved: .*report-.*\.zip")
 
 Write-Host "3/3 Version mismatch (host and client on different release builds)..."
 $vhost = Run-Game "vhost" @("--level=test", "--fake-build=aaaaaaa1111", "--host") 900

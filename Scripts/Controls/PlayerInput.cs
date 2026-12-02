@@ -21,6 +21,12 @@ public abstract class PlayerInput
     private readonly ulong[] _pressedFrame = new ulong[ActionCount];
     private readonly bool[] _pending = new bool[ActionCount];
 
+    /// <summary>
+    /// While a menu covers the game (pause menu online), every local player reads as idle: no
+    /// movement, no camera, no buttons. Static because it applies to every device at this machine.
+    /// </summary>
+    public static bool Suspended { get; set; }
+
     /// <summary>Shown in the HUD, e.g. "Keyboard + mouse" or "Gamepad 2".</summary>
     public abstract string DeviceName { get; }
 
@@ -28,10 +34,13 @@ public abstract class PlayerInput
     public abstract bool UsesMouse { get; }
 
     /// <summary>Movement stick or keys: x right, y back, length up to 1.</summary>
-    public abstract Vector2 Move();
+    public Vector2 Move() => Suspended ? Vector2.Zero : ReadMove();
 
     /// <summary>Camera stick: x right, y down, length up to 1 (mouse is handled separately).</summary>
-    public abstract Vector2 Look();
+    public Vector2 Look() => Suspended ? Vector2.Zero : ReadLook();
+
+    protected abstract Vector2 ReadMove();
+    protected abstract Vector2 ReadLook();
 
     protected abstract bool RawHeld(GameAction action);
 
@@ -41,7 +50,7 @@ public abstract class PlayerInput
         ulong frame = Engine.GetProcessFrames();
         for (int i = 0; i < ActionCount; i++)
         {
-            bool held = RawHeld((GameAction)i);
+            bool held = !Suspended && RawHeld((GameAction)i);
             if (held && !_held[i])
             {
                 _pending[i] = true;
@@ -75,10 +84,10 @@ public sealed class ActionInput : PlayerInput
     public override string DeviceName => "Keyboard, mouse or gamepad";
     public override bool UsesMouse => true;
 
-    public override Vector2 Move() =>
+    protected override Vector2 ReadMove() =>
         Input.GetVector(InputSetup.MoveLeft, InputSetup.MoveRight, InputSetup.MoveForward, InputSetup.MoveBack);
 
-    public override Vector2 Look() =>
+    protected override Vector2 ReadLook() =>
         Input.GetVector(InputSetup.CamLeft, InputSetup.CamRight, InputSetup.CamUp, InputSetup.CamDown);
 
     protected override bool RawHeld(GameAction action) => Input.IsActionPressed(Actions[(int)action]);
@@ -90,7 +99,7 @@ public sealed class KeyboardMouseInput : PlayerInput
     public override string DeviceName => "Keyboard + mouse";
     public override bool UsesMouse => true;
 
-    public override Vector2 Move()
+    protected override Vector2 ReadMove()
     {
         var v = new Vector2(
             (Pressed(Godot.Key.D) ? 1 : 0) - (Pressed(Godot.Key.A) ? 1 : 0),
@@ -98,7 +107,7 @@ public sealed class KeyboardMouseInput : PlayerInput
         return v.LimitLength(1f);
     }
 
-    public override Vector2 Look() => Vector2.Zero;
+    protected override Vector2 ReadLook() => Vector2.Zero;
 
     protected override bool RawHeld(GameAction action) => action switch
     {
@@ -127,8 +136,8 @@ public sealed class JoypadInput : PlayerInput
     public override string DeviceName => $"Gamepad {_device + 1}";
     public override bool UsesMouse => false;
 
-    public override Vector2 Move() => Stick(JoyAxis.LeftX, JoyAxis.LeftY);
-    public override Vector2 Look() => Stick(JoyAxis.RightX, JoyAxis.RightY);
+    protected override Vector2 ReadMove() => Stick(JoyAxis.LeftX, JoyAxis.LeftY);
+    protected override Vector2 ReadLook() => Stick(JoyAxis.RightX, JoyAxis.RightY);
 
     protected override bool RawHeld(GameAction action) => action switch
     {
@@ -157,7 +166,7 @@ public sealed class NoInput : PlayerInput
 {
     public override string DeviceName => "No device (connect a gamepad)";
     public override bool UsesMouse => false;
-    public override Vector2 Move() => Vector2.Zero;
-    public override Vector2 Look() => Vector2.Zero;
+    protected override Vector2 ReadMove() => Vector2.Zero;
+    protected override Vector2 ReadLook() => Vector2.Zero;
     protected override bool RawHeld(GameAction action) => false;
 }
