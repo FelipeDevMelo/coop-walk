@@ -138,7 +138,7 @@ public partial class CarrySystem : Node
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SetGrab(int fairy, int obj)
     {
-        ApplyGrab(fairy, obj);
+        if (!ApplyGrab(fairy, obj)) return;
         GD.Print(obj >= 0 ? $"{(FairyType)fairy} grabs {_objects[obj].DisplayName}" : $"{(FairyType)fairy} lets go");
     }
 
@@ -148,13 +148,23 @@ public partial class CarrySystem : Node
         for (int i = 0; i < FairyCatalog.Count; i++) ApplyGrab(i, grabs[i]);
     }
 
-    private void ApplyGrab(int fairy, int obj)
+    /// <summary>
+    /// Returns false when the object is unknown here: the grab arrived before this peer loaded the level
+    /// (a host on an older build pushes state too early). Ignoring it keeps the peer playable.
+    /// </summary>
+    private bool ApplyGrab(int fairy, int obj)
     {
+        if (obj >= _objects.Count)
+        {
+            GD.Print($"Ignored a grab of object {obj}: level objects not loaded yet ({_objects.Count} known)");
+            return false;
+        }
         var f = Game.Roster.Get(fairy);
         int old = _grabbedBy[fairy];
         if (old >= 0) _objects[old].RemoveCarrier(f);
         _grabbedBy[fairy] = obj;
         f.Carrying = obj >= 0 ? _objects[obj] : null;
         if (obj >= 0) _objects[obj].AddCarrier(f);
+        return true;
     }
 }

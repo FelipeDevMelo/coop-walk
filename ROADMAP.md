@@ -167,6 +167,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-02:** A client no longer throws when the host's carry state arrives before its level is loaded (seen in the first F9 report from a Steam test against an older host build); it ignores the early grab instead.
+
 - **2026-12-02:** Game icon (window and .exe), a flower emblem per fairy, and a new HUD: fairy card with emblem and flight energy in her color, crosshair, hint chips and a mic icon.
 
 - **2026-12-02:** Bot pathfinding: bots follow routes on a navigation map baked from the level geometry instead of walking straight into walls. Smoke test checks a detour around the test wall.
