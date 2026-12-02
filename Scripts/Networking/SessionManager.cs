@@ -185,8 +185,10 @@ public partial class SessionManager : Node
 
     private void OnPeerConnected(long id)
     {
+        // Logged on every instance: a client that misses another client here cannot send it voice or movement
+        GD.Print($"Peer {id} visible; peers now: {string.Join(", ", Multiplayer.GetPeers())}");
         // Nothing is sent here: the joining client asks for the level and state once it is
-        // connected (LevelManager.AskForLevel), because early packets can be lost on Steam.
+        // connected (LevelManager.AskForLevel).
     }
 
     private void OnPeerDisconnected(long id)

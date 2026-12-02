@@ -196,15 +196,18 @@ public partial class SteamPeer : MultiplayerPeerExtension
             {
                 case Kind.Hello when data.Length >= HeaderSize + 4:
                     int id = BitConverter.ToInt32(data, HeaderSize);
-                    if (!_steamToPeer.ContainsKey(sender.m_SteamID))
+                    bool isNew = !_steamToPeer.ContainsKey(sender.m_SteamID);
+                    if (isNew)
                     {
                         if (_refuseNew || id <= 1 || _peerToSteam.ContainsKey(id)) return;
                         _peerToSteam[id] = sender;
                         _steamToPeer[sender.m_SteamID] = id;
                         GD.Print($"Steam: {SteamService.FriendName(sender)} connected as peer {id}");
-                        EmitSignal(MultiplayerPeer.SignalName.PeerConnected, id);
                     }
+                    // Welcome must go out before PeerConnected: on that signal Godot tells the new client
+                    // about the other clients, and a client drops all data until it has been welcomed
                     Send(sender, Wrap(Kind.Welcome, Array.Empty<byte>(), 0, TransferModeEnum.Reliable), SendFlags(TransferModeEnum.Reliable));
+                    if (isNew) EmitSignal(MultiplayerPeer.SignalName.PeerConnected, id);
                     break;
                 case Kind.Data when _steamToPeer.TryGetValue(sender.m_SteamID, out int from):
                     Enqueue(data, from);

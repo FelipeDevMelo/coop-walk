@@ -96,7 +96,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Replicated fairy input, magic and world effects
 - ✅ Steam transport: `SteamPeer` (Godot MultiplayerPeerExtension over ISteamNetworkingMessages, relay, no port forwarding)
 - ✅ Steam lobbies (friends-only), overlay invites, friends-list "Join Game", join by lobby ID
-- 🟡 First test between Steam accounts done: connection works, level-load bug fixed (client requests the level); retest needed
+- 🟡 Tested between three Steam accounts: online play and voice work; fixed a handshake bug that hid earlier clients from later ones; retest with 3+ players needed
 - ✅ `F2` invite works without the Steam overlay (invites friends who are in the game); retest with friends
 - ⬜ **Next:** retest the level-load fix and `F2` with friends
 - ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
@@ -167,6 +167,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Fixed voice and movement not reaching between clients over Steam with 3+ players: the host now sends its welcome before announcing the connection, so a joining client no longer drops the list of players already there.
 
 - **2026-12-02:** Cleaner 3D labels: smaller fixed-size name tags with outlines, hints that fade with distance, and the level title shown as a banner instead of a giant sign.
 
