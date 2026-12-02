@@ -60,7 +60,7 @@ $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions"
 Start-Sleep 5
 $client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
 $hostProc, $client | Wait-Process -Timeout 240
-Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok")
+Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok")
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/3 Local split-screen (4 players)..."

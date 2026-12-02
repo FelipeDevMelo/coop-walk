@@ -173,7 +173,7 @@ Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit 
 Still open:
 - Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).
 - Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
-- Whether grown plants should shrink back over time, and whether revealed platforms should stay revealed for a moment after the light leaves.
+- Whether grown plants should shrink back over time.
 
 **Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; level and fairy choices are shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back).
 
@@ -192,7 +192,7 @@ Still open:
   - **Heavy (strength):** her magic is lifting. Any fairy can grab a heavy object (hold F / X; Heavy can also use LMB / RT) and adds her strength (Heavy 3, others 1). The object lifts when the total reaches its weight: stones weigh 3 (Heavy alone), the boulder weighs 4 (Heavy plus one helper). Carriers move at 60% speed and cannot jump or fly. Objects also hold pressure plates down. Strength does not drain energy.
   - **Small (animals):** a swarm of fireflies flies to her aim point (up to 15 m) and passes through walls and bars. Test station: a caged flower only the swarm can pollinate.
   - **Swift (growth):** aiming at a seed within 15 m grows it (2 m/s, up to 5 m). Its leaf pad is an elevator: a fairy standing on it rides up. It keeps its height.
-  - **Lantern (light):** her light grows brighter and reveals hidden platforms within 10 m, which become visible and solid. Test station: a hidden staircase to the 6 m ledge.
+  - **Lantern (light):** her light grows brighter and reveals hidden platforms within 10 m, which become visible and solid; her visible light has the same 10 m range, and the distance counts to the platform's nearest edge. When the light leaves, a platform stays solid for 1.5 s and blinks during the last 0.7 s. Test station: a hidden staircase to the 6 m ledge.
 - Levels: the host picks a level in the menu (Caatinga or the test course); joining clients load the same level before anything else, and level objects only replicate to peers that finished loading. The test course keeps one standalone station per magic.
 - Respawn: a fairy who falls out of the world reappears at the group's last checkpoint (the highest-order checkpoint any fairy has reached).
 - Testing shortcuts: `--press=<a,b>` holds input actions (e.g. `magic`, `grab`, `bots_follow_all,move_forward`) one second after getting a fairy; `--log-positions` makes the host print every fairy's position every two seconds.

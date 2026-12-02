@@ -16,7 +16,8 @@ public partial class MagicSystem : Node
     private const float SwarmRange = 15f;
     private const float PlantAimRadius = 2.5f;
     private const float PlantCastRange = 15f;
-    private const float LanternRevealRadius = 10f;
+    /// <summary>Also the range of her visible light, so players see exactly what it can reveal.</summary>
+    public const float LanternRevealRadius = 10f;
 
     public Game Game { get; set; }
 
@@ -66,8 +67,8 @@ public partial class MagicSystem : Node
         var lantern = Game.Roster[FairyType.Lantern];
         foreach (var platform in _hidden)
         {
-            platform.Revealed = lantern.MagicActive &&
-                                lantern.GlobalPosition.DistanceTo(platform.GlobalPosition) < LanternRevealRadius;
+            var from = lantern.GlobalPosition;
+            platform.SetLit(lantern.MagicActive && from.DistanceTo(platform.ClosestPointTo(from)) < LanternRevealRadius, dt);
         }
     }
 

@@ -24,7 +24,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | **Heavy** | Cactus (mandacaru) | Big and strong; flies low and briefly | Strength: lifts heavy objects alone, or the heaviest ones with a helper | Caatinga |
 | **Small** | Orchid / bromeliad | Tiny; fits through gaps, flies high and long | Sends a swarm of fireflies through walls and bars | Atlantic Forest |
 | **Swift** | Golden trumpet tree (ipe-amarelo) | Fast, long jumps | Grows seeds into climbable plants | Cerrado |
-| **Lantern** | Victoria water lily | Average body, glows | Light that reveals hidden platforms | Amazon |
+| **Lantern** | Victoria water lily | Average body, glows | Light that reveals hidden platforms (they blink before fading) | Amazon |
 
 ## What works today
 

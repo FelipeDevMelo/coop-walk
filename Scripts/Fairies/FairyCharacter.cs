@@ -278,7 +278,7 @@ public partial class FairyCharacter : CharacterBody3D
         // Lantern shines brighter while her magic is on (visible on every peer)
         if (_light != null)
         {
-            float range = MagicActive ? 12f : 6f;
+            float range = MagicActive ? MagicSystem.LanternRevealRadius : 6f;
             _light.OmniRange = Mathf.MoveToward(_light.OmniRange, range, 20f * (float)delta);
             _light.LightEnergy = MagicActive ? 4f : 2f;
         }

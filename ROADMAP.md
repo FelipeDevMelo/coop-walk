@@ -60,7 +60,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Heavy: strength, carrying objects together
 - ✅ Small: firefly swarm through walls
 - ✅ Swift: seeds that grow into climbable plants
-- ✅ Lantern: light that reveals hidden platforms
+- ✅ Lantern: light that reveals hidden platforms; they linger 1.5 s and blink before vanishing
 - ⬜ **Next:** playtest and tune values
 - ⬜ Small: control animals beyond the swarm (e.g. birds that carry things)
 - ✅ Parked magic on bots drains slowly and runs out
@@ -168,6 +168,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Lantern: revealed platforms linger and blink before vanishing, and her visible light now matches the reveal range.
 
 - **2026-12-02:** Forgiving jump: coyote time and jump buffering for every fairy.
 
