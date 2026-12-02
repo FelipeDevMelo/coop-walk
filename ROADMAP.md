@@ -52,7 +52,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Free third-person camera with spring arm
 - ✅ Keyboard + mouse and gamepad
 - ✅ Jump and limited flight with an energy bar
-- 🧊 Later: animations, game feel (coyote time, jump buffering), camera assists in tight spaces
+- ✅ Forgiving jump: coyote time (0.12 s) and jump buffering (0.15 s); playtest the values
+- 🧊 Later: animations, camera assists in tight spaces
 
 ### 3. Fairies and magic 🟡
 - ✅ Four fairies with size, speed, jump, flight and strength
@@ -167,6 +168,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Forgiving jump: coyote time and jump buffering for every fairy.
 
 - **2026-12-02:** Fixed voice and movement not reaching between clients over Steam with 3+ players: the host now sends its welcome before announcing the connection, so a joining client no longer drops the list of players already there.
 

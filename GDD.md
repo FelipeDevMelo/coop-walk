@@ -168,7 +168,7 @@ The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puz
 
 - **Swap assists (decided):** the bot fairy under the crosshair is highlighted, and a fallback button cycles through bot fairies when aiming is impractical.
 
-Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` / `Start` opens the pause menu (which frees the mouse); resuming or clicking the game captures it again. Flight values are placeholders shared by all fairies for now.
+Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` / `Start` opens the pause menu (which frees the mouse); resuming or clicking the game captures it again. Flight values are placeholders shared by all fairies for now. Jumps are forgiving: a press up to 0.12 s after walking off a ledge still jumps (without spending energy), and a press up to 0.15 s before landing jumps on touchdown.
 
 Still open:
 - Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).

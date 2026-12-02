@@ -14,6 +14,7 @@ namespace CoopWalk.Debugging;
 ///   --invite-test       with --host-steam: press the F2 invite once the lobby exists
 ///   --host-steam        host on Steam (needs the Steam client running; not part of the smoke test)
 ///   --nav-test          (test course) ask the bot map for a route around the wall and log whether it detours
+///   --mechanics-test    check jump timings (and other fairy mechanics) with scripted inputs
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
@@ -63,6 +64,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--photo=")) _photoPath = arg[8..];
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
+            else if (arg == "--mechanics-test") MechanicsTest.Run();
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;

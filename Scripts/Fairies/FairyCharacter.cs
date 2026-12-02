@@ -20,14 +20,9 @@ public enum ControlRole
 public partial class FairyCharacter : CharacterBody3D
 {
     // Shared tuning (per-fairy values live in FairyStats)
-    private const float Gravity = 20f;
-    private const float FlyDrainPerSecond = 1f;
     private const float MagicDrainPerSecond = 0.5f;
     private const float ParkedMagicDrainPerSecond = 0.15f;
-    private const float RechargePerSecond = 2f;
-    private const float FlyAcceleration = 30f;
     private const float CarrySpeedFactor = 0.6f;
-
 
     /// <summary>Must be set before the node enters the tree.</summary>
     public FairyType Fairy { get; set; }
@@ -88,9 +83,8 @@ public partial class FairyCharacter : CharacterBody3D
 
     private FairyStats _stats;
     private float _energy;
-    private bool _jumpReleasedInAir;
     private bool _magicExhausted;
-    private float _takeoffY;
+    private readonly FairyFlight _flight = new();
     private readonly BotFollower _follower = new();
 
     /// <summary>Walkable map the following bot uses to go around obstacles (set by the roster).</summary>
@@ -240,38 +234,12 @@ public partial class FairyCharacter : CharacterBody3D
             jumpHeld = false;
         }
 
-        // No jumping or flying while carrying something heavy
-        if (carrying) { jumpHeld = false; jumpPressed = false; }
-
         float speed = _stats.Speed * (carrying ? CarrySpeedFactor : 1f);
         var vel = Velocity;
         vel.X = dir.X * speed;
         vel.Z = dir.Z * speed;
-        if (IsOnFloor())
-        {
-            if (!MagicActive) _energy = Mathf.Min(_stats.MaxEnergy, _energy + RechargePerSecond * dt);
-            _jumpReleasedInAir = false;
-            _takeoffY = GlobalPosition.Y;
-            vel.Y = jumpPressed ? _stats.JumpVelocity : 0;
-        }
-        else
-        {
-            if (!jumpHeld) _jumpReleasedInAir = true;
-
-            // Press jump again in the air and hold it to fly while energy lasts.
-            // Above the fairy's max flight height (measured from takeoff) she only hovers.
-            if (jumpHeld && _jumpReleasedInAir && _energy > 0)
-            {
-                bool belowCeiling = GlobalPosition.Y - _takeoffY < _stats.MaxFlyHeight;
-                float targetRise = belowCeiling ? _stats.FlyRiseSpeed : 0f;
-                vel.Y = Mathf.MoveToward(vel.Y, targetRise, FlyAcceleration * dt);
-                _energy = Mathf.Max(0, _energy - FlyDrainPerSecond * dt);
-            }
-            else
-            {
-                vel.Y -= Gravity * dt;
-            }
-        }
+        vel.Y = _flight.Step(_stats, IsOnFloor(), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
+            canJump: !carrying, canRecharge: !MagicActive, ref _energy, dt);
         Velocity = vel;
         MoveAndSlide();
 
