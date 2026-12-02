@@ -82,7 +82,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 **Playtest tooling**
 
-- **Self-update:** release builds check the `latest` release at startup. When a newer commit exists the menu shows **Update and restart**: it downloads the zip, replaces the install folder and relaunches. Local and editor builds never update.
+- **Self-update:** release builds check the `latest` release at startup. When a newer commit exists it downloads the zip, replaces the install folder and relaunches by itself (the menu shows the progress). If an automatic attempt already failed for that build, the menu shows an **Update and restart** button instead, so it never loops. Local and editor builds never update.
 - **Problem reports:** `F9` (or the menu button) zips the Godot logs plus a small info file (build, OS, GPU, Steam state). With a `REPORT_WEBHOOK_URL` repository secret (a Discord webhook) the build uploads it; without one it saves the zip under the game's user folder and opens it.
 - **Version check:** a release build refuses to let in a client on a different release build. If that client is the outdated one it updates and restarts by itself (the player joins again); if the host is the outdated one, the client is told to ask the host to update. Dev builds (editor, local) are always let through.
 - Logs are always written to `%APPDATA%\Godot\app_userdata\CoopWalk\logs`.

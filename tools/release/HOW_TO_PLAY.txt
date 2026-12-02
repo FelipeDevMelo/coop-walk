@@ -16,8 +16,9 @@ GAME MODES (menu on the left)
 - Host on LAN / IP and Join by IP: local network or direct IP (UDP port 7777).
 
 UPDATES AND PROBLEMS
-- The menu shows your build. When a newer build exists, an "Update and restart"
-  button appears: click it and the game updates itself. No new download needed.
+- The game updates itself: when you open it and a newer build exists, it downloads
+  it, installs it and restarts by itself. No new download needed. If the automatic
+  update ever fails, an "Update and restart" button appears in the menu.
 - Something broke? Press F9 (or click "Send report (logs)" in the menu). The game
   collects its logs and sends them to the developer. If it cannot send them, it saves
   a .zip and opens its folder: send that file by hand.

@@ -163,6 +163,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-02:** The game now updates itself at launch (no button click); a failed automatic attempt is remembered so it never loops.
+
 - **2026-12-02:** A client refused for being on an old build now updates itself right away.
 
 - **2026-12-02:** The host refuses clients on a different release build; smoke test covers it.

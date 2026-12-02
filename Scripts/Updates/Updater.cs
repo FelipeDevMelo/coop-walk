@@ -16,6 +16,9 @@ namespace CoopWalk.Updates;
 /// At startup it compares the build's commit (version.txt) with the release's. On request it downloads
 /// the zip, unpacks it, and hands over to a small script that waits for the game to exit, copies the
 /// new files over the install folder and starts the game again (Windows cannot replace a running exe).
+/// The update starts by itself at launch, so testers just open the game. To avoid a restart loop when an
+/// install cannot work (for example a read-only folder), the target commit is remembered and an already
+/// tried update is only offered as a button the second time.
 /// Only packaged release builds update; editor and local builds have no version.txt and stay as they are.
 /// </summary>
 public partial class Updater : Node
@@ -30,6 +33,7 @@ public partial class Updater : Node
     public float Progress { get; private set; }
 
     private string _downloadUrl = "";
+    private string _latest = "";
     private long _downloadSize;
 
     private static HttpClient CreateClient()
@@ -73,11 +77,15 @@ public partial class Updater : Node
             {
                 Message = $"Build {BuildInfo.Short}: up to date";
                 State = UpdateState.UpToDate;
+                if (File.Exists(AttemptFile)) File.Delete(AttemptFile);
             }
             else
             {
+                _latest = latest;
                 Message = $"Update available ({latest[..Math.Min(7, latest.Length)]}), you have {BuildInfo.Short}";
                 State = UpdateState.Available;
+                if (TriedBefore()) Message += ". The automatic update did not work: click the button to retry.";
+                else Install();
             }
         }
         catch (Exception e)
@@ -89,6 +97,10 @@ public partial class Updater : Node
         }
     }
 
+    private static string AttemptFile => ProjectSettings.GlobalizePath("user://update_attempt.txt");
+
+    private bool TriedBefore() => File.Exists(AttemptFile) && File.ReadAllText(AttemptFile).Trim() == _latest;
+
     /// <summary>Downloads the new build and restarts the game into it.</summary>
     public void Install()
     {
@@ -97,6 +109,7 @@ public partial class Updater : Node
         Progress = 0;
         Message = "Downloading the update...";
         int pid = Process.GetCurrentProcess().Id;
+        File.WriteAllText(AttemptFile, _latest);
         Task.Run(() => InstallAsync(pid));
     }
 
