@@ -163,6 +163,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-02:** A client refused for being on an old build now updates itself right away.
+
 - **2026-12-02:** The host refuses clients on a different release build; smoke test covers it.
 
 - **2026-12-02:** Playtest tooling: log files, `F9` problem report (webhook upload or local zip), in-game self-update from the `latest` release, build version stamp.

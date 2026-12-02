@@ -144,9 +144,7 @@ public partial class LevelManager : Node
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ClientBuildMismatch(string hostBuild) =>
-        Game.Session.LeaveWithMessage($"The host is on build {hostBuild} and you are on {BuildInfo.Short}. " +
-                                      "Click \"Update and restart\" in the menu (or download the latest build) and join again.");
+    private void ClientBuildMismatch(string hostBuild) => Game.Session.OnBuildMismatch(hostBuild);
 
     public void OnPeerLeft(long peer) => _readyPeers.Remove(peer);
 

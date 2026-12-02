@@ -204,6 +204,26 @@ public partial class SessionManager : Node
 
     private void OnConnectionFailed() => LeaveWithMessage("Connection failed.");
 
+    /// <summary>
+    /// Client: the host runs another release build. If a newer build exists than ours we are the outdated
+    /// one, so update right away (the player only has to join again); if we already have the newest, the
+    /// host is the outdated one and must update.
+    /// </summary>
+    public void OnBuildMismatch(string hostBuild)
+    {
+        var updater = Game.Updater;
+        string behind = $"The host is on build {hostBuild} and you are on {BuildInfo.Short}. ";
+        if (updater.State == Updater.UpdateState.Available)
+        {
+            LeaveWithMessage(behind + "Updating now, the game will restart: join again after that.");
+            updater.Install();
+        }
+        else if (updater.State == Updater.UpdateState.UpToDate)
+            LeaveWithMessage(behind + "You have the newest build: ask the host to update.");
+        else
+            LeaveWithMessage(behind + "Update to the latest build (menu button or download) and join again.");
+    }
+
     /// <summary>Client: drop the connection, go back to the menu and say why.</summary>
     public void LeaveWithMessage(string message)
     {
