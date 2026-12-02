@@ -95,7 +95,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Replicated fairy input, magic and world effects
 - ✅ Steam transport: `SteamPeer` (Godot MultiplayerPeerExtension over ISteamNetworkingMessages, relay, no port forwarding)
 - ✅ Steam lobbies (friends-only), overlay invites, friends-list "Join Game", join by lobby ID
-- ⬜ **Next:** first real test between two Steam accounts
+- 🟡 First test between Steam accounts done: connection works, level-load bug fixed (client requests the level); retest needed
+- ⬜ **Next:** investigate why `F2` (invite friends) did nothing in that test
 - ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
 - ⬜ Authority handoff on swap/disconnect: the old owner's last position packets arrive after the
   fairy changed owner and Godot logs "Ignoring sync data from non-authority" (harmless, intermittent)
@@ -157,6 +158,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Fixed clients stuck on "Connected! Loading level..." over Steam: the client now asks the host for the level and session state after connecting, instead of the host pushing it on `peer_connected` (those early packets were lost). Found in the first Steam test with friends; the `F2` invite shortcut also did not work there (still to investigate).
 
 - **2026-12-01:** Code restructured into modules with a composition root; smoke test script; automatic releases.
 - **2026-12-01:** First Windows build to share with friends (no Godot install needed).

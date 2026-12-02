@@ -115,6 +115,24 @@ public partial class LevelManager : Node
     /// <summary>Host: tell a joining peer which level to load (sent before any other state).</summary>
     public void SendLevelTo(long peer) => RpcId(peer, nameof(ClientLoadLevel), CurrentId);
 
+    /// <summary>
+    /// Client: ask the host for the level and the session state once the connection is fully up.
+    /// The host cannot push this on its own peer_connected signal: over Steam the host sees the peer
+    /// before the client can receive, and the packets sent then are lost (client stuck on "Loading level").
+    /// </summary>
+    public void AskForLevel() => RpcId(1, nameof(RequestJoinState));
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestJoinState()
+    {
+        if (!Game.IsServer) return;
+        var peer = Multiplayer.GetRemoteSenderId();
+        // Same reliable channel and order as before: level first, then roster, then carry state.
+        SendLevelTo(peer);
+        Game.Roster.SendStateTo(peer);
+        Game.Carry.SendStateTo(peer);
+    }
+
     public void OnPeerLeft(long peer) => _readyPeers.Remove(peer);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

@@ -177,12 +177,8 @@ public partial class SessionManager : Node
 
     private void OnPeerConnected(long id)
     {
-        if (!Game.IsServer) return;
-        // The level goes first (same reliable channel, so later RPCs arrive after it);
-        // the peer takes a fairy once its level is loaded.
-        Game.Levels.SendLevelTo(id);
-        Game.Roster.SendStateTo(id);
-        Game.Carry.SendStateTo(id);
+        // Nothing is sent here: the joining client asks for the level and state once it is
+        // connected (LevelManager.AskForLevel), because early packets can be lost on Steam.
     }
 
     private void OnPeerDisconnected(long id)
@@ -199,6 +195,7 @@ public partial class SessionManager : Node
         Game.Menu.SetStatus("Connected! Loading level...");
         Game.Roster.UpdateRoles();
         // The host answers with the level to load; we pick a fairy once it is loaded
+        Game.Levels.AskForLevel();
     }
 
     private void OnConnectionFailed()
