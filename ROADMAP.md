@@ -132,6 +132,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Placeholder menu (fairy pick, host, join) and HUD (energy, hints, swap target)
 - ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
+- ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
 - ⬜ Lobby screen (who joined, fairy picks before starting)
 - ⬜ Settings (sensitivity, invert, audio, key rebinding)
 - 🧊 Language option (English first)
@@ -166,6 +167,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Cleaner 3D labels: smaller fixed-size name tags with outlines, hints that fade with distance, and the level title shown as a banner instead of a giant sign.
 
 - **2026-12-02:** A client no longer throws when the host's carry state arrives before its level is loaded (seen in the first F9 report from a Steam test against an older host build); it ignores the early grab instead.
 

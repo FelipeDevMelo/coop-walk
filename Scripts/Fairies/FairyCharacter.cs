@@ -142,12 +142,12 @@ public partial class FairyCharacter : CharacterBody3D
     private void UpdateTag()
     {
         if (_tag == null) return;
-        string text = $"{_stats.DisplayName} ({_stats.Flower})";
-        if (IsBot) text += $"\n[bot: {_botStatus}]";
-        if (_talkingShown) text = "(talking)\n" + text;
+        string text = _stats.DisplayName;
+        if (IsBot) text += $"\nbot \u00b7 {_botStatus}";
+        if (_talkingShown) text = "talking...\n" + text;
         _tag.Text = text;
-        _tag.Modulate = _highlighted ? Colors.Yellow : Colors.White;
-        _tag.FontSize = _highlighted ? 40 : 28;
+        _tag.Modulate = _highlighted ? UiTheme.Gold : UiTheme.Text;
+        _tag.FontSize = _highlighted ? 32 : 26;
     }
 
     /// <summary>Capsule collider plus the placeholder low-poly flower fairy model, scaled by fairy size.</summary>
@@ -180,13 +180,11 @@ public partial class FairyCharacter : CharacterBody3D
         }
 
         // Name tag, so players can tell the fairies apart in the prototype
-        _tag = new Label3D
-        {
-            PixelSize = 0.01f,
-            Position = new Vector3(0, height + 0.5f, 0),
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-        };
+        _tag = WorldLabels.Tag();
+        _tag.Position = new Vector3(0, height + 0.45f, 0);
+        // The outline carries the fairy's color, so tags tell the fairies apart at a glance
+        _tag.OutlineModulate = new Color(_stats.Color.Darkened(0.65f), 0.9f);
+        _tag.VisibilityRangeEnd = 0f; // fairies stay tagged at any distance
         AddChild(_tag);
     }
 

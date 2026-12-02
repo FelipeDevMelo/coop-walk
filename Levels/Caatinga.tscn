@@ -41,6 +41,7 @@ albedo_color = Color(0.35, 0.27, 0.2, 1)
 [node name="Caatinga" type="Node3D"]
 script = ExtResource("s_level")
 DisplayName = "Caatinga"
+Tagline = "the dry forest"
 GroundMaterial = SubResource("m_ground")
 Environment = SubResource("env")
 
@@ -247,7 +248,7 @@ billboard = 1
 pixel_size = 0.01
 text = "Heavy: carry the stone onto the plate
 (hold LMB / RT near it)"
-font_size = 56
+font_size = 44
 
 [node name="Puzzle2_BoulderStep" type="Node3D" parent="."]
 
@@ -264,7 +265,7 @@ billboard = 1
 pixel_size = 0.01
 text = "Too high for Heavy to fly.
 Carry the boulder to the cliff as a step (Heavy + a helper)."
-font_size = 56
+font_size = 44
 
 [node name="Checkpoint1" type="Area3D" parent="Puzzle2_BoulderStep"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -34)
@@ -295,7 +296,7 @@ billboard = 1
 pixel_size = 0.01
 text = "Heavy can't fly across.
 Lantern: light the hidden bridge."
-font_size = 56
+font_size = 44
 
 [node name="Checkpoint2" type="Area3D" parent="Puzzle3_LightBridge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -55)
@@ -337,7 +338,7 @@ pixel_size = 0.01
 text = "Open it together:
 the boulder on the stone plate, a fairy on the other plate,
 and Small's swarm on the caged flower."
-font_size = 56
+font_size = 44
 
 [node name="Finale_Sprout" type="Node3D" parent="."]
 
@@ -356,12 +357,4 @@ billboard = 1
 pixel_size = 0.01
 text = "Swift: grow the seed
 to lift a friend to the sprout."
-font_size = 56
-
-[node name="Title" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 2)
-billboard = 1
-pixel_size = 0.01
-text = "Caatinga
-the dry forest"
-font_size = 110
+font_size = 44

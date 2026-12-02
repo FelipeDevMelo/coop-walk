@@ -24,13 +24,4 @@ public static class Net
         sync.AddVisibilityFilter(Callable.From((long peer) => IsPeerReady(peer)));
         return sync;
     }
-
-    /// <summary>A floating text sign, used for greybox hints.</summary>
-    public static Label3D Sign(string text, int fontSize = 64) => new()
-    {
-        Text = text,
-        FontSize = fontSize,
-        PixelSize = 0.01f,
-        Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-    };
 }

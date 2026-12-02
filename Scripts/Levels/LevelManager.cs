@@ -86,6 +86,7 @@ public partial class LevelManager : Node
         Game.Roster.SetRespawnPoint(Current.SpawnPoint);
         if (host) Game.Roster.PlaceAt(Current.SpawnPoint);
         GD.Print($"Loaded level {Current.DisplayName}: {objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
+        Game.Menu.ShowBanner(Current.Tagline == "" ? Current.DisplayName : $"{Current.DisplayName}: {Current.Tagline}");
     }
 
     private static void CollectAll(Node node, List<Node> into)

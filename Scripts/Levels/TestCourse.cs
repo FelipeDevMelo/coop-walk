@@ -92,7 +92,7 @@ public partial class TestCourse : Level
 
     private void Sign(string text, Vector3 pos)
     {
-        var sign = Net.Sign(text);
+        var sign = WorldLabels.Sign(text);
         sign.Position = pos;
         AddChild(sign);
     }

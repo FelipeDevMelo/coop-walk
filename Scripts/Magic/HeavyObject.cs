@@ -41,14 +41,8 @@ public partial class HeavyObject : CharacterBody3D
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(shade, shade, shade * 1.05f) },
         });
 
-        _tag = new Label3D
-        {
-            PixelSize = 0.01f,
-            FontSize = 44,
-            Position = new Vector3(0, Size / 2 + 0.5f, 0),
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            NoDepthTest = true,
-        };
+        _tag = WorldLabels.Tag(22);
+        _tag.Position = new Vector3(0, Size / 2 + 0.5f, 0);
         AddChild(_tag);
         UpdateTag();
 
@@ -79,12 +73,12 @@ public partial class HeavyObject : CharacterBody3D
         if (Carriers.Count == 0)
         {
             _tag.Text = $"{DisplayName}\nweight {Weight}";
-            _tag.Modulate = Colors.White;
+            _tag.Modulate = UiTheme.Text;
         }
         else
         {
             _tag.Text = $"{DisplayName}\nstrength {Strength}/{Weight}";
-            _tag.Modulate = IsLifted ? Colors.LimeGreen : Colors.Orange;
+            _tag.Modulate = IsLifted ? new Color(0.6f, 0.95f, 0.5f) : UiTheme.Gold;
         }
     }
 

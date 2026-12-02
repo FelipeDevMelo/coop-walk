@@ -35,7 +35,7 @@ public partial class PressurePlate : Area3D, ITrigger
         });
         if (RequiresObject)
         {
-            var sign = Net.Sign("stone only", 40);
+            var sign = WorldLabels.Sign("stone only", 32);
             sign.Position = new Vector3(0, 0.8f, 0);
             AddChild(sign);
         }

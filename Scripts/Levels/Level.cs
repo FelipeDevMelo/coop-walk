@@ -11,6 +11,9 @@ public partial class Level : Node3D
 {
     [Export] public string DisplayName { get; set; } = "Level";
 
+    /// <summary>Shown under the name in the banner when the level loads (e.g. "the dry forest").</summary>
+    [Export] public string Tagline { get; set; } = "";
+
     /// <summary>Optional: the material of the dry ground, tinted green when the area is restored.</summary>
     [Export] public StandardMaterial3D GroundMaterial { get; set; }
 
@@ -21,6 +24,13 @@ public partial class Level : Node3D
     [Export] public Color RestoredSky { get; set; } = new(0.6f, 0.85f, 0.75f);
 
     public Vector3 SpawnPoint => GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? new Vector3(0, 1, 8);
+
+    public override void _Ready()
+    {
+        // Hints placed in the editor get the shared sign look; tags (fixed size) style themselves
+        foreach (var node in FindChildren("*", nameof(Label3D), true, false))
+            if (node is Label3D { FixedSize: false } label) WorldLabels.StyleSign(label);
+    }
 
     /// <summary>Plays the "forest blooms again" transition.</summary>
     public void Restore()

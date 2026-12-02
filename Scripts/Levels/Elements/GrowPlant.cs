@@ -59,7 +59,7 @@ public partial class GrowPlant : Node3D
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.38f, 0.68f, 0.3f) },
         });
 
-        _tag = Net.Sign("Seed\n(Swift's magic: stand on it, Swift makes it grow)", 40);
+        _tag = WorldLabels.Sign("Seed\nstand on it, Swift makes it grow", 32);
         AddChild(_tag);
         ApplyHeight();
 

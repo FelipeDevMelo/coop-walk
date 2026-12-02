@@ -64,7 +64,7 @@ public partial class Sprout : Area3D
             });
         }
         _visual.AddChild(new OmniLight3D { LightColor = new Color(0.5f, 1f, 0.5f), LightEnergy = 1.5f, OmniRange = 4f, Position = new Vector3(0, 0.6f, 0) });
-        var sign = Net.Sign("Sprout", 48);
+        var sign = WorldLabels.Sign("Sprout", 40);
         sign.Position = new Vector3(0, 1.3f, 0);
         _visual.AddChild(sign);
 
