@@ -1,0 +1,47 @@
+# Posts roadmap news to Discord (repository secret ROADMAP_WEBHOOK_URL, a channel webhook):
+# the new changelog entries whenever ROADMAP.md changes, or the "Current focus" section on demand
+# (Actions > Discord roadmap > Run workflow). Does nothing until the secret exists.
+name: Discord roadmap
+
+on:
+  push:
+    branches: [main]
+    paths: ["ROADMAP.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Post to Discord
+        env:
+          ROADMAP_WEBHOOK_URL: ${{ secrets.ROADMAP_WEBHOOK_URL }}
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+          LINK: https://github.com/${{ github.repository }}/blob/main/ROADMAP.md
+        run: |
+          if [ -z "$ROADMAP_WEBHOOK_URL" ]; then echo "No ROADMAP_WEBHOOK_URL secret: skipping"; exit 0; fi
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            title="Roadmap: current focus"
+            body=$(awk '/^## Current focus/{f=1;next} /^---/{f=0} f' ROADMAP.md)
+          else
+            title="Roadmap updated"
+            range="$BEFORE"
+            if [ -z "$range" ] || [ "$range" = "0000000000000000000000000000000000000000" ]; then range="HEAD^"; fi
+            # Lines added to the changelog by this push
+            body=$(git diff "$range" HEAD -- ROADMAP.md | grep -E '^\+- \*\*20' | sed 's/^+//' || true)
+            [ -z "$body" ] && { echo "No new changelog entries: nothing to post"; exit 0; }
+          fi
+
+          # Discord allows 2000 characters per message; the link goes first so truncation never cuts it
+          text=$(printf '**%s** (%s)\n%s' "$title" "$LINK" "$body" | head -c 1900)
+          jq -n --arg text "$text" '{content: $text, allowed_mentions: {parse: []}}' |
+            curl -sS -f -H "Content-Type: application/json" -d @- "$ROADMAP_WEBHOOK_URL"

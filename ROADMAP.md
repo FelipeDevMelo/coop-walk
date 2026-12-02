@@ -148,6 +148,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Code restructured into modules (Core, Networking, Fairies, Bots, Magic, Levels, Controls, Camera, Audio, UI, Debugging); `Main.cs` split into small systems
 - ✅ `tools/smoke-test.ps1`: automatic headless check of LAN and split-screen sessions
 - ✅ `--photo` shortcut to screenshot the fairy models
+- ✅ Discord integration (workflows): build announcements and roadmap posts; reports channel for `F9`. Needs the three webhook secrets (`REPORT_`, `BUILDS_`, `ROADMAP_WEBHOOK_URL`); delivery untested until they exist
 - ✅ Playtest tooling: log files, `F9` problem report (upload to a webhook or save a zip), self-update from the `latest` release, build stamp (`version.txt`)
 - ✅ The host refuses clients on a different release build (the client is told to update)
 - ⬜ Pick the report destination (the `REPORT_WEBHOOK_URL` secret is not set yet)
@@ -162,6 +163,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Discord workflows: a build announcement after each release and a roadmap post when `ROADMAP.md` changes (or on demand). Both skip quietly without their webhook secret.
 
 - **2026-12-02:** The game now updates itself at launch (no button click); a failed automatic attempt is remembered so it never loops.
 

@@ -88,3 +88,18 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Latest build" \
             --notes-file notes.md
+
+      # Optional: announce the build in Discord (repository secret BUILDS_WEBHOOK_URL, a channel webhook).
+      # Never fails the release: a Discord problem must not hide a good build.
+      - name: Announce the build in Discord
+        continue-on-error: true
+        env:
+          BUILDS_WEBHOOK_URL: ${{ secrets.BUILDS_WEBHOOK_URL }}
+          RELEASE_URL: https://github.com/${{ github.repository }}/releases/tag/latest
+        run: |
+          if [ -z "$BUILDS_WEBHOOK_URL" ]; then echo "No BUILDS_WEBHOOK_URL secret: skipping"; exit 0; fi
+          subject=$(git log -1 --pretty=%s)
+          text=$(printf '**New build %s**: %s\nOpen the game and it updates itself, or download: %s' "${GITHUB_SHA::7}" "$subject" "$RELEASE_URL")
+          # jq builds the JSON so a commit message cannot break it; no @mentions are allowed through
+          jq -n --arg text "$text" '{content: $text, allowed_mentions: {parse: []}}' |
+            curl -sS -f -H "Content-Type: application/json" -d @- "$BUILDS_WEBHOOK_URL" || echo "Discord announce failed (ignored)"
