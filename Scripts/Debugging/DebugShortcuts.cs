@@ -11,6 +11,8 @@ namespace CoopWalk.Debugging;
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
 ///   --press=&lt;a,b&gt;       hold input actions (e.g. magic, grab, move_forward) after one second
+///   --invite-test       with --host-steam: press the F2 invite once the lobby exists
+///   --host-steam        host on Steam (needs the Steam client running; not part of the smoke test)
 ///   --nav-test          (test course) ask the bot map for a route around the wall and log whether it detours
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
@@ -31,6 +33,7 @@ public partial class DebugShortcuts : Node
     private bool _logPositions;
     private double _logTimer;
     private bool _navTest;
+    private bool _inviteTest;
     private bool _sendReport;
     private double _reportTimer;
     private string _photoPath;
@@ -60,6 +63,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--photo=")) _photoPath = arg[8..];
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
+            else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
@@ -67,6 +71,7 @@ public partial class DebugShortcuts : Node
         foreach (var arg in args)
         {
             if (arg == "--host") Game.Session.HostLan();
+            else if (arg == "--host-steam") Game.Session.HostSteam();
             else if (arg.StartsWith("--join=")) Game.Session.JoinLan(arg[7..]);
             else if (arg.StartsWith("--split=") && int.TryParse(arg[8..], out int players)) Game.Session.StartSplitScreen(players);
         }
@@ -78,6 +83,11 @@ public partial class DebugShortcuts : Node
         TickPositionLog(delta);
         TickPhoto(delta);
         TickNavTest();
+        if (_inviteTest && SteamService.InLobby)
+        {
+            _inviteTest = false;
+            Game.Session.InviteFriends();
+        }
         if (_openPause && Game.Levels.Current != null && !Game.Pause.IsOpen)
         {
             _openPause = false;

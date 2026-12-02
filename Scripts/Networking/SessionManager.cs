@@ -53,11 +53,15 @@ public partial class SessionManager : Node
     public override void _Process(double delta)
     {
         SteamService.RunCallbacks();
-        if (Input.IsActionJustPressed(InputSetup.InviteFriends))
-        {
-            var message = SteamService.InviteFriends();
-            if (message != "") Game.Menu.ShowBanner(message);
-        }
+        if (Input.IsActionJustPressed(InputSetup.InviteFriends)) InviteFriends();
+    }
+
+    /// <summary>F2: open the Steam invite dialog, or invite the friends in the game when there is no overlay.</summary>
+    public void InviteFriends()
+    {
+        var message = SteamService.InviteFriends();
+        GD.Print(message == "" ? "Invite friends: opened the Steam overlay dialog" : $"Invite friends: {message}");
+        if (message != "") Game.Menu.ShowBanner(message);
     }
 
     // ---------------------------------------------------------------- LAN / IP

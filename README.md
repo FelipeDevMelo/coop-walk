@@ -110,6 +110,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--log-positions` | The host prints every fairy's position every two seconds |
 | `--fake-build=<x>` | Pretend to be release build x (tests the version check when joining) |
+| `--host-steam` / `--invite-test` | Host on Steam (Steam client must be running); with `--invite-test`, press the `F2` invite once the lobby exists. Manual check, not in the smoke test |
 | `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
