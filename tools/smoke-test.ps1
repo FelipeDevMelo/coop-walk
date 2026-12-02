@@ -53,11 +53,11 @@ Pop-Location
 if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Write-Host $_ }; throw "Build failed" }
 
 Write-Host "1/3 LAN session (host + client)..."
-$hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions", "--host") 2500
+$hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions", "--nav-test", "--host") 2500
 Start-Sleep 5
 $client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
 $hostProc, $client | Wait-Process -Timeout 240
-Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+")
+Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: .* detours around the wall")
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/3 Local split-screen (4 players)..."

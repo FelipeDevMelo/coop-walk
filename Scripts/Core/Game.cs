@@ -23,6 +23,7 @@ public partial class Game : Node3D
     /// <summary>Offline local split-screen session (several local players, no network).</summary>
     public bool SplitScreen { get; set; }
 
+    public BotNavigation Navigation { get; private set; }
     public FairyRoster Roster { get; private set; }
     public MagicSystem Magic { get; private set; }
     public CarrySystem Carry { get; private set; }
@@ -45,6 +46,7 @@ public partial class Game : Node3D
         InputSetup.Register();
 
         // Creation order matters: each system may use the ones created before it in its _Ready.
+        Navigation = Add(new BotNavigation { Name = "BotNav" });
         Roster = Add(new FairyRoster { Name = "Roster", Game = this });
         Magic = Add(new MagicSystem { Name = "Magic", Game = this });
         Carry = Add(new CarrySystem { Name = "Carry", Game = this });

@@ -83,8 +83,10 @@ public partial class TestCourse : Level
     private void Box(string name, Vector3 pos, Vector3 size, Material material)
     {
         var body = new StaticBody3D { Name = name, Position = pos };
+        body.AddToGroup(BotNavigation.GeometryGroup);
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = material });
+        // The visual sits next to the body, not in it: the navigation bake reads the collision only
+        AddChild(new MeshInstance3D { Name = name + "Mesh", Position = pos, Mesh = new BoxMesh { Size = size }, MaterialOverride = material });
         AddChild(body);
     }
 

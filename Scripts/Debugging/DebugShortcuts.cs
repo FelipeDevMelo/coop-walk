@@ -11,6 +11,7 @@ namespace CoopWalk.Debugging;
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
 ///   --press=&lt;a,b&gt;       hold input actions (e.g. magic, grab, move_forward) after one second
+///   --nav-test          (test course) ask the bot map for a route around the wall and log whether it detours
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
@@ -29,6 +30,7 @@ public partial class DebugShortcuts : Node
     private double _autoTimer;
     private bool _logPositions;
     private double _logTimer;
+    private bool _navTest;
     private bool _sendReport;
     private double _reportTimer;
     private string _photoPath;
@@ -57,6 +59,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--log-positions") _logPositions = true;
             else if (arg.StartsWith("--photo=")) _photoPath = arg[8..];
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
+            else if (arg == "--nav-test") _navTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
@@ -74,6 +77,7 @@ public partial class DebugShortcuts : Node
         TickAutoInput(delta);
         TickPositionLog(delta);
         TickPhoto(delta);
+        TickNavTest();
         if (_openPause && Game.Levels.Current != null && !Game.Pause.IsOpen)
         {
             _openPause = false;
@@ -108,6 +112,21 @@ public partial class DebugShortcuts : Node
             }
             _autoPress = null;
         }
+    }
+
+    /// <summary>Waits for the bot map, then asks for a route from one side of the test wall to the other.</summary>
+    private void TickNavTest()
+    {
+        if (!_navTest || Game.Navigation.Polygons == 0) return;
+        var from = new Vector3(-10, 0.3f, 6);
+        var to = new Vector3(-10, 0.3f, -18); // behind the left wall piece, whose gap is at the centre
+        var path = Game.Navigation.FindPath(from, to);
+        if (path.Length == 0) return; // the map is not synced yet: try again next frame
+        _navTest = false;
+        float length = 0;
+        for (int i = 1; i < path.Length; i++) length += path[i - 1].DistanceTo(path[i]);
+        float straight = from.DistanceTo(to);
+        GD.Print($"Nav test: route {length:0.0} m for a straight {straight:0.0} m -> " + (length > straight * 1.15f ? "detours around the wall" : "goes straight"));
     }
 
     private void TickPositionLog(double delta)

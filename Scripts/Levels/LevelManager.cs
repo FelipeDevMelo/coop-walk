@@ -79,6 +79,9 @@ public partial class LevelManager : Node
             sprout.Collected += OnSproutCollected;
         }
 
+        // Only the host simulates bots, so only the host needs the walkable map
+        if (host) Game.Navigation.Bake(Current);
+
         _respawnOrder = 0;
         Game.Roster.SetRespawnPoint(Current.SpawnPoint);
         if (host) Game.Roster.PlaceAt(Current.SpawnPoint);

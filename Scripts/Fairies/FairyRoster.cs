@@ -44,6 +44,7 @@ public partial class FairyRoster : Node
                 Name = ((FairyType)i).ToString(),
                 Fairy = (FairyType)i,
                 Position = new Vector3(i * 2f - 3f, -50f, 8f), // parked out of sight until a level places them
+                Navigation = Game.Navigation,
             };
             container.AddChild(fairy);
             _fairies[i] = fairy;

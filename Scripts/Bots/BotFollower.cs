@@ -3,10 +3,11 @@ using Godot;
 namespace CoopWalk.Bots;
 
 /// <summary>
-/// "Follow" behavior of a bot fairy, run by the host. Straight-line steering toward the leader
-/// (no pathfinding yet): walk until close enough, hop when blocked by a wall, and catch up behind
-/// the leader after being stuck for a while or falling far behind.
-/// One instance per fairy (it keeps the stuck timer).
+/// "Follow" behavior of a bot fairy, run by the host. Walks along a path on the level's navigation map
+/// (<see cref="BotNavigation"/>) toward the leader, so bots go around walls; with no map or no route it
+/// steers in a straight line. Stops when close enough, hops low obstacles, and catches up behind the
+/// leader after being stuck for a while or falling far behind.
+/// One instance per fairy (it keeps the path and the stuck timer).
 /// </summary>
 public sealed class BotFollower
 {
@@ -14,13 +15,25 @@ public sealed class BotFollower
     private const float StuckTeleportSeconds = 2.5f;
     private const float CatchUpDistance = 30f;
 
+    private const float RepathSeconds = 0.3f;
+    private const float WaypointReach = 0.7f;
+    // A route that ends further than this from the leader is only partial: ignore it
+    private const float RouteEndTolerance = 3f;
+
     private float _stuckTime;
+    private float _repathTimer;
+    private Vector3[] _path = System.Array.Empty<Vector3>();
+    private int _pathIndex;
 
     /// <summary>Direction to walk this frame (zero when close enough), and whether to jump.</summary>
-    public Vector3 Steer(FairyCharacter self, FairyCharacter leader, out bool jump)
+    public Vector3 Steer(FairyCharacter self, FairyCharacter leader, BotNavigation nav, float dt, out bool jump)
     {
         jump = false;
-        if (leader == null) return Vector3.Zero;
+        if (leader == null)
+        {
+            _path = System.Array.Empty<Vector3>();
+            return Vector3.Zero;
+        }
 
         var to = leader.GlobalPosition - self.GlobalPosition;
         to.Y = 0;
@@ -28,8 +41,41 @@ public sealed class BotFollower
         float stop = StopDistance + (self.Carrying != null ? self.Carrying.Size : 0f);
         if (to.Length() <= stop) return Vector3.Zero;
 
+        var heading = to;
+        if (nav != null)
+        {
+            _repathTimer -= dt;
+            if (_repathTimer <= 0)
+            {
+                _repathTimer = RepathSeconds;
+                RefreshPath(self, leader, nav);
+            }
+            heading = NextWaypointDirection(self) ?? to;
+        }
+
         jump = self.IsOnFloor() && self.IsOnWall();
-        return to.Normalized();
+        return heading.Normalized();
+    }
+
+    private void RefreshPath(FairyCharacter self, FairyCharacter leader, BotNavigation nav)
+    {
+        var path = nav.FindPath(self.GlobalPosition, leader.GlobalPosition);
+        bool complete = path.Length >= 2 && path[^1].DistanceTo(leader.GlobalPosition) <= RouteEndTolerance;
+        _path = complete ? path : System.Array.Empty<Vector3>();
+        _pathIndex = 1; // [0] is where we stand now
+    }
+
+    /// <summary>Horizontal direction to the next waypoint, or null when there is no usable route.</summary>
+    private Vector3? NextWaypointDirection(FairyCharacter self)
+    {
+        while (_pathIndex < _path.Length)
+        {
+            var d = _path[_pathIndex] - self.GlobalPosition;
+            d.Y = 0;
+            if (d.Length() > WaypointReach) return d;
+            _pathIndex++;
+        }
+        return null;
     }
 
     /// <summary>Call after moving. Teleports behind the leader when stuck or too far behind.</summary>

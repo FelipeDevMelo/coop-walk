@@ -92,6 +92,9 @@ public partial class FairyCharacter : CharacterBody3D
     private bool _magicExhausted;
     private float _takeoffY;
     private readonly BotFollower _follower = new();
+
+    /// <summary>Walkable map the following bot uses to go around obstacles (set by the roster).</summary>
+    public BotNavigation Navigation { get; set; }
     private string _botStatus = "waiting";
     private bool _highlighted;
     private Label3D _tag;
@@ -235,7 +238,7 @@ public partial class FairyCharacter : CharacterBody3D
         }
         else
         {
-            dir = _follower.Steer(this, FollowTarget, out jumpPressed);
+            dir = _follower.Steer(this, FollowTarget, Navigation, dt, out jumpPressed);
             jumpHeld = false;
         }
 

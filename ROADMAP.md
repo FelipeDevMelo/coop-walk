@@ -70,7 +70,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Bots follow the group (straight-line steering, hop over walls, catch-up teleport)
 - ✅ Bots help carry: a following bot keeps carrying what she holds
 - ✅ Commands: aimed bot follow/wait, all bots follow/wait
-- ⬜ **Next:** pathfinding (navigation mesh) so bots walk around obstacles instead of teleporting
+- ✅ Pathfinding: a navigation map baked at runtime from the level's `nav_geometry` group; bots walk around walls (still teleport when truly stuck, e.g. at a closed door)
+- ⬜ **Next:** playtest bot following in the Caatinga; maybe re-bake when doors open
 - 🧊 Bots that fly or use their magic on their own
 
 ### 5. Puzzles and level design 🟡
@@ -164,6 +165,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Bot pathfinding: bots follow routes on a navigation map baked from the level geometry instead of walking straight into walls. Smoke test checks a detour around the test wall.
 
 - **2026-12-02:** New main menu and pause menu: one page per way to play, a controls page, and `Esc` / `Start` to pause (resume, leave, quit) with full gamepad support.
 
