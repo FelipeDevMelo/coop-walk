@@ -84,6 +84,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 - **Self-update:** release builds check the `latest` release at startup. When a newer commit exists the menu shows **Update and restart**: it downloads the zip, replaces the install folder and relaunches. Local and editor builds never update.
 - **Problem reports:** `F9` (or the menu button) zips the Godot logs plus a small info file (build, OS, GPU, Steam state). With a `REPORT_WEBHOOK_URL` repository secret (a Discord webhook) the build uploads it; without one it saves the zip under the game's user folder and opens it.
+- **Version check:** a release build refuses to let in a client on a different release build and tells that player to update. Dev builds (editor, local) are always let through.
 - Logs are always written to `%APPDATA%\Godot\app_userdata\CoopWalk\logs`.
 
 **Builds**
@@ -105,6 +106,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--auto-swap[=seconds]` | Swap to the next free fairy after a delay (default 1 s; for automated tests) |
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--log-positions` | The host prints every fairy's position every two seconds |
+| `--fake-build=<x>` | Pretend to be release build x (tests the version check when joining) |
 | `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |

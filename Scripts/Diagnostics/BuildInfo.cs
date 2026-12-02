@@ -14,7 +14,7 @@ public static class BuildInfo
     public const string Repository = "FelipeDevMelo/coop-walk";
 
     /// <summary>Full commit hash of the build, or "dev" outside the release workflow.</summary>
-    public static string Commit { get; }
+    public static string Commit { get; private set; }
     public static bool IsPackaged => Commit != "dev";
     public static string Short => IsPackaged ? Commit[..System.Math.Min(7, Commit.Length)] : "dev";
 
@@ -30,6 +30,9 @@ public static class BuildInfo
         Commit = ReadSibling("version.txt", "dev");
         ReportEndpoint = ReadSibling("report_endpoint.txt", "");
     }
+
+    /// <summary>Test hook (--fake-build): pretend to be another release build.</summary>
+    public static void Override(string commit) => Commit = commit;
 
     private static string ReadSibling(string name, string fallback)
     {

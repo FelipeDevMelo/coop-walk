@@ -119,19 +119,34 @@ public partial class LevelManager : Node
     /// Client: ask the host for the level and the session state once the connection is fully up.
     /// The host cannot push this on its own peer_connected signal: over Steam the host sees the peer
     /// before the client can receive, and the packets sent then are lost (client stuck on "Loading level").
+    /// The request carries the client's build so the host can refuse a different version.
     /// </summary>
-    public void AskForLevel() => RpcId(1, nameof(RequestJoinState));
+    public void AskForLevel() => RpcId(1, nameof(RequestJoinState), BuildInfo.Commit);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestJoinState()
+    private void RequestJoinState(string clientBuild)
     {
         if (!Game.IsServer) return;
         var peer = Multiplayer.GetRemoteSenderId();
+
+        // Two release builds must match exactly; dev builds (no version.txt) are let through
+        if (BuildInfo.IsPackaged && clientBuild != "dev" && clientBuild != BuildInfo.Commit)
+        {
+            GD.Print($"Refused peer {peer}: build {clientBuild} does not match host build {BuildInfo.Commit}");
+            RpcId(peer, nameof(ClientBuildMismatch), BuildInfo.Short);
+            return;
+        }
+
         // Same reliable channel and order as before: level first, then roster, then carry state.
         SendLevelTo(peer);
         Game.Roster.SendStateTo(peer);
         Game.Carry.SendStateTo(peer);
     }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ClientBuildMismatch(string hostBuild) =>
+        Game.Session.LeaveWithMessage($"The host is on build {hostBuild} and you are on {BuildInfo.Short}. " +
+                                      "Click \"Update and restart\" in the menu (or download the latest build) and join again.");
 
     public void OnPeerLeft(long peer) => _readyPeers.Remove(peer);
 

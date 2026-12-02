@@ -202,11 +202,17 @@ public partial class SessionManager : Node
         Game.Levels.AskForLevel();
     }
 
-    private void OnConnectionFailed()
+    private void OnConnectionFailed() => LeaveWithMessage("Connection failed.");
+
+    /// <summary>Client: drop the connection, go back to the menu and say why.</summary>
+    public void LeaveWithMessage(string message)
     {
-        Game.Menu.SetStatus("Connection failed.");
-        Game.Menu.Open();
+        GD.Print($"Left the session: {message}");
         Multiplayer.MultiplayerPeer = null;
+        SteamService.LeaveLobby();
+        Game.Menu.SetStatus(message);
+        Game.Menu.ShowBanner(message);
+        Game.Menu.Open();
     }
 
     /// <summary>Simplest clean reset: drop the connection and reload the whole scene.</summary>
