@@ -112,6 +112,8 @@ Still open:
 - Collectibles beyond ability unlocks, or none.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
 
+**Hub (first greybox):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. Next: rework the Caatinga.
+
 **Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.
 - Progress belongs to the whole group, not to a player, since anyone can swap into any fairy.

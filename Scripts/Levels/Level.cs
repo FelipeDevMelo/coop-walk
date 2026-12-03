@@ -33,7 +33,7 @@ public partial class Level : Node3D
     }
 
     /// <summary>Plays the "forest blooms again" transition.</summary>
-    public void Restore()
+    public virtual void Restore()
     {
         var tween = CreateTween().SetParallel();
         if (GroundMaterial != null)

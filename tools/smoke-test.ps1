@@ -82,10 +82,13 @@ $heavy = Run-Game "heavy" @("--level=test", "--fairy=heavy", "--heavy-test", "--
 $heavy | Wait-Process -Timeout 180
 Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok")
 
-Write-Host "5/5 Heavy lab loads..."
+Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--host") 600
 $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab")
+$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
+$forest | Wait-Process -Timeout 120
+Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
 
 if ($failures.Count -gt 0) {
     Write-Host "SMOKE TEST FAILED ($($failures.Count)):" -ForegroundColor Red

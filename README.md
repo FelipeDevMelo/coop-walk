@@ -41,6 +41,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon. Text in the 3D world shares that look: fairy and object tags keep a small fixed size on screen (outlined in the fairy's color), and greybox hints fade out with distance so only nearby ones show. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **Heavy's new moves (test course):** cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and a charged throw of stones, or of Small, that breaks jars.
+- **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world. Bring the area's sprout back and plant it at the tree to make both bloom.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
@@ -106,7 +107,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | Argument | Effect |
 |---|---|
 | `--host` | Host a game on start |
-| `--level=caatinga` / `test` / `heavylab` | Pick the level to host |
+| `--level=forest` / `caatinga` / `test` / `heavylab` | Pick the level to host |
 | `--split=2` / `3` / `4` | Start local split-screen with that many players |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
@@ -119,6 +120,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
+| `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
 
 The game also runs headless, which is how the networking is smoke-tested:
 

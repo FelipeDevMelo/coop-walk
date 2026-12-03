@@ -18,6 +18,9 @@ public partial class Door : AnimatableBody3D
     /// <summary>True on the host, which decides when the door opens.</summary>
     public bool Simulate { get; set; }
 
+    /// <summary>Host: keep it open for good, whatever its triggers do.</summary>
+    public bool Latched { get; set; }
+
     private readonly List<ITrigger> _triggers = new();
     private Vector3 _closedPosition;
     private bool _open;
@@ -62,7 +65,7 @@ public partial class Door : AnimatableBody3D
     public override void _PhysicsProcess(double delta)
     {
         if (!Simulate) return;
-        Open = _triggers.Count > 0 && _triggers.All(t => t.IsActive);
+        Open = Latched || _triggers.Count > 0 && _triggers.All(t => t.IsActive);
     }
 
     private void Animate()

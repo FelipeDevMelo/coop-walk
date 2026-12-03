@@ -93,8 +93,9 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ### 6. World, hub and biomes 🟡
 - ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected
 - ✅ Level loading over the network, checkpoints and per-fairy respawn
-- ⬜ **Next:** greybox of the central hub (Mother Tree clearing)
-- ⬜ Sprout planting and the hub blooming as progress
+- ✅ Greybox of the central hub (Mother Tree clearing), connected to the Caatinga
+- ⬜ **Next:** rework the Caatinga around the new fairy mechanics, with a shortcut back to the hub
+- 🟡 Sprout planting and the hub blooming as progress (first version, one sprout)
 - ⬜ Shortcuts and doors that open from the inside
 - 🧊 Remaining biomes, final and secret areas
 
@@ -174,6 +175,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** First hub: the Mother Tree clearing connects to the Caatinga, and planting the sprout there makes the forest bloom.
 
 - **2026-12-02:** Design: fairy abilities will be unlocked during play, Metroidvania style.
 

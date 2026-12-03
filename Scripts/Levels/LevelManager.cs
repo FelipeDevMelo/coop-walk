@@ -17,7 +17,8 @@ public partial class LevelManager : Node
     /// <summary>Levels the host can pick. Add new levels here.</summary>
     public static readonly (string Id, string Name)[] Catalog =
     {
-        ("caatinga", "Caatinga (first area)"),
+        ("forest", "The forest (hub + Caatinga)"),
+        ("caatinga", "Caatinga only"),
         ("test", "Test course"),
         ("heavylab", "Heavy lab (mechanics)"),
     };
@@ -30,6 +31,7 @@ public partial class LevelManager : Node
     private readonly List<Door> _doors = new();
     private readonly List<Checkpoint> _checkpoints = new();
     private readonly List<Sprout> _sprouts = new();
+    private PlantingSpot _plantingSpot; // only the hub world has one
     private int _respawnOrder;
     private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
 
@@ -42,7 +44,8 @@ public partial class LevelManager : Node
     {
         "test" => new TestCourse(),
         "heavylab" => new HeavyLab(),
-        _ => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
+        "caatinga" => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
+        _ => new Forest(),
     };
 
     /// <summary>Loads a level and hands its elements to the systems that use them.</summary>
@@ -83,6 +86,13 @@ public partial class LevelManager : Node
             sprout.Collected += OnSproutCollected;
         }
 
+        _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
+        if (_plantingSpot != null)
+        {
+            _plantingSpot.Simulate = host;
+            _plantingSpot.PlantedSprout += OnSproutPlanted;
+        }
+
         // Only the host simulates bots, so only the host needs the walkable map
         if (host) Game.Navigation.Bake(Current);
 
@@ -101,7 +111,21 @@ public partial class LevelManager : Node
 
     private void OnSproutCollected()
     {
-        Game.Menu.ShowBanner($"Sprout collected! The {Current.DisplayName} blooms again.");
+        if (_plantingSpot == null)
+        {
+            Game.Menu.ShowBanner($"Sprout collected! The {Current.DisplayName} blooms again.");
+            Current.Restore();
+            return;
+        }
+        // The way back must stay open: gates would otherwise shut behind the group
+        foreach (var door in _doors) door.Latched = true;
+        _plantingSpot.Await();
+        Game.Menu.ShowBanner("Sprout collected! Take it back to the Mother Tree.");
+    }
+
+    private void OnSproutPlanted()
+    {
+        Game.Menu.ShowBanner("The Mother Tree blooms again.");
         Current.Restore();
     }
 
