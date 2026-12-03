@@ -27,6 +27,11 @@ public partial class HeavyObject : CharacterBody3D
     public int Strength => Carriers.Sum(c => c.Stats.Strength);
     public bool IsLifted => Carriers.Count > 0 && Strength >= Weight;
 
+    /// <summary>Host: flying after a throw, able to break jars, until it lands.</summary>
+    public bool Thrown { get; private set; }
+
+    private FairyCharacter _thrower;
+    private float _flightTime;
     private Label3D _tag;
     private bool _wasLifted;
 
@@ -67,6 +72,28 @@ public partial class HeavyObject : CharacterBody3D
         UpdateTag();
     }
 
+    /// <summary>Host: throw it. It passes through the thrower until it lands.</summary>
+    public void Launch(Vector3 velocity, FairyCharacter thrower)
+    {
+        Velocity = velocity;
+        Thrown = true;
+        _thrower = thrower;
+        _flightTime = 0;
+        AddCollisionExceptionWith(thrower);
+        thrower.AddCollisionExceptionWith(this);
+    }
+
+    private void Land()
+    {
+        Thrown = false;
+        if (!Carriers.Contains(_thrower))
+        {
+            RemoveCollisionExceptionWith(_thrower);
+            _thrower.RemoveCollisionExceptionWith(this);
+        }
+        _thrower = null;
+    }
+
     private void UpdateTag()
     {
         if (_tag == null) return;
@@ -87,8 +114,14 @@ public partial class HeavyObject : CharacterBody3D
         if (!Simulate) return;
         float dt = (float)delta;
 
+        if (Thrown && (IsLifted || (_flightTime += dt) > 0.15f && IsOnFloor())) Land();
+
         Vector3 vel;
-        if (IsLifted)
+        if (Thrown)
+        {
+            vel = Velocity + Vector3.Down * Gravity * dt;
+        }
+        else if (IsLifted)
         {
             // Float in front of the carriers, slightly off the ground
             var target = Vector3.Zero;

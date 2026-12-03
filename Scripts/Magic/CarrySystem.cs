@@ -29,6 +29,16 @@ public partial class CarrySystem : Node
         for (int i = 0; i < _grabbedBy.Length; i++) _grabbedBy[i] = -1;
     }
 
+    public IReadOnlyList<HeavyObject> Objects => _objects;
+
+    public bool HasObjectInReach(FairyCharacter f) => NearestObjectInReach(f) >= 0;
+
+    /// <summary>Host: makes a fairy let go (she threw what she was holding).</summary>
+    public void Release(FairyType fairy)
+    {
+        if (_grabbedBy[(int)fairy] >= 0) Rpc(nameof(SetGrab), (int)fairy, -1);
+    }
+
     /// <summary>Host: bring a joining peer up to date (after it has loaded the level).</summary>
     public void SendStateTo(long peer) => RpcId(peer, nameof(SyncGrabs), _grabbedBy.ToArray());
 

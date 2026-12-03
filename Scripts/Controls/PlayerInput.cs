@@ -6,7 +6,7 @@ namespace CoopWalk.Controls;
 /// <summary>Gameplay actions a local player can trigger.</summary>
 public enum GameAction
 {
-    Jump, Magic, Grab, Swap, SwapCycle, BotToggle, BotsFollowAll, BotsWaitAll,
+    Jump, Magic, Grab, Swap, SwapCycle, BotToggle, BotsFollowAll, BotsWaitAll, Throw,
 }
 
 /// <summary>
@@ -78,7 +78,7 @@ public sealed class ActionInput : PlayerInput
     private static readonly string[] Actions =
     {
         InputSetup.Jump, InputSetup.Magic, InputSetup.Grab, InputSetup.Swap, InputSetup.SwapCycle,
-        InputSetup.BotToggle, InputSetup.BotsFollowAll, InputSetup.BotsWaitAll,
+        InputSetup.BotToggle, InputSetup.BotsFollowAll, InputSetup.BotsWaitAll, InputSetup.Throw,
     };
 
     public override string DeviceName => "Keyboard, mouse or gamepad";
@@ -119,6 +119,7 @@ public sealed class KeyboardMouseInput : PlayerInput
         GameAction.BotToggle => Pressed(Godot.Key.C),
         GameAction.BotsFollowAll => Pressed(Godot.Key.Z),
         GameAction.BotsWaitAll => Pressed(Godot.Key.V),
+        GameAction.Throw => Input.IsMouseButtonPressed(MouseButton.Right),
         _ => false,
     };
 
@@ -149,6 +150,7 @@ public sealed class JoypadInput : PlayerInput
         GameAction.BotToggle => Button(JoyButton.B),
         GameAction.BotsFollowAll => Button(JoyButton.DpadUp),
         GameAction.BotsWaitAll => Button(JoyButton.DpadDown),
+        GameAction.Throw => Button(JoyButton.RightShoulder),
         _ => false,
     };
 

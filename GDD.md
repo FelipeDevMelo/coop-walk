@@ -158,7 +158,7 @@ A narrow canyon (walls too high to fly over) with four beats, each teaching or c
 
 The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector (plates, doors with trigger lists, heavy objects, hidden platforms, flower switches, seeds, checkpoints, sprout).
 
-### 3.10 Fairy mechanics redesign (decided, not implemented yet)
+### 3.10 Fairy mechanics redesign (decided; Jaru's part has a first version)
 Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.
 
 **Jaru** (Heavy, cactus; provisional name)
@@ -166,6 +166,8 @@ Where this section differs from the fairy descriptions elsewhere in this documen
 - Weight: hangs on ropes and gates to pull them down; they rise back slowly when she lets go. Only Jaru can pull them.
 - Throwing: charged throw with no trajectory preview. She throws objects and, among the fairies, only Sumare, who has no control in the air.
 - Thrown objects and the thrown Sumare break targets such as jars.
+- First version (values to playtest): hold magic to cling or to hang (a parked bot stays attached); creep at 1.2 m/s without leaving the marks; a flat ledge on her head while clinging. A rope counts as pulled while at least half way down, and takes about 4 s to rise fully. Throw: keep grab held, hold right mouse / `RB` up to 1.2 s, release; 35° arc, 6 to 14 m/s, aimed where the camera looks. Only objects she holds alone can be thrown. A held Sumare can jump to wriggle free.
+- Open: whether gates she hangs on directly need their own element (for now a rope drives any door).
 
 **Sumare** (Small, orchid; Sumare is the Tupi-derived name for an orchid)
 - The firefly swarm is removed.

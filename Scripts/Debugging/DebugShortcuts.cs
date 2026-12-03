@@ -6,7 +6,7 @@ namespace CoopWalk.Debugging;
 
 /// <summary>
 /// Command-line shortcuts for testing (user arguments after "--"), used by tools/smoke-test.ps1:
-///   --level=&lt;id&gt;        pick the level to host (caatinga, test)
+///   --level=&lt;id&gt;        pick the level to host (caatinga, test, heavylab)
 ///   --fairy=&lt;name&gt;      pick the starting fairy
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
@@ -15,6 +15,7 @@ namespace CoopWalk.Debugging;
 ///   --host-steam        host on Steam (needs the Steam client running; not part of the smoke test)
 ///   --nav-test          (test course) ask the bot map for a route around the wall and log whether it detours
 ///   --mechanics-test    check jump timings (and other fairy mechanics) with scripted inputs
+///   --heavy-test        (test course, as Heavy) act out cling, rope and throws and log the outcomes
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
@@ -65,6 +66,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
             else if (arg == "--mechanics-test") MechanicsTest.Run();
+            else if (arg == "--heavy-test") AddChild(new HeavyTest { Game = Game });
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;

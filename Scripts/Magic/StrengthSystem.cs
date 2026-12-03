@@ -1,0 +1,224 @@
+using Godot;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CoopWalk.Magic;
+
+/// <summary>
+/// The Heavy fairy's shared-world abilities: picking up the Small fairy, the charged throw (of her or
+/// of an object), ropes and breakable jars. Clinging and hanging are her own movement
+/// (<see cref="FairySpecialMoves"/>). Players send requests; the host validates and broadcasts.
+/// </summary>
+public partial class StrengthSystem : Node
+{
+    private const float ChargeSeconds = 1.2f;
+    private const float MinThrowSpeed = 6f;
+    private const float MaxThrowSpeed = 14f;
+    private const float ThrowAngleDegrees = 35f;
+    private const float PickupReach = 1.0f; // beyond touching
+
+    public Game Game { get; set; }
+
+    private readonly List<PullRope> _ropes = new();
+    private readonly List<Jar> _jars = new();
+    private bool _holdingSmall;
+    private float _charge; // local player's throw charge, 0 = not charging
+    private bool _wasGrabHeld;
+
+    private FairyCharacter Heavy => Game.Roster[FairyType.Heavy];
+    private FairyCharacter Small => Game.Roster[FairyType.Small];
+
+    /// <summary>Called by the level manager when a level loads.</summary>
+    public void SetTargets(IEnumerable<PullRope> ropes, IEnumerable<Jar> jars)
+    {
+        _ropes.Clear();
+        _ropes.AddRange(ropes);
+        _jars.Clear();
+        _jars.AddRange(jars);
+        ApplyHold(false);
+        _charge = 0;
+    }
+
+    /// <summary>Host: bring a joining peer up to date.</summary>
+    public void SendStateTo(long peer) => RpcId(peer, nameof(SyncHold), _holdingSmall);
+
+    public static Vector3 ThrowVelocity(Vector3 direction, float charge)
+    {
+        var flat = new Vector3(direction.X, 0, direction.Z).Normalized();
+        float angle = Mathf.DegToRad(ThrowAngleDegrees);
+        float speed = Mathf.Lerp(MinThrowSpeed, MaxThrowSpeed, Mathf.Clamp(charge, 0f, 1f));
+        return (flat * Mathf.Cos(angle) + Vector3.Up * Mathf.Sin(angle)) * speed;
+    }
+
+    // ---------------------------------------------------------------- local input
+
+    public void HandleSlotInput(LocalSlot slot, float dt)
+    {
+        var me = slot.Rig.Target;
+        if (me == null) return;
+        var c = slot.Controls;
+
+        // A held Small fairy wriggles free by jumping
+        if (me.Fairy == FairyType.Small && me.HeldBy != null && c.Consume(GameAction.Jump)) AskEscape(slot.Id);
+        if (me.Fairy != FairyType.Heavy) return;
+
+        bool grabHeld = c.Held(GameAction.Grab) || c.Held(GameAction.Magic);
+        bool grabPressed = grabHeld && !_wasGrabHeld;
+        _wasGrabHeld = grabHeld;
+
+        if (grabPressed && !_holdingSmall && CanPickUp(me)) AskHold(slot.Id, true);
+        else if (!grabHeld && _holdingSmall)
+        {
+            AskHold(slot.Id, false);
+            _charge = 0;
+        }
+
+        if (!CanThrow(me)) _charge = 0;
+        else if (c.Held(GameAction.Throw))
+        {
+            _charge = Mathf.Min(1f, _charge + dt / ChargeSeconds);
+            me.FaceDirection(AimDirection(slot, me));
+        }
+        else if (_charge > 0)
+        {
+            AskThrow(slot.Id, _charge, AimDirection(slot, me));
+            _charge = 0;
+        }
+    }
+
+    /// <summary>HUD hint for the local fairy, or null when this system has nothing to say.</summary>
+    public string HintFor(FairyCharacter me)
+    {
+        if (me.Fairy == FairyType.Small) return me.HeldBy != null ? "Heavy is holding you. Space / A: wriggle free" : null;
+        if (me.Fairy != FairyType.Heavy) return null;
+        if (_charge > 0) return $"Charging throw: {_charge * 100:0}%. Release RMB / RB to throw";
+        if (CanThrow(me)) return "Hold RMB / RB: charge a throw";
+        if (me.Hanging) return "Hanging: release to drop";
+        if (me.Clinging) return "Clinging: move to creep, release to drop";
+        if (me.Carrying != null) return null;
+        if (FairySpecialMoves.RopeInReach(me) != null) return "Hold LMB / RT: hang on the rope";
+        if (CanPickUp(me)) return "Hold F / X: pick up Small";
+        return FairySpecialMoves.FacesClingSurface(me) ? "Hold LMB / RT: cling with your spines" : null;
+    }
+
+    private bool CanThrow(FairyCharacter heavy) =>
+        _holdingSmall || heavy.Carrying is { IsLifted: true } o && o.Carriers.Count == 1;
+
+    private bool CanPickUp(FairyCharacter heavy) =>
+        heavy.Carrying == null && !heavy.Hanging && !heavy.Clinging && !Small.Launched &&
+        !Game.Carry.HasObjectInReach(heavy) &&
+        heavy.GlobalPosition.DistanceTo(Small.GlobalPosition) <= heavy.Radius + Small.Radius + PickupReach;
+
+    private static Vector3 AimDirection(LocalSlot slot, FairyCharacter me)
+    {
+        var d = slot.Rig.AimPoint - me.GlobalPosition;
+        d.Y = 0;
+        return d.LengthSquared() < 0.1f ? me.Forward : d.Normalized();
+    }
+
+    private void AskHold(long sender, bool hold)
+    {
+        if (Game.IsServer) HandleHold(sender, hold);
+        else RpcId(1, nameof(RequestHold), hold);
+    }
+
+    private void AskThrow(long sender, float charge, Vector3 direction)
+    {
+        if (Game.IsServer) HandleThrow(sender, charge, direction);
+        else RpcId(1, nameof(RequestThrow), charge, direction);
+    }
+
+    private void AskEscape(long sender)
+    {
+        if (Game.IsServer) HandleEscape(sender);
+        else RpcId(1, nameof(RequestEscape));
+    }
+
+    // ---------------------------------------------------------------- host rules
+
+    private bool IsPlayedBy(long sender, FairyType fairy) =>
+        Game.IsServer && Game.Roster.IsControlledBy((int)fairy, sender);
+
+    private void HandleHold(long sender, bool hold)
+    {
+        if (!IsPlayedBy(sender, FairyType.Heavy) || hold == _holdingSmall) return;
+        if (hold && !CanPickUp(Heavy)) return;
+        Rpc(nameof(SetHold), hold);
+    }
+
+    private void HandleEscape(long sender)
+    {
+        if (IsPlayedBy(sender, FairyType.Small) && _holdingSmall) Rpc(nameof(SetHold), false);
+    }
+
+    private void HandleThrow(long sender, float charge, Vector3 direction)
+    {
+        if (!IsPlayedBy(sender, FairyType.Heavy) || !CanThrow(Heavy) || !direction.IsFinite()) return;
+        var velocity = ThrowVelocity(direction, charge);
+        if (_holdingSmall)
+        {
+            Rpc(nameof(SetHold), false);
+            Rpc(nameof(SetThrown), velocity);
+        }
+        else
+        {
+            var thrown = Heavy.Carrying;
+            Game.Carry.Release(FairyType.Heavy);
+            thrown.Launch(velocity, Heavy);
+            GD.Print($"Heavy throws {thrown.DisplayName}");
+        }
+    }
+
+    /// <summary>Host: ropes follow whoever hangs on them, and thrown things break jars.</summary>
+    public void Simulate(float dt)
+    {
+        var heavy = Heavy;
+        foreach (var rope in _ropes) rope.Step(heavy.Hanging && FairySpecialMoves.CanReach(heavy, rope), dt);
+
+        var small = Small;
+        foreach (var jar in _jars.Where(j => !j.Broken))
+        {
+            bool bySmall = small.Launched && jar.IsHitBy(small.GlobalPosition + Vector3.Up * small.BodyHeight / 2, small.Radius);
+            if (bySmall || Game.Carry.Objects.Any(o => o.Thrown && jar.IsHitBy(o.GlobalPosition, o.Size / 2)))
+                jar.Broken = true;
+        }
+    }
+
+    // ---------------------------------------------------------------- RPCs
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestHold(bool hold) => HandleHold(Multiplayer.GetRemoteSenderId(), hold);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestThrow(float charge, Vector3 direction) => HandleThrow(Multiplayer.GetRemoteSenderId(), charge, direction);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestEscape() => HandleEscape(Multiplayer.GetRemoteSenderId());
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SetHold(bool hold)
+    {
+        ApplyHold(hold);
+        GD.Print(hold ? "Heavy picks up Small" : "Heavy lets go of Small");
+    }
+
+    /// <summary>Everyone is told; only the peer simulating Small actually moves her.</summary>
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SetThrown(Vector3 velocity)
+    {
+        if (Small.IsMultiplayerAuthority()) Small.Launch(velocity);
+        GD.Print("Heavy throws Small");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SyncHold(bool hold) => ApplyHold(hold);
+
+    private void ApplyHold(bool hold)
+    {
+        if (_holdingSmall == hold) return;
+        _holdingSmall = hold;
+        Small.HeldBy = hold ? Heavy : null;
+        if (hold) Small.AddCollisionExceptionWith(Heavy);
+        else Small.RemoveCollisionExceptionWith(Heavy);
+    }
+}

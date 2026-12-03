@@ -3,6 +3,7 @@
 #      walks, swaps fairy and sends a voice test tone.
 #   3. Version mismatch: two fake release builds, the host refuses the client.
 #   2. Local split-screen with 4 players on the Caatinga, which also builds a problem report (zip of the logs).
+#   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
 # Usage (from the project root):  powershell -ExecutionPolicy Bypass -File tools/smoke-test.ps1
@@ -55,7 +56,7 @@ if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Wri
 # Import new or changed assets (SVG art) so the headless runs can load them
 & $godot --headless --path $root --import 2>&1 | Out-Null
 
-Write-Host "1/3 LAN session (host + client)..."
+Write-Host "1/5 LAN session (host + client)..."
 $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions", "--nav-test", "--mechanics-test", "--host") 2500
 Start-Sleep 5
 $client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
@@ -63,18 +64,28 @@ $hostProc, $client | Wait-Process -Timeout 240
 Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok")
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Test: holding 'bots_follow_all'")
 
-Write-Host "2/3 Local split-screen (4 players)..."
+Write-Host "2/5 Local split-screen (4 players)..."
 $split = Run-Game "split" @("--level=caatinga", "--split=4", "--report", "--pause") 600
 $split | Wait-Process -Timeout 120
 Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Lantern -> peer 4", "Test: pause menu opened", "Report saved: .*report-.*\.zip")
 
-Write-Host "3/3 Version mismatch (host and client on different release builds)..."
+Write-Host "3/5 Version mismatch (host and client on different release builds)..."
 $vhost = Run-Game "vhost" @("--level=test", "--fake-build=aaaaaaa1111", "--host") 900
 Start-Sleep 5
 $vclient = Run-Game "vclient" @("--fake-build=bbbbbbb2222", "--join=127.0.0.1") 500
 $vhost, $vclient | Wait-Process -Timeout 120
 Expect "vhost" @("Refused peer \d+: build bbbbbbb2222 does not match host build aaaaaaa1111")
 Expect "vclient" @("Left the session: The host is on build aaaaaaa")
+
+Write-Host "4/5 Heavy fairy mechanics..."
+$heavy = Run-Game "heavy" @("--level=test", "--fairy=heavy", "--heavy-test", "--host") 6000
+$heavy | Wait-Process -Timeout 180
+Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok")
+
+Write-Host "5/5 Heavy lab loads..."
+$lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--host") 600
+$lab | Wait-Process -Timeout 120
+Expect "lab" @("Loaded level Heavy lab")
 
 if ($failures.Count -gt 0) {
     Write-Host "SMOKE TEST FAILED ($($failures.Count)):" -ForegroundColor Red

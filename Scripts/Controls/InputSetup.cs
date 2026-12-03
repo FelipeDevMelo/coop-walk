@@ -21,6 +21,7 @@ public static class InputSetup
     public const string SwapCycle = "swap_cycle";
     public const string Magic = "magic";
     public const string Grab = "grab";
+    public const string Throw = "throw";
     public const string BotToggle = "bot_toggle";
     public const string BotsFollowAll = "bots_follow_all";
     public const string BotsWaitAll = "bots_wait_all";
@@ -60,6 +61,11 @@ public static class InputSetup
 
         // Grab / help carry a heavy object, held: F / gamepad X (Heavy can also use her magic button)
         BindButton(Grab, Key.F, JoyButton.X);
+
+        // Heavy's charged throw, held then released: right mouse button / gamepad RB
+        Ensure(Throw);
+        InputMap.ActionAddEvent(Throw, new InputEventMouseButton { ButtonIndex = MouseButton.Right });
+        InputMap.ActionAddEvent(Throw, new InputEventJoypadButton { ButtonIndex = JoyButton.RightShoulder });
 
         // Bot orders: toggle follow/wait on the bot you aim at, or order all bots at once
         BindButton(BotToggle, Key.C, JoyButton.B);

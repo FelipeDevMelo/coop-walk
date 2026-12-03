@@ -16,6 +16,8 @@ public partial class CameraRig : Node3D
     private const float SwapRange = 40f;
 
     public float Yaw { get; private set; }
+
+    public void SetYaw(float yaw) => Yaw = yaw;
     public FairyCharacter Target { get; private set; }
     public FairyCharacter Highlighted { get; private set; }
 

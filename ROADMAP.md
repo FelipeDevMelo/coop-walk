@@ -61,8 +61,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Small: firefly swarm through walls
 - ✅ Swift: seeds that grow into climbable plants
 - ✅ Lantern: light that reveals hidden platforms; they linger 1.5 s and blink before vanishing
-- ⬜ **Next:** implement the fairy mechanics redesign ([GDD](GDD.md) 3.10), one test station per mechanic first
-- ⬜ Jaru (Heavy): cling to marked surfaces, pull ropes and gates, charged throw (objects and Sumare), breakable targets
+- 🟡 **Next:** implement the fairy mechanics redesign ([GDD](GDD.md) 3.10), one test station per mechanic first
+- ✅ Jaru (Heavy), first version: cling to marked surfaces, pull ropes (open gates), charged throw (objects and Sumare), breakable jars, test stations and automatic test; playtest the feel
 - ⬜ Sumare (Small): replace the swarm with animal mounts (start with one, e.g. the frog), shorten her flight
 - ⬜ Ipe (Swift): wall branches and ground elevators at marked spots, held while she stands still; air dash
 - ⬜ Irupe (Lantern): wall clues shown only by her light; chests and collectibles that stay revealed; hazards drawn to the light
@@ -173,6 +173,10 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Heavy lab: a test level with twelve situations for Jaru's mechanics.
+
+- **2026-12-02:** Jaru (Heavy), first version: spines cling to marked walls, ropes she pulls down, a charged throw of stones or of Sumare, and breakable jars, all on the test course.
 
 - **2026-12-02:** Design: new mechanics planned for the four fairies, now named Jaru, Sumare, Ipe and Irupe (GDD 3.10).
 

@@ -12,6 +12,8 @@ public static class ControlsTable
         { "Jump, again in the air to fly (hold)", "Space", "A" },
         { "Flower magic (hold)", "Left mouse", "RT" },
         { "Grab and carry (hold)", "F", "X" },
+        { "Heavy: cling to walls, hang on ropes (hold)", "Left mouse", "RT" },
+        { "Heavy: charge a throw, release to throw", "Right mouse", "RB" },
         { "Swap to the fairy you aim at", "E", "Y" },
         { "Swap to the next free fairy", "Q", "LB" },
         { "Aimed bot: follow or wait", "C", "B" },

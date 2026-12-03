@@ -27,6 +27,7 @@ public partial class Game : Node3D
     public FairyRoster Roster { get; private set; }
     public MagicSystem Magic { get; private set; }
     public CarrySystem Carry { get; private set; }
+    public StrengthSystem Strength { get; private set; }
     public LevelManager Levels { get; private set; }
     public VoiceChat Voice { get; private set; }
     public LocalPlayers Locals { get; private set; }
@@ -50,6 +51,7 @@ public partial class Game : Node3D
         Roster = Add(new FairyRoster { Name = "Roster", Game = this });
         Magic = Add(new MagicSystem { Name = "Magic", Game = this });
         Carry = Add(new CarrySystem { Name = "Carry", Game = this });
+        Strength = Add(new StrengthSystem { Name = "Strength", Game = this });
         Levels = Add(new LevelManager { Name = "Levels", Game = this });
         Voice = Add(new VoiceChat
         {
@@ -87,6 +89,7 @@ public partial class Game : Node3D
         Roster.AssignFollowTargets();
         Magic.Simulate(dt);
         Carry.ReleaseOverstretchedGrabs();
+        Strength.Simulate(dt);
     }
 
     public override void _UnhandledInput(InputEvent @event)

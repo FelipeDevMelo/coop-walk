@@ -40,6 +40,8 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Main menu and pause menu:** a title screen with one page per way to play (local co-op, host online, join online) plus a controls page, and an in-game pause menu (`Esc` / `Start`) with resume, controls, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
 - **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon. Text in the 3D world shares that look: fairy and object tags keep a small fixed size on screen (outlined in the fairy's color), and greybox hints fade out with distance so only nearby ones show. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
+- **Heavy's new moves (test course):** cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and a charged throw of stones, or of Small, that breaks jars.
+- **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
 ## Controls
@@ -51,7 +53,9 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Jump | `Space` | `A` |
 | Fly | Press jump again in the air and hold | `A` again and hold |
 | Flower magic (hold) | Left mouse button | `RT` |
-| Grab / help carry (hold) | `F` | `X` |
+| Grab / help carry (hold); Heavy next to Small picks her up | `F` | `X` |
+| Heavy: cling to a marked wall, hang on a rope (hold) | Left mouse button | `RT` |
+| Heavy: charge a throw, release to throw (keep grab held) | Right mouse button | `RB` |
 | Swap to the bot fairy you aim at | `E` | `Y` |
 | Swap to the next free fairy | `Q` | `LB` |
 | Aimed bot: follow me / wait here | `C` | `B` |
@@ -102,7 +106,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | Argument | Effect |
 |---|---|
 | `--host` | Host a game on start |
-| `--level=caatinga` / `test` | Pick the level to host |
+| `--level=caatinga` / `test` / `heavylab` | Pick the level to host |
 | `--split=2` / `3` / `4` | Start local split-screen with that many players |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
@@ -114,6 +118,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
+| `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
 
 The game also runs headless, which is how the networking is smoke-tested:
 
@@ -139,9 +144,10 @@ Scripts/
   Fairies/               FairyCharacter (movement, flight, magic input, sync), stats, placeholder models,
                          FairyRoster (who controls which fairy, swaps, bot orders)
   Bots/                  Follow steering for bot fairies
-  Magic/                 Magic simulation, carrying heavy objects, Small's swarm
+  Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes, Small's swarm
   Levels/                Level root, level loading, checkpoints and sprouts, code-built test course
-    Elements/            Puzzle elements: plates, doors, checkpoints, sprout, seeds, hidden platforms, flower switch
+    Elements/            Puzzle elements: plates, doors, checkpoints, sprout, seeds, hidden platforms, flower switch,
+                         cling walls, pull ropes, jars
   Controls/              Input map and per-player devices
   Camera/                Camera, HUD and swap targeting
   Audio/                 Proximity voice chat

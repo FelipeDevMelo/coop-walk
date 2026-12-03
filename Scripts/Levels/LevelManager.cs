@@ -19,6 +19,7 @@ public partial class LevelManager : Node
     {
         ("caatinga", "Caatinga (first area)"),
         ("test", "Test course"),
+        ("heavylab", "Heavy lab (mechanics)"),
     };
 
     public Game Game { get; set; }
@@ -40,6 +41,7 @@ public partial class LevelManager : Node
     private static Level Instantiate(string id) => id switch
     {
         "test" => new TestCourse(),
+        "heavylab" => new HeavyLab(),
         _ => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
     };
 
@@ -65,6 +67,8 @@ public partial class LevelManager : Node
         foreach (var o in objects) o.Simulate = host;
         Game.Carry.SetObjects(objects);
         Game.Magic.SetTargets(nodes.OfType<GrowPlant>(), nodes.OfType<HiddenPlatform>());
+
+        Game.Strength.SetTargets(nodes.OfType<PullRope>(), nodes.OfType<Jar>());
 
         _doors.Clear();
         _doors.AddRange(nodes.OfType<Door>());
@@ -145,6 +149,7 @@ public partial class LevelManager : Node
         SendLevelTo(peer);
         Game.Roster.SendStateTo(peer);
         Game.Carry.SendStateTo(peer);
+        Game.Strength.SendStateTo(peer);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

@@ -7,22 +7,13 @@ namespace CoopWalk.Levels;
 /// flower magic, a tunnel only Small fits through and ledges that show flight ceilings.
 /// Useful for testing mechanics in isolation; real levels are editor scenes.
 /// </summary>
-public partial class TestCourse : Level
+public partial class TestCourse : CodeLevel
 {
     public override void _Ready()
     {
         DisplayName = "Test course";
 
-        Environment = new Environment
-        {
-            BackgroundMode = Environment.BGMode.Color,
-            BackgroundColor = new Color(0.53f, 0.75f, 0.92f),
-            AmbientLightSource = Environment.AmbientSource.Color,
-            AmbientLightColor = Colors.White,
-            AmbientLightEnergy = 0.4f,
-        };
-        AddChild(new WorldEnvironment { Environment = Environment });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 35, 0), ShadowEnabled = true });
+        BuildSky();
         AddChild(new Marker3D { Name = "Spawn", Position = new Vector3(0, 0.2f, 8) });
 
         // 40x40 floor and a wall with a 4 m gap for the door
@@ -78,22 +69,28 @@ public partial class TestCourse : Level
         for (int i = 0; i < steps.Length; i++)
             AddChild(new HiddenPlatform { Name = $"HiddenStep{i}", Position = steps[i] });
         Sign("Lantern: hidden path", new Vector3(7, 2.4f, 5));
+
+        BuildHeavyStations();
     }
 
-    private void Box(string name, Vector3 pos, Vector3 size, Material material)
+    /// <summary>Heavy: a wall to cling to, a rope that holds a gate open, jars to hit with throws.</summary>
+    private void BuildHeavyStations()
     {
-        var body = new StaticBody3D { Name = name, Position = pos };
-        body.AddToGroup(BotNavigation.GeometryGroup);
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        // The visual sits next to the body, not in it: the navigation bake reads the collision only
-        AddChild(new MeshInstance3D { Name = name + "Mesh", Position = pos, Mesh = new BoxMesh { Size = size }, MaterialOverride = material });
-        AddChild(body);
-    }
+        AddChild(new ClingSurface { Name = "ClingWall", Position = new Vector3(-8, 0, 16) });
+        Sign("Heavy: cling", new Vector3(-8, 7.6f, 16));
 
-    private void Sign(string text, Vector3 pos)
-    {
-        var sign = WorldLabels.Sign(text);
-        sign.Position = pos;
-        AddChild(sign);
+        AddChild(new PullRope { Name = "Rope", Position = new Vector3(3, 0, 15) });
+        AddChild(new Door
+        {
+            Name = "RopeGate",
+            Position = new Vector3(7, 0, 15),
+            Size = new Vector3(0.5f, 3, 3),
+            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../Rope") },
+        });
+
+        AddChild(new Jar { Name = "JarA", Position = new Vector3(13, 0, 11) });
+        AddChild(new Jar { Name = "JarB", Position = new Vector3(16, 0, 11) });
+        AddChild(new HeavyObject { Name = "StoneC", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(13, 0.6f, 17.5f) });
+        Sign("Heavy: throw a stone or Small", new Vector3(14.5f, 2.2f, 11));
     }
 }

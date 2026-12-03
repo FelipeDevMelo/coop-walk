@@ -49,6 +49,18 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Heavy object this fairy is holding, if any. Set on every peer by Main.</summary>
     public HeavyObject Carrying { get; set; }
 
+    /// <summary>Heavy is stuck to a marked wall. Replicated; others can land on her.</summary>
+    [Export] public bool Clinging { get; set; }
+
+    /// <summary>Heavy is hanging on a rope. Replicated; the host pulls the rope down.</summary>
+    [Export] public bool Hanging { get; set; }
+
+    /// <summary>Thrown and still in the air, with no control. Replicated.</summary>
+    [Export] public bool Launched { get; set; }
+
+    /// <summary>The fairy holding this one, if any. Set on every peer by the StrengthSystem.</summary>
+    public FairyCharacter HeldBy { get; set; }
+
     /// <summary>Where this fairy reappears after falling: the group's last checkpoint. Set by Main.</summary>
     public Vector3 RespawnPoint { get; set; } = new(0, 1, 8);
 
@@ -86,6 +98,8 @@ public partial class FairyCharacter : CharacterBody3D
     private bool _magicExhausted;
     private readonly FairyFlight _flight = new();
     private readonly BotFollower _follower = new();
+    private readonly FairySpecialMoves _special = new();
+    private CollisionShape3D _perch;
 
     /// <summary>Walkable map the following bot uses to go around obstacles (set by the roster).</summary>
     public BotNavigation Navigation { get; set; }
@@ -105,7 +119,7 @@ public partial class FairyCharacter : CharacterBody3D
         BuildBody();
 
         var config = new SceneReplicationConfig();
-        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim", ":Energy" })
+        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim", ":Energy", ":Clinging", ":Hanging", ":Launched" })
         {
             config.AddProperty(path);
             config.PropertySetReplicationMode(path, SceneReplicationConfig.ReplicationMode.Always);
@@ -126,6 +140,16 @@ public partial class FairyCharacter : CharacterBody3D
 
     /// <summary>Called when a voice packet from this fairy's player arrives; shows a talking marker briefly.</summary>
     public void MarkTalking() => _talkingUntil = Time.GetTicksMsec() + 300;
+
+    /// <summary>Call only where this fairy is simulated.</summary>
+    public void Launch(Vector3 velocity)
+    {
+        Velocity = velocity;
+        Launched = true;
+        _special.StartFlight();
+    }
+
+    public void FaceDirection(Vector3 dir) => Rotation = new Vector3(0, Mathf.Atan2(-dir.X, -dir.Z), 0);
 
     public void SetHighlighted(bool on)
     {
@@ -156,6 +180,18 @@ public partial class FairyCharacter : CharacterBody3D
             Shape = new CapsuleShape3D { Radius = radius, Height = height },
             Position = new Vector3(0, height / 2, 0),
         });
+
+        if (Fairy == FairyType.Heavy)
+        {
+            // A flat ledge on her head while she clings, so others can land on her and recharge
+            _perch = new CollisionShape3D
+            {
+                Shape = new BoxShape3D { Size = new Vector3(1.4f, 0.15f, 1.1f) },
+                Position = new Vector3(0, height - 0.07f, 0.3f), // behind her: the wall is in front
+                Disabled = true,
+            };
+            AddChild(_perch);
+        }
 
         _model = new FairyModel { Fairy = Fairy, Scale = Vector3.One * s };
         AddChild(_model);
@@ -217,6 +253,13 @@ public partial class FairyCharacter : CharacterBody3D
             }
         }
 
+        // Clinging, hanging, held or thrown: those replace the normal movement
+        if (_special.TakeOver(this, local, dt))
+        {
+            RespawnIfFallen();
+            return;
+        }
+
         // Movement: players move relative to the camera. A waiting bot gets no input, so she stays
         // where she was left (e.g. on a plate); a following bot steers toward her leader.
         Vector3 dir;
@@ -251,12 +294,16 @@ public partial class FairyCharacter : CharacterBody3D
 
         if (!local) _follower.Unstick(this, FollowTarget, dir, dt);
 
-        // Falling out of the world: only this fairy respawns, at the group's last checkpoint
-        if (GlobalPosition.Y < -12)
-        {
-            GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
-            Velocity = Vector3.Zero;
-        }
+        RespawnIfFallen();
+    }
+
+    /// <summary>Falling out of the world: only this fairy respawns, at the group's last checkpoint.</summary>
+    private void RespawnIfFallen()
+    {
+        if (GlobalPosition.Y >= -12) return;
+        GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
+        Velocity = Vector3.Zero;
+        Launched = false;
     }
 
     public override void _Process(double delta)
@@ -274,6 +321,8 @@ public partial class FairyCharacter : CharacterBody3D
             _talkingShown = talking;
             UpdateTag();
         }
+
+        if (_perch != null && _perch.Disabled == Clinging) _perch.Disabled = !Clinging;
 
         // Lantern shines brighter while her magic is on (visible on every peer)
         if (_light != null)
