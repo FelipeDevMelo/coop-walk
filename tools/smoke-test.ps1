@@ -90,6 +90,11 @@ $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
 
+Write-Host "Reported bug regressions..."
+$fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000
+$fix | Wait-Process -Timeout 120
+Expect "fix" @("Fix test: bot stops at a precipice ok", "Fix test: stone dropped inside a fairy ok", "Fix test: voice buses survive rejoining ok")
+
 Write-Host "Fairy labs..."
 $labs = @{
     small = @("mounting the frog", "frog leap", "getting off", "caged flower opens the gate")

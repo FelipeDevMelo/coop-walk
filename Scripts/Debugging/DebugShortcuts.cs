@@ -18,6 +18,7 @@ namespace CoopWalk.Debugging;
 ///   --heavy-test        (test course, as Heavy) act out cling, rope and throws and log the outcomes
 ///   --lab-test          (small, swift or lantern lab, as that fairy) act out her mechanics
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
+///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
@@ -75,6 +76,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
+            else if (arg == "--fix-test") AddChild(new RegressionTest { Game = Game });
         }
         foreach (var arg in args)
         {

@@ -31,6 +31,8 @@ public partial class HeavyObject : CharacterBody3D
     public bool Thrown { get; private set; }
 
     private FairyCharacter _thrower;
+    // Fairies that let go while still inside the object: they pass through it until they step out
+    private readonly List<FairyCharacter> _passing = new();
     private Vector3 _home;
     private float _flightTime;
     private Label3D _tag;
@@ -61,6 +63,7 @@ public partial class HeavyObject : CharacterBody3D
     {
         if (Carriers.Contains(fairy)) return;
         Carriers.Add(fairy);
+        _passing.Remove(fairy);
         AddCollisionExceptionWith(fairy);
         fairy.AddCollisionExceptionWith(this);
         UpdateTag();
@@ -69,9 +72,38 @@ public partial class HeavyObject : CharacterBody3D
     public void RemoveCarrier(FairyCharacter fairy)
     {
         if (!Carriers.Remove(fairy)) return;
-        RemoveCollisionExceptionWith(fairy);
-        fairy.RemoveCollisionExceptionWith(this);
+        Separate(fairy);
         UpdateTag();
+    }
+
+    /// <summary>
+    /// Collide with a former carrier again, but only once they no longer overlap: against a wall the
+    /// object ends up inside the fairy, and solid again there the physics would push them into the map.
+    /// </summary>
+    private void Separate(FairyCharacter fairy)
+    {
+        if (!_passing.Contains(fairy)) _passing.Add(fairy);
+        RestorePassed();
+    }
+
+    private void RestorePassed()
+    {
+        for (int i = _passing.Count - 1; i >= 0; i--)
+        {
+            var fairy = _passing[i];
+            if (Overlaps(fairy) || (Thrown && fairy == _thrower)) continue;
+            RemoveCollisionExceptionWith(fairy);
+            fairy.RemoveCollisionExceptionWith(this);
+            _passing.RemoveAt(i);
+        }
+    }
+
+    private bool Overlaps(FairyCharacter fairy)
+    {
+        var d = fairy.GlobalPosition - GlobalPosition;
+        float reach = Size / 2 + fairy.Radius + 0.05f;
+        return Mathf.Abs(d.X) < reach && Mathf.Abs(d.Z) < reach &&
+               d.Y < Size / 2 + 0.05f && d.Y + fairy.BodyHeight > -Size / 2 - 0.05f;
     }
 
     /// <summary>Host: throw it. It passes through the thrower until it lands.</summary>
@@ -88,11 +120,7 @@ public partial class HeavyObject : CharacterBody3D
     private void Land()
     {
         Thrown = false;
-        if (!Carriers.Contains(_thrower))
-        {
-            RemoveCollisionExceptionWith(_thrower);
-            _thrower.RemoveCollisionExceptionWith(this);
-        }
+        if (!Carriers.Contains(_thrower)) Separate(_thrower);
         _thrower = null;
     }
 
@@ -113,6 +141,8 @@ public partial class HeavyObject : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
+        // Every peer: each one simulates its own fairy against this object
+        if (_passing.Count > 0) RestorePassed();
         if (!Simulate) return;
         float dt = (float)delta;
 

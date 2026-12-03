@@ -145,17 +145,25 @@ public partial class MainMenu : Node
         });
         UiTheme.AddLabel(titleRow, "CoopWalk", UiTheme.Title, wrap: false).SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         UiTheme.AddLabel(column, "Four flower fairies, one dying forest. A co-op adventure for 2 to 4 players.", UiTheme.Hint);
-        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 32) });
+        column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 16) });
 
         _pages = new PageStack { CustomMinimumSize = new Vector2(520, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
-        column.AddChild(_pages);
+        // Long pages (voice settings, controls) scroll instead of pushing the footer off screen
+        var scroll = new ScrollContainer
+        {
+            SizeFlagsVertical = Control.SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            FollowFocus = true,
+        };
+        scroll.AddChild(_pages);
+        column.AddChild(scroll);
         BuildHome();
         BuildLocal();
         BuildHost();
         BuildJoin();
         BuildControls();
+        BuildVoice();
 
-        column.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
         _notice = UiTheme.AddLabel(column, "");
         _notice.AddThemeColorOverride("font_color", UiTheme.GoldLight);
         _notice.CustomMinimumSize = new Vector2(520, 0);
@@ -173,6 +181,7 @@ public partial class MainMenu : Node
         UiTheme.AddButton(page, "Host online game", () => _pages.Open("host"));
         UiTheme.AddButton(page, "Join online game", () => _pages.Open("join"));
         UiTheme.AddButton(page, "Controls", () => _pages.Open("controls"));
+        UiTheme.AddButton(page, "Voice settings", () => _pages.Open("voice"));
         UiTheme.AddButton(page, "Quit", () => Game.Session.QuitGame());
     }
 
@@ -225,6 +234,14 @@ public partial class MainMenu : Node
         var page = _pages.AddPage("controls");
         UiTheme.AddLabel(page, "Controls", UiTheme.Header);
         page.AddChild(ControlsTable.Build());
+        PageButtons(page, null, null);
+    }
+
+    private void BuildVoice()
+    {
+        var page = _pages.AddPage("voice");
+        UiTheme.AddLabel(page, "Voice settings", UiTheme.Header);
+        page.AddChild(new VoiceSettingsPanel { Voice = Game.Voice });
         PageButtons(page, null, null);
     }
 

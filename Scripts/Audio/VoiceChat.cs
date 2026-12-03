@@ -10,16 +10,17 @@ namespace CoopWalk.Audio;
 /// mu-law (8 bits per sample, 128 kbps per speaker), and sent in 40 ms packets on an unreliable
 /// channel. Each receiver plays the voice from a 3D audio source on the speaker's fairy, so the
 /// volume falls off with distance in the world. Transport-agnostic: works over ENet or Steam.
+/// The player's microphone choices live in <see cref="VoiceSettings"/>.
 /// </summary>
 public partial class VoiceChat : Node
 {
     private const int SampleRate = 16000;
     private const int PacketSamples = 640;        // 40 ms
-    private const float VoiceThreshold = 0.015f;  // RMS level that counts as speech (open mic)
     private const double VoiceHangover = 0.35;    // keep sending this long after speech stops
     private const float HearingDistance = 30f;    // beyond this a fairy's voice is silent
     private const int VoiceChannel = 1;
     private const string FairyVoiceBus = "FairyVoice";
+    private const string MicBus = "Mic";
     private const float FairyPitch = 1.45f;       // higher, "small" fairy voices
 
     /// <summary>The fairy a peer currently controls, or null. Set by Main.</summary>
@@ -29,7 +30,18 @@ public partial class VoiceChat : Node
     public Func<bool> CanTalk { get; set; } = () => false;
 
     /// <summary>Open mic: send whenever speech is detected. Otherwise push-to-talk only.</summary>
-    public bool OpenMic { get; set; }
+    public bool OpenMic
+    {
+        get => VoiceSettings.OpenMic;
+        set
+        {
+            VoiceSettings.OpenMic = value;
+            VoiceSettings.Save();
+        }
+    }
+
+    /// <summary>Current microphone loudness on the settings meter's 0..1 scale.</summary>
+    public float InputLevel { get; private set; }
 
     /// <summary>Testing: send a 440 Hz tone instead of the microphone.</summary>
     public bool TestTone { get; set; }
@@ -46,34 +58,65 @@ public partial class VoiceChat : Node
 
     public override void _Ready()
     {
-        // Fairy voices: incoming voices go through a pitch shift, so everyone sounds small and high
-        int voiceBus = AudioServer.BusCount;
-        AudioServer.AddBus();
-        AudioServer.SetBusName(voiceBus, FairyVoiceBus);
-        AudioServer.AddBusEffect(voiceBus, new AudioEffectPitchShift { PitchScale = FairyPitch });
+        // The settings meter must also move while split-screen pauses the tree
+        ProcessMode = ProcessModeEnum.Always;
+        VoiceSettings.Load();
 
+        // Audio buses outlive the scene, which reloads on leaving a session: reuse them. A second
+        // "Mic" bus would be renamed, leaving the microphone on the old one and us reading silence.
+        EnsureBus(FairyVoiceBus, () => new AudioEffectPitchShift { PitchScale = FairyPitch });
         // A muted bus with a capture effect: we read the microphone without hearing ourselves
-        int bus = AudioServer.BusCount;
-        AudioServer.AddBus();
-        AudioServer.SetBusName(bus, "Mic");
-        _capture = new AudioEffectCapture { BufferLength = 0.5f };
-        AudioServer.AddBusEffect(bus, _capture);
+        int bus = EnsureBus(MicBus, () => new AudioEffectCapture { BufferLength = 0.5f });
         AudioServer.SetBusMute(bus, true);
+        _capture = (AudioEffectCapture)AudioServer.GetBusEffect(bus, 0);
+        _capture.ClearBuffer();
 
-        var mic = new AudioStreamPlayer { Name = "Microphone", Stream = new AudioStreamMicrophone(), Bus = "Mic" };
+        ApplyVoiceVolume();
+        var mic = new AudioStreamPlayer { Name = "Microphone", Stream = new AudioStreamMicrophone(), Bus = MicBus };
         AddChild(mic);
+        if (System.Array.IndexOf(AudioServer.GetInputDeviceList(), VoiceSettings.InputDevice) >= 0)
+            AudioServer.InputDevice = VoiceSettings.InputDevice;
+        mic.Play();
+    }
+
+    private static int EnsureBus(string name, Func<AudioEffect> effect)
+    {
+        int bus = AudioServer.GetBusIndex(name);
+        if (bus >= 0) return bus;
+        bus = AudioServer.BusCount;
+        AudioServer.AddBus();
+        AudioServer.SetBusName(bus, name);
+        AudioServer.AddBusEffect(bus, effect());
+        return bus;
+    }
+
+    /// <summary>Applies the "friends' voices" volume setting.</summary>
+    public void ApplyVoiceVolume() => AudioServer.SetBusVolumeDb(
+        AudioServer.GetBusIndex(FairyVoiceBus), Mathf.LinearToDb(Mathf.Max(VoiceSettings.VoiceVolume, 0.0001f)));
+
+    /// <summary>Switches the microphone and restarts the capture on it.</summary>
+    public void SelectInputDevice(string device)
+    {
+        VoiceSettings.InputDevice = device;
+        VoiceSettings.Save();
+        var mic = GetNode<AudioStreamPlayer>("Microphone");
+        mic.Stop();
+        AudioServer.InputDevice = device;
+        _capture.ClearBuffer();
         mic.Play();
     }
 
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed(InputSetup.ToggleOpenMic))
+        if (CanTalk() && Input.IsActionJustPressed(InputSetup.ToggleOpenMic))
         {
             OpenMic = !OpenMic;
             GD.Print($"Open mic {(OpenMic ? "on" : "off")}");
         }
 
         var samples = TestTone ? MakeTone(delta) : ReadMicrophone();
+        float level = samples.Length > 0 ? VoiceSettings.MeterLevel(Rms(samples)) : 0f;
+        InputLevel = Mathf.Max(level, InputLevel - (float)delta * 1.5f); // quick rise, slow fall
         if (!CanTalk())
         {
             _pending.Clear();
@@ -88,7 +131,7 @@ public partial class VoiceChat : Node
             var frame = _pending.GetRange(0, PacketSamples).ToArray();
             _pending.RemoveRange(0, PacketSamples);
 
-            bool speech = Rms(frame) > VoiceThreshold;
+            bool speech = VoiceSettings.MeterLevel(Rms(frame)) > VoiceSettings.Threshold;
             if (TestTone || pushToTalk || (OpenMic && speech)) _hangover = VoiceHangover;
             else _hangover -= PacketSamples / (double)SampleRate;
 
@@ -113,7 +156,7 @@ public partial class VoiceChat : Node
             float t = (float)(_resamplePos - i);
             float a = (buffer[i].X + buffer[i].Y) * 0.5f;
             float b = (buffer[i + 1].X + buffer[i + 1].Y) * 0.5f;
-            output.Add(a + (b - a) * t);
+            output.Add(Mathf.Clamp((a + (b - a) * t) * VoiceSettings.MicGain, -1f, 1f));
             _resamplePos += step;
         }
         _resamplePos = Math.Max(0, _resamplePos - buffer.Length);

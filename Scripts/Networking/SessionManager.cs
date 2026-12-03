@@ -234,8 +234,7 @@ public partial class SessionManager : Node
     public void LeaveWithMessage(string message)
     {
         GD.Print($"Left the session: {message}");
-        Multiplayer.MultiplayerPeer = null;
-        SteamService.LeaveLobby();
+        Disconnect();
         Game.Menu.SetStatus(message);
         Game.Menu.ShowBanner(message);
         Game.Menu.Open();
@@ -248,8 +247,7 @@ public partial class SessionManager : Node
     public void LeaveSession()
     {
         GD.Print("Left the session from the pause menu");
-        Multiplayer.MultiplayerPeer = null;
-        SteamService.LeaveLobby();
+        Disconnect();
         GetTree().Paused = false;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
@@ -257,9 +255,19 @@ public partial class SessionManager : Node
 
     public void QuitGame()
     {
+        Disconnect();
+        GetTree().Quit();
+    }
+
+    /// <summary>
+    /// Close before dropping the peer: otherwise the other side is not told we left and the port
+    /// stays taken, so hosting or joining again fails.
+    /// </summary>
+    private void Disconnect()
+    {
+        Multiplayer.MultiplayerPeer?.Close();
         Multiplayer.MultiplayerPeer = null;
         SteamService.LeaveLobby();
-        GetTree().Quit();
     }
 
     /// <summary>Simplest clean reset: drop the connection and reload the whole scene.</summary>

@@ -20,7 +20,7 @@ public static class ControlsTable
         { "Swap to the next free fairy", "Q", "LB" },
         { "Aimed bot: follow or wait", "C", "B" },
         { "All bots follow / wait", "Z / V", "D-pad up / down" },
-        { "Talk (hold) / open mic", "T / M", "L3 / D-pad left" },
+        { "Talk (hold) / open mic (see Voice settings)", "T / M", "L3 / D-pad left" },
         { "Invite Steam friends", "F2", "Back" },
         { "Pause", "Esc", "Start" },
         { "Send a problem report", "F9", "" },

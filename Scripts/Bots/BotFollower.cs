@@ -6,7 +6,8 @@ namespace CoopWalk.Bots;
 /// "Follow" behavior of a bot fairy, run by the host. Walks along a path on the level's navigation map
 /// (<see cref="BotNavigation"/>) toward the leader, so bots go around walls; with no map or no route it
 /// steers in a straight line. Stops when close enough, hops low obstacles, and catches up behind the
-/// leader after being stuck for a while or falling far behind.
+/// leader after being stuck for a while or falling far behind. Bots never walk off a ledge: at a
+/// precipice they stop and wait for a way across.
 /// One instance per fairy (it keeps the path and the stuck timer).
 /// </summary>
 public sealed class BotFollower
@@ -19,6 +20,10 @@ public sealed class BotFollower
     private const float WaypointReach = 0.7f;
     // A route that ends further than this from the leader is only partial: ignore it
     private const float RouteEndTolerance = 3f;
+    // A bot steps down at most this far; anything deeper counts as a precipice
+    private const float MaxDrop = 4f;
+    // Higher than a bot's hop, so a step or wall ahead still counts as ground
+    private const float ProbeHeight = 2f;
 
     private float _stuckTime;
     private float _repathTimer;
@@ -53,8 +58,22 @@ public sealed class BotFollower
             heading = NextWaypointDirection(self) ?? to;
         }
 
+        var dir = heading.Normalized();
+        var ahead = self.GlobalPosition + dir * (self.Radius * 0.5f + 0.3f);
+        if (!HasGround(self, ahead)) return Vector3.Zero;
+
         jump = self.IsOnFloor() && self.IsOnWall();
-        return heading.Normalized();
+        return dir;
+    }
+
+    /// <summary>Whether there is something to stand on at, or not too far below, a point.</summary>
+    private static bool HasGround(FairyCharacter self, Vector3 point)
+    {
+        var query = PhysicsRayQueryParameters3D.Create(
+            point + Vector3.Up * ProbeHeight, point + Vector3.Down * MaxDrop);
+        query.Exclude = new Godot.Collections.Array<Rid> { self.GetRid() };
+        query.HitFromInside = true;
+        return self.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 
     private void RefreshPath(FairyCharacter self, FairyCharacter leader, BotNavigation nav)
@@ -92,7 +111,12 @@ public sealed class BotFollower
 
         if (_stuckTime > StuckTeleportSeconds || distance > CatchUpDistance)
         {
-            self.GlobalPosition = leader.GlobalPosition - leader.Forward * 1.5f + Vector3.Up * 0.5f;
+            // Behind the leader if there is floor there, else where the leader is. A leader flying
+            // over a pit has neither: wait until they land
+            var spot = leader.GlobalPosition - leader.Forward * 1.5f;
+            if (!HasGround(self, spot)) spot = leader.GlobalPosition;
+            if (!HasGround(self, spot)) return;
+            self.GlobalPosition = spot + Vector3.Up * 0.5f;
             self.Velocity = Vector3.Zero;
             _stuckTime = 0;
             GD.Print($"{self.Stats.DisplayName} caught up with {leader.Stats.DisplayName}");
