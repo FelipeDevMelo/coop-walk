@@ -6,7 +6,7 @@ namespace CoopWalk.Fairies;
 public enum FairyType
 {
     Heavy,   // Cactus (mandacaru): strong, flies low and briefly
-    Small,   // Orchid / bromeliad: tiny, fits through gaps, flies high and long
+    Small,   // Orchid: tiny, fits through gaps, barely flies, rides animals
     Swift,   // Golden trumpet tree (ipe-amarelo): fast, long jumps
     Lantern, // Victoria water lily: glows and reveals hidden things
 }
@@ -39,7 +39,7 @@ public static class FairyCatalog
         FairyType.Small => new FairyStats(
             "Small", "Orchid", new Color(0.8f, 0.45f, 0.85f),
             Scale: 0.6f, Speed: 6f, JumpVelocity: 7f,
-            MaxEnergy: 5f, FlyRiseSpeed: 4f, MaxFlyHeight: 8f, Glows: false, Strength: 1),
+            MaxEnergy: 0.5f, FlyRiseSpeed: 3f, MaxFlyHeight: 1f, Glows: false, Strength: 1),
 
         FairyType.Swift => new FairyStats(
             "Swift", "Golden trumpet", new Color(0.98f, 0.8f, 0.15f),

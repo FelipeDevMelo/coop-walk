@@ -14,6 +14,8 @@ public static class ControlsTable
         { "Grab and carry (hold)", "F", "X" },
         { "Heavy: cling to walls, hang on ropes (hold)", "Left mouse", "RT" },
         { "Heavy: charge a throw, release to throw", "Right mouse", "RB" },
+        { "Small: ride / leave an animal", "Left mouse", "RT" },
+        { "Swift: dash in the air", "Right mouse", "RB" },
         { "Swap to the fairy you aim at", "E", "Y" },
         { "Swap to the next free fairy", "Q", "LB" },
         { "Aimed bot: follow or wait", "C", "B" },

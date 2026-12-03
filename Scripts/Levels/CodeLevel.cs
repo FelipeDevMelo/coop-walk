@@ -16,7 +16,7 @@ public partial class CodeLevel : Level
             AmbientLightEnergy = 0.4f,
         };
         AddChild(new WorldEnvironment { Environment = Environment });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, 35, 0), ShadowEnabled = true });
+        AddChild(new DirectionalLight3D { Name = "Sun", RotationDegrees = new Vector3(-55, 35, 0), ShadowEnabled = true });
     }
 
     protected void Box(string name, Vector3 pos, Vector3 size, Material material)

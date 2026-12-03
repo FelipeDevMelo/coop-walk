@@ -19,6 +19,7 @@ public abstract class PlayerInput
     private static readonly int ActionCount = Enum.GetValues<GameAction>().Length;
     private readonly bool[] _held = new bool[ActionCount];
     private readonly ulong[] _pressedFrame = new ulong[ActionCount];
+    private readonly ulong[] _pressedPhysics = new ulong[ActionCount];
     private readonly bool[] _pending = new bool[ActionCount];
 
     /// <summary>
@@ -55,6 +56,7 @@ public abstract class PlayerInput
             {
                 _pending[i] = true;
                 _pressedFrame[i] = frame;
+                _pressedPhysics[i] = Engine.GetPhysicsFrames();
             }
             _held[i] = held;
         }
@@ -62,13 +64,16 @@ public abstract class PlayerInput
 
     public bool Held(GameAction action) => _held[(int)action];
 
-    /// <summary>True once per press (the first caller takes it). Stale presses expire after a frame.</summary>
+    /// <summary>
+    /// True once per press (the first caller takes it). A press stays valid for a process frame or until
+    /// the next physics step, whichever is longer: above 60 fps several frames pass between steps.
+    /// </summary>
     public bool Consume(GameAction action)
     {
         int i = (int)action;
         if (!_pending[i]) return false;
         _pending[i] = false;
-        return Engine.GetProcessFrames() - _pressedFrame[i] <= 1;
+        return Engine.GetProcessFrames() - _pressedFrame[i] <= 1 || Engine.GetPhysicsFrames() - _pressedPhysics[i] <= 1;
     }
 }
 

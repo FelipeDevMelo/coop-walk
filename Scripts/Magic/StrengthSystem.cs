@@ -111,7 +111,7 @@ public partial class StrengthSystem : Node
         (_holdingSmall || heavy.Carrying is { IsLifted: true } o && o.Carriers.Count == 1);
 
     private bool CanPickUp(FairyCharacter heavy) =>
-        heavy.Carrying == null && !heavy.Hanging && !heavy.Clinging && !Small.Launched &&
+        heavy.Carrying == null && !heavy.Hanging && !heavy.Clinging && !Small.Launched && Small.Riding < 0 &&
         !Game.Carry.HasObjectInReach(heavy) &&
         heavy.GlobalPosition.DistanceTo(Small.GlobalPosition) <= heavy.Radius + Small.Radius + PickupReach;
 

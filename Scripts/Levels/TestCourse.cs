@@ -51,11 +51,11 @@ public partial class TestCourse : CodeLevel
         AddChild(new HeavyObject { Name = "StoneB", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(5, 0.6f, 3) });
         AddChild(new HeavyObject { Name = "Boulder", DisplayName = "Boulder", Weight = 4, Size = 1.8f, Position = new Vector3(0, 0.9f, 2) });
 
-        // Small: a caged flower only her swarm can reach
+        // Small: a caged flower behind a gap only she fits through
         var cage = new StandardMaterial3D { AlbedoColor = new Color(0.4f, 0.35f, 0.3f) };
         var c = new Vector3(-6, 0, -6);
         Box("CageN", c + new Vector3(0, 1.25f, -1.4f), new Vector3(3, 2.5f, 0.2f), cage);
-        Box("CageS", c + new Vector3(0, 1.25f, 1.4f), new Vector3(3, 2.5f, 0.2f), cage);
+        Box("CageS", c + new Vector3(0, 1.875f, 1.4f), new Vector3(3, 1.25f, 0.2f), cage); // low gap: Small only
         Box("CageW", c + new Vector3(-1.4f, 1.25f, 0), new Vector3(0.2f, 2.5f, 3), cage);
         Box("CageE", c + new Vector3(1.4f, 1.25f, 0), new Vector3(0.2f, 2.5f, 3), cage);
         Box("CageRoof", c + new Vector3(0, 2.6f, 0), new Vector3(3, 0.2f, 3), cage);

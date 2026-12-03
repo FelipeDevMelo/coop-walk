@@ -4,8 +4,8 @@ using System.Linq;
 namespace CoopWalk.Levels.Elements;
 
 /// <summary>
-/// A flower that only pollinators can trigger: it turns on while Small's active swarm touches it.
-/// Each peer computes the state from the replicated swarm, like the pressure plates.
+/// A caged flower behind a gap only the Small fairy fits through. She pollinates it by touching it,
+/// and it stays pollinated. Each peer computes the state from replicated positions, like the plates.
 /// </summary>
 public partial class FlowerSwitch : Area3D, ITrigger
 {
@@ -22,15 +22,18 @@ public partial class FlowerSwitch : Area3D, ITrigger
         AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.4f, Height = 0.8f }, MaterialOverride = _mat });
         _tag = WorldLabels.Tag(22);
         _tag.Position = new Vector3(0, 1.1f, 0);
+        _tag.Text = "Caged flower\nonly Small fits";
         AddChild(_tag);
     }
 
-    public override void _Process(double delta)
+    public override void _PhysicsProcess(double delta)
     {
-        On = GetOverlappingAreas().Any(a => a is Swarm { Active: true });
-        _mat.AlbedoColor = On ? new Color(1f, 0.85f, 0.2f) : new Color(0.6f, 0.3f, 0.5f);
-        _mat.EmissionEnabled = On;
+        if (On || !GetOverlappingBodies().Any(b => b is FairyCharacter { Fairy: FairyType.Small })) return;
+        On = true;
+        _mat.AlbedoColor = new Color(1f, 0.85f, 0.2f);
+        _mat.EmissionEnabled = true;
         _mat.Emission = new Color(1f, 0.8f, 0.2f);
-        _tag.Text = On ? "Pollinated!" : "Caged flower\nSmall's swarm";
+        _tag.Text = "Pollinated!";
+        GD.Print($"{Name} pollinated");
     }
 }

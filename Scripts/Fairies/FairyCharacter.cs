@@ -20,9 +20,10 @@ public enum ControlRole
 public partial class FairyCharacter : CharacterBody3D
 {
     // Shared tuning (per-fairy values live in FairyStats)
-    private const float MagicDrainPerSecond = 0.5f;
-    private const float ParkedMagicDrainPerSecond = 0.15f;
     private const float CarrySpeedFactor = 0.6f;
+    private const float RideSpeed = 8f;
+    private const float RideJumpVelocity = 15f;
+    private const float SaddleHeight = 0.5f;
 
     /// <summary>Must be set before the node enters the tree.</summary>
     public FairyType Fairy { get; set; }
@@ -58,6 +59,9 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Thrown and still in the air, with no control. Replicated.</summary>
     [Export] public bool Launched { get; set; }
 
+    /// <summary>The animal Small is riding (index in the level), or -1. Replicated.</summary>
+    [Export] public int Riding { get; set; } = -1;
+
     /// <summary>The fairy holding this one, if any. Set on every peer by the StrengthSystem.</summary>
     public FairyCharacter HeldBy { get; set; }
 
@@ -90,12 +94,13 @@ public partial class FairyCharacter : CharacterBody3D
     public float BodyHeight => 1.8f * _stats.Scale;
     public Vector3 Forward => -GlobalBasis.Z;
 
-    /// <summary>Heavy's magic is her strength (used through grabbing), not a channeled effect.</summary>
-    public bool HasChanneledMagic => Fairy != FairyType.Heavy;
+    /// <summary>Only Swift and Lantern channel their magic; the others use the button differently.</summary>
+    public bool HasChanneledMagic => Fairy is FairyType.Swift or FairyType.Lantern;
 
     private FairyStats _stats;
     private float _energy;
-    private bool _magicExhausted;
+    private readonly FairyMagic _magic = new();
+    private CollisionShape3D _saddle;
     private readonly FairyFlight _flight = new();
     private readonly BotFollower _follower = new();
     private readonly FairySpecialMoves _special = new();
@@ -119,7 +124,7 @@ public partial class FairyCharacter : CharacterBody3D
         BuildBody();
 
         var config = new SceneReplicationConfig();
-        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim", ":Energy", ":Clinging", ":Hanging", ":Launched" })
+        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim", ":Energy", ":Clinging", ":Hanging", ":Launched", ":Riding" })
         {
             config.AddProperty(path);
             config.PropertySetReplicationMode(path, SceneReplicationConfig.ReplicationMode.Always);
@@ -193,6 +198,18 @@ public partial class FairyCharacter : CharacterBody3D
             AddChild(_perch);
         }
 
+        if (Fairy == FairyType.Small)
+        {
+            // Mounted she is as big as the animal, so the small gaps are closed to her
+            _saddle = new CollisionShape3D
+            {
+                Shape = new BoxShape3D { Size = new Vector3(1f, 1.3f, 1f) },
+                Position = new Vector3(0, 0.85f, 0),
+                Disabled = true,
+            };
+            AddChild(_saddle);
+        }
+
         _model = new FairyModel { Fairy = Fairy, Scale = Vector3.One * s };
         AddChild(_model);
         _lastPosition = Position;
@@ -227,31 +244,7 @@ public partial class FairyCharacter : CharacterBody3D
         bool local = Role == ControlRole.LocalPlayer;
         bool carrying = Carrying != null;
 
-        // Flower magic: held button, drains energy. Bots keep their last state (parked magic).
-        // Running out of energy locks the magic until the button is released, so it doesn't flicker.
-        if (local)
-        {
-            bool held = Controls?.Held(GameAction.Magic) ?? false;
-            if (!held) _magicExhausted = false;
-            bool wants = HasChanneledMagic && held && !_magicExhausted && _energy > 0;
-            MagicActive = wants;
-            if (wants)
-            {
-                _energy = Mathf.Max(0, _energy - MagicDrainPerSecond * dt);
-                MagicAim = Rig?.AimPoint ?? GlobalPosition;
-                if (_energy <= 0) _magicExhausted = true;
-            }
-        }
-        else if (MagicActive)
-        {
-            // A bot keeps her parked magic on, but it slowly runs out
-            _energy = Mathf.Max(0, _energy - ParkedMagicDrainPerSecond * dt);
-            if (_energy <= 0)
-            {
-                MagicActive = false;
-                GD.Print($"{_stats.DisplayName}'s parked magic ran out");
-            }
-        }
+        _magic.Step(this, local, dt);
 
         // Clinging, hanging, held or thrown: those replace the normal movement
         if (_special.TakeOver(this, local, dt))
@@ -277,11 +270,26 @@ public partial class FairyCharacter : CharacterBody3D
             jumpHeld = false;
         }
 
-        float speed = _stats.Speed * (carrying ? CarrySpeedFactor : 1f);
+        // Swift stands still while she holds a plant
+        if (Fairy == FairyType.Swift && MagicActive)
+        {
+            dir = Vector3.Zero;
+            jumpHeld = jumpPressed = false;
+        }
+
+        // On an animal the animal moves her: faster, a great leap, no flying
+        var stats = _stats;
+        if (Riding >= 0)
+        {
+            stats = _stats with { Speed = RideSpeed, JumpVelocity = RideJumpVelocity };
+            jumpHeld = false;
+        }
+
+        float speed = stats.Speed * (carrying ? CarrySpeedFactor : 1f);
         var vel = Velocity;
         vel.X = dir.X * speed;
         vel.Z = dir.Z * speed;
-        vel.Y = _flight.Step(_stats, IsOnFloor(), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
+        vel.Y = _flight.Step(stats, IsOnFloor(), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
             canJump: !carrying, canRecharge: !MagicActive, ref _energy, dt);
         Velocity = vel;
         MoveAndSlide();
@@ -297,10 +305,16 @@ public partial class FairyCharacter : CharacterBody3D
         RespawnIfFallen();
     }
 
-    /// <summary>Falling out of the world: only this fairy respawns, at the group's last checkpoint.</summary>
+    /// <summary>Falling out of the world: only this fairy respawns.</summary>
     private void RespawnIfFallen()
     {
-        if (GlobalPosition.Y >= -12) return;
+        if (GlobalPosition.Y < -12) Respawn();
+    }
+
+    /// <summary>Back to the group's last checkpoint. Call only where this fairy is simulated.</summary>
+    public void Respawn()
+    {
+        Riding = -1;
         GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
         Velocity = Vector3.Zero;
         Launched = false;
@@ -320,6 +334,12 @@ public partial class FairyCharacter : CharacterBody3D
         {
             _talkingShown = talking;
             UpdateTag();
+        }
+
+        if (_saddle != null && _saddle.Disabled == Riding >= 0)
+        {
+            _saddle.Disabled = Riding < 0;
+            _model.Position = new Vector3(0, Riding >= 0 ? SaddleHeight : 0, 0);
         }
 
         if (_perch != null && _perch.Disabled == Clinging) _perch.Disabled = !Clinging;

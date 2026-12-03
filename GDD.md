@@ -168,7 +168,7 @@ A narrow canyon (walls too high to fly over) with four beats, each teaching or c
 
 The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector (plates, doors with trigger lists, heavy objects, hidden platforms, flower switches, seeds, checkpoints, sprout).
 
-### 3.10 Fairy mechanics redesign (decided; Jaru's part has a first version)
+### 3.10 Fairy mechanics redesign (decided; first version of all four)
 Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.
 
 **Jaru** (Heavy, cactus; provisional name)
@@ -196,6 +196,11 @@ Where this section differs from the fairy descriptions elsewhere in this documen
 - Puzzle platforms and wall clues (paintings, numbers, symbols) show only under her light.
 - Chests and collectibles stay visible forever once lit.
 - Open: whether the current 1.5 s grace on revealed platforms stays.
+
+First version of the other three (values to playtest):
+- Sumare: frog only; the magic button mounts and dismounts; mounted she is faster, leaps about 5.5 m, cannot fly or use small gaps, and cannot be picked up. A bot left mounted stays mounted. Flight is now 1 m for 0.5 s. The caged flower is pollinated by walking in through a low gap and stays pollinated.
+- Ipe: seeds and branches wither when released; her magic drains 0.2/s; the air dash (right mouse / `RB`) works once per time in the air.
+- Irupe: clues show within her 10 m light; chests stay once found; one moth hazard flies at her light and sends her to the checkpoint.
 
 Follow-ups: redesign the Caatinga final gate and the test stations that rely on the swarm or Small's long flight; give Ipe enough energy to hold a plant while the group crosses; define what a bot Sumare does when left mounted.
 

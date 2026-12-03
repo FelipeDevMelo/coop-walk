@@ -138,9 +138,9 @@ size = Vector3(3, 2.5, 0.2)
 material = SubResource("m_cage")
 
 [node name="CageS" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -64.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.375, -64.6)
 use_collision = true
-size = Vector3(3, 2.5, 0.2)
+size = Vector3(3, 1.25, 0.2)
 material = SubResource("m_cage")
 
 [node name="CageW" type="CSGBox3D" parent="Geometry"]
@@ -337,7 +337,7 @@ billboard = 1
 pixel_size = 0.01
 text = "Open it together:
 the boulder on the stone plate, a fairy on the other plate,
-and Small's swarm on the caged flower."
+and Small through the gap to the caged flower."
 font_size = 44
 
 [node name="Finale_Sprout" type="Node3D" parent="."]

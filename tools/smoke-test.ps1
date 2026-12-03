@@ -90,6 +90,18 @@ $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
 
+Write-Host "Fairy labs..."
+$labs = @{
+    small = @("mounting the frog", "frog leap", "getting off", "caged flower opens the gate")
+    swift = @("branch grows while held", "branch withers on release", "air dash")
+    lantern = @("clue shows only in the light", "chest stays found", "moth catches the light")
+}
+foreach ($fairy in $labs.Keys) {
+    $run = Run-Game "${fairy}lab" @("--level=${fairy}lab", "--fairy=$fairy", "--lab-test", "--host") 1500
+    $run | Wait-Process -Timeout 120
+    Expect "${fairy}lab" @($labs[$fairy] | ForEach-Object { "Lab test: $_ ok" })
+}
+
 if ($failures.Count -gt 0) {
     Write-Host "SMOKE TEST FAILED ($($failures.Count)):" -ForegroundColor Red
     $failures | ForEach-Object { Write-Host "  $_" }

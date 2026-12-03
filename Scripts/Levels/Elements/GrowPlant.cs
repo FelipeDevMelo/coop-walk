@@ -4,8 +4,8 @@ namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// Swift's magic target: a seed that grows into a tall plant while she channels her magic at it.
-/// Its leaf pad works as an elevator: a fairy standing on it is lifted as it grows. It keeps its
-/// height when Swift stops. The host grows it and replicates the height. Origin at floor level.
+/// Its leaf pad works as an elevator: a fairy standing on it is lifted as it grows. It lasts only
+/// while she holds the magic, then withers. The host grows it and replicates the height. Origin at floor level.
 /// </summary>
 public partial class GrowPlant : Node3D
 {
@@ -68,6 +68,12 @@ public partial class GrowPlant : Node3D
 
     /// <summary>Host only.</summary>
     public void Grow(float dt) => Height += GrowSpeed * dt;
+
+    /// <summary>Host only: shrinks back when nobody holds it.</summary>
+    public void Wither(float dt)
+    {
+        if (_height > MinHeight) Height -= GrowSpeed * dt;
+    }
 
     private void ApplyHeight()
     {

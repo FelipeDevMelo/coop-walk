@@ -22,9 +22,9 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Fairy | Flower | Body | Flower magic | Biome |
 |---|---|---|---|---|
 | **Heavy** | Cactus (mandacaru) | Big and strong; flies low and briefly | Strength: lifts heavy objects alone, or the heaviest ones with a helper | Caatinga |
-| **Small** | Orchid / bromeliad | Tiny; fits through gaps, flies high and long | Sends a swarm of fireflies through walls and bars | Atlantic Forest |
-| **Swift** | Golden trumpet tree (ipe-amarelo) | Fast, long jumps | Grows seeds into climbable plants | Cerrado |
-| **Lantern** | Victoria water lily | Average body, glows | Light that reveals hidden platforms (they blink before fading) | Amazon |
+| **Small** | Orchid / bromeliad | Tiny; fits through gaps on foot, barely flies | Talks to animals and rides them (a frog so far) | Atlantic Forest |
+| **Swift** | Golden trumpet tree (ipe-amarelo) | Fast, long jumps | Grows branches and elevators that last while held; air dash | Cerrado |
+| **Lantern** | Victoria water lily | Average body, glows | Light that reveals platforms, clues and chests, and draws moths | Amazon |
 
 ## What works today
 
@@ -42,6 +42,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **Heavy's new moves (test course):** cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and a charged throw of stones, or of Small, that breaks jars.
 - **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world. Bring the area's sprout back and plant it at the tree to make both bloom.
+- **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for the new mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
 
@@ -57,6 +58,8 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Grab / help carry (hold); Heavy next to Small picks her up | `F` | `X` |
 | Heavy: cling to a marked wall, hang on a rope (hold) | Left mouse button | `RT` |
 | Heavy: charge a throw, release to throw (keep grab held) | Right mouse button | `RB` |
+| Small: ride / leave an animal | Left mouse button | `RT` |
+| Swift: dash in the air | Right mouse button | `RB` |
 | Swap to the bot fairy you aim at | `E` | `Y` |
 | Swap to the next free fairy | `Q` | `LB` |
 | Aimed bot: follow me / wait here | `C` | `B` |
@@ -107,7 +110,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | Argument | Effect |
 |---|---|
 | `--host` | Host a game on start |
-| `--level=forest` / `caatinga` / `test` / `heavylab` | Pick the level to host |
+| `--level=forest` / `caatinga` / `test` / `heavylab` / `smalllab` / `swiftlab` / `lanternlab` | Pick the level to host |
 | `--split=2` / `3` / `4` | Start local split-screen with that many players |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
@@ -120,6 +123,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
+| `--lab-test` | In the Small, Swift or Lantern lab, as that fairy: act out her mechanics and log the outcomes |
 | `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
 
 The game also runs headless, which is how the networking is smoke-tested:
@@ -146,7 +150,7 @@ Scripts/
   Fairies/               FairyCharacter (movement, flight, magic input, sync), stats, placeholder models,
                          FairyRoster (who controls which fairy, swaps, bot orders)
   Bots/                  Follow steering for bot fairies
-  Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes, Small's swarm
+  Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes
   Levels/                Level root, level loading, checkpoints and sprouts, code-built test course
     Elements/            Puzzle elements: plates, doors, checkpoints, sprout, seeds, hidden platforms, flower switch,
                          cling walls, pull ropes, jars

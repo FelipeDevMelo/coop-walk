@@ -21,6 +21,9 @@ public partial class LevelManager : Node
         ("caatinga", "Caatinga only"),
         ("test", "Test course"),
         ("heavylab", "Heavy lab (mechanics)"),
+        ("smalllab", "Small lab (mechanics)"),
+        ("swiftlab", "Swift lab (mechanics)"),
+        ("lanternlab", "Lantern lab (mechanics)"),
     };
 
     public Game Game { get; set; }
@@ -44,6 +47,9 @@ public partial class LevelManager : Node
     {
         "test" => new TestCourse(),
         "heavylab" => new HeavyLab(),
+        "smalllab" => new SmallLab(),
+        "swiftlab" => new SwiftLab(),
+        "lanternlab" => new LanternLab(),
         "caatinga" => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
         _ => new Forest(),
     };
@@ -69,7 +75,7 @@ public partial class LevelManager : Node
         var objects = nodes.OfType<HeavyObject>().ToList();
         foreach (var o in objects) o.Simulate = host;
         Game.Carry.SetObjects(objects);
-        Game.Magic.SetTargets(nodes.OfType<GrowPlant>(), nodes.OfType<HiddenPlatform>());
+        Game.Magic.SetTargets(nodes);
 
         Game.Strength.SetTargets(nodes.OfType<PullRope>(), nodes.OfType<Jar>());
 

@@ -27,6 +27,7 @@ public partial class CameraRig : Node3D
 
     /// <summary>Where the camera is looking. Throws follow it.</summary>
     public Vector3 LookDirection => -_camera.GlobalBasis.Z;
+    public Vector3 Eye => _camera.GetCameraTransform().Origin;
 
     /// <summary>The player is aiming something, so the crosshair shows at full strength.</summary>
     public bool Aiming { get; set; }

@@ -63,9 +63,9 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Lantern: light that reveals hidden platforms; they linger 1.5 s and blink before vanishing
 - 🟡 **Next:** implement the fairy mechanics redesign ([GDD](GDD.md) 3.10), one test station per mechanic first
 - ✅ Jaru (Heavy), first version: cling to marked surfaces, pull ropes (open gates), charged throw (objects and Sumare), breakable jars, test stations and automatic test; playtest the feel
-- ⬜ Sumare (Small): replace the swarm with animal mounts (start with one, e.g. the frog), shorten her flight
-- ⬜ Ipe (Swift): wall branches and ground elevators at marked spots, held while she stands still; air dash
-- ⬜ Irupe (Lantern): wall clues shown only by her light; chests and collectibles that stay revealed; hazards drawn to the light
+- 🟡 Sumare (Small): swarm replaced by the frog mount, flight shortened; other animals later
+- ✅ Ipe (Swift), first version: wall branches and ground elevators held while she stands still; air dash
+- ✅ Irupe (Lantern), first version: wall clues, chests that stay revealed, a moth drawn to the light
 - ⬜ Rework the Caatinga final gate and test stations that rely on the swarm or Small's long flight
 - ⬜ Playtest and tune values
 - ⬜ Ability unlocks (Metroidvania style): shared group progress, starting kit and unlock list per fairy
@@ -175,6 +175,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Sumare, Ipe and Irupe get their new mechanics in first version, each with her own test lab.
 
 - **2026-12-02:** First hub: the Mother Tree clearing connects to the Caatinga, and planting the sprout there makes the forest bloom.
 

@@ -6,7 +6,7 @@ namespace CoopWalk.Debugging;
 
 /// <summary>
 /// Command-line shortcuts for testing (user arguments after "--"), used by tools/smoke-test.ps1:
-///   --level=&lt;id&gt;        pick the level to host (forest, caatinga, test, heavylab)
+///   --level=&lt;id&gt;        pick the level to host (forest, caatinga, test, heavylab, smalllab, swiftlab, lanternlab)
 ///   --fairy=&lt;name&gt;      pick the starting fairy
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
@@ -16,6 +16,7 @@ namespace CoopWalk.Debugging;
 ///   --nav-test          (test course) ask the bot map for a route around the wall and log whether it detours
 ///   --mechanics-test    check jump timings (and other fairy mechanics) with scripted inputs
 ///   --heavy-test        (test course, as Heavy) act out cling, rope and throws and log the outcomes
+///   --lab-test          (small, swift or lantern lab, as that fairy) act out her mechanics
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
@@ -68,6 +69,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--nav-test") _navTest = true;
             else if (arg == "--mechanics-test") MechanicsTest.Run();
             else if (arg == "--heavy-test") AddChild(new HeavyTest { Game = Game });
+            else if (arg == "--lab-test") AddChild(new FairyLabTest { Game = Game });
             else if (arg == "--hub-test") AddChild(new HubTest { Game = Game });
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;

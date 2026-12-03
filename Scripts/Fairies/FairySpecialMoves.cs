@@ -16,7 +16,12 @@ public sealed class FairySpecialMoves
     private const float Gravity = 20f;
     private const float MinFlightSeconds = 0.15f;
 
+    private const float DashSpeed = 22f;
+    private const float DashSeconds = 0.2f;
+
     private float _flightTime;
+    private float _dashTime;
+    private bool _dashed;
     private Vector3 _wallNormal;
 
     /// <summary>Whether the rope's handle is close enough for this fairy to take.</summary>
@@ -41,7 +46,30 @@ public sealed class FairySpecialMoves
             return true;
         }
         if (f.Launched) return Fly(f, dt);
+        if (f.Fairy == FairyType.Swift) return Dash(f, local, dt);
         return f.Fairy == FairyType.Heavy && (Hang(f, local, dt) || Cling(f, local, dt));
+    }
+
+    /// <summary>Swift's air dash: once per time in the air, straight ahead and level.</summary>
+    private bool Dash(FairyCharacter f, bool local, float dt)
+    {
+        if (f.IsOnFloor() && _dashTime <= 0) _dashed = false;
+        if (local && !_dashed && !f.IsOnFloor() && !f.MagicActive && (f.Controls?.Consume(GameAction.Throw) ?? false))
+        {
+            var input = f.Controls.Move();
+            var dir = input == Vector2.Zero
+                ? f.Forward
+                : new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, f.Rig?.Yaw ?? 0f).Normalized();
+            f.FaceDirection(dir);
+            _dashed = true;
+            _dashTime = DashSeconds;
+            GD.Print($"{f.Stats.DisplayName} dashes");
+        }
+        if (_dashTime <= 0) return false;
+        _dashTime -= dt;
+        f.Velocity = f.Forward * DashSpeed;
+        f.MoveAndSlide();
+        return true;
     }
 
     public void StartFlight() => _flightTime = 0;

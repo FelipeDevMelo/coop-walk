@@ -59,8 +59,8 @@ public partial class HeavyLab : CodeLevel
 
         // The ledge is out of reach from the ground: land on a clinging Heavy to recharge
         Cling("RelayWall", new Vector3(-20, 0, -20), 4, 9);
-        Box("RelayLedge", new Vector3(-14, 5.5f, -20), new Vector3(4, 11, 4), _block);
-        Sign("3. Cling high, let Small land on you,\nthen fly to the 11 m ledge", new Vector3(-17, 3, -15));
+        Box("RelayLedge", new Vector3(-14, 4f, -20), new Vector3(4, 8, 4), _block);
+        Sign("3. Cling, let a friend land on you,\nthen fly to the 8 m ledge", new Vector3(-17, 3, -15));
     }
 
     private void BuildThrowStations()
