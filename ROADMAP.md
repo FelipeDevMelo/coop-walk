@@ -61,8 +61,13 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Small: firefly swarm through walls
 - ✅ Swift: seeds that grow into climbable plants
 - ✅ Lantern: light that reveals hidden platforms; they linger 1.5 s and blink before vanishing
-- ⬜ **Next:** playtest and tune values
-- ⬜ Small: control animals beyond the swarm (e.g. birds that carry things)
+- ⬜ **Next:** implement the fairy mechanics redesign ([GDD](GDD.md) 3.10), one test station per mechanic first
+- ⬜ Jaru (Heavy): cling to marked surfaces, pull ropes and gates, charged throw (objects and Sumare), breakable targets
+- ⬜ Sumare (Small): replace the swarm with animal mounts (start with one, e.g. the frog), shorten her flight
+- ⬜ Ipe (Swift): wall branches and ground elevators at marked spots, held while she stands still; air dash
+- ⬜ Irupe (Lantern): wall clues shown only by her light; chests and collectibles that stay revealed; hazards drawn to the light
+- ⬜ Rework the Caatinga final gate and test stations that rely on the swarm or Small's long flight
+- ⬜ Playtest and tune values
 - ✅ Parked magic on bots drains slowly and runs out
 
 ### 4. Bots and swapping ✅ (first version)
@@ -168,6 +173,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Design: new mechanics planned for the four fairies, now named Jaru, Sumare, Ipe and Irupe (GDD 3.10).
 
 - **2026-12-02:** Lantern: revealed platforms linger and blink before vanishing, and her visible light now matches the reveal range.
 

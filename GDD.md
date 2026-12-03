@@ -158,6 +158,34 @@ A narrow canyon (walls too high to fly over) with four beats, each teaching or c
 
 The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector (plates, doors with trigger lists, heavy objects, hidden platforms, flower switches, seeds, checkpoints, sprout).
 
+### 3.10 Fairy mechanics redesign (decided, not implemented yet)
+Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.
+
+**Jaru** (Heavy, cactus; provisional name)
+- Spines: clings only to marked surfaces; while clinging she stays put or moves slowly, with no time limit. Other fairies can land on her and recharge their flight.
+- Weight: hangs on ropes and gates to pull them down; they rise back slowly when she lets go. Only Jaru can pull them.
+- Throwing: charged throw with no trajectory preview. She throws objects and, among the fairies, only Sumare, who has no control in the air.
+- Thrown objects and the thrown Sumare break targets such as jars.
+
+**Sumare** (Small, orchid; Sumare is the Tupi-derived name for an orchid)
+- The firefly swarm is removed.
+- Magic: talks to animals and rides them; only she can ride. Hummingbird, frog, armadillo and beetle, found at fixed spots in the levels.
+- Body: very short flight. On foot, the only fairy who fits through small gaps.
+- Open: scientific reference (*Phalaenopsis* was suggested but is Asian; the native *Cyrtopodium* is the proposed alternative).
+
+**Ipe** (Swift, golden trumpet tree)
+- Grows branch platforms on walls and elevators on the ground, only at marked spots, each with a fixed shape. The marks must look different from Jaru's cling surfaces.
+- A plant lasts only while she holds the magic; she stands still and spends energy.
+- Body: still fast, plus an air dash.
+
+**Irupe** (Lantern, Victoria water lily; Irupe is the Guarani name of the plant)
+- Lights dark places and walks normally while doing it. The light spends energy and attracts hazards in some areas.
+- Puzzle platforms and wall clues (paintings, numbers, symbols) show only under her light.
+- Chests and collectibles stay visible forever once lit.
+- Open: whether the current 1.5 s grace on revealed platforms stays.
+
+Follow-ups: redesign the Caatinga final gate and the test stations that rely on the swarm or Small's long flight; give Ipe enough energy to hold a plant while the group crosses; define what a bot Sumare does when left mounted.
+
 ## 4. Controls
 
 **Decided:**
