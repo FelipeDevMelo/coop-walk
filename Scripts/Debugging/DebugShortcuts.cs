@@ -18,6 +18,7 @@ namespace CoopWalk.Debugging;
 ///   --heavy-test        (test course, as Heavy) act out cling, rope and throws and log the outcomes
 ///   --lab-test          (small, swift or lantern lab, as that fairy) act out her mechanics
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
+///   --caatinga-test     (caatinga, hosting as Heavy) check that her puzzles there are physically possible
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
@@ -72,6 +73,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--heavy-test") AddChild(new HeavyTest { Game = Game });
             else if (arg == "--lab-test") AddChild(new FairyLabTest { Game = Game });
             else if (arg == "--hub-test") AddChild(new HubTest { Game = Game });
+            else if (arg == "--caatinga-test") AddChild(new CaatingaTest { Game = Game });
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;

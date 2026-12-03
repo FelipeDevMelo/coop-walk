@@ -66,7 +66,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - 🟡 Sumare (Small): swarm replaced by the frog mount, flight shortened; other animals later
 - ✅ Ipe (Swift), first version: wall branches and ground elevators held while she stands still; air dash
 - ✅ Irupe (Lantern), first version: wall clues, chests that stay revealed, a moth drawn to the light
-- ⬜ Rework the Caatinga final gate and test stations that rely on the swarm or Small's long flight
+- 🟡 Caatinga no longer relies on the swarm or Small's long flight; test course stations still to rework
 - ⬜ Playtest and tune values
 - ⬜ Ability unlocks (Metroidvania style): shared group progress, starting kit and unlock list per fairy
 - ✅ Parked magic on bots drains slowly and runs out
@@ -86,6 +86,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ One test station per magic
 - ✅ Chained puzzles in the Caatinga: stone on a plate, boulder step, light bridge, all-together gate, seed elevator to the sprout
 - ✅ Editor-ready puzzle nodes: plates (fairy or stone-only), doors with trigger lists, checkpoints, sprout
+- ✅ Caatinga second version: five beats around Jaru, with an automatic test of her throws, creeping and rope
 - ⬜ **Next:** playtest and tune the Caatinga puzzles
 - ⬜ Puzzles that scale from 2 to 4 players
 - ⬜ Puzzle design document per area
@@ -94,7 +95,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected
 - ✅ Level loading over the network, checkpoints and per-fairy respawn
 - ✅ Greybox of the central hub (Mother Tree clearing), connected to the Caatinga
-- ⬜ **Next:** rework the Caatinga around the new fairy mechanics, with a shortcut back to the hub
+- ✅ Caatinga reworked around the new mechanics, with Jaru as its lead; hub warm-up
+- ⬜ **Next:** playtest it; shortcut back to the hub
 - 🟡 Sprout planting and the hub blooming as progress (first version, one sprout)
 - ⬜ Shortcuts and doors that open from the inside
 - 🧊 Remaining biomes, final and secret areas
@@ -176,6 +178,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** The Caatinga was rebuilt around Jaru: stones and jars, Sumare thrown to high plates and across the abyss, spine walls to creep and rest on, and a final gate for all four. The hub gained a small warm-up.
 - **2026-12-03:** Voice is now shown with icons: a microphone above the fairy who is talking and an icon-only mic on the HUD.
 - **2026-12-03:** Fixes from playtest: bots no longer walk off precipices, dropping a stone against a wall no longer pushes a fairy into the map, voice keeps working after leaving and rejoining, and leaving a session now properly disconnects. New voice settings page.
 - **2026-12-02:** Sumare, Ipe and Irupe get their new mechanics in first version, each with her own test lab.

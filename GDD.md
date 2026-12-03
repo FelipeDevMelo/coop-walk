@@ -112,7 +112,7 @@ Still open:
 - Collectibles beyond ability unlocks, or none.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
 
-**Hub (first greybox):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. Next: rework the Caatinga.
+**Hub (first greybox):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
 **Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.
@@ -158,15 +158,17 @@ Current models are placeholders built from primitive meshes in code (`Scripts/Fa
 
 **2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card and the fairy pickers; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. Floating 3D text follows the same style (light text, dark outline): name tags stay a fixed size on screen, and hint signs fade out beyond about 20 m to keep the view clean.
 
-### 3.8 First area: Caatinga (greybox)
-A narrow canyon (walls too high to fly over) with four beats, each teaching or combining fairies, ending at the area's sprout:
-1. **Stone on a plate (Heavy alone):** Heavy carries a stone onto a plate to open the first gate.
-2. **Boulder step (Heavy + helper):** the plateau is too high for Heavy to fly up; Heavy and a helper carry a boulder to the cliff as a step. Others can fly up on their own. Checkpoint on the plateau.
-3. **Light bridge (Lantern for Heavy):** a 14 m pit Heavy cannot fly across; Lantern reveals a hidden bridge. Checkpoint after it.
-4. **All together:** the final gate needs a boulder on a stone-only plate (Heavy + helper), a fairy on another plate, and Small's swarm on a caged flower.
-5. **Sprout:** on a 5 m pillar; Swift grows a seed whose leaf pad lifts a friend up (Small can also fly there). Collecting it makes the dry Caatinga turn green.
+### 3.8 First area: Caatinga (greybox, second version)
+A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:** every beat goes through her, and the other fairies support or depend on her.
+1. **Stone and jar:** a stone holds a plate, and another is thrown over a low screen to break the jar that Irupe's light marks. (Breaking the wrong jars costs only time.)
+2. **Climb:** Jaru and a helper carry a boulder to the cliff as a step. A gate on the plateau opens from a high plate: Jaru throws Sumare onto it, or clings to the spine wall, creeps up and lends her head so a flyer can recharge. Checkpoint.
+3. **Abyss:** Jaru throws Sumare across to a plate that opens the far gate, then creeps over the 14 m pit on a spine wall. Irupe reveals a hidden bridge for the others. Checkpoint after the gate.
+4. **All together:** Jaru breaks a jar over a screen, then hangs on a rope. Sumare walks into the caged flower, and Ipe holds a branch so Irupe reaches a high plate.
+5. **Sprout:** on an 11 m pillar. Ipe lifts a friend on a seed, and Jaru clings to the pillar as a place to recharge on the way up.
 
-The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector (plates, doors with trigger lists, heavy objects, hidden platforms, flower switches, seeds, checkpoints, sprout).
+Gates opened from far away or by several fairies stay open, so nobody who held one is left behind. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend, and a jar to throw at.
+
+The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector. To playtest: heights and distances, and the moth (left out of this version).
 
 ### 3.10 Fairy mechanics redesign (decided; first version of all four)
 Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.

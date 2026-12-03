@@ -23,8 +23,8 @@ $logs = Join-Path $env:TEMP "coopwalk-smoke"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $failures = @()
 
-function Run-Game([string]$name, [string[]]$gameArgs, [int]$frames) {
-    $all = @("--headless", "--path", $root, "--quit-after", "$frames", "--") + $gameArgs
+function Run-Game([string]$name, [string[]]$gameArgs, [int]$frames, [string[]]$engineArgs = @()) {
+    $all = @("--headless", "--path", $root, "--quit-after", "$frames") + $engineArgs + @("--") + $gameArgs
     Start-Process $godot -ArgumentList $all -PassThru -WindowStyle Hidden `
         -RedirectStandardOutput (Join-Path $logs "$name.log") -RedirectStandardError (Join-Path $logs "$name.err")
 }
@@ -89,6 +89,12 @@ Expect "lab" @("Loaded level Heavy lab")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 5 objects, 5 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
+
+Write-Host "Caatinga puzzles..."
+# Fixed frame rate: simulated time runs as fast as the machine allows
+$caa = Run-Game "caatinga" @("--level=caatinga", "--fairy=heavy", "--caatinga-test", "--host") 60000 @("--fixed-fps", "60")
+$caa | Wait-Process -Timeout 400
+Expect "caatinga" @(@("stone and thrown jar open gate 1", "thrown Small reaches the plateau plate", "thrown Small crosses the abyss", "creeping across the abyss", "thrown stone breaks the arena jar", "final gate opens and stays open", "Swift flight fits the ledges", "Lantern flight fits the ledges") | ForEach-Object { "Caatinga test: $_ ok" })
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000
