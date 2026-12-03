@@ -71,6 +71,9 @@ public partial class PlayerHud : Control
         _crosshair.Modulate = swapTarget ? UiTheme.Gold : Colors.White;
     }
 
+    /// <summary>The crosshair stays faint until there is something to aim at.</summary>
+    public void SetAiming(bool aiming) => _crosshair.SelfModulate = new Color(1, 1, 1, aiming ? 1f : 0.25f);
+
     public void SetHelp(string text) => _help.Text = text;
 
     /// <summary>Bottom-left line. With a mic state it shows the mic icon (gold while talking).</summary>

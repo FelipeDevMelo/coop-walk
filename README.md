@@ -49,7 +49,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Action | Keyboard + mouse | Gamepad |
 |---|---|---|
 | Move | `W A S D` | Left stick |
-| Camera | Mouse | Right stick |
+| Camera (throws go where it looks: higher view, higher throw) | Mouse | Right stick |
 | Jump | `Space` | `A` |
 | Fly | Press jump again in the air and hold | `A` again and hold |
 | Flower magic (hold) | Left mouse button | `RT` |

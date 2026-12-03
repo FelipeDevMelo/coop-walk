@@ -12,9 +12,12 @@ namespace CoopWalk.Magic;
 public partial class StrengthSystem : Node
 {
     private const float ChargeSeconds = 1.2f;
-    private const float MinThrowSpeed = 6f;
-    private const float MaxThrowSpeed = 14f;
-    private const float ThrowAngleDegrees = 35f;
+    private const float MinThrowSpeed = 10f;
+    private const float MaxThrowSpeed = 24f;
+    // The throw follows the camera, lofted above it: looking level throws up at this angle
+    private const float LoftDegrees = 35f;
+    private const float MinElevationDegrees = -10f;
+    private const float MaxElevationDegrees = 70f;
     private const float PickupReach = 1.0f; // beyond touching
 
     public Game Game { get; set; }
@@ -42,10 +45,12 @@ public partial class StrengthSystem : Node
     /// <summary>Host: bring a joining peer up to date.</summary>
     public void SendStateTo(long peer) => RpcId(peer, nameof(SyncHold), _holdingSmall);
 
-    public static Vector3 ThrowVelocity(Vector3 direction, float charge)
+    /// <summary><paramref name="look"/> is the camera's view direction: aim higher to throw higher.</summary>
+    public static Vector3 ThrowVelocity(Vector3 look, float charge)
     {
-        var flat = new Vector3(direction.X, 0, direction.Z).Normalized();
-        float angle = Mathf.DegToRad(ThrowAngleDegrees);
+        var flat = new Vector3(look.X, 0, look.Z).Normalized();
+        float pitch = Mathf.RadToDeg(Mathf.Asin(Mathf.Clamp(look.Normalized().Y, -1f, 1f)));
+        float angle = Mathf.DegToRad(Mathf.Clamp(pitch + LoftDegrees, MinElevationDegrees, MaxElevationDegrees));
         float speed = Mathf.Lerp(MinThrowSpeed, MaxThrowSpeed, Mathf.Clamp(charge, 0f, 1f));
         return (flat * Mathf.Cos(angle) + Vector3.Up * Mathf.Sin(angle)) * speed;
     }
@@ -77,11 +82,11 @@ public partial class StrengthSystem : Node
         else if (c.Held(GameAction.Throw))
         {
             _charge = Mathf.Min(1f, _charge + dt / ChargeSeconds);
-            me.FaceDirection(AimDirection(slot, me));
+            me.FaceDirection(slot.Rig.LookDirection);
         }
         else if (_charge > 0)
         {
-            AskThrow(slot.Id, _charge, AimDirection(slot, me));
+            AskThrow(slot.Id, _charge, slot.Rig.LookDirection);
             _charge = 0;
         }
     }
@@ -101,20 +106,15 @@ public partial class StrengthSystem : Node
         return FairySpecialMoves.FacesClingSurface(me) ? "Hold LMB / RT: cling with your spines" : null;
     }
 
-    private bool CanThrow(FairyCharacter heavy) =>
-        _holdingSmall || heavy.Carrying is { IsLifted: true } o && o.Carriers.Count == 1;
+    public bool CanThrow(FairyCharacter heavy) =>
+        heavy.Fairy == FairyType.Heavy &&
+        (_holdingSmall || heavy.Carrying is { IsLifted: true } o && o.Carriers.Count == 1);
 
     private bool CanPickUp(FairyCharacter heavy) =>
         heavy.Carrying == null && !heavy.Hanging && !heavy.Clinging && !Small.Launched &&
         !Game.Carry.HasObjectInReach(heavy) &&
         heavy.GlobalPosition.DistanceTo(Small.GlobalPosition) <= heavy.Radius + Small.Radius + PickupReach;
 
-    private static Vector3 AimDirection(LocalSlot slot, FairyCharacter me)
-    {
-        var d = slot.Rig.AimPoint - me.GlobalPosition;
-        d.Y = 0;
-        return d.LengthSquared() < 0.1f ? me.Forward : d.Normalized();
-    }
 
     private void AskHold(long sender, bool hold)
     {

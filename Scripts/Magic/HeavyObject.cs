@@ -31,12 +31,14 @@ public partial class HeavyObject : CharacterBody3D
     public bool Thrown { get; private set; }
 
     private FairyCharacter _thrower;
+    private Vector3 _home;
     private float _flightTime;
     private Label3D _tag;
     private bool _wasLifted;
 
     public override void _Ready()
     {
+        _home = Position;
         var size = Vector3.One * Size;
         AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
         float shade = Weight > 3 ? 0.35f : 0.55f;
@@ -141,6 +143,14 @@ public partial class HeavyObject : CharacterBody3D
         }
         Velocity = vel;
         MoveAndSlide();
+
+        // A strong throw can send it into a pit or off the map: put it back where it started
+        if (GlobalPosition.Y < -12)
+        {
+            Position = _home;
+            Velocity = Vector3.Zero;
+            GD.Print($"{Name} fell and returns to its place");
+        }
 
         if (IsLifted != _wasLifted)
         {

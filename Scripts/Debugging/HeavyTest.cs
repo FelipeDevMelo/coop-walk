@@ -25,7 +25,7 @@ public partial class HeavyTest : Node
         var heavy = Game.Roster[FairyType.Heavy];
         var small = Game.Roster[FairyType.Small];
         await Wait(1);
-        Game.Locals.Primary.SetYaw(0); // look toward -Z, where every station's target is
+        Game.Locals.Primary.SetLook(0, -0.35f); // toward -Z, where every station's target is
 
         // Cling, climb, and let Small land on top
         Place(heavy, new Vector3(-8, 0.1f, 16.9f));
@@ -64,7 +64,7 @@ public partial class HeavyTest : Node
         await Wait(0.3);
         Input.ActionPress(InputSetup.Grab);
         await Wait(1);
-        await Throw(0.38);
+        await Throw(0.05);
         Input.ActionRelease(InputSetup.Grab);
         await Wait(1.5);
         Report("thrown stone breaks a jar", Game.Levels.Current.GetNode<Jar>("JarA").Broken);
@@ -76,7 +76,9 @@ public partial class HeavyTest : Node
         Input.ActionPress(InputSetup.Grab);
         await Wait(0.5);
         bool held = small.HeldBy == heavy;
-        await Throw(0.13);
+        Game.Locals.Primary.SetLook(0, -0.61f); // flat: she is thrown from high up
+        await Wait(0.2);
+        await Throw(0.05);
         Input.ActionRelease(InputSetup.Grab);
         await Wait(1.5);
         Report("thrown Small breaks a jar",

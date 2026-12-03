@@ -66,7 +66,7 @@ public partial class HeavyLab : CodeLevel
     private void BuildThrowStations()
     {
         // Range lanes: the throw line is at z = 6, with a stone behind each jar's lane
-        int[] distances = { 4, 6, 8, 10 };
+        int[] distances = { 5, 8, 11, 14 };
         for (int i = 0; i < distances.Length; i++)
         {
             float x = -7 + i * 3;
@@ -90,8 +90,8 @@ public partial class HeavyLab : CodeLevel
         Sign("7. Needs a helper, so it cannot be thrown", new Vector3(-7, 2.8f, 15));
 
         // A gate that only opens once both jars are broken
-        Stone("GateStoneA", new Vector3(-3, 0.6f, -8));
-        Stone("GateStoneB", new Vector3(3, 0.6f, -8));
+        Stone("GateStoneA", new Vector3(-4, 0.6f, -10));
+        Stone("GateStoneB", new Vector3(4, 0.6f, -10));
         Jar("GateJarA", new Vector3(-5, 0, -13));
         Jar("GateJarB", new Vector3(5, 0, -13));
         Box("GateWallL", new Vector3(-6, 2, -15), new Vector3(8, 4, 0.5f), _wall);

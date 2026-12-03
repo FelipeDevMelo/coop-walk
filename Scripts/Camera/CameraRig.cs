@@ -14,10 +14,22 @@ public partial class CameraRig : Node3D
     private const float MinPitch = -1.2f;
     private const float MaxPitch = 0.5f;
     private const float SwapRange = 40f;
+    // The camera frames from above the fairy, so the screen centre is clear of her head
+    private const float FramingHeight = 1.3f;
 
     public float Yaw { get; private set; }
 
-    public void SetYaw(float yaw) => Yaw = yaw;
+    public void SetLook(float yaw, float pitch)
+    {
+        Yaw = yaw;
+        _pitch = Mathf.Clamp(pitch, MinPitch, MaxPitch);
+    }
+
+    /// <summary>Where the camera is looking. Throws follow it.</summary>
+    public Vector3 LookDirection => -_camera.GlobalBasis.Z;
+
+    /// <summary>The player is aiming something, so the crosshair shows at full strength.</summary>
+    public bool Aiming { get; set; }
     public FairyCharacter Target { get; private set; }
     public FairyCharacter Highlighted { get; private set; }
 
@@ -111,6 +123,7 @@ public partial class CameraRig : Node3D
             _pitch = Mathf.Clamp(_pitch - look.Y * StickSensitivity * dt, MinPitch, MaxPitch);
 
             GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
+            _camera.VOffset = FramingHeight * Target.Stats.Scale;
             // Listener faces where the camera looks, so left/right voices pan correctly
             _listener.GlobalRotation = new Vector3(0, Yaw, 0);
             UpdateHud();
@@ -136,6 +149,7 @@ public partial class CameraRig : Node3D
         _hud.SetHint(Highlighted != null
             ? $"E / Y: swap to {Highlighted.Stats.DisplayName}   |   C / B: {(Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me")}"
             : ContextHint, Highlighted != null);
+        _hud.SetAiming(Aiming || Target.MagicActive || Highlighted != null);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -143,7 +157,7 @@ public partial class CameraRig : Node3D
         if (Target == null) return;
 
         // Ray from the center of the screen: the first bot fairy hit is the swap target
-        var from = _camera.GlobalPosition;
+        var from = _camera.GetCameraTransform().Origin; // includes the framing offset
         var to = from - _camera.GlobalBasis.Z * SwapRange;
         var query = PhysicsRayQueryParameters3D.Create(from, to);
         query.Exclude = new Godot.Collections.Array<Rid> { Target.GetRid() };

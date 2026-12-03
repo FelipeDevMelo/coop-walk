@@ -174,6 +174,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-02:** Heavy's throw is much stronger and follows the camera up and down; the camera now frames above the fairy and the crosshair stays faint until needed.
+
 - **2026-12-02:** Heavy lab: a test level with twelve situations for Jaru's mechanics.
 
 - **2026-12-02:** Jaru (Heavy), first version: spines cling to marked walls, ropes she pulls down, a charged throw of stones or of Sumare, and breakable jars, all on the test course.
