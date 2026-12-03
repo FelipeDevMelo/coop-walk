@@ -109,8 +109,16 @@ Still open:
 Still open:
 - Theme and look of each area (swamp, ruins, canopy, caves, ...) and the hub.
 - Which gates lock which areas, and the order of shortcuts.
-- Progression beyond shortcuts (collectibles, ability upgrades) or none.
+- Collectibles beyond ability unlocks, or none.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
+
+**Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
+- Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.
+- Progress belongs to the whole group, not to a player, since anyone can swap into any fairy.
+- All four fairies gain abilities, and areas show places that only a later ability can reach.
+- Proposed rule to keep the free area order: an area only requires what is unlocked inside it or what everyone has from the start.
+- Test levels keep everything unlocked.
+- Open: the starting kit and unlock list of each fairy, and what the landmarks are.
 
 **Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back.
 

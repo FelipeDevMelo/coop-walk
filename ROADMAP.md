@@ -68,6 +68,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ⬜ Irupe (Lantern): wall clues shown only by her light; chests and collectibles that stay revealed; hazards drawn to the light
 - ⬜ Rework the Caatinga final gate and test stations that rely on the swarm or Small's long flight
 - ⬜ Playtest and tune values
+- ⬜ Ability unlocks (Metroidvania style): shared group progress, starting kit and unlock list per fairy
 - ✅ Parked magic on bots drains slowly and runs out
 
 ### 4. Bots and swapping ✅ (first version)
@@ -173,6 +174,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-02:** Design: fairy abilities will be unlocked during play, Metroidvania style.
 
 - **2026-12-02:** Heavy's throw is much stronger and follows the camera up and down; the camera now frames above the fairy and the crosshair stays faint until needed.
 
