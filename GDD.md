@@ -130,7 +130,7 @@ Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should bu
 Volume depends on distance in the world. Gestures and emotes support it.
 - **Implementation (decided): our own voice chat in Godot**, sent over the game's network, so it works with ENet and with Steam. Microphone captured from a muted bus, 16 kHz mono, mu-law compression (128 kbps per speaker), 40 ms packets on an unreliable channel. Each voice plays from a 3D source on the speaker's fairy, heard from the listener's fairy (not the camera), fading out by 30 m.
 - **Fairy voices (decided):** all incoming voices get a higher pitch, so players sound like small fairies.
-- Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A "(talking)" marker shows over a speaking fairy. Voice settings (microphone, talk mode, sensitivity with a level meter, microphone and friends' volume) are in the main and pause menus and saved per player.
+- Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A microphone icon shows over a speaking fairy, and the HUD mic is icon only (crossed out: push-to-talk idle; white: open mic; gold: sending). Voice settings (microphone, talk mode, sensitivity with a level meter, microphone and friends' volume) are in the main and pause menus and saved per player.
 - Later: Opus compression for lower bandwidth, noise gate tuning, per-player volume, mute.
 
 ### 3.9 Local split-screen co-op (first version done)

@@ -176,6 +176,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** Voice is now shown with icons: a microphone above the fairy who is talking and an icon-only mic on the HUD.
 - **2026-12-03:** Fixes from playtest: bots no longer walk off precipices, dropping a stone against a wall no longer pushes a fairy into the map, voice keeps working after leaving and rejoining, and leaving a session now properly disconnects. New voice settings page.
 - **2026-12-02:** Sumare, Ipe and Irupe get their new mechanics in first version, each with her own test lab.
 

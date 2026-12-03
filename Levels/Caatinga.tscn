@@ -9,6 +9,11 @@
 [ext_resource type="Script" path="res://Scripts/Levels/Elements/GrowPlant.cs" id="s_plant"]
 [ext_resource type="Script" path="res://Scripts/Levels/Elements/Checkpoint.cs" id="s_checkpoint"]
 [ext_resource type="Script" path="res://Scripts/Levels/Elements/Sprout.cs" id="s_sprout"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/ClingSurface.cs" id="s_cling"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/PullRope.cs" id="s_rope"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/Jar.cs" id="s_jar"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/GrowBranch.cs" id="s_branch"]
+[ext_resource type="Script" path="res://Scripts/Levels/Elements/LightClue.cs" id="s_clue"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -126,40 +131,88 @@ size = Vector3(6, 40, 1)
 material = SubResource("m_wall")
 
 [node name="SproutPillar" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 6, -76)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 9, -76)
 use_collision = true
-size = Vector3(2, 5, 2)
+size = Vector3(2, 11, 2)
 material = SubResource("m_cliff")
 
 [node name="CageN" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -67.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -65.4)
 use_collision = true
 size = Vector3(3, 2.5, 0.2)
 material = SubResource("m_cage")
 
 [node name="CageS" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.375, -64.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.375, -62.6)
 use_collision = true
 size = Vector3(3, 1.25, 0.2)
 material = SubResource("m_cage")
 
 [node name="CageW" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 4.75, -66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 4.75, -64)
 use_collision = true
 size = Vector3(0.2, 2.5, 3)
 material = SubResource("m_cage")
 
 [node name="CageE" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 4.75, -66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 4.75, -64)
 use_collision = true
 size = Vector3(0.2, 2.5, 3)
 material = SubResource("m_cage")
 
 [node name="CageRoof" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, -64)
 use_collision = true
 size = Vector3(3, 0.2, 3)
 material = SubResource("m_cage")
+
+[node name="Gate3WallL" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -34)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate3WallR" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -34)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate4WallL" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -57)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="Gate4WallR" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -57)
+use_collision = true
+size = Vector3(6, 40, 1)
+material = SubResource("m_wall")
+
+[node name="JarScreen1" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0.75, -7)
+use_collision = true
+size = Vector3(6.5, 1.5, 0.4)
+material = SubResource("m_cliff")
+
+[node name="JarScreen2" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.25, -65.5)
+use_collision = true
+size = Vector3(4, 1.5, 0.4)
+material = SubResource("m_cliff")
+
+[node name="PlateauLedge" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 10.75, -32.6)
+use_collision = true
+size = Vector3(3, 0.5, 1.8)
+material = SubResource("m_cliff")
+
+[node name="ArenaLedge" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 10.75, -60)
+use_collision = true
+size = Vector3(3, 0.5, 3)
+material = SubResource("m_cliff")
 
 [node name="Decor" type="Node3D" parent="."]
 
@@ -223,121 +276,189 @@ use_collision = true
 size = Vector3(1.4, 1.2, 1.4)
 material = SubResource("m_rock")
 
-[node name="Puzzle1_StoneOnPlate" type="Node3D" parent="."]
+[node name="Puzzle1_StoneAndJar" type="Node3D" parent="."]
 
-[node name="Plate1" type="Area3D" parent="Puzzle1_StoneOnPlate"]
+[node name="Plate1" type="Area3D" parent="Puzzle1_StoneAndJar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -6)
 script = ExtResource("s_plate")
 
-[node name="Stone1" type="CharacterBody3D" parent="Puzzle1_StoneOnPlate"]
+[node name="Stone1" type="CharacterBody3D" parent="Puzzle1_StoneAndJar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, -1)
 script = ExtResource("s_heavy")
 DisplayName = "Stone"
 Weight = 3
 Size = 1.2
 
-[node name="Gate1" type="AnimatableBody3D" parent="Puzzle1_StoneOnPlate"]
+[node name="Stone2" type="CharacterBody3D" parent="Puzzle1_StoneAndJar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.6, 1.5)
+script = ExtResource("s_heavy")
+DisplayName = "Stone"
+Weight = 3
+Size = 1.2
+
+[node name="JarA" type="StaticBody3D" parent="Puzzle1_StoneAndJar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -10)
+script = ExtResource("s_jar")
+
+[node name="JarB" type="StaticBody3D" parent="Puzzle1_StoneAndJar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -10)
+script = ExtResource("s_jar")
+
+[node name="JarC" type="StaticBody3D" parent="Puzzle1_StoneAndJar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -10)
+script = ExtResource("s_jar")
+
+[node name="Mark" type="Node3D" parent="Puzzle1_StoneAndJar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.6, -11.4)
+script = ExtResource("s_clue")
+Text = "X"
+
+[node name="Gate1" type="AnimatableBody3D" parent="Puzzle1_StoneAndJar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
 script = ExtResource("s_door")
 Size = Vector3(4, 20, 1)
-Triggers = Array[NodePath]([NodePath("../Plate1")])
+Triggers = Array[NodePath]([NodePath("../Plate1"), NodePath("../JarA")])
+StaysOpen = true
 
-[node name="Hint" type="Label3D" parent="Puzzle1_StoneOnPlate"]
+[node name="Hint" type="Label3D" parent="Puzzle1_StoneAndJar"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -9)
 billboard = 1
 pixel_size = 0.01
-text = "Heavy: carry the stone onto the plate
-(hold LMB / RT near it)"
+text = "Jaru: a stone on the plate, another thrown at the marked jar.\nIrupe: your light shows the mark."
 font_size = 44
 
-[node name="Puzzle2_BoulderStep" type="Node3D" parent="."]
+[node name="Puzzle2_Climb" type="Node3D" parent="."]
 
-[node name="Boulder1" type="CharacterBody3D" parent="Puzzle2_BoulderStep"]
+[node name="Boulder1" type="CharacterBody3D" parent="Puzzle2_Climb"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -22)
 script = ExtResource("s_heavy")
 DisplayName = "Boulder"
 Weight = 4
 Size = 1.8
 
-[node name="Hint" type="Label3D" parent="Puzzle2_BoulderStep"]
+[node name="Hint" type="Label3D" parent="Puzzle2_Climb"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -27)
 billboard = 1
 pixel_size = 0.01
-text = "Too high for Heavy to fly.
-Carry the boulder to the cliff as a step (Heavy + a helper)."
+text = "Too high to fly.\nCarry the boulder to the cliff as a step (Jaru + a helper)."
 font_size = 44
 
-[node name="Checkpoint1" type="Area3D" parent="Puzzle2_BoulderStep"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -34)
+[node name="Checkpoint1" type="Area3D" parent="Puzzle2_Climb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -32)
 script = ExtResource("s_checkpoint")
 Order = 1
 
-[node name="Puzzle3_LightBridge" type="Node3D" parent="."]
+[node name="SpineWall" type="StaticBody3D" parent="Puzzle2_Climb"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 3.5, -31.5)
+script = ExtResource("s_cling")
+Size = Vector3(2.5, 6, 0.5)
 
-[node name="Step1" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+[node name="LedgePlate" type="Area3D" parent="Puzzle2_Climb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 11, -32.6)
+script = ExtResource("s_plate")
+Size = Vector3(2, 0.2, 1.6)
+
+[node name="PlateauGate" type="AnimatableBody3D" parent="Puzzle2_Climb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -34)
+script = ExtResource("s_door")
+Size = Vector3(4, 16.5, 1)
+Triggers = Array[NodePath]([NodePath("../LedgePlate")])
+StaysOpen = true
+
+[node name="LedgeHint" type="Label3D" parent="Puzzle2_Climb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.5, -31)
+billboard = 1
+pixel_size = 0.01
+text = "Someone must reach the high plate:\nJaru throws Small, or climbs and lends her head to rest on."
+font_size = 44
+
+[node name="Puzzle3_Abyss" type="Node3D" parent="."]
+
+[node name="PitWall" type="StaticBody3D" parent="Puzzle3_Abyss"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 2.5, -46)
+script = ExtResource("s_cling")
+Size = Vector3(18, 4, 0.5)
+
+[node name="Step1" type="StaticBody3D" parent="Puzzle3_Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -40)
 script = ExtResource("s_hidden")
 
-[node name="Step2" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+[node name="Step2" type="StaticBody3D" parent="Puzzle3_Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -43)
 script = ExtResource("s_hidden")
 
-[node name="Step3" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+[node name="Step3" type="StaticBody3D" parent="Puzzle3_Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -46)
 script = ExtResource("s_hidden")
 
-[node name="Step4" type="StaticBody3D" parent="Puzzle3_LightBridge"]
+[node name="Step4" type="StaticBody3D" parent="Puzzle3_Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -49)
 script = ExtResource("s_hidden")
 
-[node name="Hint" type="Label3D" parent="Puzzle3_LightBridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -37)
+[node name="FarPlate" type="Area3D" parent="Puzzle3_Abyss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.5, -54.5)
+script = ExtResource("s_plate")
+
+[node name="PitGate" type="AnimatableBody3D" parent="Puzzle3_Abyss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -57)
+script = ExtResource("s_door")
+Size = Vector3(4, 16.5, 1)
+Triggers = Array[NodePath]([NodePath("../FarPlate")])
+StaysOpen = true
+
+[node name="Hint" type="Label3D" parent="Puzzle3_Abyss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -36.5)
 billboard = 1
 pixel_size = 0.01
-text = "Heavy can't fly across.
-Lantern: light the hidden bridge."
+text = "Jaru: throw Small across, then creep along the spines.\nIrupe: light the hidden bridge."
 font_size = 44
 
-[node name="Checkpoint2" type="Area3D" parent="Puzzle3_LightBridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -55)
+[node name="Checkpoint2" type="Area3D" parent="Puzzle3_Abyss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -59)
 script = ExtResource("s_checkpoint")
 Order = 2
 
 [node name="Puzzle4_AllTogether" type="Node3D" parent="."]
 
-[node name="Boulder2" type="CharacterBody3D" parent="Puzzle4_AllTogether"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.4, -57)
+[node name="Stone3" type="CharacterBody3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.1, -60)
 script = ExtResource("s_heavy")
-DisplayName = "Boulder"
-Weight = 4
-Size = 1.8
+DisplayName = "Stone"
+Weight = 3
+Size = 1.2
 
-[node name="StonePlate" type="Area3D" parent="Puzzle4_AllTogether"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -62)
-script = ExtResource("s_plate")
-RequiresObject = true
+[node name="ArenaJar" type="StaticBody3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -68.5)
+script = ExtResource("s_jar")
 
-[node name="FairyPlate" type="Area3D" parent="Puzzle4_AllTogether"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.5, -62)
-script = ExtResource("s_plate")
+[node name="Rope" type="Node3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, -67)
+script = ExtResource("s_rope")
 
 [node name="CagedFlower" type="Area3D" parent="Puzzle4_AllTogether"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -64)
 script = ExtResource("s_flower")
+
+[node name="Branch" type="Node3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 7.2, -63.5)
+script = ExtResource("s_branch")
+
+[node name="HighPlate" type="Area3D" parent="Puzzle4_AllTogether"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 11, -60)
+script = ExtResource("s_plate")
 
 [node name="Gate2" type="AnimatableBody3D" parent="Puzzle4_AllTogether"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -70)
 script = ExtResource("s_door")
 Size = Vector3(4, 16.5, 1)
-Triggers = Array[NodePath]([NodePath("../StonePlate"), NodePath("../FairyPlate"), NodePath("../CagedFlower")])
+Triggers = Array[NodePath]([NodePath("../Rope"), NodePath("../HighPlate"), NodePath("../CagedFlower"), NodePath("../ArenaJar")])
+StaysOpen = true
 
 [node name="Hint" type="Label3D" parent="Puzzle4_AllTogether"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -68.5)
 billboard = 1
 pixel_size = 0.01
-text = "Open it together:
-the boulder on the stone plate, a fairy on the other plate,
-and Small through the gap to the caged flower."
+text = "Break the jar, then open it together:\nJaru on the rope, Small at the caged flower,\nIpe holds a branch so Irupe reaches the high plate."
 font_size = 44
 
 [node name="Finale_Sprout" type="Node3D" parent="."]
@@ -348,13 +469,18 @@ script = ExtResource("s_plant")
 MaxHeight = 5.0
 
 [node name="Sprout" type="Area3D" parent="Finale_Sprout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 8.5, -76)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 14.5, -76)
 script = ExtResource("s_sprout")
 
 [node name="Hint" type="Label3D" parent="Finale_Sprout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 7, -73)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 8, -73)
 billboard = 1
 pixel_size = 0.01
-text = "Swift: grow the seed
-to lift a friend to the sprout."
+text = "Ipe lifts a friend on the seed.
+Jaru clings to the pillar: rest on her head
+and fly on to the sprout."
 font_size = 44
+[node name="PillarSpines" type="StaticBody3D" parent="Finale_Sprout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.5, -74.75)
+script = ExtResource("s_cling")
+Size = Vector3(2, 9, 0.5)

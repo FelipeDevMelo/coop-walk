@@ -115,7 +115,7 @@ public partial class FairyCharacter : CharacterBody3D
     private FairyModel _model;
     private Vector3 _lastPosition;
     private ulong _talkingUntil;
-    private bool _talkingShown;
+    private Sprite3D _voiceIcon;
 
     public override void _Ready()
     {
@@ -143,7 +143,7 @@ public partial class FairyCharacter : CharacterBody3D
         UpdateTag();
     }
 
-    /// <summary>Called when a voice packet from this fairy's player arrives; shows a talking marker briefly.</summary>
+    /// <summary>Called when a voice packet from this fairy's player arrives; shows a voice icon briefly.</summary>
     public void MarkTalking() => _talkingUntil = Time.GetTicksMsec() + 300;
 
     /// <summary>Call only where this fairy is simulated.</summary>
@@ -167,7 +167,6 @@ public partial class FairyCharacter : CharacterBody3D
         if (_tag == null) return;
         string text = _stats.DisplayName;
         if (IsBot) text += $"\nbot \u00b7 {_botStatus}";
-        if (_talkingShown) text = "talking...\n" + text;
         _tag.Text = text;
         _tag.Modulate = _highlighted ? UiTheme.Gold : UiTheme.Text;
         _tag.FontSize = _highlighted ? 32 : 26;
@@ -233,6 +232,10 @@ public partial class FairyCharacter : CharacterBody3D
         _tag.OutlineModulate = new Color(_stats.Color.Darkened(0.65f), 0.9f);
         _tag.VisibilityRangeEnd = 0f; // fairies stay tagged at any distance
         AddChild(_tag);
+
+        _voiceIcon = WorldLabels.Icon(GameArt.Mic);
+        _voiceIcon.Position = _tag.Position;
+        AddChild(_voiceIcon);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -329,12 +332,7 @@ public partial class FairyCharacter : CharacterBody3D
         bool airborne = Mathf.Abs(motion.Y) > 0.4f || (Role != ControlRole.Remote && !IsOnFloor());
         _model?.Animate(dt, airborne, new Vector2(motion.X, motion.Z).Length());
 
-        bool talking = Time.GetTicksMsec() < _talkingUntil;
-        if (talking != _talkingShown)
-        {
-            _talkingShown = talking;
-            UpdateTag();
-        }
+        _voiceIcon.Visible = Time.GetTicksMsec() < _talkingUntil;
 
         if (_saddle != null && _saddle.Disabled == Riding >= 0)
         {

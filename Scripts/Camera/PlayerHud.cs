@@ -2,6 +2,9 @@ using Godot;
 
 namespace CoopWalk.Camera;
 
+/// <summary>What the HUD microphone icon shows.</summary>
+public enum MicState { Hidden, Muted, Open, Talking }
+
 /// <summary>
 /// One player's on-screen HUD: crosshair, the hint chip under it, the fairy card at the bottom
 /// (emblem, name, flight energy) and the corner line (microphone or split-screen player).
@@ -76,13 +79,14 @@ public partial class PlayerHud : Control
 
     public void SetHelp(string text) => _help.Text = text;
 
-    /// <summary>Bottom-left line. With a mic state it shows the mic icon (gold while talking).</summary>
-    public void SetCorner(string text, bool? talking)
+    /// <summary>Bottom-left corner: the microphone icon, or a line of text (split-screen player).</summary>
+    public void SetCorner(string text, MicState mic)
     {
         _corner.Text = text;
-        _micIcon.Visible = talking != null;
-        _micIcon.Texture = talking == true ? GameArt.Mic : GameArt.MicOff;
-        _micIcon.Modulate = talking == true ? UiTheme.Gold : Colors.White;
+        _micIcon.Visible = mic != MicState.Hidden;
+        // Crossed out: push-to-talk, not sending. White: open mic listening. Gold: sending
+        _micIcon.Texture = mic == MicState.Muted ? GameArt.MicOff : GameArt.Mic;
+        _micIcon.Modulate = mic == MicState.Talking ? UiTheme.Gold : Colors.White;
     }
 
     private void BuildCenter()
@@ -186,7 +190,7 @@ public partial class PlayerHud : Control
         row.GrowVertical = GrowDirection.Begin;
         row.OffsetLeft = 14; row.OffsetBottom = -14;
         AddChild(row);
-        _micIcon = Icon(GameArt.MicOff, 20);
+        _micIcon = Icon(GameArt.MicOff, 32);
         row.AddChild(_micIcon);
         _corner = new Label { ThemeTypeVariation = UiTheme.Hint };
         _corner.AddThemeFontSizeOverride("font_size", 15);

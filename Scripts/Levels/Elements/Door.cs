@@ -15,6 +15,9 @@ public partial class Door : AnimatableBody3D
     [Export] public Godot.Collections.Array<NodePath> Triggers { get; set; } = new();
     [Export] public Color Color { get; set; } = new(0.5f, 0.32f, 0.18f);
 
+    /// <summary>Once opened it never closes again, so nobody who held it open is left behind.</summary>
+    [Export] public bool StaysOpen { get; set; }
+
     /// <summary>True on the host, which decides when the door opens.</summary>
     public bool Simulate { get; set; }
 
@@ -66,6 +69,7 @@ public partial class Door : AnimatableBody3D
     {
         if (!Simulate) return;
         Open = Latched || _triggers.Count > 0 && _triggers.All(t => t.IsActive);
+        if (Open && StaysOpen) Latched = true;
     }
 
     private void Animate()

@@ -88,7 +88,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
+Expect "forest" @("Loaded level Mother Tree: 5 objects, 5 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000

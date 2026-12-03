@@ -28,6 +28,7 @@ public partial class Forest : CodeLevel
         AddChild(new Marker3D { Name = "Spawn", Position = new Vector3(0, 0.2f, 45) });
         BuildClearing();
         BuildMotherTree();
+        BuildWarmUp();
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 5.5f) });
         base._Ready();
     }
@@ -55,6 +56,31 @@ public partial class Forest : CodeLevel
             Box(side < 0 ? "EntranceWallWest" : "EntranceWallEast",
                 new Vector3(side * 11.5f, WallHeight / 2, 11.5f), new Vector3(18, WallHeight, 1), wall);
         Sign("Caatinga", new Vector3(0, 4.5f, 12.5f));
+    }
+
+    /// <summary>Optional practice for Heavy: a rope that holds a nook open for a friend, and a jar to throw at.</summary>
+    private void BuildWarmUp()
+    {
+        var wall = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.45f, 0.35f) };
+        var at = new Vector3(14, 0, 40);
+        Box("NookNorth", at + new Vector3(2, 2, -2), new Vector3(4, 4, 0.5f), wall);
+        Box("NookSouth", at + new Vector3(2, 2, 2), new Vector3(4, 4, 0.5f), wall);
+        Box("NookBack", at + new Vector3(4, 2, 0), new Vector3(0.5f, 4, 4.5f), wall);
+        Box("NookRoof", at + new Vector3(2, 4.2f, 0), new Vector3(4.5f, 0.4f, 4.5f), wall);
+        AddChild(new PullRope { Name = "NookRope", Position = new Vector3(9, 0, 40) });
+        AddChild(new Door
+        {
+            Name = "NookGate",
+            Position = at,
+            Size = new Vector3(0.5f, 4, 3.5f),
+            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../NookRope") },
+        });
+        AddChild(new LightChest { Name = "NookChest", Position = at + new Vector3(2.5f, 0, 0) });
+        Sign("Jaru holds the rope,\na friend looks inside", new Vector3(11, 5.5f, 40));
+
+        AddChild(new HeavyObject { Name = "HubStone", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(-12, 0.6f, 42) });
+        AddChild(new Jar { Name = "HubJar", Position = new Vector3(-12, 0, 32) });
+        Sign("Jaru: charge a throw at the jar", new Vector3(-12, 3, 37));
     }
 
     private void BuildMotherTree()

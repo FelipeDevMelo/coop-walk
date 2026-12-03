@@ -27,6 +27,20 @@ public static class WorldLabels
         return label;
     }
 
+    /// <summary>A hidden icon floating just above a tag, same screen size at any distance.</summary>
+    public static Sprite3D Icon(Texture2D texture) => new()
+    {
+        Texture = texture,
+        FixedSize = true,
+        PixelSize = TagPixelSize / 2,
+        Offset = new Vector2(0, 80), // in texture pixels, so the gap to the tag holds at any distance
+        Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+        NoDepthTest = true,
+        RenderPriority = 1,
+        Modulate = UiTheme.Gold,
+        Visible = false,
+    };
+
     /// <summary>A hint written in the world, sized in meters, fading out past a few meters.</summary>
     public static Label3D Sign(string text, int fontSize = 40)
     {

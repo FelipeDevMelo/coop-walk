@@ -49,11 +49,8 @@ public partial class CameraRig : Node3D
     /// <summary>Split-screen: which player and device this view belongs to, shown in the corner.</summary>
     public string PlayerLabel { get; set; } = "";
 
-    /// <summary>Microphone status line for the HUD. Set by Main.</summary>
-    public string MicStatus { get; set; } = "";
-
-    /// <summary>Whether this player's voice is being sent right now (gold mic icon).</summary>
-    public bool MicTalking { get; set; }
+    /// <summary>The microphone icon on this view (hidden in split-screen).</summary>
+    public MicState Mic { get; set; }
 
     private AudioListener3D _listener;
     private FairyCharacter _shownFairy;
@@ -143,8 +140,8 @@ public partial class CameraRig : Node3D
         bool split = !string.IsNullOrEmpty(PlayerLabel);
         // Split-screen views are narrow: no help line there, and the corner names the player
         _hud.SetHelp(split ? "" : "Q / LB: next free fairy   |   Z / V: all bots follow / wait");
-        if (split) _hud.SetCorner(PlayerLabel, null);
-        else _hud.SetCorner(MicStatus, MicStatus == "" ? null : MicTalking);
+        if (split) _hud.SetCorner(PlayerLabel, MicState.Hidden);
+        else _hud.SetCorner("", Mic);
 
         // Bot hint wins; otherwise show what the player can do here
         _hud.SetHint(Highlighted != null
