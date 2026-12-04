@@ -28,6 +28,8 @@ public partial class VoiceChat : Node
 
     /// <summary>Whether we are in a game and controlling a fairy. Set by Main.</summary>
     public Func<bool> CanTalk { get; set; } = () => false;
+    /// <summary>A text field has the keyboard, so the voice keys are just letters.</summary>
+    public System.Func<bool> IsTyping { get; set; } = () => false;
 
     /// <summary>Open mic: send whenever speech is detected. Otherwise push-to-talk only.</summary>
     public bool OpenMic
@@ -108,7 +110,7 @@ public partial class VoiceChat : Node
 
     public override void _Process(double delta)
     {
-        if (CanTalk() && Input.IsActionJustPressed(InputSetup.ToggleOpenMic))
+        if (CanTalk() && !IsTyping() && Input.IsActionJustPressed(InputSetup.ToggleOpenMic))
         {
             OpenMic = !OpenMic;
             GD.Print($"Open mic {(OpenMic ? "on" : "off")}");
@@ -125,7 +127,7 @@ public partial class VoiceChat : Node
         }
 
         _pending.AddRange(samples);
-        bool pushToTalk = Input.IsActionPressed(InputSetup.PushToTalk);
+        bool pushToTalk = !IsTyping() && Input.IsActionPressed(InputSetup.PushToTalk);
         while (_pending.Count >= PacketSamples)
         {
             var frame = _pending.GetRange(0, PacketSamples).ToArray();

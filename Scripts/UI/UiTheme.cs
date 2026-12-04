@@ -49,6 +49,11 @@ public static class UiTheme
         theme.SetColor("font_color", "LineEdit", Text);
         theme.SetColor("font_placeholder_color", "LineEdit", Muted);
 
+        foreach (var state in new[] { "normal", "focus" })
+            theme.SetStylebox(state, "TextEdit", theme.GetStylebox(state, "LineEdit"));
+        theme.SetColor("font_color", "TextEdit", Text);
+        theme.SetColor("font_placeholder_color", "TextEdit", Muted);
+
         theme.SetStylebox("panel", "PanelContainer", Box(new Color(Forest, 0.96f), 18, margin: 32));
         theme.SetStylebox("panel", "PopupMenu", Box(Forest, 8, border: Leaf, margin: 6));
         theme.SetStylebox("hover", "PopupMenu", Box(LeafLight, 6));

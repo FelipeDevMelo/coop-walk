@@ -164,10 +164,11 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Code restructured into modules (Core, Networking, Fairies, Bots, Magic, Levels, Controls, Camera, Audio, UI, Debugging); `Main.cs` split into small systems
 - ✅ `tools/smoke-test.ps1`: automatic headless check of LAN and split-screen sessions
 - ✅ `--photo` shortcut to screenshot the fairy models
-- ✅ Discord integration (workflows): build announcements and roadmap posts; reports channel for `F9`. Needs the three webhook secrets (`REPORT_`, `BUILDS_`, `ROADMAP_WEBHOOK_URL`); delivery untested until they exist
+- ✅ Discord integration (workflows): build announcements and roadmap posts; reports channel for `F9`. Uses the three webhook secrets (`REPORT_`, `BUILDS_`, `ROADMAP_WEBHOOK_URL`)
 - ✅ Playtest tooling: log files, `F9` problem report (upload to a webhook or save a zip), self-update from the `latest` release, build stamp (`version.txt`)
 - ✅ The host refuses clients on a different release build (the client is told to update)
-- ⬜ Pick the report destination (the `REPORT_WEBHOOK_URL` secret is not set yet)
+- ✅ Report destination: a Discord channel (`REPORT_WEBHOOK_URL` secret)
+- ⬜ Check a report with description and screenshot arriving in Discord from a release build
 - 🧊 Automated test script, CI
 
 ### 14. Portfolio 🟡
@@ -181,6 +182,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ## Changelog
 
 - **2026-12-04:** Fixed players who joined mid-game respawning at the start instead of the group's checkpoint. Code reorganised with written growth rules; test tools no longer ship in release builds.
+- **2026-12-04:** `F9` problem reports now open a form: a screenshot of the game and a text field for what happened, both shown in the Discord message along with the zipped logs.
 - **2026-12-03:** The hub and the Caatinga are now at insect scale: a colossal Mother Tree, thickets of giant grass, mushrooms to climb, vines and seed pods.
 - **2026-12-03:** Insect-scale test on the style level: grass taller than a house, giant mushrooms, leaves, dew and the foot of a colossal Mother Tree.
 - **2026-12-03:** New fairy models with walk, jump and flight animation; ropes, stones, jars, plates, gates and the flower circle remodelled; floating hints replaced by wooden boards and carved emblems; the Caatinga got its first art.

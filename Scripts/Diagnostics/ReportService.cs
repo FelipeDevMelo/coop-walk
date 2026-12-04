@@ -6,15 +6,17 @@ using System.Linq;
 using HttpClient = System.Net.Http.HttpClient;
 using System.Net.Http;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace CoopWalk.Diagnostics;
 
 /// <summary>
-/// Collects what we need to debug a playtest: the Godot log files (the game logs through GD.Print) plus
-/// a small info file, zipped. F9 or the menu button sends it. With an upload address (BuildInfo.ReportEndpoint,
-/// a Discord-style webhook that accepts a multipart file) the zip is uploaded; otherwise it is saved
-/// under user://reports and its folder opens, so the player can send it by hand.
+/// Collects what we need to debug a playtest: the Godot log files (the game logs through GD.Print), a
+/// small info file and, from the report form (UI/ReportDialog), the player's description and a screenshot,
+/// all zipped. With an upload address (BuildInfo.ReportEndpoint, a Discord-style webhook that accepts
+/// multipart files) the zip is uploaded, with the text and picture also shown in the message; otherwise
+/// the zip is saved under user://reports and its folder opens, so the player can send it by hand.
 /// </summary>
 public partial class ReportService : Node
 {
@@ -24,6 +26,8 @@ public partial class ReportService : Node
 
     private bool _busy;
 
+    public bool IsBusy => _busy;
+
     public override void _Ready()
     {
         // Put unhandled exceptions in the log too: they are the most useful thing to see in a report
@@ -32,12 +36,8 @@ public partial class ReportService : Node
         GD.Print("---- " + Header().Replace("\n", " | "));
     }
 
-    public override void _UnhandledKeyInput(InputEvent @event)
-    {
-        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F9 }) SendReport();
-    }
-
-    public void SendReport()
+    /// <param name="screenshot">PNG bytes, or null when there is no picture.</param>
+    public void SendReport(string description = "", byte[] screenshot = null)
     {
         if (_busy) return;
         _busy = true;
@@ -46,15 +46,15 @@ public partial class ReportService : Node
         // Everything that touches the scene is read here, on the main thread
         string info = Header();
         string who = SteamService.IsReady ? SteamService.MyName : "anonymous";
-        Task.Run(() => Deliver(info, who));
+        Task.Run(() => Deliver(info, who, description, screenshot));
     }
 
-    private async Task Deliver(string info, string who)
+    private async Task Deliver(string info, string who, string description, byte[] screenshot)
     {
         string message;
         try
         {
-            var zip = BuildZip(info);
+            var zip = BuildZip(info, description, screenshot);
             if (BuildInfo.ReportEndpoint == "")
             {
                 message = $"Report saved: {zip}. Send this file to the developer.";
@@ -64,8 +64,13 @@ public partial class ReportService : Node
             else
             {
                 using var form = new MultipartFormDataContent();
-                form.Add(new StringContent($"CoopWalk report from {who}, build {BuildInfo.Short}"), "content");
+                var content = $"CoopWalk report from {who}, build {BuildInfo.Short}";
+                if (description != "") content += $"\n{description}";
+                // Players write this text: never let it ping anyone on the server
+                var payload = JsonSerializer.Serialize(new { content, allowed_mentions = new { parse = Array.Empty<string>() } });
+                form.Add(new StringContent(payload, Encoding.UTF8, "application/json"), "payload_json");
                 form.Add(new ByteArrayContent(await File.ReadAllBytesAsync(zip)), "files[0]", Path.GetFileName(zip));
+                if (screenshot != null) form.Add(new ByteArrayContent(screenshot), "files[1]", "screenshot.png");
                 using var response = await Http.PostAsync(BuildInfo.ReportEndpoint, form);
                 message = response.IsSuccessStatusCode
                     ? "Report sent. Thank you!"
@@ -87,16 +92,21 @@ public partial class ReportService : Node
         Game.Menu.ShowBanner(message);
     }
 
-    /// <summary>Zips info.txt and the three newest Godot logs into user://reports.</summary>
-    private static string BuildZip(string info)
+    /// <summary>Zips info.txt, the description, the screenshot and the three newest Godot logs into user://reports.</summary>
+    private static string BuildZip(string info, string description, byte[] screenshot)
     {
         var dir = ProjectSettings.GlobalizePath("user://reports");
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, $"report-{DateTime.UtcNow:yyyyMMdd-HHmmss}.zip");
 
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
-        var infoEntry = zip.CreateEntry("info.txt");
-        using (var writer = new StreamWriter(infoEntry.Open(), new UTF8Encoding(false))) writer.Write(info);
+        AddText(zip, "info.txt", info);
+        if (description != "") AddText(zip, "description.txt", description);
+        if (screenshot != null)
+        {
+            using var picture = zip.CreateEntry("screenshot.png").Open();
+            picture.Write(screenshot);
+        }
 
         var logDir = ProjectSettings.GlobalizePath("user://logs");
         if (Directory.Exists(logDir))
@@ -110,6 +120,12 @@ public partial class ReportService : Node
             }
         }
         return path;
+    }
+
+    private static void AddText(ZipArchive zip, string name, string text)
+    {
+        using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
+        writer.Write(text);
     }
 
     private string Header()

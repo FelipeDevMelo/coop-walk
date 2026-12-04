@@ -29,6 +29,7 @@ namespace CoopWalk.Debugging;
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
 ///   --report            send a problem report two seconds after start (saved locally without an upload address)
+///   --report-form       open the report form once a level is loaded (with --photo: check its look)
 ///   --photo=&lt;file.png&gt;  windowed only: photograph the fairies (or the split-screen, or the main menu
 ///                       when no session starts), save, quit
 ///   --view=x,y,z,tx,ty,tz  with --photo: place the photo camera and point it
@@ -62,10 +63,12 @@ public partial class DebugShortcuts : Node
     private bool _inviteTest;
     private bool _sendReport;
     private double _reportTimer;
+    private double _reportFormTimer;
     private string _photoPath;
     private double _photoTimer;
     private Camera3D _photoCamera;
     private bool _openPause;
+    private bool _openReportForm;
     private float[] _view;   // --view: photo camera position and target
     private bool _bloom;
 
@@ -95,6 +98,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
+            else if (arg == "--report-form") _openReportForm = true;
             else if (arg == "--bloom") _bloom = true;
             else if (arg.StartsWith("--view="))
                 _view = arg[7..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
@@ -140,7 +144,13 @@ public partial class DebugShortcuts : Node
         if (_sendReport && (_reportTimer += delta) > 2.0)
         {
             _sendReport = false;
-            Game.Reports.SendReport();
+            Game.Reports.SendReport("Test report");
+        }
+        // After the photo camera is placed, so the form's screenshot shows the same view
+        if (_openReportForm && Game.Levels.Current != null && (_reportFormTimer += delta) > 2.5)
+        {
+            _openReportForm = false;
+            Game.ReportForm.Open();
         }
     }
 
