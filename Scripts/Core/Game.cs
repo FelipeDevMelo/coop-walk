@@ -25,6 +25,7 @@ public partial class Game : Node3D
 
     public BotNavigation Navigation { get; private set; }
     public FairyRoster Roster { get; private set; }
+    public PlayerNames Names { get; private set; }
     public MagicSystem Magic { get; private set; }
     public CarrySystem Carry { get; private set; }
     public StrengthSystem Strength { get; private set; }
@@ -49,6 +50,7 @@ public partial class Game : Node3D
         // Creation order matters: each system may use the ones created before it in its _Ready.
         Navigation = Add(new BotNavigation { Name = "BotNav" });
         Roster = Add(new FairyRoster { Name = "Roster", Game = this });
+        Names = Add(new PlayerNames { Name = "Names", Game = this });
         Magic = Add(new MagicSystem { Name = "Magic", Game = this });
         Carry = Add(new CarrySystem { Name = "Carry", Game = this });
         Strength = Add(new StrengthSystem { Name = "Strength", Game = this });

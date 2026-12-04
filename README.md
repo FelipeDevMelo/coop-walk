@@ -42,7 +42,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **Heavy's new moves (test course):** cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and a charged throw of stones, or of Small, that breaks jars.
 - **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world. Bring the area's sprout back and plant it at the tree to make both bloom.
-- **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, and the roots open once everyone has stood in the flower circle together.
+- **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, each fairy shows who is playing her (Steam name, or "Player N"), and the roots open once everyone has stood in the flower circle together.
 - **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for the new mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
@@ -89,7 +89,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 1. Open the project folder in the Godot editor.
 2. Build the C# solution (`Alt+B`, or the hammer icon).
-3. Press `F5`. Pick a starting fairy, then **Host** or **Join** (default IP `127.0.0.1`).
+3. Press `F5`. Then **Host** or **Join** (fairies are swapped in game) (default IP `127.0.0.1`).
 
 **Playtest tooling**
 

@@ -34,6 +34,14 @@ public partial class FairyCharacter : CharacterBody3D
     public long Controller { get; private set; }
     public bool IsBot => Controller == 0;
 
+    /// <summary>The controlling player's name, shown over her (empty for a bot). Set by PlayerNames.</summary>
+    public string PlayerName
+    {
+        get => _playerName;
+        set { _playerName = value; UpdateTag(); }
+    }
+    private string _playerName = "";
+
     /// <summary>Set by Main whenever control changes.</summary>
     public ControlRole Role { get; set; } = ControlRole.Remote;
 
@@ -170,6 +178,7 @@ public partial class FairyCharacter : CharacterBody3D
         if (_tag == null) return;
         string text = _stats.DisplayName;
         if (IsBot) text += $"\nbot \u00b7 {_botStatus}";
+        else if (_playerName != "") text = $"{_playerName}\n{text}";
         _tag.Text = text;
         _tag.Modulate = _highlighted ? UiTheme.Gold : UiTheme.Text;
         _tag.FontSize = _highlighted ? 32 : 26;

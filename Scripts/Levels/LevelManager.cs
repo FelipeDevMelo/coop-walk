@@ -177,6 +177,7 @@ public partial class LevelManager : Node
 
         // Same reliable channel and order as before: level first, then roster, then carry state.
         SendLevelTo(peer);
+        Game.Names.SendStateTo(peer);
         Game.Roster.SendStateTo(peer);
         Game.Carry.SendStateTo(peer);
         Game.Strength.SendStateTo(peer);
@@ -193,6 +194,7 @@ public partial class LevelManager : Node
         Load(id);
         Game.Menu.SetStatus($"Playing {Current.DisplayName}");
         RpcId(1, nameof(LevelReady));
+        Game.Names.Announce(); // before the fairy, so her tag is right from the start
         Game.Roster.RequestStartingFairy(Game.Menu.ChosenFairy);
     }
 

@@ -6,7 +6,7 @@ namespace CoopWalk.UI;
 /// <summary>
 /// The title screen (local co-op, host, join, controls, quit), plus the in-game status line and the
 /// banner for big messages. Each way to play has its own page with only the choices it needs;
-/// level and fairy choices are shared between pages. Buttons only call the session manager.
+/// the level choice is shared between pages. Fairies are chosen in the hub, by swapping. Buttons only call the session manager.
 /// Works with mouse, keyboard or gamepad: the first button of each page takes focus, Esc / B goes back.
 /// </summary>
 public partial class MainMenu : Node
@@ -14,13 +14,12 @@ public partial class MainMenu : Node
     public Game Game { get; set; }
 
     public bool IsOpen => _menu.Visible;
-    public FairyType ChosenFairy => (FairyType)_fairy;
+    /// <summary>The fairy to ask for when a session starts; only the --fairy test option changes it.</summary>
+    public FairyType ChosenFairy { get; private set; }
     public string ChosenLevelId => LevelManager.Catalog[_level].Id;
 
     private int _level;
-    private int _fairy;
     private readonly List<OptionButton> _levelPickers = new();
-    private readonly List<OptionButton> _fairyPickers = new();
 
     private Control _menu;
     private PageStack _pages;
@@ -77,7 +76,7 @@ public partial class MainMenu : Node
         _steamHost.Disabled = _steamJoin.Disabled = !SteamService.IsReady;
     }
 
-    public void SelectFairy(FairyType fairy) => SetFairy((int)fairy);
+    public void SelectFairy(FairyType fairy) => ChosenFairy = fairy;
 
     public bool SelectLevel(string id)
     {
@@ -193,7 +192,6 @@ public partial class MainMenu : Node
         _splitPicker = UiTheme.AddRow(page, "Players", new OptionButton());
         for (int n = 2; n <= Game.MaxPlayers; n++) _splitPicker.AddItem($"{n} players");
         AddLevelPicker(page);
-        AddFairyPicker(page, "Player 1 fairy");
         _padCount = UiTheme.AddLabel(page, "", UiTheme.Hint);
         PageButtons(page, "Start", () => Game.Session.StartSplitScreen(_splitPicker.Selected + 2));
     }
@@ -203,7 +201,6 @@ public partial class MainMenu : Node
         var page = _pages.AddPage("host");
         UiTheme.AddLabel(page, "Host online game", UiTheme.Header);
         AddLevelPicker(page);
-        AddFairyPicker(page, "Your fairy");
         _steamHost = UiTheme.AddButton(page, "Host on Steam (friends only)", () => Game.Session.HostSteam(), UiTheme.Primary);
         UiTheme.AddLabel(page, "Then press F2 / Back in game to invite friends. No port forwarding needed.", UiTheme.Hint);
         UiTheme.AddButton(page, "Host on LAN / direct IP", () => Game.Session.HostLan());
@@ -216,7 +213,6 @@ public partial class MainMenu : Node
         var page = _pages.AddPage("join");
         UiTheme.AddLabel(page, "Join online game", UiTheme.Header);
         UiTheme.AddLabel(page, "Accepting a Steam invite joins automatically. Otherwise, type the host's address:", UiTheme.Hint);
-        AddFairyPicker(page, "Your fairy");
         _address = UiTheme.AddRow(page, "Address", new LineEdit
         {
             Text = "127.0.0.1",
@@ -310,28 +306,9 @@ public partial class MainMenu : Node
         _levelPickers.Add(picker);
     }
 
-    private void AddFairyPicker(Node page, string label)
-    {
-        var picker = UiTheme.AddRow(page, label, new OptionButton());
-        for (int i = 0; i < FairyCatalog.Count; i++)
-        {
-            var stats = FairyCatalog.Get((FairyType)i);
-            picker.AddIconItem(GameArt.Emblem((FairyType)i), $"{stats.DisplayName} ({stats.Flower})", i);
-        }
-        picker.Select(_fairy);
-        picker.ItemSelected += index => SetFairy((int)index);
-        _fairyPickers.Add(picker);
-    }
-
     private void SetLevel(int index)
     {
         _level = index;
         foreach (var picker in _levelPickers) picker.Select(index);
-    }
-
-    private void SetFairy(int index)
-    {
-        _fairy = index;
-        foreach (var picker in _fairyPickers) picker.Select(index);
     }
 }

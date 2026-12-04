@@ -112,7 +112,7 @@ Still open:
 - Collectibles beyond ability unlocks, or none.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
 
-**Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows who is missing. The way then stays open, so late joiners just take a free fairy.
+**Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows how many are missing, and each controlled fairy shows the player's name (Steam name in Steam sessions, otherwise "Player N"). The way then stays open, so late joiners just take a free fairy.
 
 **Hub (first greybox):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
@@ -158,7 +158,7 @@ Simple shapes with strong lighting and color to build the mysterious mood. Low a
 
 Current models are placeholders built from primitive meshes in code (`Scripts/FairyModel.cs`), to be replaced by real art.
 
-**2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card and the fairy pickers; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. Floating 3D text follows the same style (light text, dark outline): name tags stay a fixed size on screen, and hint signs fade out beyond about 20 m to keep the view clean.
+**2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. Floating 3D text follows the same style (light text, dark outline): name tags stay a fixed size on screen, and hint signs fade out beyond about 20 m to keep the view clean.
 
 ### 3.8 First area: Caatinga (greybox, second version)
 A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:** every beat goes through her, and the other fairies support or depend on her.
@@ -233,7 +233,7 @@ Still open:
 - Network: the host runs the puzzle logic; clients receive results through RPCs. Player position and rotation are replicated by the owning peer.
 - Testing: Debug > Customize Run Instances. Instance 1 argument `--host`, instance 2 argument `--join=127.0.0.1`. Add `--fairy=heavy|small|swift|lantern` to pick a fairy.
 - Fairies: types and stats live in `Scripts/Fairy.cs`. All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
-- Players pick a starting fairy in the menu; the host gives the first bot fairy if the requested one is taken. A player who leaves turns their fairy back into a bot.
+- There is no fairy choice in the menus: the host gives each player a free fairy and they swap in the hub. A player who leaves turns their fairy back into a bot.
 - Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was, so she keeps pressing a plate (the "park" behavior, for plates only so far).
 - Bots have two orders: **wait** (the default) and **follow**. A fairy that a player swaps away from waits in place and keeps whatever she was doing: standing on a plate, holding an object, or keeping her magic on. Parked magic drains energy more slowly than a player's (0.15/s instead of 0.5/s), so it eventually runs out: few-player groups can still solve big puzzles, but under time pressure.
 - Bot orders (prototype): aim at a bot and press `C` / gamepad `B` to toggle "follow me" / "wait here"; `Z` / D-pad up orders all bots to follow, `V` / D-pad down orders all to wait. Any player can order any bot; the host validates. A bot follows the *player*, so she keeps following after the player swaps fairies.

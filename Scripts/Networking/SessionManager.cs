@@ -155,7 +155,10 @@ public partial class SessionManager : Node
         // Each local player takes a fairy, in order
         var slots = Game.Locals.Slots;
         for (int i = 0; i < slots.Count; i++)
+        {
+            Game.Names.RegisterLocal(slots[i].Id);
             Game.Roster.HandleFairyRequest(slots[i].Id, ((int)Game.Menu.ChosenFairy + i) % FairyCatalog.Count);
+        }
         Game.Roster.UpdateRoles();
 
         Game.Menu.Close(captureMouse: keyboardFirst);
@@ -173,6 +176,7 @@ public partial class SessionManager : Node
         Game.Levels.Load(Game.Menu.ChosenLevelId);
         Game.Menu.Close(captureMouse: true);
         Game.Roster.UpdateRoles();
+        Game.Names.RegisterLocal(1);
         Game.Roster.HandleFairyRequest(1, (int)Game.Menu.ChosenFairy);
     }
 
@@ -195,6 +199,7 @@ public partial class SessionManager : Node
     {
         if (!Game.IsServer) return;
         Game.Levels.OnPeerLeft(id);
+        Game.Names.OnPeerLeft(id);
         Game.Roster.OnPeerLeft(id);
     }
 
@@ -204,7 +209,7 @@ public partial class SessionManager : Node
         Game.IsServer = false;
         Game.Menu.SetStatus("Connected! Loading level...");
         Game.Roster.UpdateRoles();
-        // The host answers with the level to load; we pick a fairy once it is loaded
+        // The host answers with the level to load; we get a fairy once it is loaded
         Game.Levels.AskForLevel();
     }
 

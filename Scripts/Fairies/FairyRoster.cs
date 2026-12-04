@@ -206,6 +206,7 @@ public partial class FairyRoster : Node
         GD.Print($"{(FairyType)fairy} -> {(controller == 0 ? "bot" : $"peer {controller}")}");
         UpdateRoles();
         RefreshBotStatus();
+        Game.Names.Refresh();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -218,6 +219,7 @@ public partial class FairyRoster : Node
         }
         UpdateRoles();
         RefreshBotStatus();
+        Game.Names.Refresh();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

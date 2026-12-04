@@ -96,7 +96,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Level loading over the network, checkpoints and per-fairy respawn
 - ✅ Greybox of the central hub (Mother Tree clearing), connected to the Caatinga
 - ✅ Hub as the lobby, first part: flower circle and root gate
-- ⬜ Hub lobby, second part: player names over the fairies, fairy pickers removed from the menus
+- ✅ Hub lobby, second part: player names over the fairies, fairy pickers removed from the menus
 - ✅ Caatinga reworked around the new mechanics, with Jaru as its lead; hub warm-up
 - ⬜ **Next:** playtest it; shortcut back to the hub
 - 🟡 Sprout planting and the hub blooming as progress (first version, one sprout)
@@ -145,7 +145,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
-- 🟡 Lobby inside the hub instead of a screen (see World): gathering circle done, player names pending
+- ✅ Lobby inside the hub instead of a screen (see World); playtest it
 - ⬜ Settings (sensitivity, invert, audio, key rebinding)
 - 🧊 Language option (English first)
 
@@ -180,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** Each fairy now shows the name of who is playing her, and fairies are picked in the hub instead of the menus.
 - **2026-12-03:** The hub is now the lobby: roots close the way to the Caatinga until every player gathers in the flower circle.
 - **2026-12-03:** The Caatinga was rebuilt around Jaru: stones and jars, Sumare thrown to high plates and across the abyss, spine walls to creep and rest on, and a final gate for all four. The hub gained a small warm-up.
 - **2026-12-03:** Voice is now shown with icons: a microphone above the fairy who is talking and an icon-only mic on the HUD.
