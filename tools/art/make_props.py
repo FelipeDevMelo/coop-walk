@@ -16,8 +16,8 @@ sys.path.append(os.path.join(os.getcwd(), "tools", "art"))
 from make_models import COLORS, blob, export, material, mesh_object, tube  # noqa: E402
 
 COLORS.update({
-    "Stone": "8A857C", "Moss": "5F7F45", "Clay": "B5603A", "ClayDark": "7E3F28",
-    "Fiber": "B98A4E", "Wood": "6B4A2F", "Blossom": "F2C6E0", "Heart": "FFD36B",
+    "Stone": "8A857C", "Moss": "5F7F45", "Clay": "B58A45", "ClayDark": "6E4A22",
+    "Fiber": "6F8F3A", "Wood": "6B4A2F", "Blossom": "F2C6E0", "Heart": "FFD36B",
 })
 
 
@@ -51,10 +51,13 @@ def lathe(name, profile, sides, mat):
 
 
 def jar():
-    lathe("Foot", [(0.02, 0.0), (0.27, 0.0), (0.3, 0.08)], 12, "ClayDark")
-    lathe("Belly", [(0.3, 0.08), (0.42, 0.34), (0.41, 0.55), (0.28, 0.77)], 12, "Clay")
-    lathe("Neck", [(0.28, 0.77), (0.19, 0.85), (0.2, 0.93), (0.28, 1.0), (0.22, 1.0), (0.15, 0.9)], 12, "ClayDark")
-    lathe("Band", [(0.425, 0.4), (0.435, 0.45), (0.425, 0.5)], 12, "Fiber")
+    """A ripe seed pod standing on end: it bursts when something is thrown at it."""
+    lathe("Foot", [(0.02, 0.0), (0.2, 0.0), (0.27, 0.09)], 10, "ClayDark")
+    lathe("Belly", [(0.27, 0.09), (0.43, 0.32), (0.42, 0.55), (0.3, 0.75), (0.14, 0.9), (0.02, 1.02)], 10, "Clay")
+    for i in range(5):
+        a = math.tau * i / 5
+        rim = [(0.29, 0.1), (0.45, 0.33), (0.44, 0.55), (0.32, 0.75), (0.15, 0.91), (0.02, 1.04)]
+        tube(f"Seam{i}", [Vector((math.cos(a) * r, math.sin(a) * r, z)) for r, z in rim], [0.025] * 6, 4, "ClayDark")
 
 
 def rope():

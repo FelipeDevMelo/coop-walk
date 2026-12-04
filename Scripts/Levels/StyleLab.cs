@@ -23,11 +23,6 @@ public partial class StyleLab : CodeLevel
         DisplayName = "Style lab";
         Tagline = "insect scale test";
         Environment = Atmosphere.Build(this, 0.012f);
-        // The far world goes soft, as in a close-up photograph
-        GetNode<WorldEnvironment>("Sky").CameraAttributes = new CameraAttributesPractical
-        {
-            DofBlurFarEnabled = true, DofBlurFarDistance = 28f, DofBlurFarTransition = 22f, DofBlurAmount = 0.07f,
-        };
         AddChild(new Marker3D { Name = "Spawn", Position = new Vector3(0, 0.2f, 20) });
         BuildCollision();
         Dress();

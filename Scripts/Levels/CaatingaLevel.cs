@@ -47,7 +47,7 @@ public partial class CaatingaLevel : Level
             shape.Visible = false;
             bool cactus = shape is CsgCylinder3D;
             var floor = shape.Position - new Vector3(0, cactus ? 1.3f : 0.5f, 0);
-            _kit.Place(this, cactus ? "mandacaru" : "rock", floor, shape.Position.Z, cactus ? 0.85f : 0.9f);
+            _kit.Place(this, cactus ? "mandacaru" : "rock", floor, shape.Position.Z, cactus ? 1.9f : 1.6f); // towers and boulders to a fairy
         }
     }
 
@@ -55,8 +55,10 @@ public partial class CaatingaLevel : Level
     {
         // A fixed seed: every peer builds the same canyon
         var random = new RandomNumberGenerator { Seed = 23 };
-        Tufts(random, 0f, -32f, 10f, 150);
-        Tufts(random, 3.5f, -79f, -53f, 110);
+        Tufts(random, 0f, -32f, 10f, 120);
+        Tufts(random, 3.5f, -79f, -53f, 90);
+        Litter(random, 0f, -31f, 9f, 16);
+        Litter(random, 3.5f, -78f, -54f, 12);
 
         // The canyon walls shade the low sun: warm bounce light keeps the puzzles readable
         for (float z = 2f; z > -80f; z -= 13f)
@@ -74,11 +76,26 @@ public partial class CaatingaLevel : Level
             // Pebbles along the foot of the walls, low enough to walk through
             for (float z = 9f; z > -32f; z -= 2.6f)
                 _kit.Place(this, "rock", new Vector3(side * 7.8f, -0.05f, z + random.RandfRange(-1f, 1f)),
-                    random.RandfRange(0, Mathf.Tau), random.RandfRange(0.25f, 0.55f));
+                    random.RandfRange(0, Mathf.Tau), random.RandfRange(0.5f, 1f));
+            // Dry grass like cane along the walls, left out around the jars so they stay in sight
+            for (float z = 8f; z > -31f; z -= 3.4f)
+                if (z > -4f || z < -15f)
+                    _kit.Place(this, "blade_clump", new Vector3(side * 8f, 0, z + random.RandfRange(-1f, 1f)),
+                        random.RandfRange(0, Mathf.Tau), random.RandfRange(2f, 3.6f));
             // Boulders jutting from the cliffs, well above anything the puzzles use
             for (float z = 8f; z > -80f; z -= 4.5f)
                 _kit.Place(this, "rock", new Vector3(side * 8.7f, random.RandfRange(13.5f, 19.5f), z),
                     random.RandfRange(0, Mathf.Tau), random.RandfRange(1.2f, 2.2f));
+        }
+    }
+
+    /// <summary>Fallen leaves as big as a courtyard, flat on the ground.</summary>
+    private void Litter(RandomNumberGenerator random, float height, float from, float to, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            var at = new Vector3(random.RandfRange(-6.5f, 6.5f), height + 0.02f, random.RandfRange(from, to));
+            _kit.Place(this, "fallen_leaf", at, random.RandfRange(0, Mathf.Tau), random.RandfRange(1.5f, 3.5f));
         }
     }
 

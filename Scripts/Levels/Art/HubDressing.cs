@@ -3,8 +3,9 @@ using Godot;
 namespace CoopWalk.Levels.Art;
 
 /// <summary>
-/// The art of the Mother Tree clearing. Visuals only: collision and puzzle pieces stay in
-/// <see cref="Forest"/>. Anything big enough to walk into stands outside the invisible edge.
+/// The art of the Mother Tree clearing, at insect scale. Collision of the floor, edge and puzzle
+/// pieces stays in <see cref="Forest"/>; only what players are meant to climb is solidified here.
+/// Tall growth stays near the edges so players and puzzle objects are always readable.
 /// </summary>
 public static class HubDressing
 {
@@ -17,7 +18,7 @@ public static class HubDressing
         // A fixed seed: every peer builds the same forest
         var random = new RandomNumberGenerator { Seed = 11 };
         kit.Place(level, "ground_square", new Vector3(0, 0, (North + South) / 2));
-        kit.Place(level, "mother_tree", treeAt);
+        ForestKit.Solidify(kit.Place(level, "colossus", treeAt));
 
         // Rock faces over the north wall, on each side of the way into the Caatinga
         foreach (float side in new[] { -1f, 1f })
@@ -25,48 +26,72 @@ public static class HubDressing
             kit.Place(level, "cliff", new Vector3(side * 11.5f, 0, North + 1f));
             for (float x = 4f; x < 20f; x += 3.5f)
                 kit.Place(level, "rock", new Vector3(side * x, 11.6f, North + 0.3f),
-                    random.RandfRange(0, Mathf.Tau), random.RandfRange(1f, 1.8f));
+                    random.RandfRange(0, Mathf.Tau), random.RandfRange(1.5f, 2.8f));
         }
 
-        // Two staggered rows of trees, rocks and cactus close the west, east and south sides
+        // The edge of the clearing: a thicket of giant grass, then the feet of other trees
         foreach (float side in new[] { -1f, 1f })
-            for (float z = North + 1; z < South + 4; z += 3.2f)
+            for (float z = North + 2; z < South + 4; z += 3f)
                 Edge(level, kit, random, new Vector3(side * (HalfWidth + 1.5f), 0, z), new Vector3(side, 0, 0));
-        for (float x = -HalfWidth; x <= HalfWidth; x += 3.2f)
-            Edge(level, kit, random, new Vector3(x, 0, South + 1.5f), Vector3.Back);
+        for (float x = -HalfWidth; x <= HalfWidth; x += 3f)
+            Edge(level, kit, random, new Vector3(x, 0, South + 2f), Vector3.Back);
 
-        // Low growth inside the clearing: nothing here is tall enough to need collision
-        for (int i = 0; i < 520; i++)
-        {
-            var at = new Vector3(random.RandfRange(-19.5f, 19.5f), 0, random.RandfRange(North + 1, South - 0.5f));
-            if (new Vector2(at.X - treeAt.X, at.Z - treeAt.Z).Length() < 4f) continue;
-            kit.Place(level, "grass_tuft", at, random.RandfRange(0, Mathf.Tau), random.RandfRange(0.6f, 1.3f));
-        }
-        for (int i = 0; i < 30; i++)
-        {
-            var at = new Vector3(random.RandfRange(-19f, 19f), -0.05f, random.RandfRange(North + 2, South - 1));
-            kit.Place(level, "rock", at, random.RandfRange(0, Mathf.Tau), random.RandfRange(0.12f, 0.3f));
-        }
+        Floor(level, kit, random, treeAt);
+        Landmarks(level, kit, random);
 
-        Atmosphere.Magic(level, treeAt + new Vector3(0, 3, 0), new Vector3(15, 3, 16), 110);
-        Atmosphere.Mist(level, new Vector3(0, 0.7f, (North + South) / 2), new Vector3(18, 0.25f, 18), 40);
+        Atmosphere.Magic(level, treeAt + new Vector3(0, 4, 0), new Vector3(16, 4, 17), 140);
+        Atmosphere.Mist(level, new Vector3(0, 0.8f, (North + South) / 2), new Vector3(18, 0.3f, 18), 36);
         level.AddChild(new OmniLight3D
         {
-            Position = treeAt + new Vector3(0, 2.5f, 4.5f),
-            LightColor = new Color("FFD36B"),
-            LightEnergy = 1.4f,
-            OmniRange = 9f,
+            Position = treeAt + new Vector3(0, 3f, 7f),
+            LightColor = new Color("FFD36B"), LightEnergy = 1.6f, OmniRange = 12f,
         });
     }
 
     private static void Edge(Node level, ForestKit kit, RandomNumberGenerator random, Vector3 at, Vector3 outward)
     {
-        kit.Place(level, "rock", at, random.RandfRange(0, Mathf.Tau), random.RandfRange(1.2f, 2.2f));
-        kit.Place(level, "dead_tree", at + outward * random.RandfRange(1f, 2.5f),
-            random.RandfRange(0, Mathf.Tau), random.RandfRange(1.2f, 1.9f));
-        kit.Place(level, "dead_tree", at + outward * random.RandfRange(5f, 9f),
-            random.RandfRange(0, Mathf.Tau), random.RandfRange(1.8f, 2.8f));
-        if (random.Randf() < 0.3f)
-            kit.Place(level, "mandacaru", at - outward * 0.2f, random.RandfRange(0, Mathf.Tau), random.RandfRange(1f, 1.5f));
+        float Turn() => random.RandfRange(0, Mathf.Tau);
+        kit.Place(level, "moss", at, Turn(), random.RandfRange(3f, 5f));
+        kit.Place(level, "blade_clump", at + outward * random.RandfRange(0f, 1.5f), Turn(), random.RandfRange(5f, 9f));
+        kit.Place(level, "blade_clump", at + outward * random.RandfRange(2f, 5f), Turn(), random.RandfRange(7f, 12f));
+        if (random.Randf() < 0.45f)
+            kit.Place(level, "dead_tree", at + outward * random.RandfRange(7f, 12f), Turn(), random.RandfRange(4f, 6.5f));
+        if (random.Randf() < 0.15f)
+            kit.Place(level, "mandacaru", at + outward * random.RandfRange(2f, 4f), Turn(), random.RandfRange(3f, 4.5f));
+    }
+
+    /// <summary>Small things on the open ground: nothing here is tall enough to hide anyone.</summary>
+    private static void Floor(Node level, ForestKit kit, RandomNumberGenerator random, Vector3 treeAt)
+    {
+        Vector3? Spot(float height)
+        {
+            var at = new Vector3(random.RandfRange(-19f, 19f), height, random.RandfRange(North + 2, South - 1));
+            return new Vector2(at.X - treeAt.X, at.Z - treeAt.Z).Length() < 8f ? null : at;
+        }
+        void Spread(string model, int count, float height, float small, float big)
+        {
+            for (int i = 0; i < count; i++)
+                if (Spot(height) is { } at)
+                    kit.Place(level, model, at, random.RandfRange(0, Mathf.Tau), random.RandfRange(small, big));
+        }
+        Spread("grass_tuft", 260, 0, 0.6f, 1.4f);
+        Spread("fallen_leaf", 22, 0.02f, 2f, 4.5f);
+        Spread("rock", 18, -0.05f, 0.2f, 0.45f);
+        Spread("dewdrop", 16, 0, 0.18f, 0.45f);
+    }
+
+    /// <summary>Mushrooms to climb and blossoms overhead, in the corners no puzzle uses.</summary>
+    private static void Landmarks(Node level, ForestKit kit, RandomNumberGenerator random)
+    {
+        foreach (var (x, z, size) in new[]
+        {
+            (-16.5f, 20f, 5f), (-14f, 17f, 2.2f), (16f, 19f, 4f), (17.5f, 24f, 6f), (-16f, 48f, 3.5f), (14.5f, 48f, 5f),
+        })
+            ForestKit.Solidify(kit.Place(level, "mushroom", new Vector3(x, 0, z), random.RandfRange(0, Mathf.Tau), size));
+        foreach (var (x, z, size) in new[]
+        {
+            (-18f, 28f, 12f), (-17f, 33f, 8f), (17.5f, 31f, 11f), (-9f, 49f, 9f), (7f, 49.5f, 12f), (13f, 15f, 10f),
+        })
+            kit.Place(level, "flower", new Vector3(x, 0, z), random.RandfRange(0, Mathf.Tau), size);
     }
 }

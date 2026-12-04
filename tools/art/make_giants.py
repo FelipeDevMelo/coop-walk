@@ -35,6 +35,31 @@ def blade(name, base, lean, height, width):
     mesh_object(name, verts, faces, "Foliage")
 
 
+def colossus():
+    """The Mother Tree at insect scale, in game metres: only her foot is in view. Roots stay low and
+    leave the south side (-Y here) free for the planting bed."""
+    trunk = [Vector((0, 0, -0.3)), Vector((0, 0, 2)), Vector((0.3, 0.2, 8)), Vector((-0.4, 0.5, 18)),
+             Vector((0.5, 0, 30)), Vector((0, -0.3, 44))]
+    tube("Trunk", trunk, [5.2, 4.4, 3.8, 3.4, 3.0, 2.6], 14, "Bark", 0.1)
+    for i, degrees in enumerate((-20, 20, 62, 105, 150, 198)):
+        a = math.radians(degrees)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        path = [out * 3.2 + Vector((0, 0, 3.8)), out * 5.0 + Vector((0, 0, 1.1)), out * 6.8 + Vector((0, 0, 0.4)),
+                out * 8.4 + Vector((0, 0, -0.3))]
+        tube(f"Root{i}", path, [1.5, 1.0, 0.65, 0.3], 8, "Bark", 0.16)
+    for i in range(14):  # ridges of old bark
+        a = math.tau * i / 14
+        out = Vector((math.cos(a), math.sin(a), 0))
+        tube(f"Ridge{i}", [out * 4.6, out * 4.1 + Vector((0, 0, 3)), out * 3.5 + Vector((0, 0, 11)), out * 3.0 + Vector((0, 0, 20))],
+             [0.5, 0.42, 0.3, 0.05], 5, "Bark", 0.25)
+    for i in range(6):
+        a = math.tau * i / 6 + 0.4
+        start = Vector((0, 0, 26 + 3 * (i % 3)))
+        end = start + Vector((math.cos(a) * 15, math.sin(a) * 15, 11))
+        tube(f"Limb{i}", [start, start.lerp(end, 0.5) + Vector((0, 0, 2.5)), end], [1.6, 0.9, 0.3], 7, "Bark", 0.15)
+        blob(f"Leaves{i}", end, (8, 8, 3.5), "Foliage", 0.3)
+
+
 def blade_clump():
     for i in range(7):
         a = math.tau * i / 7 + random.uniform(-0.4, 0.4)
@@ -86,5 +111,5 @@ def dewdrop():
 
 
 if __name__ == "__main__":
-    for model in (blade_clump, mushroom, fallen_leaf, moss, dewdrop):
+    for model in (colossus, blade_clump, mushroom, fallen_leaf, moss, dewdrop):
         export(model.__name__, model)

@@ -29,7 +29,15 @@ public static class Atmosphere
             GlowHdrThreshold = 1.1f,
             SsaoEnabled = true,
         };
-        level.AddChild(new WorldEnvironment { Name = "Sky", Environment = environment });
+        level.AddChild(new WorldEnvironment
+        {
+            Environment = environment,
+            // The far world goes soft, as in a close-up photograph: it sells the insect scale
+            CameraAttributes = new CameraAttributesPractical
+            {
+                DofBlurFarEnabled = true, DofBlurFarDistance = 36f, DofBlurFarTransition = 26f, DofBlurAmount = 0.06f,
+            },
+        });
         level.AddChild(new DirectionalLight3D
         {
             Name = "Sun",

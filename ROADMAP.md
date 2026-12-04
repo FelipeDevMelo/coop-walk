@@ -180,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** The hub and the Caatinga are now at insect scale: a colossal Mother Tree, thickets of giant grass, mushrooms to climb, vines and seed pods.
 - **2026-12-03:** Insect-scale test on the style level: grass taller than a house, giant mushrooms, leaves, dew and the foot of a colossal Mother Tree.
 - **2026-12-03:** New fairy models with walk, jump and flight animation; ropes, stones, jars, plates, gates and the flower circle remodelled; floating hints replaced by wooden boards and carved emblems; the Caatinga got its first art.
 - **2026-12-03:** The Mother Tree hub has its first real art: modelled tree, ground, cliffs and plants, ground mist and drifting lights, and it all blooms when the sprout is planted.

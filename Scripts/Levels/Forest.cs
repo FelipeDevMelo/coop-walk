@@ -37,7 +37,7 @@ public partial class Forest : CodeLevel
         HubDressing.Build(this, _kit, TreeAt);
         BuildWarmUp();
         BuildLobby();
-        AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 5.5f) });
+        AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 6.8f) });
         base._Ready();
     }
 
@@ -114,6 +114,7 @@ public partial class Forest : CodeLevel
         _kit.Place(this, "rock", at + new Vector3(2, 4.1f, 0), 0.6f, 2.3f);
         _kit.Place(this, "rock", at + new Vector3(4.7f, 0, -1.2f), 2.1f, 2.4f);
         _kit.Place(this, "rock", at + new Vector3(4.6f, 0, 1.8f), 4f, 1.8f);
+        _kit.Place(this, "moss", at + new Vector3(2, 4.6f, 0), 1f, 6f);
         AddChild(new LightChest { Name = "NookChest", Position = at + new Vector3(2.5f, 0, 0) });
         Standing("Jaru holds the rope,\na friend looks inside", new Vector3(10, 1.7f, 36.5f));
 
@@ -130,10 +131,10 @@ public partial class Forest : CodeLevel
         AddChild(sign);
     }
 
-    /// <summary>The trunk's collision; the model comes with the dressing.</summary>
+    /// <summary>The trunk's collision for the bot map; the model (with its roots) comes with the dressing.</summary>
     private void BuildMotherTree()
     {
-        Solid(TreeAt + new Vector3(0, 7, 0), new CylinderShape3D { Radius = 3f, Height = 14f });
-        Standing("Mother Tree", TreeAt + new Vector3(4.5f, 1.5f, 6));
+        Solid(TreeAt + new Vector3(0, 7, 0), new CylinderShape3D { Radius = 4.2f, Height = 14f });
+        Standing("Mother Tree", TreeAt + new Vector3(5f, 1.5f, 8.5f));
     }
 }

@@ -9,7 +9,7 @@ Labyrinth), but inviting and readable (Ocarina of Time). It heals visibly as the
 
 ## Scale
 
-The fairies are the size of insects (in test on `--level=stylelab`). Their gameplay size does not
+The fairies are the size of insects (decided; applied to the hub and the Caatinga). Their gameplay size does not
 change: the world around them is giant. Grass is a bamboo thicket, fallen leaves are courtyards,
 pebbles are boulders, mushrooms and flowers tower over them and only the foot of the Mother Tree
 fits in view. Tall growth stays beside the paths so players and puzzle objects remain readable.
