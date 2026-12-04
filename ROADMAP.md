@@ -12,8 +12,8 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 **Milestone 5: Online and voice** (pulled ahead of finishing the vertical slice).
 
 1. ~~Proximity voice chat with fairy voices~~ ✅
-2. ~~Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET)~~ ✅ (first version, untested between two Steam accounts)
-3. **Next:** test Steam online with a friend (two PCs, two Steam accounts), with real microphones.
+2. ~~Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET)~~ ✅ (first version, tested between three Steam accounts)
+3. **Next:** retest Steam with 3+ players (level load, `F2`), with real microphones.
 4. Playtest the Caatinga online.
 
 Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
@@ -95,6 +95,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected
 - ✅ Level loading over the network, checkpoints and per-fairy respawn
 - ✅ Greybox of the central hub (Mother Tree clearing), connected to the Caatinga
+- ✅ Hub as the lobby, first part: flower circle and root gate
+- ⬜ Hub lobby, second part: player names over the fairies, fairy pickers removed from the menus
 - ✅ Caatinga reworked around the new mechanics, with Jaru as its lead; hub warm-up
 - ⬜ **Next:** playtest it; shortcut back to the hub
 - 🟡 Sprout planting and the hub blooming as progress (first version, one sprout)
@@ -143,7 +145,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
-- ⬜ Lobby screen (who joined, fairy picks before starting)
+- 🟡 Lobby inside the hub instead of a screen (see World): gathering circle done, player names pending
 - ⬜ Settings (sensitivity, invert, audio, key rebinding)
 - 🧊 Language option (English first)
 
@@ -178,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** The hub is now the lobby: roots close the way to the Caatinga until every player gathers in the flower circle.
 - **2026-12-03:** The Caatinga was rebuilt around Jaru: stones and jars, Sumare thrown to high plates and across the abyss, spine walls to creep and rest on, and a final gate for all four. The hub gained a small warm-up.
 - **2026-12-03:** Voice is now shown with icons: a microphone above the fairy who is talking and an icon-only mic on the HUD.
 - **2026-12-03:** Fixes from playtest: bots no longer walk off precipices, dropping a stone against a wall no longer pushes a fairy into the map, voice keeps working after leaving and rejoining, and leaving a session now properly disconnects. New voice settings page.

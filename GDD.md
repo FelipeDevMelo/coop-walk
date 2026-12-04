@@ -112,6 +112,8 @@ Still open:
 - Collectibles beyond ability unlocks, or none.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
 
+**Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows who is missing. The way then stays open, so late joiners just take a free fairy.
+
 **Hub (first greybox):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
 **Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.

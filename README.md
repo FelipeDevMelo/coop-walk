@@ -42,6 +42,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
 - **Heavy's new moves (test course):** cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and a charged throw of stones, or of Small, that breaks jars.
 - **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world. Bring the area's sprout back and plant it at the tree to make both bloom.
+- **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, and the roots open once everyone has stood in the flower circle together.
 - **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for the new mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
 - **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
@@ -125,6 +126,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
 | `--lab-test` | In the Small, Swift or Lantern lab, as that fairy: act out her mechanics and log the outcomes |
+| `--lobby-test` | In the forest, hosting or split-screen: check that the root gate waits for every player |
 | `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
 | `--caatinga-test` | Caatinga, hosting as Heavy: check that its puzzles are physically possible |
 

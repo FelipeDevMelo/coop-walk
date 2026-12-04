@@ -29,6 +29,7 @@ public partial class Forest : CodeLevel
         BuildClearing();
         BuildMotherTree();
         BuildWarmUp();
+        BuildLobby();
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 5.5f) });
         base._Ready();
     }
@@ -56,6 +57,35 @@ public partial class Forest : CodeLevel
             Box(side < 0 ? "EntranceWallWest" : "EntranceWallEast",
                 new Vector3(side * 11.5f, WallHeight / 2, 11.5f), new Vector3(18, WallHeight, 1), wall);
         Sign("Caatinga", new Vector3(0, 4.5f, 12.5f));
+    }
+
+    /// <summary>The lobby is part of the world: roots close the way north until every player has gathered
+    /// in the flower circle, so friends have time to join and pick a fairy.</summary>
+    private void BuildLobby()
+    {
+        AddChild(new FlowerCircle { Name = "GatherCircle", Position = new Vector3(0, 0, 17) });
+
+        var roots = new Door
+        {
+            Name = "RootGate",
+            Position = new Vector3(0, 0, 11.5f),
+            Size = new Vector3(5, WallHeight, 0.6f),
+            Color = new Color(0.24f, 0.17f, 0.11f),
+            StaysOpen = true,
+            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../GatherCircle") },
+        };
+        AddChild(roots);
+        var bark = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.26f, 0.16f) };
+        for (int i = 0; i < 6; i++)
+            roots.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.3f, Height = 5f, RadialSegments = 6 },
+                MaterialOverride = bark,
+                Position = new Vector3(i * 0.9f - 2.25f, 2.2f, 0.4f),
+                RotationDegrees = new Vector3(0, 0, i % 2 == 0 ? 18 : -22),
+            });
+
+        Sign("Aim at a free fairy to swap into her\nF2 / Back: invite friends", new Vector3(-6, 3, 42));
     }
 
     /// <summary>Optional practice for Heavy: a rope that holds a nook open for a friend, and a jar to throw at.</summary>

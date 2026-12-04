@@ -88,7 +88,18 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 5 objects, 5 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
+Expect "forest" @("Loaded level Mother Tree: 5 objects, 6 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
+
+Write-Host "Hub lobby (gathering circle, late join)..."
+$lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
+$lobby | Wait-Process -Timeout 120
+Expect "lobby" @("Lobby test: gate waits for every player ok", "Lobby test: gate opens and stays open ok")
+$lhost = Run-Game "lhost" @("--level=forest", "--lobby-test", "--host") 3000
+Start-Sleep 15
+$lclient = Run-Game "lclient" @("--join=127.0.0.1") 600
+$lhost, $lclient | Wait-Process -Timeout 180
+Expect "lhost" @("Lobby test: gate opens and stays open ok")
+Expect "lclient" @("RootGate opens")
 
 Write-Host "Caatinga puzzles..."
 # Fixed frame rate: simulated time runs as fast as the machine allows

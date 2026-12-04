@@ -19,6 +19,8 @@ public enum ControlRole
 /// </summary>
 public partial class FairyCharacter : CharacterBody3D
 {
+    public const string Group = "fairies";
+
     // Shared tuning (per-fairy values live in FairyStats)
     private const float CarrySpeedFactor = 0.6f;
     private const float RideSpeed = 8f;
@@ -119,6 +121,7 @@ public partial class FairyCharacter : CharacterBody3D
 
     public override void _Ready()
     {
+        AddToGroup(Group);
         _stats = FairyCatalog.Get(Fairy);
         _energy = _stats.MaxEnergy;
         BuildBody();
