@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Elements;
 
@@ -20,7 +21,7 @@ public partial class GrowPlant : Node3D
     private CollisionShape3D _stemShapeNode;
     private MeshInstance3D _stemMeshNode;
     private AnimatableBody3D _pad;
-    private Label3D _tag;
+    private Node3D _tag;
 
     [Export]
     public float Height
@@ -59,7 +60,7 @@ public partial class GrowPlant : Node3D
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.38f, 0.68f, 0.3f) },
         });
 
-        _tag = WorldLabels.Sign("Seed\nstand on it, Swift makes it grow", 32);
+        _tag = WoodSign.Mark(FairyType.Swift); // her magic makes it grow
         AddChild(_tag);
         ApplyHeight();
 

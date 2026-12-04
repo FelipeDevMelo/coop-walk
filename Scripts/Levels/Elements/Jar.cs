@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Elements;
 
@@ -15,7 +16,7 @@ public partial class Jar : StaticBody3D, ITrigger
 
     private bool _broken;
     private CollisionShape3D _shape;
-    private MeshInstance3D _mesh;
+    private Node3D _mesh;
 
     [Export]
     public bool Broken
@@ -37,13 +38,7 @@ public partial class Jar : StaticBody3D, ITrigger
         var center = new Vector3(0, Height / 2, 0);
         _shape = new CollisionShape3D { Shape = new CylinderShape3D { Radius = Radius, Height = Height }, Position = center };
         AddChild(_shape);
-        _mesh = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = Radius * 0.6f, BottomRadius = Radius, Height = Height },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.7f, 0.36f, 0.22f) },
-            Position = center,
-        };
-        AddChild(_mesh);
+        _mesh = Props.Place(this, "jar", Vector3.Zero, new Vector3(1, Height, 1));
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Broken"));
         Apply();
     }

@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Elements;
 
@@ -26,22 +27,15 @@ public partial class PullRope : Node3D, ITrigger
     public bool IsActive => Pull >= ActiveFraction;
     public float HandleY => GlobalPosition.Y + Height - Pull * Travel;
 
-    private MeshInstance3D _handle;
-    private MeshInstance3D _cord;
+    private Node3D _handle;
+    private Node3D _cord;
 
     public override void _Ready()
     {
         AddToGroup(Group);
-        var fiber = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.55f, 0.3f) };
-        _cord = new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.05f, Height = 1f },
-            MaterialOverride = fiber,
-        };
-        AddChild(_cord);
-        _handle = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.18f, OuterRadius = 0.3f }, MaterialOverride = fiber };
-        AddChild(_handle);
-        var sign = WorldLabels.Sign("heavy pull", 32);
+        _cord = Props.Place(this, "rope", Vector3.Zero, Vector3.One);
+        _handle = Props.Place(this, "handle", Vector3.Zero, Vector3.One);
+        var sign = WoodSign.Mark(FairyType.Heavy); // only she is heavy enough
         sign.Position = new Vector3(0, Height + 0.7f, 0);
         AddChild(sign);
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.Always, ":Pull"));

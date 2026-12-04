@@ -218,12 +218,13 @@ def cliff():
 
 def export(name, build):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    os.makedirs(OUT, exist_ok=True)
     random.seed(name)
     build()
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB")
     print("built", name)
 
 
-os.makedirs(OUT, exist_ok=True)
-for model in (mother_tree, dead_tree, rock, mandacaru, grass_tuft, ground, ground_square, cliff):
-    export(model.__name__, model)
+if __name__ == "__main__":
+    for model in (mother_tree, dead_tree, rock, mandacaru, grass_tuft, ground, ground_square, cliff):
+        export(model.__name__, model)

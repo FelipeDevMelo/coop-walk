@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Elements;
 
@@ -19,11 +20,12 @@ public partial class ClingSurface : StaticBody3D
         AddChild(new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = Size },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.38f, 0.2f) },
+            MaterialOverride = Props.Rough(new Color(0.24f, 0.42f, 0.22f), 0.35f),
             Position = center,
         });
 
-        var dot = new SphereMesh { Radius = 0.07f, Height = 0.14f };
+        // Pale thorns sticking out of both faces
+        var dot = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.07f, Height = 0.18f, RadialSegments = 5, Rings = 0 };
         var pale = new StandardMaterial3D { AlbedoColor = new Color(0.95f, 0.92f, 0.75f) };
         for (float x = -Size.X / 2 + DotSpacing / 2; x < Size.X / 2; x += DotSpacing)
             for (float y = DotSpacing / 2; y < Size.Y; y += DotSpacing)
@@ -32,7 +34,8 @@ public partial class ClingSurface : StaticBody3D
                     {
                         Mesh = dot,
                         MaterialOverride = pale,
-                        Position = new Vector3(x, y, side * Size.Z / 2),
+                        Position = new Vector3(x, y, side * (Size.Z / 2 + 0.07f)),
+                        Rotation = new Vector3(side * Mathf.Pi / 2, 0, 0),
                     });
     }
 }

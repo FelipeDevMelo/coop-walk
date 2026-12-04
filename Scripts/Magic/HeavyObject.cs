@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -43,12 +44,22 @@ public partial class HeavyObject : CharacterBody3D
         _home = Position;
         var size = Vector3.One * Size;
         AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        float shade = Weight > 3 ? 0.35f : 0.55f;
-        AddChild(new MeshInstance3D
+        var stone = Props.Place(this, "stone", Vector3.Zero, size);
+        if (Weight > 3) stone.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
+        // Carved marks on the faces: Jaru's emblem for what she can lift, with helpers for more
+        for (int i = 0; i < 4; i++)
         {
-            Mesh = new BoxMesh { Size = size },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(shade, shade, shade * 1.05f) },
-        });
+            var mark = new Sprite3D
+            {
+                Texture = GameArt.Emblem(FairyType.Heavy),
+                PixelSize = Size * 0.45f / GameArt.Emblem(FairyType.Heavy).GetWidth(),
+                Modulate = Weight > 3 ? new Color(1f, 0.6f, 0.4f) : new Color(1f, 0.95f, 0.8f),
+                Position = new Vector3(0, 0, Size / 2 + 0.02f).Rotated(Vector3.Up, Mathf.Pi / 2 * i),
+                Rotation = new Vector3(0, Mathf.Pi / 2 * i, 0),
+                DoubleSided = false,
+            };
+            AddChild(mark);
+        }
 
         _tag = WorldLabels.Tag(22);
         _tag.Position = new Vector3(0, Size / 2 + 0.5f, 0);
@@ -124,19 +135,14 @@ public partial class HeavyObject : CharacterBody3D
         _thrower = null;
     }
 
+    /// <summary>At rest the carved marks say enough; while someone pulls, dots show how much is missing.</summary>
     private void UpdateTag()
     {
         if (_tag == null) return;
-        if (Carriers.Count == 0)
-        {
-            _tag.Text = $"{DisplayName}\nweight {Weight}";
-            _tag.Modulate = UiTheme.Text;
-        }
-        else
-        {
-            _tag.Text = $"{DisplayName}\nstrength {Strength}/{Weight}";
-            _tag.Modulate = IsLifted ? new Color(0.6f, 0.95f, 0.5f) : UiTheme.Gold;
-        }
+        int strength = Mathf.Min(Strength, Weight);
+        _tag.Visible = Carriers.Count > 0 && !IsLifted;
+        _tag.Text = new string('\u25cf', strength) + new string('\u25cb', Weight - strength);
+        _tag.Modulate = UiTheme.Gold;
     }
 
     public override void _PhysicsProcess(double delta)

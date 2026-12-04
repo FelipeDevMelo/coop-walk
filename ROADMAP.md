@@ -130,7 +130,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Fairy character style chosen: humanoid flower creatures (bloom head, petal dress, leaf arms, wings)
 - ✅ Placeholder fairy models built from primitives
 - ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
-- ⬜ Real fairy character models (four flowers)
+- 🟡 Real fairy character models: first Blender versions of the four flowers with simple animation
 - 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
@@ -180,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** New fairy models with walk, jump and flight animation; ropes, stones, jars, plates, gates and the flower circle remodelled; floating hints replaced by wooden boards and carved emblems; the Caatinga got its first art.
 - **2026-12-03:** The Mother Tree hub has its first real art: modelled tree, ground, cliffs and plants, ground mist and drifting lights, and it all blooms when the sprout is planted.
 - **2026-12-03:** First art pass: a style test level with a modelled Mother Tree, plants, rocks, fog and fireflies, in its dying and restored states.
 

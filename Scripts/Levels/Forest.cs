@@ -60,7 +60,7 @@ public partial class Forest : CodeLevel
         // The north side, with the 5 m gap that leads into the Caatinga (drawn as cliffs)
         foreach (float side in new[] { -1f, 1f })
             Solid(new Vector3(side * 11.5f, WallHeight / 2, 11.5f), new BoxShape3D { Size = new Vector3(18, WallHeight, 1) });
-        Sign("Caatinga", new Vector3(0, 4.5f, 12.5f));
+        Sign("Caatinga", new Vector3(0, 4.5f, 13f));
     }
 
     /// <summary>The lobby is part of the world: roots close the way north until every player has gathered
@@ -68,6 +68,7 @@ public partial class Forest : CodeLevel
     private void BuildLobby()
     {
         AddChild(new FlowerCircle { Name = "GatherCircle", Position = new Vector3(0, 0, 17) });
+        Standing("Gather in the ring of flowers\nto wake the roots", new Vector3(5.5f, 1.7f, 18));
 
         var roots = new Door
         {
@@ -89,13 +90,13 @@ public partial class Forest : CodeLevel
                 RotationDegrees = new Vector3(0, 0, i % 2 == 0 ? 18 : -22),
             });
 
-        Sign("Aim at a free fairy to swap into her\nF2 / Back: invite friends", new Vector3(-6, 3, 42));
+        Standing("Aim at a free fairy to swap into her\nF2 / Back: invite friends", new Vector3(-6, 1.7f, 41));
     }
 
     /// <summary>Optional practice for Heavy: a rope that holds a nook open for a friend, and a jar to throw at.</summary>
     private void BuildWarmUp()
     {
-        var wall = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.45f, 0.35f) };
+        var wall = Props.Rough(new Color(0.42f, 0.38f, 0.36f), 0.3f);
         var at = new Vector3(14, 0, 40);
         Box("NookNorth", at + new Vector3(2, 2, -2), new Vector3(4, 4, 0.5f), wall);
         Box("NookSouth", at + new Vector3(2, 2, 2), new Vector3(4, 4, 0.5f), wall);
@@ -109,18 +110,30 @@ public partial class Forest : CodeLevel
             Size = new Vector3(0.5f, 4, 3.5f),
             Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../NookRope") },
         });
+        // Boulders heaped on and around it, so the nook reads as a small grotto
+        _kit.Place(this, "rock", at + new Vector3(2, 4.1f, 0), 0.6f, 2.3f);
+        _kit.Place(this, "rock", at + new Vector3(4.7f, 0, -1.2f), 2.1f, 2.4f);
+        _kit.Place(this, "rock", at + new Vector3(4.6f, 0, 1.8f), 4f, 1.8f);
         AddChild(new LightChest { Name = "NookChest", Position = at + new Vector3(2.5f, 0, 0) });
-        Sign("Jaru holds the rope,\na friend looks inside", new Vector3(11, 5.5f, 40));
+        Standing("Jaru holds the rope,\na friend looks inside", new Vector3(10, 1.7f, 36.5f));
 
         AddChild(new HeavyObject { Name = "HubStone", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(-12, 0.6f, 42) });
         AddChild(new Jar { Name = "HubJar", Position = new Vector3(-12, 0, 32) });
-        Sign("Jaru: charge a throw at the jar", new Vector3(-12, 3, 37));
+        Standing("Jaru: charge a throw at the jar", new Vector3(-9, 1.7f, 37));
+    }
+
+    /// <summary>A board on two posts reaching the ground.</summary>
+    private void Standing(string text, Vector3 at)
+    {
+        var sign = WoodSign.Create(text, at.Y);
+        sign.Position = at;
+        AddChild(sign);
     }
 
     /// <summary>The trunk's collision; the model comes with the dressing.</summary>
     private void BuildMotherTree()
     {
         Solid(TreeAt + new Vector3(0, 7, 0), new CylinderShape3D { Radius = 3f, Height = 14f });
-        Sign("Mother Tree", TreeAt + new Vector3(0, 6, 4));
+        Standing("Mother Tree", TreeAt + new Vector3(4.5f, 1.5f, 6));
     }
 }

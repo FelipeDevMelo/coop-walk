@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 using System.Linq;
 
 namespace CoopWalk.Levels.Elements;
@@ -19,7 +20,6 @@ public partial class FlowerCircle : Area3D, ITrigger
 
     private readonly StandardMaterial3D[] _petals = new StandardMaterial3D[Game.MaxPlayers];
     private readonly MeshInstance3D[] _petalMeshes = new MeshInstance3D[Game.MaxPlayers];
-    private Label3D _sign;
     private float _held;
 
     public override void _Ready()
@@ -29,12 +29,13 @@ public partial class FlowerCircle : Area3D, ITrigger
             Shape = new CylinderShape3D { Radius = Radius, Height = 2f },
             Position = new Vector3(0, 1, 0),
         });
-        AddChild(new MeshInstance3D
+        // A ring of real flowers marks the circle
+        for (int i = 0; i < 26; i++)
         {
-            Mesh = new TorusMesh { InnerRadius = Radius - 0.15f, OuterRadius = Radius },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.35f, 0.55f, 0.3f) },
-            Position = new Vector3(0, 0.05f, 0),
-        });
+            float angle = Mathf.Tau * i / 26;
+            Props.Place(this, "flower", new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * Radius,
+                Vector3.One * (i % 2 == 0 ? 1f : 0.75f), angle * 3);
+        }
 
         for (int i = 0; i < _petals.Length; i++)
         {
@@ -48,10 +49,6 @@ public partial class FlowerCircle : Area3D, ITrigger
             };
             AddChild(_petalMeshes[i]);
         }
-
-        _sign = WorldLabels.Sign("");
-        _sign.Position = new Vector3(0, 3f, 0);
-        AddChild(_sign);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -67,6 +64,5 @@ public partial class FlowerCircle : Area3D, ITrigger
             _petals[i].AlbedoColor = lit ? new Color(1f, 0.75f, 0.3f) : new Color(0.5f, 0.3f, 0.35f);
             _petals[i].EmissionEnabled = lit;
         }
-        _sign.Text = IsActive ? "The way is open" : $"Gather here to open the way\n{inside} of {players}";
     }
 }

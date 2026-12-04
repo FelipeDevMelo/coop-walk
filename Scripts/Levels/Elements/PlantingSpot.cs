@@ -17,7 +17,7 @@ public partial class PlantingSpot : Area3D
 
     private bool _planted;
     private bool _waiting;
-    private Label3D _sign;
+    private OmniLight3D _beacon; // lit while the group carries a sprout to plant
     private Node3D _sapling;
 
     [Export]
@@ -65,18 +65,20 @@ public partial class PlantingSpot : Area3D
         };
         AddChild(_sapling);
 
-        _sign = WorldLabels.Sign("", 36);
-        _sign.Position = new Vector3(0, 2.2f, 0);
-        AddChild(_sign);
+        _beacon = new OmniLight3D
+        {
+            LightColor = new Color(0.6f, 1f, 0.5f), LightEnergy = 3f, OmniRange = 7f, Position = new Vector3(0, 1.2f, 0),
+        };
+        AddChild(_beacon);
         Show();
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Planted"));
     }
 
     private new void Show()
     {
-        if (_sign == null) return;
+        if (_beacon == null) return;
         _sapling.Visible = _planted;
-        _sign.Text = _planted ? "The forest remembers" : _waiting ? "Plant the sprout here" : "An empty bed of earth";
+        _beacon.Visible = _waiting && !_planted;
     }
 
     public override void _PhysicsProcess(double delta)

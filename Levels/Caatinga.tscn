@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Levels/Level.cs" id="s_level"]
+[ext_resource type="Script" path="res://Scripts/Levels/CaatingaLevel.cs" id="s_level"]
 [ext_resource type="Script" path="res://Scripts/Levels/Elements/PressurePlate.cs" id="s_plate"]
 [ext_resource type="Script" path="res://Scripts/Levels/Elements/Door.cs" id="s_door"]
 [ext_resource type="Script" path="res://Scripts/Magic/HeavyObject.cs" id="s_heavy"]

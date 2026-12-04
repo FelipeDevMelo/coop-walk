@@ -158,7 +158,7 @@ Simple shapes with strong lighting and color to build the mysterious mood. Low a
 
 Current models are placeholders built from primitive meshes in code (`Scripts/FairyModel.cs`), to be replaced by real art.
 
-**2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. Floating 3D text follows the same style (light text, dark outline): name tags stay a fixed size on screen, and hint signs fade out beyond about 20 m to keep the view clean.
+**2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. World information is diegetic (decided): painted wooden boards instead of floating hints, fairy emblems on the objects meant for her, glow for state. Only name tags, button prompts and the HUD stay on screen. See [docs/ART.md](docs/ART.md).
 
 ### 3.8 First area: Caatinga (greybox, second version)
 A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:** every beat goes through her, and the other fairies support or depend on her.

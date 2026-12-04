@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 using System.Linq;
 
 namespace CoopWalk.Levels.Elements;
@@ -26,23 +27,30 @@ public partial class PressurePlate : Area3D, ITrigger
             Shape = new BoxShape3D { Size = new Vector3(Size.X, 0.5f, Size.Z) },
             Position = new Vector3(0, 0.25f, 0),
         });
-        _mat = new StandardMaterial3D();
+        Props.Place(this, "slab", Vector3.Zero, new Vector3(Size.X, Size.Y, Size.Z));
+        // A glowing ring on the slab shows its state
+        _mat = new StandardMaterial3D { EmissionEnabled = true };
         AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = Size },
+            Mesh = new TorusMesh { InnerRadius = 0.24f, OuterRadius = 0.3f },
             MaterialOverride = _mat,
-            Position = new Vector3(0, Size.Y / 2, 0),
+            Position = new Vector3(0, Size.Y, 0),
+            Scale = new Vector3(Size.X, 0.3f, Size.Z),
         });
         if (RequiresObject)
-        {
-            var sign = WorldLabels.Sign("stone only", 32);
-            sign.Position = new Vector3(0, 0.8f, 0);
-            AddChild(sign);
-        }
+            // Standing stones around it: only a stone satisfies it
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = Mathf.Pi / 4 + Mathf.Pi / 2 * i;
+                var at = new Vector3(Mathf.Cos(angle) * Size.X * 0.55f, 0.2f, Mathf.Sin(angle) * Size.Z * 0.55f);
+                Props.Place(this, "stone", at, new Vector3(0.25f, 0.55f, 0.25f), angle);
+            }
     }
 
     public override void _Process(double delta)
     {
-        _mat.AlbedoColor = IsActive ? Colors.LimeGreen : (RequiresObject ? new Color(0.85f, 0.45f, 0.1f) : Colors.OrangeRed);
+        var color = IsActive ? new Color(0.45f, 1f, 0.5f) : new Color(1f, 0.7f, 0.25f);
+        _mat.AlbedoColor = _mat.Emission = color;
+        _mat.EmissionEnergyMultiplier = IsActive ? 2f : 0.5f;
     }
 }

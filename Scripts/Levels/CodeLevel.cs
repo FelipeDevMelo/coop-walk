@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels;
 
@@ -40,7 +41,7 @@ public partial class CodeLevel : Level
 
     protected void Sign(string text, Vector3 pos)
     {
-        var sign = WorldLabels.Sign(text);
+        var sign = WoodSign.Create(text);
         sign.Position = pos;
         AddChild(sign);
     }

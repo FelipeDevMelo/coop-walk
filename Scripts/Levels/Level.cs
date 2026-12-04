@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels;
 
@@ -27,9 +28,9 @@ public partial class Level : Node3D
 
     public override void _Ready()
     {
-        // Hints placed in the editor get the shared sign look; tags (fixed size) style themselves
+        // Hints placed in the editor become painted boards; tags (fixed size) style themselves
         foreach (var node in FindChildren("*", nameof(Label3D), true, false))
-            if (node is Label3D { FixedSize: false } label) WorldLabels.StyleSign(label);
+            if (node is Label3D { FixedSize: false } label) WoodSign.Frame(label);
     }
 
     /// <summary>Plays the "forest blooms again" transition.</summary>

@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -47,12 +48,7 @@ public partial class Door : AnimatableBody3D
     {
         _closedPosition = Position;
         AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Size }, Position = new Vector3(0, Size.Y / 2, 0) });
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = Size },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = Color },
-            Position = new Vector3(0, Size.Y / 2, 0),
-        });
+        BuildLogs();
 
         foreach (var path in Triggers)
         {
@@ -63,6 +59,39 @@ public partial class Door : AnimatableBody3D
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Open"));
         _ready = true;
         if (_open) Animate();
+    }
+
+    /// <summary>A palisade of logs tied with two bands, filling the door's box.</summary>
+    private void BuildLogs()
+    {
+        bool alongX = Size.X >= Size.Z;
+        float width = alongX ? Size.X : Size.Z;
+        float depth = alongX ? Size.Z : Size.X;
+        int count = Mathf.Max(1, Mathf.RoundToInt(width / 0.6f));
+        float step = width / count;
+        var bark = Props.Rough(Color, 0.5f);
+        for (int i = 0; i < count; i++)
+        {
+            float offset = -width / 2 + step * (i + 0.5f);
+            float height = Size.Y - (i % 3) * 0.12f;
+            AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = step * 0.52f, BottomRadius = step * 0.57f, Height = height, RadialSegments = 7, Rings = 1 },
+                MaterialOverride = bark,
+                Position = new Vector3(alongX ? offset : 0, height / 2, alongX ? 0 : offset),
+            });
+        }
+        var band = Props.Rough(Color.Darkened(0.4f), 0.5f);
+        foreach (float at in new[] { 0.2f, 0.75f })
+        {
+            var size = new Vector3(width, 0.22f, Mathf.Max(depth, step * 1.15f));
+            AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = alongX ? size : new Vector3(size.Z, size.Y, size.X) },
+                MaterialOverride = band,
+                Position = new Vector3(0, Size.Y * at, 0),
+            });
+        }
     }
 
     public override void _PhysicsProcess(double delta)
