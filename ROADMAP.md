@@ -13,7 +13,7 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 1. ~~Proximity voice chat with fairy voices~~ ✅
 2. ~~Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET)~~ ✅ (first version, tested between three Steam accounts)
-3. **Next:** retest Steam with 3+ players (level load, `F2`), with real microphones.
+3. ~~Retest Steam online and try the flower circle~~ ✅ (2026-12-03)
 4. Playtest the Caatinga online.
 
 Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
@@ -145,7 +145,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
-- ✅ Lobby inside the hub instead of a screen (see World); playtest it
+- ✅ Lobby inside the hub instead of a screen (see World); the gathering circle passed its first Steam playtest, player names still to be tried
 - ⬜ Settings (sensitivity, invert, audio, key rebinding)
 - 🧊 Language option (English first)
 
