@@ -24,6 +24,7 @@ public partial class LevelManager : Node
         ("smalllab", "Small lab (mechanics)"),
         ("swiftlab", "Swift lab (mechanics)"),
         ("lanternlab", "Lantern lab (mechanics)"),
+        ("stylelab", "Style lab (art test)"),
     };
 
     public Game Game { get; set; }
@@ -50,6 +51,7 @@ public partial class LevelManager : Node
         "smalllab" => new SmallLab(),
         "swiftlab" => new SwiftLab(),
         "lanternlab" => new LanternLab(),
+        "stylelab" => new StyleLab(),
         "caatinga" => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
         _ => new Forest(),
     };

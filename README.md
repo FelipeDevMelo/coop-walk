@@ -112,7 +112,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | Argument | Effect |
 |---|---|
 | `--host` | Host a game on start |
-| `--level=forest` / `caatinga` / `test` / `heavylab` / `smalllab` / `swiftlab` / `lanternlab` | Pick the level to host |
+| `--level=forest` / `caatinga` / `test` / `heavylab` / `smalllab` / `swiftlab` / `lanternlab` / `stylelab` | Pick the level to host |
 | `--split=2` / `3` / `4` | Start local split-screen with that many players |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
@@ -128,6 +128,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
 | `--lab-test` | In the Small, Swift or Lantern lab, as that fairy: act out her mechanics and log the outcomes |
 | `--settings-test` | Hosting: check camera inversion, volume and that settings save and load (uses its own file) |
+| `--view=x,y,z,tx,ty,tz` / `--bloom` | With `--photo`, place the camera; show the level restored |
 | `--lobby-test` | In the forest, hosting or split-screen: check that the root gate waits for every player |
 | `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
 | `--caatinga-test` | Caatinga, hosting as Heavy: check that its puzzles are physically possible |

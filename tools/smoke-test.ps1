@@ -101,6 +101,11 @@ $lhost, $lclient | Wait-Process -Timeout 180
 Expect "lhost" @("Lobby test: gate opens and stays open ok")
 Expect "lclient" @("RootGate opens")
 
+Write-Host "Style lab (art kit loads)..."
+$style = Run-Game "style" @("--level=stylelab", "--bloom", "--host") 600
+$style | Wait-Process -Timeout 120
+Expect "style" @("Loaded level Style lab", "Bot navigation: [1-9]")
+
 Write-Host "Caatinga puzzles..."
 # Fixed frame rate: simulated time runs as fast as the machine allows
 $caa = Run-Game "caatinga" @("--level=caatinga", "--fairy=heavy", "--caatinga-test", "--host") 60000 @("--fixed-fps", "60")

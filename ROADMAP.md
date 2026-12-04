@@ -129,9 +129,9 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ### 9. Art and visuals ⬜
 - ✅ Fairy character style chosen: humanoid flower creatures (bloom head, petal dress, leaf arms, wings)
 - ✅ Placeholder fairy models built from primitives
-- ⬜ Art direction board (low-poly, Brazilian flora, Pan's Labyrinth / Ocarina mood)
+- 🟡 Art direction ([docs/ART.md](docs/ART.md)): proposal with a style test level (`--level=stylelab`), waiting for approval
 - ⬜ Real fairy character models (four flowers)
-- ⬜ Environment kit per biome
+- 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
 
@@ -179,6 +179,8 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ---
 
 ## Changelog
+
+- **2026-12-03:** First art pass: a style test level with a modelled Mother Tree, plants, rocks, fog and fireflies, in its dying and restored states.
 
 - **2026-12-03:** New Settings page: camera sensitivity, inverted axes and game volume. Voice settings moved inside it.
 - **2026-12-03:** The log now records window focus, minimize and restore events, to track down a window that does not come back after Alt+Tab.

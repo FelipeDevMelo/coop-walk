@@ -28,6 +28,8 @@ namespace CoopWalk.Debugging;
 ///   --report            send a problem report two seconds after start (saved locally without an upload address)
 ///   --photo=&lt;file.png&gt;  windowed only: photograph the fairies (or the split-screen, or the main menu
 ///                       when no session starts), save, quit
+///   --view=x,y,z,tx,ty,tz  with --photo: place the photo camera and point it
+///   --bloom             show the level restored
 ///   --pause             open the pause menu once the level is loaded (with --photo: check its look)
 /// </summary>
 public partial class DebugShortcuts : Node
@@ -48,6 +50,8 @@ public partial class DebugShortcuts : Node
     private double _photoTimer;
     private Camera3D _photoCamera;
     private bool _openPause;
+    private float[] _view;   // --view: photo camera position and target
+    private bool _bloom;
 
     public override void _Ready()
     {
@@ -81,6 +85,9 @@ public partial class DebugShortcuts : Node
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
+            else if (arg == "--bloom") _bloom = true;
+            else if (arg.StartsWith("--view="))
+                _view = arg[7..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
             else if (arg == "--fix-test") AddChild(new RegressionTest { Game = Game });
         }
@@ -99,6 +106,11 @@ public partial class DebugShortcuts : Node
         TickPositionLog(delta);
         TickPhoto(delta);
         TickNavTest();
+        if (_bloom && Game.Levels.Current != null)
+        {
+            _bloom = false;
+            Game.Levels.Current.Restore();
+        }
         if (_inviteTest && SteamService.InLobby)
         {
             _inviteTest = false;
@@ -178,9 +190,15 @@ public partial class DebugShortcuts : Node
             AddChild(_photoCamera);
             _photoCamera.GlobalPosition = spawn + new Vector3(0, 1.6f, -6.5f);
             _photoCamera.LookAt(spawn + new Vector3(0, 1.0f, 0), Vector3.Up);
+            if (_view is { Length: 6 })
+            {
+                _photoCamera.Fov = 70;
+                _photoCamera.GlobalPosition = new Vector3(_view[0], _view[1], _view[2]);
+                _photoCamera.LookAt(new Vector3(_view[3], _view[4], _view[5]), Vector3.Up);
+            }
             foreach (var fairy in Game.Roster.All) fairy.Rotation = Vector3.Zero; // face the camera (-Z)
         }
-        if (_photoTimer > 2.5)
+        if (_photoTimer > 5.0) // long enough for --bloom to finish
         {
             var err = GetViewport().GetTexture().GetImage().SavePng(_photoPath);
             GD.Print(err == Error.Ok ? $"Photo saved to {_photoPath}" : $"Photo failed: {err}");
