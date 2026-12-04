@@ -29,7 +29,7 @@ public static class Atmosphere
             GlowHdrThreshold = 1.1f,
             SsaoEnabled = true,
         };
-        level.AddChild(new WorldEnvironment { Environment = environment });
+        level.AddChild(new WorldEnvironment { Name = "Sky", Environment = environment });
         level.AddChild(new DirectionalLight3D
         {
             Name = "Sun",

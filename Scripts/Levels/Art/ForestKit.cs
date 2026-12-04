@@ -18,6 +18,11 @@ public class ForestKit
         ["Rock"] = ("6E6A66", "7C8378"),
         ["Cactus"] = ("56704A", "4C8F4E"),
         ["Petal"] = ("BFB6A6", "FFF6E8"),
+        ["Cap"] = ("8A4B34", "D2553C"),
+        ["Stem"] = ("BCAE92", "F0E2C0"),
+        ["Moss"] = ("6B6334", "5E9A3E"),
+        ["Blossom"] = ("B79AA8", "FFB8E0"),
+        ["Dew"] = ("8FB4D0", "CFF4FF"),
     };
 
     private readonly Dictionary<string, StandardMaterial3D> _materials = new();
@@ -33,6 +38,23 @@ public class ForestKit
                 // Grass blades are single triangles, seen from both sides
                 CullMode = name == "Foliage" ? BaseMaterial3D.CullModeEnum.Disabled : BaseMaterial3D.CullModeEnum.Back,
             };
+
+        // Dew is a lens of water: see-through, glossy and faintly lit from inside
+        var dew = _materials["Dew"];
+        dew.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        dew.AlbedoColor = new Color(dew.AlbedoColor, 0.4f);
+        dew.Roughness = 0.05f;
+        dew.EmissionEnabled = true;
+        dew.Emission = new Color("6FAFD0");
+        dew.EmissionEnergyMultiplier = 0.35f;
+    }
+
+    /// <summary>Gives a placed model collision that follows its shape (roots, caps and boulders to climb).</summary>
+    public static void Solidify(Node node)
+    {
+        if (node is MeshInstance3D mesh) mesh.CreateTrimeshCollision();
+        foreach (var child in node.GetChildren())
+            if (child is not StaticBody3D) Solidify(child);
     }
 
     public Node3D Place(Node parent, string model, Vector3 position, float yaw = 0, float scale = 1)
@@ -52,7 +74,8 @@ public class ForestKit
     {
         var tween = owner.CreateTween().SetParallel();
         foreach (var (name, material) in _materials)
-            tween.TweenProperty(material, "albedo_color", new Color(Palette[name].Restored), seconds);
+            tween.TweenProperty(material, "albedo_color",
+                new Color(new Color(Palette[name].Restored), material.AlbedoColor.A), seconds); // dew stays clear
     }
 
     private void Paint(Node node)
