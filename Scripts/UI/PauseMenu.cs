@@ -13,6 +13,7 @@ public partial class PauseMenu : Node
 
     public bool IsOpen => _root.Visible;
 
+    private CanvasLayer _layer;
     private Control _root;
     private PageStack _pages;
     private Label _subtitle;
@@ -61,6 +62,9 @@ public partial class PauseMenu : Node
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
+    /// <summary>Stops drawing the menu without closing it, so a screenshot shows the game behind.</summary>
+    public void SetCovered(bool covered) => _layer.Visible = !covered;
+
     public void Resume()
     {
         _root.Visible = false;
@@ -79,11 +83,11 @@ public partial class PauseMenu : Node
 
     private void Build()
     {
-        var layer = new CanvasLayer { Layer = 15 };
-        AddChild(layer);
+        _layer = new CanvasLayer { Layer = 15 };
+        AddChild(_layer);
         _root = new Control { Theme = UiTheme.Shared, Visible = false };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        layer.AddChild(_root);
+        _layer.AddChild(_root);
         _root.AddChild(UiTheme.Backdrop(0.75f));
 
         var center = new CenterContainer();
@@ -106,7 +110,7 @@ public partial class PauseMenu : Node
         UiTheme.AddButton(home, "Resume", Resume, UiTheme.Primary);
         UiTheme.AddButton(home, "Controls", () => _pages.Open("controls"));
         UiTheme.AddButton(home, "Settings", () => _pages.Open("settings"));
-        UiTheme.AddButton(home, "Report a problem", () => Game.Reports.SendReport());
+        UiTheme.AddButton(home, "Report a problem", () => Game.ReportForm.Open());
         UiTheme.AddButton(home, "Leave to main menu", () => Confirm(
             Game.IsServer && !Game.SplitScreen
                 ? "Leave the game? You are the host: everyone else will be disconnected too."

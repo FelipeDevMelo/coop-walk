@@ -95,7 +95,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 **Playtest tooling**
 
 - **Self-update:** release builds check the `latest` release at startup. When a newer commit exists it downloads the zip, replaces the install folder and relaunches by itself (the menu shows the progress). If an automatic attempt already failed for that build, the menu shows an **Update and restart** button instead, so it never loops. Local and editor builds never update.
-- **Problem reports:** `F9` (or the menu button) zips the Godot logs plus a small info file (build, OS, GPU, Steam state). With a `REPORT_WEBHOOK_URL` repository secret (a Discord webhook) the build uploads it; without one it saves the zip under the game's user folder and opens it. The log also records window focus, minimize, restore and close events, and is written line by line so it survives a force-close.
+- **Problem reports:** `F9` (or the menu button) opens a form with a screenshot of the game and a text field for what happened. Sending it zips the text, the screenshot, the Godot logs and a small info file (build, OS, GPU, Steam state). With a `REPORT_WEBHOOK_URL` repository secret (a Discord webhook) the build uploads it, showing the text and the picture in the channel; without one it saves the zip under the game's user folder and opens it. The log also records window focus, minimize, restore and close events, and is written line by line so it survives a force-close.
 - **Version check:** a release build refuses to let in a client on a different release build. If that client is the outdated one it updates and restarts by itself (the player joins again); if the host is the outdated one, the client is told to ask the host to update. Dev builds (editor, local) are always let through.
 - **Discord (optional):** three channel webhooks stored as repository secrets feed a Discord server: `REPORT_WEBHOOK_URL` (player reports from `F9`, written into `report_endpoint.txt` of each build), `BUILDS_WEBHOOK_URL` (an announcement after every published build, from `release.yml`) and `ROADMAP_WEBHOOK_URL` (new roadmap changelog entries, or the current focus on demand, from `.github/workflows/discord-roadmap.yml`). Without a secret the matching step is skipped. The report webhook ends up in the public zip, so use a private channel and rotate the webhook if it is abused.
 - Logs are always written to `%APPDATA%\Godot\app_userdata\CoopWalk\logs`.
@@ -121,6 +121,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--log-positions` | The host prints every fairy's position every two seconds |
 | `--fake-build=<x>` | Pretend to be release build x (tests the version check when joining) |
 | `--host-steam` / `--invite-test` | Host on Steam (Steam client must be running); with `--invite-test`, press the `F2` invite once the lobby exists. Manual check, not in the smoke test |
+| `--report-form` | Open the report form once a level is loaded (with `--photo`: check its look) |
 | `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
 | `--fix-test` | (test course, hosting) replay reported bugs: a bot at a precipice, a stone dropped inside a fairy, voice after rejoining |

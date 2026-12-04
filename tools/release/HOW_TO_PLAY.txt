@@ -19,9 +19,10 @@ UPDATES AND PROBLEMS
 - The game updates itself: when you open it and a newer build exists, it downloads
   it, installs it and restarts by itself. No new download needed. If the automatic
   update ever fails, an "Update and restart" button appears in the menu.
-- Something broke? Press F9 (or click "Send report (logs)" in the menu). The game
-  collects its logs and sends them to the developer. If it cannot send them, it saves
-  a .zip and opens its folder: send that file by hand.
+- Something broke? Press F9 (or click "Report a problem" in the menu), write what
+  happened and click "Send report". Your text, a screenshot and the game logs go to
+  the developer. If the game cannot send them, it saves a .zip and opens its folder:
+  send that file by hand.
 - Everyone playing together must be on the same build.
 
 CONTROLS (keyboard / gamepad)

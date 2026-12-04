@@ -248,6 +248,7 @@ Still open:
 - Levels: the host picks a level in the menu (Caatinga or the test course); joining clients load the same level before anything else, and level objects only replicate to peers that finished loading. The test course keeps one standalone station per magic.
 - Respawn: a fairy who falls out of the world reappears at the group's last checkpoint (the highest-order checkpoint any fairy has reached).
 - Testing shortcuts: `--press=<a,b>` holds input actions (e.g. `magic`, `grab`, `bots_follow_all,move_forward`) one second after getting a fairy; `--log-positions` makes the host print every fairy's position every two seconds.
+- Problem reports: `F9` opens a form (screenshot taken without the pause menu, free text up to 1500 characters, Send / Cancel). The report goes to the developer's Discord channel; local split-screen pauses while the form is open.
 - The camera and HUD live in `Scripts/CameraRig.cs`, one per game instance, and follow whichever fairy the player controls.
 - Testing shortcut: `--auto-swap` swaps to the next free fairy one second after getting one.
 - Prototype fairy stats (placeholders, to tune in playtests):

@@ -271,7 +271,7 @@ public partial class MainMenu : Node
         footer.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
         _steamStatus = UiTheme.AddLabel(footer, "", UiTheme.Hint, wrap: false);
         var report = new Button { Text = "Report a problem (F9)" };
-        report.Pressed += () => Game.Reports.SendReport();
+        report.Pressed += () => Game.ReportForm.Open();
         footer.AddChild(report);
     }
 

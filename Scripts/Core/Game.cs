@@ -35,6 +35,7 @@ public partial class Game : Node3D
     public MainMenu Menu { get; private set; }
     public PauseMenu Pause { get; private set; }
     public ReportService Reports { get; private set; }
+    public ReportDialog ReportForm { get; private set; }
     public Updater Updater { get; private set; }
     public SessionManager Session { get; private set; }
 
@@ -64,12 +65,14 @@ public partial class Game : Node3D
             // No voice in local split-screen: everyone is in the same room
             CanTalk = () => !SplitScreen && Locals.Primary.Target != null &&
                             Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
+            IsTyping = () => ReportForm.IsOpen,
         });
         Locals = Add(new LocalPlayers { Name = "LocalPlayers", Game = this });
         Updater = Add(new Updater { Name = "Updater" });
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
         Pause = Add(new PauseMenu { Name = "Pause", Game = this });
         Reports = Add(new ReportService { Name = "Reports", Game = this });
+        ReportForm = Add(new ReportDialog { Name = "ReportForm", Game = this });
         Add(new WindowLog { Name = "WindowLog" });
         Session = Add(new SessionManager { Name = "Session", Game = this });
         // Last: it may start a session from the command line, which needs everything above
@@ -100,7 +103,7 @@ public partial class Game : Node3D
     public override void _UnhandledInput(InputEvent @event)
     {
         // Esc opens the pause menu (PauseMenu), which frees the mouse; clicking the game captures it again
-        if (@event is InputEventMouseButton { Pressed: true } && !Menu.IsOpen && !Pause.IsOpen)
+        if (@event is InputEventMouseButton { Pressed: true } && !Menu.IsOpen && !Pause.IsOpen && !ReportForm.IsOpen)
             Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 }
