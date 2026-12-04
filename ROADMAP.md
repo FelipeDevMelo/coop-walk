@@ -186,6 +186,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - **2026-12-03:** The Mother Tree hub has its first real art: modelled tree, ground, cliffs and plants, ground mist and drifting lights, and it all blooms when the sprout is planted.
 - **2026-12-03:** First art pass: a style test level with a modelled Mother Tree, plants, rocks, fog and fireflies, in its dying and restored states.
 
+- **2026-12-03:** Fixed the mouse not turning player 1's camera in split-screen.
 - **2026-12-03:** Fixed controllers that show up as several devices: split-screen no longer hands a dead entry to a player, and buttons work from any gamepad.
 - **2026-12-03:** New Settings page: camera sensitivity, inverted axes and game volume. Voice settings moved inside it.
 - **2026-12-03:** The log now records window focus, minimize and restore events, to track down a window that does not come back after Alt+Tab.

@@ -108,21 +108,18 @@ public partial class CameraRig : Node3D
         if (target == null) SetHighlighted(null);
     }
 
-    public override void _UnhandledInput(InputEvent @event)
+    /// <summary>Turns the view if this player uses the mouse. Called by LocalPlayers.</summary>
+    public void MouseLook(Vector2 pixels)
     {
-        if (Target == null) return;
-        if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured &&
-            (Controls?.UsesMouse ?? true))
-        {
-            Turn(motion.Relative * MouseSpeed * GameSettings.MouseSensitivity);
-        }
+        if (Target == null || !(Controls?.UsesMouse ?? true)) return;
+        Turn(pixels * MouseSpeed * GameSettings.MouseSensitivity);
     }
 
     public override void _Process(double delta)
     {
         if (Target != null)
         {
-            // Right stick orbits the camera (mouse look is handled in _UnhandledInput)
+            // Right stick orbits the camera (mouse look arrives through MouseLook)
             float dt = (float)delta;
             var look = Controls?.Look() ?? Vector2.Zero;
             Turn(look * StickSpeed * GameSettings.StickSensitivity * dt);
