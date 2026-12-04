@@ -129,7 +129,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ### 9. Art and visuals ⬜
 - ✅ Fairy character style chosen: humanoid flower creatures (bloom head, petal dress, leaf arms, wings)
 - ✅ Placeholder fairy models built from primitives
-- 🟡 Art direction ([docs/ART.md](docs/ART.md)): proposal with a style test level (`--level=stylelab`), waiting for approval
+- ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
 - ⬜ Real fairy character models (four flowers)
 - 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
 - ⬜ Lighting and post-processing for the mysterious mood
@@ -180,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** The Mother Tree hub has its first real art: modelled tree, ground, cliffs and plants, ground mist and drifting lights, and it all blooms when the sprout is planted.
 - **2026-12-03:** First art pass: a style test level with a modelled Mother Tree, plants, rocks, fog and fireflies, in its dying and restored states.
 
 - **2026-12-03:** Fixed controllers that show up as several devices: split-screen no longer hands a dead entry to a player, and buttons work from any gamepad.

@@ -174,6 +174,48 @@ def ground():
     mesh_object("Soil", verts, faces, "Ground")
 
 
+def ground_square():
+    """The hub's 40 x 40 m floor, uneven by a few centimetres and slightly wider than the collision."""
+    cells, size = 24, 41.0
+    verts, faces = [], []
+    for j in range(cells + 1):
+        for i in range(cells + 1):
+            inner = 0 < i < cells and 0 < j < cells
+            jitter = Vector((random.uniform(-0.5, 0.5), random.uniform(-0.5, 0.5), random.uniform(-0.05, 0.06)))
+            point = Vector((size * (i / cells - 0.5), size * (j / cells - 0.5), 0))
+            verts.append(point + (jitter if inner else Vector((0, 0, 0))))
+    for j in range(cells):
+        for i in range(cells):
+            a = j * (cells + 1) + i
+            faces.append((a, a + 1, a + cells + 2))
+            faces.append((a, a + cells + 2, a + cells + 1))
+    mesh_object("Soil", verts, faces, "Ground")
+
+
+def cliff():
+    """A faceted rock face, 18 m wide and 12 m high, to lay over a flat wall. The face looks toward
+    -Y here (+Z in the game) and bulges less than half a metre, so the wall's collision still fits."""
+    columns, rows = 12, 8
+    verts, faces = [], []
+    for j in range(rows + 1):
+        for i in range(columns + 1):
+            x = 18 * (i / columns - 0.5)
+            z = 12 * j / rows
+            if 0 < i < columns:
+                x += random.uniform(-0.5, 0.5)
+            if 0 < j < rows:
+                z += random.uniform(-0.5, 0.5)
+            else:
+                z += random.uniform(0, 0.9) if j == rows else 0
+            verts.append(Vector((x, -random.uniform(0.02, 0.45), z)))
+    for j in range(rows):
+        for i in range(columns):
+            a = j * (columns + 1) + i
+            faces.append((a, a + 1, a + columns + 2))
+            faces.append((a, a + columns + 2, a + columns + 1))
+    mesh_object("Face", verts, faces, "Rock")
+
+
 def export(name, build):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     random.seed(name)
@@ -183,5 +225,5 @@ def export(name, build):
 
 
 os.makedirs(OUT, exist_ok=True)
-for model in (mother_tree, dead_tree, rock, mandacaru, grass_tuft, ground):
+for model in (mother_tree, dead_tree, rock, mandacaru, grass_tuft, ground, ground_square, cliff):
     export(model.__name__, model)

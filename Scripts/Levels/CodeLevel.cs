@@ -29,6 +29,15 @@ public partial class CodeLevel : Level
         AddChild(body);
     }
 
+    /// <summary>Collision without a visual, for places where a model provides the look.</summary>
+    protected void Solid(Vector3 position, Shape3D shape)
+    {
+        var body = new StaticBody3D { Position = position };
+        body.AddToGroup(BotNavigation.GeometryGroup);
+        body.AddChild(new CollisionShape3D { Shape = shape });
+        AddChild(body);
+    }
+
     protected void Sign(string text, Vector3 pos)
     {
         var sign = WorldLabels.Sign(text);

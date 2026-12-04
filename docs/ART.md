@@ -1,6 +1,6 @@
 # Art direction (proposal, first version)
 
-Status: **proposal**, to be approved on the style test level (`--level=stylelab`).
+Status: **approved** on the style test level (`--level=stylelab`) and applied to the hub.
 
 ## Mood
 
@@ -29,7 +29,8 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
 
 - One low, warm sun with long shadows against cold ambient light.
 - Depth fog everywhere, so far shapes become silhouettes.
-- Glow only on magic, fireflies and the fairies, so light always means something.
+- Glow only on magic, fireflies, pollen and the fairies, so light always means something.
+- Soft ground mist and drifting gold, teal and pink motes give the enchanted air.
 
 ## Production
 
