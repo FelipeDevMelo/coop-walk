@@ -10,7 +10,7 @@ namespace CoopWalk.Levels.Elements;
 /// Set <see cref="Triggers"/> in the Inspector to plates, flower switches, etc.
 /// The host decides the state and replicates it. Origin at the bottom center.
 /// </summary>
-public partial class Door : AnimatableBody3D
+public partial class Door : AnimatableBody3D, IHostSimulated
 {
     [Export] public Vector3 Size { get; set; } = new(4, 6, 1);
     [Export] public Godot.Collections.Array<NodePath> Triggers { get; set; } = new();

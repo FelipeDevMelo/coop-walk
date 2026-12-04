@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>Playground for the Small fairy: the frog mount, small gaps and her very short flight.</summary>
 public partial class SmallLab : FairyLab

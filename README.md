@@ -107,6 +107,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 **Testing multiplayer on one machine**
 
+These arguments work in the editor and debug builds only; release builds leave them out.
 Use *Debug > Customize Run Instances*, enable multiple instances and give each one launch arguments:
 
 | Argument | Effect |
@@ -130,6 +131,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--settings-test` | Hosting: check camera inversion, volume and that settings save and load (uses its own file) |
 | `--view=x,y,z,tx,ty,tz` / `--bloom` | With `--photo`, place the camera; show the level restored |
 | `--lobby-test` | In the forest, hosting or split-screen: check that the root gate waits for every player |
+| `--checkpoint-test` | In the forest, hosting: reach a checkpoint and walk back, so a client joining later must get it from the host |
 | `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
 | `--caatinga-test` | Caatinga, hosting as Heavy: check that its puzzles are physically possible |
 
@@ -144,6 +146,7 @@ godot --headless --path . -- --fairy=heavy --join=127.0.0.1
 
 The game is split into small systems wired together by a composition root (`Scripts/Core/Game.cs`).
 The host is authoritative: clients send requests, the host validates them and replicates the result.
+Where new code goes, and the rules that keep it from sprawling: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
 Main.tscn                Entry scene (runs Core/Game.cs)
@@ -158,14 +161,15 @@ Scripts/
                          FairyRoster (who controls which fairy, swaps, bot orders)
   Bots/                  Follow steering for bot fairies
   Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes
-  Levels/                Level root, level loading, checkpoints and sprouts, code-built test course
+  Levels/                Level root, level catalog and loading, checkpoints and sprouts
+    Labs/                Code-built test course and mechanics playgrounds
     Elements/            Puzzle elements: plates, doors, checkpoints, sprout, seeds, hidden platforms, flower switch,
                          cling walls, pull ropes, jars
   Controls/              Input map and per-player devices
   Camera/                Camera, HUD and swap targeting
   Audio/                 Proximity voice chat
   UI/                    Main menu, pause menu, shared theme
-  Debugging/             Command-line test shortcuts
+  Debugging/             Command-line test shortcuts and scripted tests (not in release builds)
 tools/
   smoke-test.ps1         Builds and runs headless LAN and split-screen sessions, checking the logs
   build.ps1              Local Windows build and zip

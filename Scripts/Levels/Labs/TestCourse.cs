@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>
 /// The original prototype playground, built in code: a two-plate door, one station per
@@ -26,13 +26,7 @@ public partial class TestCourse : CodeLevel
         // Two widely separated plates open the door (fairies, stones or parked bots can hold them)
         AddChild(new PressurePlate { Name = "PlateL", Position = new Vector3(-8, 0, 0) });
         AddChild(new PressurePlate { Name = "PlateR", Position = new Vector3(8, 0, 0) });
-        AddChild(new Door
-        {
-            Name = "Door",
-            Position = new Vector3(0, 0, -12),
-            Size = new Vector3(4, 4, 0.5f),
-            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../PlateL"), new NodePath("../PlateR") },
-        });
+        AddDoor("Door", new Vector3(0, 0, -12), new Vector3(4, 4, 0.5f), "../PlateL", "../PlateR");
         AddChild(new Sprout { Name = "Sprout", Position = new Vector3(0, 0, -17) });
 
         // Flight test course
@@ -47,8 +41,8 @@ public partial class TestCourse : CodeLevel
         Sign("6 m ledge", new Vector3(15, 6.8f, 0));
 
         // Heavy: stones (weight 3) and a boulder (weight 4, Heavy plus one helper)
-        AddChild(new HeavyObject { Name = "StoneA", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(-3, 0.6f, 6) });
-        AddChild(new HeavyObject { Name = "StoneB", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(5, 0.6f, 3) });
+        Stone("StoneA", new Vector3(-3, 0.6f, 6));
+        Stone("StoneB", new Vector3(5, 0.6f, 3));
         AddChild(new HeavyObject { Name = "Boulder", DisplayName = "Boulder", Weight = 4, Size = 1.8f, Position = new Vector3(0, 0.9f, 2) });
 
         // Small: a caged flower behind a gap only she fits through
@@ -80,17 +74,11 @@ public partial class TestCourse : CodeLevel
         Sign("Heavy: cling", new Vector3(-8, 7.6f, 16));
 
         AddChild(new PullRope { Name = "Rope", Position = new Vector3(3, 0, 15) });
-        AddChild(new Door
-        {
-            Name = "RopeGate",
-            Position = new Vector3(7, 0, 15),
-            Size = new Vector3(0.5f, 3, 3),
-            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../Rope") },
-        });
+        AddDoor("RopeGate", new Vector3(7, 0, 15), new Vector3(0.5f, 3, 3), "../Rope");
 
         AddChild(new Jar { Name = "JarA", Position = new Vector3(13, 0, 11) });
         AddChild(new Jar { Name = "JarB", Position = new Vector3(16, 0, 11) });
-        AddChild(new HeavyObject { Name = "StoneC", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(13, 0.6f, 17.5f) });
+        Stone("StoneC", new Vector3(13, 0.6f, 17.5f));
         Sign("Heavy: throw a stone or Small", new Vector3(14.5f, 2.2f, 11));
     }
 }

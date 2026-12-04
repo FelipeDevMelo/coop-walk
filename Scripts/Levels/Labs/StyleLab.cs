@@ -1,7 +1,7 @@
 using Godot;
 using CoopWalk.Levels.Art;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>
 /// A test of the insect scale: the fairies keep their size and the world around them is giant, so

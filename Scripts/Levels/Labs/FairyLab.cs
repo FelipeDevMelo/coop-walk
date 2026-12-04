@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>
 /// Base for the one-fairy playgrounds: a floor from south (spawn) to north, optionally cut by a pit,
@@ -32,14 +32,6 @@ public partial class FairyLab : CodeLevel
     private void Floor(string name, float north, float south) =>
         Box(name, new Vector3(0, -0.5f, (north + south) / 2), new Vector3(44, 1, south - north), GroundMaterial);
 
-    protected void Gate(string name, Vector3 at, string trigger)
-    {
-        AddChild(new Door
-        {
-            Name = name,
-            Position = at,
-            Size = new Vector3(3, 3, 0.4f),
-            Triggers = new Godot.Collections.Array<NodePath> { new NodePath(trigger) },
-        });
-    }
+    protected void Gate(string name, Vector3 at, string trigger) =>
+        AddDoor(name, at, new Vector3(3, 3, 0.4f), trigger);
 }

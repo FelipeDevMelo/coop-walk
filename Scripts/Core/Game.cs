@@ -73,7 +73,9 @@ public partial class Game : Node3D
         Add(new WindowLog { Name = "WindowLog" });
         Session = Add(new SessionManager { Name = "Session", Game = this });
         // Last: it may start a session from the command line, which needs everything above
+#if DEBUG // the test shortcuts are left out of release builds (see CoopWalk.csproj)
         Add(new Debugging.DebugShortcuts { Name = "Debug", Game = this });
+#endif
     }
 
     private T Add<T>(T node) where T : Node

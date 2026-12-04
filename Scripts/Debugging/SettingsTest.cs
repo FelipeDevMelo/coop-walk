@@ -1,4 +1,5 @@
 using Godot;
+using System.Threading.Tasks;
 
 namespace CoopWalk.Debugging;
 
@@ -6,15 +7,14 @@ namespace CoopWalk.Debugging;
 /// "--settings-test" (any session): checks that camera choices change how the view turns, that the
 /// volume reaches the audio bus and that choices survive a save and load. Uses its own file.
 /// </summary>
-public partial class SettingsTest : Node
+public partial class SettingsTest : TestScenario
 {
-    public Game Game { get; set; }
+    protected override string Label => "Settings test";
+    protected override bool CanStart => Game.Locals.Primary.Target != null;
 
-    public override void _Process(double delta)
+    protected override Task Run()
     {
         var rig = Game.Locals.Primary;
-        if (rig.Target == null) return;
-        SetProcess(false);
         GameSettings.Path = "user://settings-test.cfg";
 
         GameSettings.InvertX = GameSettings.InvertY = false;
@@ -37,7 +37,6 @@ public partial class SettingsTest : Node
         GameSettings.Load();
         Report("save and load", GameSettings.MouseSensitivity == 2f && GameSettings.InvertY);
         DirAccess.RemoveAbsolute(GameSettings.Path);
+        return Task.CompletedTask;
     }
-
-    private static void Report(string what, bool ok) => GD.Print($"Settings test: {what} {(ok ? "ok" : "FAILED")}");
 }

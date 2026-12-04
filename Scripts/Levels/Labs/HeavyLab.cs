@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>
 /// Playground for every Heavy mechanic, built in code. Seen from the spawn (looking north, -Z):
@@ -96,7 +96,7 @@ public partial class HeavyLab : CodeLevel
         Jar("GateJarB", new Vector3(5, 0, -13));
         Box("GateWallL", new Vector3(-6, 2, -15), new Vector3(8, 4, 0.5f), _wall);
         Box("GateWallR", new Vector3(6, 2, -15), new Vector3(8, 4, 0.5f), _wall);
-        Gate("JarGate", new Vector3(0, 0, -15), "../GateJarA", "../GateJarB");
+        AddDoor("JarGate", new Vector3(0, 0, -15), new Vector3(4, 4, 0.5f), "../GateJarA", "../GateJarB");
         Sign("8. Break both jars to open the gate", new Vector3(0, 4.8f, -15));
 
         // Across the pit: only a throw reaches the jar from this side
@@ -130,16 +130,7 @@ public partial class HeavyLab : CodeLevel
         Box($"{name}South", at + new Vector3(2, 2, 2), new Vector3(4, 4, 0.5f), _wall);
         Box($"{name}Back", at + new Vector3(4, 2, 0), new Vector3(0.5f, 4, 4.5f), _wall);
         Box($"{name}Roof", at + new Vector3(2, 4.2f, 0), new Vector3(4.5f, 0.4f, 4.5f), _wall);
-        Gate($"{name}Gate", at, new Vector3(0.5f, 4, 3.5f), triggers);
-    }
-
-    private void Gate(string name, Vector3 at, params string[] triggers) => Gate(name, at, new Vector3(4, 4, 0.5f), triggers);
-
-    private void Gate(string name, Vector3 at, Vector3 size, string[] triggers)
-    {
-        var paths = new Godot.Collections.Array<NodePath>();
-        foreach (var trigger in triggers) paths.Add(new NodePath(trigger));
-        AddChild(new Door { Name = name, Position = at, Size = size, Triggers = paths });
+        AddDoor($"{name}Gate", at, new Vector3(0.5f, 4, 3.5f), triggers);
     }
 
     private void Floor(string name, float west, float east, float north, float south) =>
@@ -151,7 +142,4 @@ public partial class HeavyLab : CodeLevel
     private void Rope(string name, Vector3 at) => AddChild(new PullRope { Name = name, Position = at });
 
     private void Jar(string name, Vector3 at) => AddChild(new Jar { Name = name, Position = at });
-
-    private void Stone(string name, Vector3 at) =>
-        AddChild(new HeavyObject { Name = name, DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = at });
 }

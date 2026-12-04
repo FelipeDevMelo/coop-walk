@@ -4,6 +4,10 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>CoopWalk</RootNamespace>
   </PropertyGroup>
+  <!-- Command-line test shortcuts and scripted tests do not ship to players -->
+  <ItemGroup Condition="'$(Configuration)' == 'ExportRelease'">
+    <Compile Remove="Scripts/Debugging/**" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
   </ItemGroup>

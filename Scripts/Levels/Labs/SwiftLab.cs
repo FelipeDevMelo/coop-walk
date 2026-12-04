@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>Playground for the Swift fairy: wall branches, ground elevators and the air dash.</summary>
 public partial class SwiftLab : FairyLab

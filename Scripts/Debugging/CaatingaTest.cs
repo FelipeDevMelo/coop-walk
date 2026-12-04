@@ -9,20 +9,12 @@ namespace CoopWalk.Debugging;
 /// physically possible, with the real throws, creeping and rope, and logs each outcome. Other
 /// fairies are teleported into place where only their position matters.
 /// </summary>
-public partial class CaatingaTest : Node
+public partial class CaatingaTest : TestScenario
 {
-    public Game Game { get; set; }
+    protected override string Label => "Caatinga test";
+    protected override bool CanStart => Game.Levels.CurrentId == "caatinga" && Game.Locals.Primary.Target?.Fairy == FairyType.Heavy;
 
-    private bool _started;
-
-    public override void _Process(double delta)
-    {
-        if (_started || Game.Levels.CurrentId != "caatinga" || Game.Locals.Primary.Target?.Fairy != FairyType.Heavy) return;
-        _started = true;
-        _ = Run();
-    }
-
-    private async Task Run()
+    protected override async Task Run()
     {
         var level = Game.Levels.Current;
         var heavy = Game.Roster[FairyType.Heavy];
@@ -158,24 +150,4 @@ public partial class CaatingaTest : Node
                 if (done()) GD.Print($"Caatinga test: Small landed with pitch {pitch}, charge {charge:0.00}");
             }
     }
-
-    private async Task Throw(double chargeSeconds)
-    {
-        Input.ActionPress(InputSetup.Throw);
-        await Wait(chargeSeconds);
-        Input.ActionRelease(InputSetup.Throw);
-        await Wait(0.2);
-    }
-
-    private async Task Wait(double seconds) =>
-        await ToSignal(GetTree().CreateTimer(seconds, processInPhysics: true), SceneTreeTimer.SignalName.Timeout);
-
-    private static void Place(FairyCharacter fairy, Vector3 position, float yaw = 0)
-    {
-        fairy.GlobalPosition = position;
-        fairy.Velocity = Vector3.Zero;
-        fairy.Rotation = new Vector3(0, yaw, 0);
-    }
-
-    private static void Report(string what, bool ok) => GD.Print($"Caatinga test: {what} {(ok ? "ok" : "FAILED")}");
 }

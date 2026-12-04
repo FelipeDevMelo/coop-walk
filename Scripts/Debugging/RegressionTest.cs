@@ -7,23 +7,15 @@ namespace CoopWalk.Debugging;
 /// "--fix-test" (test course, hosting): replays reported bugs. A following bot facing a precipice,
 /// a carried stone released while inside its carrier, and the voice buses after rejoining.
 /// </summary>
-public partial class RegressionTest : Node
+public partial class RegressionTest : TestScenario
 {
-    public Game Game { get; set; }
+    protected override string Label => "Fix test";
+    protected override bool CanStart => Game.Levels.CurrentId == "test" && Game.Locals.Primary.Target != null;
 
     // Static: survives the scene reload of leaving the session
     private static int _busesBeforeLeaving;
 
-    private bool _started;
-
-    public override void _Process(double delta)
-    {
-        if (_started || Game.Levels.CurrentId != "test" || Game.Locals.Primary.Target == null) return;
-        _started = true;
-        _ = Run();
-    }
-
-    private async Task Run()
+    protected override async Task Run()
     {
         await Wait(1);
         if (_busesBeforeLeaving > 0)
@@ -82,15 +74,4 @@ public partial class RegressionTest : Node
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(7, 1, 7) } });
         Game.Levels.Current.AddChild(body);
     }
-
-    private async Task Wait(double seconds) =>
-        await ToSignal(GetTree().CreateTimer(seconds, processInPhysics: true), SceneTreeTimer.SignalName.Timeout);
-
-    private static void Place(FairyCharacter fairy, Vector3 position)
-    {
-        fairy.GlobalPosition = position;
-        fairy.Velocity = Vector3.Zero;
-    }
-
-    private static void Report(string what, bool ok) => GD.Print($"Fix test: {what} {(ok ? "ok" : "FAILED")}");
 }

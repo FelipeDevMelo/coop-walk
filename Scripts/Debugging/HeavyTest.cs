@@ -7,20 +7,12 @@ namespace CoopWalk.Debugging;
 /// "--heavy-test" (test course, hosting as Heavy): acts out her mechanics in the real physics world
 /// by teleporting the fairies to each station and holding input actions, and logs each outcome.
 /// </summary>
-public partial class HeavyTest : Node
+public partial class HeavyTest : TestScenario
 {
-    public Game Game { get; set; }
+    protected override string Label => "Heavy test";
+    protected override bool CanStart => Game.Levels.CurrentId == "test" && Game.Locals.Primary.Target?.Fairy == FairyType.Heavy;
 
-    private bool _started;
-
-    public override void _Process(double delta)
-    {
-        if (_started || Game.Levels.CurrentId != "test" || Game.Locals.Primary.Target?.Fairy != FairyType.Heavy) return;
-        _started = true;
-        _ = Run();
-    }
-
-    private async Task Run()
+    protected override async Task Run()
     {
         var heavy = Game.Roster[FairyType.Heavy];
         var small = Game.Roster[FairyType.Small];
@@ -84,24 +76,4 @@ public partial class HeavyTest : Node
         Report("thrown Small breaks a jar",
             held && small.HeldBy == null && !small.Launched && Game.Levels.Current.GetNode<Jar>("JarB").Broken);
     }
-
-    private async Task Throw(double chargeSeconds)
-    {
-        Input.ActionPress(InputSetup.Throw);
-        await Wait(chargeSeconds);
-        Input.ActionRelease(InputSetup.Throw);
-        await Wait(0.2); // the grab must still be held on the frame the throw is released
-    }
-
-    private async Task Wait(double seconds) =>
-        await ToSignal(GetTree().CreateTimer(seconds, processInPhysics: true), SceneTreeTimer.SignalName.Timeout);
-
-    private static void Place(FairyCharacter fairy, Vector3 position)
-    {
-        fairy.GlobalPosition = position;
-        fairy.Velocity = Vector3.Zero;
-        fairy.Rotation = Vector3.Zero;
-    }
-
-    private static void Report(string what, bool ok) => GD.Print($"Heavy test: {what} {(ok ? "ok" : "FAILED")}");
 }

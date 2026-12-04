@@ -8,20 +8,12 @@ namespace CoopWalk.Debugging;
 /// "--lobby-test" (forest level, hosting or split-screen): teleports the players' fairies into the
 /// gathering circle one short of everybody, then all of them, then out again.
 /// </summary>
-public partial class LobbyTest : Node
+public partial class LobbyTest : TestScenario
 {
-    public Game Game { get; set; }
+    protected override string Label => "Lobby test";
+    protected override bool CanStart => Game.Levels.CurrentId == "forest" && Game.Locals.Primary.Target != null;
 
-    private bool _started;
-
-    public override void _Process(double delta)
-    {
-        if (_started || Game.Levels.CurrentId != "forest" || Game.Locals.Primary.Target == null) return;
-        _started = true;
-        _ = Run();
-    }
-
-    private async Task Run()
+    protected override async Task Run()
     {
         var level = Game.Levels.Current;
         var circle = level.GetNode<FlowerCircle>("GatherCircle");
@@ -35,7 +27,7 @@ public partial class LobbyTest : Node
         for (int i = 0; i < players.Count - 1; i++)
             players[i].GlobalPosition = circle.GlobalPosition + new Vector3(i - 1f, 0.2f, 0);
         await Wait(4);
-        GD.Print($"Lobby test: gate waits for every player {(gate.Open ? "FAILED" : "ok")}");
+        Report("gate waits for every player", !gate.Open);
 
         var last = players[^1];
         last.GlobalPosition = circle.GlobalPosition + new Vector3(1.5f, 0.2f, 0);
@@ -43,9 +35,6 @@ public partial class LobbyTest : Node
         bool opened = gate.Open;
         foreach (var fairy in players) fairy.GlobalPosition = level.SpawnPoint + Vector3.Up * 0.2f;
         await Wait(1);
-        GD.Print($"Lobby test: gate opens and stays open {(opened && gate.Open ? "ok" : "FAILED")}");
+        Report("gate opens and stays open", opened && gate.Open);
     }
-
-    private async Task Wait(double seconds) =>
-        await ToSignal(GetTree().CreateTimer(seconds, processInPhysics: true), SceneTreeTimer.SignalName.Timeout);
 }

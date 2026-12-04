@@ -1,5 +1,6 @@
 using Godot;
 using System.Threading.Tasks;
+using CoopWalk.Levels.Labs;
 
 namespace CoopWalk.Debugging;
 
@@ -7,18 +8,15 @@ namespace CoopWalk.Debugging;
 /// "--lab-test" (a Small, Swift or Lantern lab, hosting as that fairy): acts out her mechanics by
 /// teleporting her to the stations and holding input actions, and logs each outcome.
 /// </summary>
-public partial class FairyLabTest : Node
+public partial class FairyLabTest : TestScenario
 {
-    public Game Game { get; set; }
+    protected override string Label => "Lab test";
+    protected override bool CanStart => Game.Levels.Current is FairyLab && Game.Locals.Primary.Target != null;
 
-    private bool _started;
-
-    public override void _Process(double delta)
+    protected override Task Run()
     {
         var me = Game.Locals.Primary.Target;
-        if (_started || me == null || Game.Levels.Current is not FairyLab) return;
-        _started = true;
-        _ = Game.Levels.CurrentId switch
+        return Game.Levels.CurrentId switch
         {
             "smalllab" => Small(me),
             "swiftlab" => Swift(me),
@@ -115,23 +113,4 @@ public partial class FairyLabTest : Node
             await Wait(0.05);
         }
     }
-
-    private async Task Tap(string action)
-    {
-        Input.ActionPress(action);
-        await Wait(0.1);
-        Input.ActionRelease(action);
-    }
-
-    private async Task Wait(double seconds) =>
-        await ToSignal(GetTree().CreateTimer(seconds, processInPhysics: true), SceneTreeTimer.SignalName.Timeout);
-
-    private static void Place(FairyCharacter fairy, Vector3 position)
-    {
-        fairy.GlobalPosition = position;
-        fairy.Velocity = Vector3.Zero;
-        fairy.Rotation = Vector3.Zero;
-    }
-
-    private static void Report(string what, bool ok) => GD.Print($"Lab test: {what} {(ok ? "ok" : "FAILED")}");
 }

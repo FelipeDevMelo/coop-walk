@@ -7,7 +7,7 @@ namespace CoopWalk.Levels.Elements;
 /// The reward at the end of an area: a magic sprout that the fairies bring back to the hub.
 /// Any fairy touching it collects it for the group. The host decides and replicates it.
 /// </summary>
-public partial class Sprout : Area3D
+public partial class Sprout : Area3D, IHostSimulated
 {
     /// <summary>Raised on every peer when the sprout is collected.</summary>
     public event System.Action Collected;

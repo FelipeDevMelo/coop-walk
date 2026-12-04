@@ -1,4 +1,6 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
@@ -19,6 +21,7 @@ namespace CoopWalk.Debugging;
 ///   --lab-test          (small, swift or lantern lab, as that fairy) act out her mechanics
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
 ///   --lobby-test        (forest, hosting or split-screen) check that the root gate waits for every player
+///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --caatinga-test     (caatinga, hosting as Heavy) check that her puzzles there are physically possible
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
@@ -35,6 +38,19 @@ namespace CoopWalk.Debugging;
 public partial class DebugShortcuts : Node
 {
     public Game Game { get; set; }
+
+    /// <summary>The scripted in-game tests, by command-line flag. A new test is one line here.</summary>
+    private static readonly Dictionary<string, Func<TestScenario>> Scenarios = new()
+    {
+        ["--heavy-test"] = () => new HeavyTest(),
+        ["--lab-test"] = () => new FairyLabTest(),
+        ["--hub-test"] = () => new HubTest(),
+        ["--lobby-test"] = () => new LobbyTest(),
+        ["--caatinga-test"] = () => new CaatingaTest(),
+        ["--checkpoint-test"] = () => new CheckpointTest(),
+        ["--settings-test"] = () => new SettingsTest(),
+        ["--fix-test"] = () => new RegressionTest(),
+    };
 
     private bool _autoSwap;
     private double _autoSwapDelay = 1.0;
@@ -60,7 +76,7 @@ public partial class DebugShortcuts : Node
         // Options first, then the session start, so the options apply to it
         foreach (var arg in args)
         {
-            if (arg.StartsWith("--fairy=") && System.Enum.TryParse<FairyType>(arg[8..], true, out var fairy))
+            if (arg.StartsWith("--fairy=") && Enum.TryParse<FairyType>(arg[8..], true, out var fairy))
                 Game.Menu.SelectFairy(fairy);
             else if (arg.StartsWith("--level=")) Game.Menu.SelectLevel(arg[8..]);
             else if (arg == "--auto-swap") _autoSwap = true;
@@ -76,12 +92,6 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
             else if (arg == "--mechanics-test") MechanicsTest.Run();
-            else if (arg == "--heavy-test") AddChild(new HeavyTest { Game = Game });
-            else if (arg == "--lab-test") AddChild(new FairyLabTest { Game = Game });
-            else if (arg == "--hub-test") AddChild(new HubTest { Game = Game });
-            else if (arg == "--settings-test") AddChild(new SettingsTest { Game = Game });
-            else if (arg == "--lobby-test") AddChild(new LobbyTest { Game = Game });
-            else if (arg == "--caatinga-test") AddChild(new CaatingaTest { Game = Game });
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
@@ -89,7 +99,12 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--view="))
                 _view = arg[7..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
-            else if (arg == "--fix-test") AddChild(new RegressionTest { Game = Game });
+            else if (Scenarios.TryGetValue(arg, out var create))
+            {
+                var scenario = create();
+                scenario.Game = Game;
+                AddChild(scenario);
+            }
         }
         foreach (var arg in args)
         {

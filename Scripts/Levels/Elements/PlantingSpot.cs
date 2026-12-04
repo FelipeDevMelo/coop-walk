@@ -7,7 +7,7 @@ namespace CoopWalk.Levels.Elements;
 /// Where an area's sprout is planted, at the foot of the Mother Tree. Once the group holds a sprout,
 /// any fairy stepping here plants it. The host decides and replicates it. Origin at floor level.
 /// </summary>
-public partial class PlantingSpot : Area3D
+public partial class PlantingSpot : Area3D, IHostSimulated
 {
     /// <summary>Raised on every peer when the sprout is planted.</summary>
     public event System.Action PlantedSprout;

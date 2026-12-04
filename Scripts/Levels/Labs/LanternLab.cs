@@ -1,6 +1,6 @@
 using Godot;
 
-namespace CoopWalk.Levels;
+namespace CoopWalk.Levels.Labs;
 
 /// <summary>Playground for the Lantern fairy: hidden platforms, wall clues, chests and moths.</summary>
 public partial class LanternLab : FairyLab

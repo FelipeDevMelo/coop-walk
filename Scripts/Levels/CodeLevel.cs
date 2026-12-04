@@ -39,6 +39,18 @@ public partial class CodeLevel : Level
         AddChild(body);
     }
 
+    /// <summary>A gate opened by the elements at the given paths, relative to the door ("../PlateL").</summary>
+    protected void AddDoor(string name, Vector3 at, Vector3 size, params string[] triggers)
+    {
+        var paths = new Godot.Collections.Array<NodePath>();
+        foreach (var trigger in triggers) paths.Add(new NodePath(trigger));
+        AddChild(new Door { Name = name, Position = at, Size = size, Triggers = paths });
+    }
+
+    /// <summary>The standard stone: heavy enough that only Heavy lifts it alone.</summary>
+    protected void Stone(string name, Vector3 at) =>
+        AddChild(new HeavyObject { Name = name, DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = at });
+
     protected void Sign(string text, Vector3 pos)
     {
         var sign = WoodSign.Create(text);

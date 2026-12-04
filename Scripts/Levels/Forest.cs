@@ -103,13 +103,7 @@ public partial class Forest : CodeLevel
         Box("NookBack", at + new Vector3(4, 2, 0), new Vector3(0.5f, 4, 4.5f), wall);
         Box("NookRoof", at + new Vector3(2, 4.2f, 0), new Vector3(4.5f, 0.4f, 4.5f), wall);
         AddChild(new PullRope { Name = "NookRope", Position = new Vector3(9, 0, 40) });
-        AddChild(new Door
-        {
-            Name = "NookGate",
-            Position = at,
-            Size = new Vector3(0.5f, 4, 3.5f),
-            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../NookRope") },
-        });
+        AddDoor("NookGate", at, new Vector3(0.5f, 4, 3.5f), "../NookRope");
         // Boulders heaped on and around it, so the nook reads as a small grotto
         _kit.Place(this, "rock", at + new Vector3(2, 4.1f, 0), 0.6f, 2.3f);
         _kit.Place(this, "rock", at + new Vector3(4.7f, 0, -1.2f), 2.1f, 2.4f);
@@ -118,7 +112,7 @@ public partial class Forest : CodeLevel
         AddChild(new LightChest { Name = "NookChest", Position = at + new Vector3(2.5f, 0, 0) });
         Standing("Jaru holds the rope,\na friend looks inside", new Vector3(10, 1.7f, 36.5f));
 
-        AddChild(new HeavyObject { Name = "HubStone", DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = new Vector3(-12, 0.6f, 42) });
+        Stone("HubStone", new Vector3(-12, 0.6f, 42));
         AddChild(new Jar { Name = "HubJar", Position = new Vector3(-12, 0, 32) });
         Standing("Jaru: charge a throw at the jar", new Vector3(-9, 1.7f, 37));
     }

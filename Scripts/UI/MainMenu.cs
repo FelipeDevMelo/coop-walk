@@ -16,7 +16,7 @@ public partial class MainMenu : Node
     public bool IsOpen => _menu.Visible;
     /// <summary>The fairy to ask for when a session starts; only the --fairy test option changes it.</summary>
     public FairyType ChosenFairy { get; private set; }
-    public string ChosenLevelId => LevelManager.Catalog[_level].Id;
+    public string ChosenLevelId => LevelCatalog.All[_level].Id;
 
     private int _level;
     private readonly List<OptionButton> _levelPickers = new();
@@ -80,7 +80,7 @@ public partial class MainMenu : Node
 
     public bool SelectLevel(string id)
     {
-        int index = System.Array.FindIndex(LevelManager.Catalog, l => l.Id == id);
+        int index = LevelCatalog.IndexOf(id);
         if (index >= 0) SetLevel(index);
         return index >= 0;
     }
@@ -310,7 +310,7 @@ public partial class MainMenu : Node
     private void AddLevelPicker(Node page)
     {
         var picker = UiTheme.AddRow(page, "Level", new OptionButton());
-        foreach (var (_, name) in LevelManager.Catalog) picker.AddItem(name);
+        foreach (var level in LevelCatalog.All) picker.AddItem(level.Name);
         picker.Select(_level);
         picker.ItemSelected += index => SetLevel((int)index);
         _levelPickers.Add(picker);

@@ -10,7 +10,7 @@ namespace CoopWalk.Magic;
 /// Each carrier adds her strength (Heavy 3, others 1); the object lifts only when the total
 /// reaches its weight. The host simulates it and replicates its position.
 /// </summary>
-public partial class HeavyObject : CharacterBody3D
+public partial class HeavyObject : CharacterBody3D, IHostSimulated
 {
     private const float Gravity = 20f;
     private const float FollowGain = 12f;

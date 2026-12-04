@@ -47,11 +47,23 @@ function Expect([string]$name, [string[]]$patterns) {
     }
 }
 
+# Growth guard: a file that gets this long is doing more than one job (see docs/ARCHITECTURE.md)
+$maxLines = 400
+foreach ($file in Get-ChildItem (Join-Path $root "Scripts") -Recurse -Filter *.cs) {
+    $lines = @(Get-Content $file.FullName).Count
+    if ($lines -gt $maxLines) { $failures += "$($file.Name): $lines lines, the limit is $maxLines. Split it." }
+}
+
 Write-Host "Building..."
 Push-Location $root
 $build = dotnet build 2>&1
 Pop-Location
 if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Write-Host $_ }; throw "Build failed" }
+# Release builds drop Scripts/Debugging: nothing else may depend on it
+Push-Location $root
+$build = dotnet build CoopWalk.csproj -c ExportRelease 2>&1
+Pop-Location
+if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Write-Host $_ }; throw "Release build failed" }
 
 # Import new or changed assets (SVG art) so the headless runs can load them
 & $godot --headless --path $root --import 2>&1 | Out-Null
@@ -100,6 +112,14 @@ $lclient = Run-Game "lclient" @("--join=127.0.0.1") 600
 $lhost, $lclient | Wait-Process -Timeout 180
 Expect "lhost" @("Lobby test: gate opens and stays open ok")
 Expect "lclient" @("RootGate opens")
+
+Write-Host "Late joiner gets the checkpoint..."
+$chost = Run-Game "chost" @("--level=forest", "--checkpoint-test", "--host") 3000
+Start-Sleep 15
+$cclient = Run-Game "cclient" @("--join=127.0.0.1") 600
+$chost, $cclient | Wait-Process -Timeout 180
+Expect "chost" @("Checkpoint test: reached and left ok")
+Expect "cclient" @("Checkpoint from the host: ")
 
 Write-Host "Style lab (art kit loads)..."
 $style = Run-Game "style" @("--level=stylelab", "--bloom", "--host") 600

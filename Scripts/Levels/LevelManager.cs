@@ -14,19 +14,6 @@ namespace CoopWalk.Levels;
 /// </summary>
 public partial class LevelManager : Node
 {
-    /// <summary>Levels the host can pick. Add new levels here.</summary>
-    public static readonly (string Id, string Name)[] Catalog =
-    {
-        ("forest", "The forest (hub + Caatinga)"),
-        ("caatinga", "Caatinga only"),
-        ("test", "Test course"),
-        ("heavylab", "Heavy lab (mechanics)"),
-        ("smalllab", "Small lab (mechanics)"),
-        ("swiftlab", "Swift lab (mechanics)"),
-        ("lanternlab", "Lantern lab (mechanics)"),
-        ("stylelab", "Style lab (art test)"),
-    };
-
     public Game Game { get; set; }
 
     public Level Current { get; private set; }
@@ -44,18 +31,6 @@ public partial class LevelManager : Node
         Net.IsPeerReady = peer => peer == 1 || _readyPeers.Contains(peer);
     }
 
-    private static Level Instantiate(string id) => id switch
-    {
-        "test" => new TestCourse(),
-        "heavylab" => new HeavyLab(),
-        "smalllab" => new SmallLab(),
-        "swiftlab" => new SwiftLab(),
-        "lanternlab" => new LanternLab(),
-        "stylelab" => new StyleLab(),
-        "caatinga" => GD.Load<PackedScene>("res://Levels/Caatinga.tscn").Instantiate<Level>(),
-        _ => new Forest(),
-    };
-
     /// <summary>Loads a level and hands its elements to the systems that use them.</summary>
     public void Load(string id)
     {
@@ -66,7 +41,7 @@ public partial class LevelManager : Node
         }
 
         CurrentId = id;
-        Current = Instantiate(id);
+        Current = LevelCatalog.Create(id);
         Current.Name = "Level";
         Game.AddChild(Current);
 
@@ -75,7 +50,7 @@ public partial class LevelManager : Node
         bool host = Game.IsServer;
 
         var objects = nodes.OfType<HeavyObject>().ToList();
-        foreach (var o in objects) o.Simulate = host;
+        foreach (var simulated in nodes.OfType<IHostSimulated>()) simulated.Simulate = host;
         Game.Carry.SetObjects(objects);
         Game.Magic.SetTargets(nodes);
 
@@ -83,23 +58,14 @@ public partial class LevelManager : Node
 
         _doors.Clear();
         _doors.AddRange(nodes.OfType<Door>());
-        foreach (var door in _doors) door.Simulate = host;
         _checkpoints.Clear();
         _checkpoints.AddRange(nodes.OfType<Checkpoint>());
         _sprouts.Clear();
         _sprouts.AddRange(nodes.OfType<Sprout>());
-        foreach (var sprout in _sprouts)
-        {
-            sprout.Simulate = host;
-            sprout.Collected += OnSproutCollected;
-        }
+        foreach (var sprout in _sprouts) sprout.Collected += OnSproutCollected;
 
         _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
-        if (_plantingSpot != null)
-        {
-            _plantingSpot.Simulate = host;
-            _plantingSpot.PlantedSprout += OnSproutPlanted;
-        }
+        if (_plantingSpot != null) _plantingSpot.PlantedSprout += OnSproutPlanted;
 
         // Only the host simulates bots, so only the host needs the walkable map
         if (host) Game.Navigation.Bake(Current);
@@ -143,11 +109,34 @@ public partial class LevelManager : Node
         foreach (var checkpoint in _checkpoints)
         {
             if (checkpoint.Order <= _respawnOrder || !checkpoint.HasFairyInside) continue;
-            checkpoint.Activate();
-            _respawnOrder = checkpoint.Order;
-            Game.Roster.SetRespawnPoint(checkpoint.GlobalPosition);
+            Reach(checkpoint);
             Game.Menu.ShowBanner("Checkpoint reached");
         }
+    }
+
+    private void Reach(Checkpoint checkpoint)
+    {
+        checkpoint.Activate();
+        _respawnOrder = checkpoint.Order;
+        Game.Roster.SetRespawnPoint(checkpoint.GlobalPosition);
+    }
+
+    /// <summary>
+    /// Host: tell a joining peer the group's checkpoint. It only sees where the fairies are now, so
+    /// it cannot know about one they have already walked past.
+    /// </summary>
+    public void SendStateTo(long peer)
+    {
+        if (_respawnOrder > 0) RpcId(peer, nameof(SyncCheckpoint), _respawnOrder);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void SyncCheckpoint(int order)
+    {
+        var checkpoint = _checkpoints.FirstOrDefault(c => c.Order == order);
+        if (checkpoint == null || order <= _respawnOrder) return;
+        GD.Print($"Checkpoint from the host: {checkpoint.Name}");
+        Reach(checkpoint);
     }
 
     // ---------------------------------------------------------------- joining
@@ -183,6 +172,7 @@ public partial class LevelManager : Node
         Game.Roster.SendStateTo(peer);
         Game.Carry.SendStateTo(peer);
         Game.Strength.SendStateTo(peer);
+        SendStateTo(peer);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

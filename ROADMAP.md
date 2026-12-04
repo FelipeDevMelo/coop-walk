@@ -180,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-04:** Fixed players who joined mid-game respawning at the start instead of the group's checkpoint. Code reorganised with written growth rules; test tools no longer ship in release builds.
 - **2026-12-03:** The hub and the Caatinga are now at insect scale: a colossal Mother Tree, thickets of giant grass, mushrooms to climb, vines and seed pods.
 - **2026-12-03:** Insect-scale test on the style level: grass taller than a house, giant mushrooms, leaves, dew and the foot of a colossal Mother Tree.
 - **2026-12-03:** New fairy models with walk, jump and flight animation; ropes, stones, jars, plates, gates and the flower circle remodelled; floating hints replaced by wooden boards and carved emblems; the Caatinga got its first art.
