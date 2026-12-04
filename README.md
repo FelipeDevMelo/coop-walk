@@ -30,7 +30,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 - **Online co-op over Steam:** friends-only Steam lobbies, invites from the Steam overlay (`F2`) or the friends list, or joining by lobby ID. Traffic goes peer-to-peer through Valve's relay network with a custom Godot multiplayer transport (`SteamPeer`), so nobody opens ports. Development uses Valve's test app 480 (Spacewar).
 - **LAN / direct IP co-op for up to 4 players** over ENet, with the host deciding puzzle state.
-- **Local split-screen for 2 to 4 players** on one machine, offline: one view, camera and HUD per player, one device each (gamepads, plus keyboard + mouse for player 1 when there are not enough gamepads).
+- **Local split-screen for 2 to 4 players** on one machine, offline: one view, camera and HUD per player, one device each (gamepads, plus keyboard + mouse for player 1 when there are not enough gamepads). Connect gamepads before pressing Start.
 - **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
 - **Flower magic for all four fairies,** each with a test station: carry stones and a boulder together, send a swarm into a cage, grow a seed into a climbable plant, and reveal a hidden staircase with light. The host simulates every effect and replicates it.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
