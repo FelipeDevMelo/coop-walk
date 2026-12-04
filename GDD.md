@@ -138,7 +138,7 @@ Volume depends on distance in the world. Gestures and emotes support it.
 ### 3.9 Local split-screen co-op (first version done)
 Besides online play, up to 4 players can play on one machine with **split-screen** (2 to 4 views), each with their own device. No internet needed, and no voice chat (everyone is in the same room).
 - Layout: 2 players side by side; 3 or 4 players in a 2x2 grid (the fourth quarter is empty with 3).
-- Devices: gamepads first; if there are fewer gamepads than players, player 1 uses keyboard + mouse. A slot with no device shows "connect a gamepad" and its fairy stands still.
+- Devices: gamepads first; if there are fewer gamepads than players, player 1 uses keyboard + mouse. A slot with no device shows "connect a gamepad" and its fairy stands still. Extra USB entries without a button mapping (some controllers expose them) are ignored when a mapped gamepad is present.
 - Each view has its own camera, HUD, swap targeting and hints. Fairies left without a player are bots, as online.
 - Still open: hot-plugging gamepads mid-game, picking devices in a lobby screen, split-screen combined with online play.
 

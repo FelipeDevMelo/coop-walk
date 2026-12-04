@@ -53,7 +53,7 @@ public partial class MainMenu : Node
         _updateButton.Visible = updater.State == Updater.UpdateState.Available;
         _pauseHint.Visible = !IsOpen && !Game.Pause.IsOpen;
         if (_pages.Current == "local")
-            _padCount.Text = $"Gamepads connected: {Input.GetConnectedJoypads().Count}. " +
+            _padCount.Text = $"Gamepads connected: {InputSetup.Gamepads().Count}. " +
                              "Player 1 uses keyboard + mouse when there are fewer gamepads than players.";
     }
 

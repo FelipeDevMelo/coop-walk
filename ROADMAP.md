@@ -182,6 +182,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 - **2026-12-03:** First art pass: a style test level with a modelled Mother Tree, plants, rocks, fog and fireflies, in its dying and restored states.
 
+- **2026-12-03:** Fixed controllers that show up as several devices: split-screen no longer hands a dead entry to a player, and buttons work from any gamepad.
 - **2026-12-03:** New Settings page: camera sensitivity, inverted axes and game volume. Voice settings moved inside it.
 - **2026-12-03:** The log now records window focus, minimize and restore events, to track down a window that does not come back after Alt+Tab.
 - **2026-12-03:** Each fairy now shows the name of who is playing her, and fairies are picked in the hub instead of the menus.

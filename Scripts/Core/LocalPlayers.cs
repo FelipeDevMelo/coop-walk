@@ -56,7 +56,7 @@ public partial class LocalPlayers : Node
     /// </summary>
     public bool SetupSplitScreen(int players)
     {
-        var pads = Input.GetConnectedJoypads();
+        var pads = InputSetup.Gamepads();
         var devices = new List<PlayerInput>();
         bool keyboardFirst = pads.Count < players;
         if (keyboardFirst) devices.Add(new KeyboardMouseInput());
