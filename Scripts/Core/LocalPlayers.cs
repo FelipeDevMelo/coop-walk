@@ -26,6 +26,14 @@ public partial class LocalPlayers : Node
         Slots.Add(new LocalSlot { Id = 0, Controls = controls, Rig = rig });
     }
 
+    // Read here and not in the camera rigs: in split-screen those sit inside SubViewports, which only
+    // get mouse events over their own rectangle, and the captured mouse rests where the views meet.
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is not InputEventMouseMotion motion || Input.MouseMode != Input.MouseModeEnum.Captured) return;
+        foreach (var slot in Slots) slot.Rig.MouseLook(motion.Relative);
+    }
+
     public override void _Process(double delta)
     {
         var voice = Game.Voice;
