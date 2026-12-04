@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 boot_splash/bg_color=Color(0.04, 0.08, 0.06, 1)
 boot_splash/show_image=false
 config/icon="res://Assets/Icon/icon.svg"
+run/flush_stdout_on_print=true
 
 [audio]
 

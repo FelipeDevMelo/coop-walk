@@ -181,6 +181,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 ## Changelog
 
 - **2026-12-03:** New Settings page: camera sensitivity, inverted axes and game volume. Voice settings moved inside it.
+- **2026-12-03:** The log now records window focus, minimize and restore events, to track down a window that does not come back after Alt+Tab.
 - **2026-12-03:** Each fairy now shows the name of who is playing her, and fairies are picked in the hub instead of the menus.
 - **2026-12-03:** The hub is now the lobby: roots close the way to the Caatinga until every player gathers in the flower circle.
 - **2026-12-03:** The Caatinga was rebuilt around Jaru: stones and jars, Sumare thrown to high plates and across the abyss, spine walls to creep and rest on, and a final gate for all four. The hub gained a small warm-up.

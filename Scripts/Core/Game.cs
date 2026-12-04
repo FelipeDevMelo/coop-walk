@@ -70,6 +70,7 @@ public partial class Game : Node3D
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
         Pause = Add(new PauseMenu { Name = "Pause", Game = this });
         Reports = Add(new ReportService { Name = "Reports", Game = this });
+        Add(new WindowLog { Name = "WindowLog" });
         Session = Add(new SessionManager { Name = "Session", Game = this });
         // Last: it may start a session from the command line, which needs everything above
         Add(new Debugging.DebugShortcuts { Name = "Debug", Game = this });
