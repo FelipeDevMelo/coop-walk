@@ -27,15 +27,15 @@ public partial class VoiceSettingsPanel : VBoxContainer
         _device = UiTheme.AddRow(this, "Microphone", new OptionButton { ClipText = true });
         _device.ItemSelected += index => Voice.SelectInputDevice(_device.GetItemText((int)index));
 
-        AddSlider("Sensitivity", 0, 100, VoiceSettings.Sensitivity, v => VoiceSettings.Sensitivity = v);
+        AddSlider("Sensitivity", 0, 100, () => VoiceSettings.Sensitivity, v => VoiceSettings.Sensitivity = v);
         _meter = UiTheme.AddRow(this, "Mic level", new ProgressBar
         {
             MaxValue = 1, Step = 0.01, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 18),
         });
         _meterText = UiTheme.AddLabel(this, "", UiTheme.Hint);
 
-        AddSlider("Mic volume", 25, 400, VoiceSettings.MicGain, v => VoiceSettings.MicGain = v);
-        AddSlider("Friends' voices", 0, 200, VoiceSettings.VoiceVolume, v =>
+        AddSlider("Mic volume", 25, 400, () => VoiceSettings.MicGain, v => VoiceSettings.MicGain = v);
+        AddSlider("Friends' voices", 0, 200, () => VoiceSettings.VoiceVolume, v =>
         {
             VoiceSettings.VoiceVolume = v;
             Voice.ApplyVoiceVolume();
@@ -69,22 +69,10 @@ public partial class VoiceSettingsPanel : VBoxContainer
         }
     }
 
-    /// <summary>A percentage slider; the setting is the percentage divided by 100.</summary>
-    private void AddSlider(string label, int min, int max, float value, System.Action<float> apply)
-    {
-        var slider = new HSlider
+    private void AddSlider(string label, int min, int max, System.Func<float> read, System.Action<float> apply) =>
+        UiTheme.AddPercentSlider(this, label, min, max, read, v =>
         {
-            MinValue = min, MaxValue = max, Step = 5, Value = value * 100,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(0, 24),
-        };
-        UiTheme.AddRow(this, label, slider);
-        var number = new Label { Text = $"{slider.Value}%", CustomMinimumSize = new Vector2(60, 0) };
-        slider.GetParent().AddChild(number);
-        slider.ValueChanged += v =>
-        {
-            number.Text = $"{v}%";
-            apply((float)v / 100f);
+            apply(v);
             VoiceSettings.Save();
-        };
-    }
+        });
 }

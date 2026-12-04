@@ -162,6 +162,7 @@ public partial class MainMenu : Node
         BuildJoin();
         BuildControls();
         BuildVoice();
+        BuildSettings();
 
         _notice = UiTheme.AddLabel(column, "");
         _notice.AddThemeColorOverride("font_color", UiTheme.GoldLight);
@@ -180,7 +181,7 @@ public partial class MainMenu : Node
         UiTheme.AddButton(page, "Host online game", () => _pages.Open("host"));
         UiTheme.AddButton(page, "Join online game", () => _pages.Open("join"));
         UiTheme.AddButton(page, "Controls", () => _pages.Open("controls"));
-        UiTheme.AddButton(page, "Voice settings", () => _pages.Open("voice"));
+        UiTheme.AddButton(page, "Settings", () => _pages.Open("settings"));
         UiTheme.AddButton(page, "Quit", () => Game.Session.QuitGame());
     }
 
@@ -238,6 +239,15 @@ public partial class MainMenu : Node
         var page = _pages.AddPage("voice");
         UiTheme.AddLabel(page, "Voice settings", UiTheme.Header);
         page.AddChild(new VoiceSettingsPanel { Voice = Game.Voice });
+        PageButtons(page, null, null);
+    }
+
+    private void BuildSettings()
+    {
+        var page = _pages.AddPage("settings");
+        UiTheme.AddLabel(page, "Settings", UiTheme.Header);
+        page.AddChild(new SettingsPanel());
+        UiTheme.AddButton(page, "Voice settings", () => _pages.Open("voice"));
         PageButtons(page, null, null);
     }
 

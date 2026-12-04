@@ -9,8 +9,9 @@ namespace CoopWalk.Camera;
 /// </summary>
 public partial class CameraRig : Node3D
 {
-    private const float MouseSensitivity = 0.003f;
-    private const float StickSensitivity = 3f;
+    // Base speeds; the player's multipliers are in GameSettings
+    private const float MouseSpeed = 0.003f; // radians per pixel
+    private const float StickSpeed = 3f;     // radians per second
     private const float MinPitch = -1.2f;
     private const float MaxPitch = 0.5f;
     private const float SwapRange = 40f;
@@ -18,6 +19,14 @@ public partial class CameraRig : Node3D
     private const float FramingHeight = 1.3f;
 
     public float Yaw { get; private set; }
+    public float Pitch => _pitch;
+
+    /// <summary>Turns the view by a mouse or stick movement (x right, y down, in radians).</summary>
+    public void Turn(Vector2 movement)
+    {
+        var look = GameSettings.Look(movement);
+        SetLook(Yaw - look.X, _pitch - look.Y);
+    }
 
     public void SetLook(float yaw, float pitch)
     {
@@ -105,8 +114,7 @@ public partial class CameraRig : Node3D
         if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured &&
             (Controls?.UsesMouse ?? true))
         {
-            Yaw -= motion.Relative.X * MouseSensitivity;
-            _pitch = Mathf.Clamp(_pitch - motion.Relative.Y * MouseSensitivity, MinPitch, MaxPitch);
+            Turn(motion.Relative * MouseSpeed * GameSettings.MouseSensitivity);
         }
     }
 
@@ -117,8 +125,7 @@ public partial class CameraRig : Node3D
             // Right stick orbits the camera (mouse look is handled in _UnhandledInput)
             float dt = (float)delta;
             var look = Controls?.Look() ?? Vector2.Zero;
-            Yaw -= look.X * StickSensitivity * dt;
-            _pitch = Mathf.Clamp(_pitch - look.Y * StickSensitivity * dt, MinPitch, MaxPitch);
+            Turn(look * StickSpeed * GameSettings.StickSensitivity * dt);
 
             GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
             _camera.VOffset = FramingHeight * Target.Stats.Scale;

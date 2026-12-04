@@ -132,7 +132,7 @@ Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should bu
 Volume depends on distance in the world. Gestures and emotes support it.
 - **Implementation (decided): our own voice chat in Godot**, sent over the game's network, so it works with ENet and with Steam. Microphone captured from a muted bus, 16 kHz mono, mu-law compression (128 kbps per speaker), 40 ms packets on an unreliable channel. Each voice plays from a 3D source on the speaker's fairy, heard from the listener's fairy (not the camera), fading out by 30 m.
 - **Fairy voices (decided):** all incoming voices get a higher pitch, so players sound like small fairies.
-- Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A microphone icon shows over a speaking fairy, and the HUD mic is icon only (crossed out: push-to-talk idle; white: open mic; gold: sending). Voice settings (microphone, talk mode, sensitivity with a level meter, microphone and friends' volume) are in the main and pause menus and saved per player.
+- Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A microphone icon shows over a speaking fairy, and the HUD mic is icon only (crossed out: push-to-talk idle; white: open mic; gold: sending). Voice settings (microphone, talk mode, sensitivity with a level meter, microphone and friends' volume) are under Settings in the main and pause menus and saved per player.
 - Later: Opus compression for lower bandwidth, noise gate tuning, per-player volume, mute.
 
 ### 3.9 Local split-screen co-op (first version done)
@@ -225,7 +225,9 @@ Still open:
 - Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
 - Whether grown plants should shrink back over time.
 
-**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; level and fairy choices are shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back).
+**Settings (first version):** mouse and stick sensitivity, inverted camera X and Y, and game volume, saved per machine (split-screen players share them).
+
+**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; the level choice is shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back).
 
 ## 5. Technical notes
 

@@ -105,7 +105,7 @@ public partial class PauseMenu : Node
         var home = _pages.AddPage("home");
         UiTheme.AddButton(home, "Resume", Resume, UiTheme.Primary);
         UiTheme.AddButton(home, "Controls", () => _pages.Open("controls"));
-        UiTheme.AddButton(home, "Voice settings", () => _pages.Open("voice"));
+        UiTheme.AddButton(home, "Settings", () => _pages.Open("settings"));
         UiTheme.AddButton(home, "Report a problem", () => Game.Reports.SendReport());
         UiTheme.AddButton(home, "Leave to main menu", () => Confirm(
             Game.IsServer && !Game.SplitScreen
@@ -121,6 +121,11 @@ public partial class PauseMenu : Node
         var controls = _pages.AddPage("controls");
         controls.AddChild(ControlsTable.Build());
         UiTheme.AddButton(controls, "Back", () => _pages.Back());
+
+        var settings = _pages.AddPage("settings");
+        settings.AddChild(new SettingsPanel { CustomMinimumSize = new Vector2(440, 0) });
+        UiTheme.AddButton(settings, "Voice settings", () => _pages.Open("voice"));
+        UiTheme.AddButton(settings, "Back", () => _pages.Back());
 
         var voice = _pages.AddPage("voice");
         voice.AddChild(new VoiceSettingsPanel { Voice = Game.Voice, CustomMinimumSize = new Vector2(440, 0) });

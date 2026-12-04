@@ -120,6 +120,31 @@ public static class UiTheme
         return control;
     }
 
+    /// <summary>
+    /// A labelled percentage slider; the value is the percentage divided by 100. It reads the value
+    /// again whenever it is shown, since another menu's copy of the page may have changed it.
+    /// </summary>
+    public static void AddPercentSlider(Node parent, string label, int min, int max, System.Func<float> read, System.Action<float> apply)
+    {
+        var slider = AddRow(parent, label, new HSlider
+        {
+            MinValue = min, MaxValue = max, Step = 5, Value = read() * 100,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(0, 24),
+        });
+        var number = new Label { Text = $"{slider.Value}%", CustomMinimumSize = new Vector2(60, 0) };
+        slider.GetParent().AddChild(number);
+        slider.VisibilityChanged += () =>
+        {
+            slider.SetValueNoSignal(read() * 100);
+            number.Text = $"{slider.Value}%";
+        };
+        slider.ValueChanged += v =>
+        {
+            number.Text = $"{v}%";
+            apply((float)v / 100f);
+        };
+    }
+
     private static void ButtonColors(Theme theme, string type, Color normal, Color hover, Color pressed, Color font, Color? focus = null)
     {
         theme.SetStylebox("normal", type, Box(normal, 10));

@@ -46,6 +46,8 @@ public partial class Game : Node3D
     public override void _Ready()
     {
         InputSetup.Register();
+        GameSettings.Load();
+        GameSettings.ApplyVolume();
 
         // Creation order matters: each system may use the ones created before it in its _Ready.
         Navigation = Add(new BotNavigation { Name = "BotNav" });

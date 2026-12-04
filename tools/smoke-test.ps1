@@ -67,7 +67,7 @@ Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy s
 Write-Host "2/5 Local split-screen (4 players)..."
 $split = Run-Game "split" @("--level=caatinga", "--split=4", "--report", "--pause") 600
 $split | Wait-Process -Timeout 120
-Expect "split" @("Loaded level Caatinga", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report saved: .*report-.*\.zip")
+Expect "split" @("Window opened | .* mode=", "Loaded level Caatinga", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report saved: .*report-.*\.zip")
 
 Write-Host "3/5 Version mismatch (host and client on different release builds)..."
 $vhost = Run-Game "vhost" @("--level=test", "--fake-build=aaaaaaa1111", "--host") 900
@@ -83,9 +83,9 @@ $heavy | Wait-Process -Timeout 180
 Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok")
 
 Write-Host "5/5 Heavy lab and the forest load..."
-$lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--host") 600
+$lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
-Expect "lab" @("Loaded level Heavy lab")
+Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 5 objects, 6 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")

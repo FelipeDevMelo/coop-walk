@@ -146,7 +146,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
 - ✅ Lobby inside the hub instead of a screen (see World); the gathering circle passed its first Steam playtest, player names still to be tried
-- ⬜ Settings (sensitivity, invert, audio, key rebinding)
+- 🟡 Settings: camera sensitivity, inverted axes and volume done; key rebinding pending
 - 🧊 Language option (English first)
 
 ### 12. Story and narrative ⬜
@@ -180,6 +180,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 
 ## Changelog
 
+- **2026-12-03:** New Settings page: camera sensitivity, inverted axes and game volume. Voice settings moved inside it.
 - **2026-12-03:** Each fairy now shows the name of who is playing her, and fairies are picked in the hub instead of the menus.
 - **2026-12-03:** The hub is now the lobby: roots close the way to the Caatinga until every player gathers in the flower circle.
 - **2026-12-03:** The Caatinga was rebuilt around Jaru: stones and jars, Sumare thrown to high plates and across the abyss, spine walls to creep and rest on, and a final gate for all four. The hub gained a small warm-up.
