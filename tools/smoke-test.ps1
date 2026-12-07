@@ -4,6 +4,7 @@
 #   3. Version mismatch: two fake release builds, the host refuses the client.
 #   2. Local split-screen with 4 players on the Caatinga, which also builds a problem report (zip of the logs).
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
+#   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
 # Usage (from the project root):  powershell -ExecutionPolicy Bypass -File tools/smoke-test.ps1
@@ -93,6 +94,14 @@ $vclient = Run-Game "vclient" @("--fake-build=bbbbbbb2222", "--join=127.0.0.1") 
 $vhost, $vclient | Wait-Process -Timeout 120
 Expect "vhost" @("Refused peer \d+: build bbbbbbb2222 does not match host build aaaaaaa1111")
 Expect "vclient" @("Left the session: The host is on build aaaaaaa")
+
+Write-Host "Host quits first (client returns to the menu, rejoin fails cleanly)..."
+$qhost = Run-Game "qhost" @("--level=test", "--quit-with-client", "--host") 3000 @("--max-fps", "60")
+Start-Sleep 5
+$qclient = Run-Game "qclient" @("--rejoin-test", "--join=127.0.0.1") 2400 @("--max-fps", "60")
+$qhost, $qclient | Wait-Process -Timeout 120
+Expect "qhost" @("Test: host quitting")
+Expect "qclient" @("Loaded level Test course", "Lost the connection to 127\.0\.0\.1", "Menu message: Disconnected: the host left", "Rejoin test: offered after the disconnect ok", "Left the session: Could not join 127\.0\.0\.1", "Rejoin test: failed rejoin returns to the menu ok")
 
 Write-Host "4/5 Heavy fairy mechanics..."
 $heavy = Run-Game "heavy" @("--level=test", "--fairy=heavy", "--heavy-test", "--host") 6000

@@ -172,6 +172,7 @@ public partial class MainMenu : Node
     private void BuildHome()
     {
         var page = _pages.AddPage("home");
+        page.AddChild(new RejoinButton { Game = Game });
         UiTheme.AddButton(page, "Local co-op", () => _pages.Open("local"), UiTheme.Primary);
         UiTheme.AddButton(page, "Host online game", () => _pages.Open("host"));
         UiTheme.AddButton(page, "Join online game", () => _pages.Open("join"));

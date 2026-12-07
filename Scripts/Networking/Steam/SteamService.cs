@@ -30,7 +30,7 @@ public static class SteamService
     public static event Action<CSteamID, CSteamID> LobbyJoined;
     /// <summary>A friend's invite was accepted from the Steam overlay or friends list.</summary>
     public static event Action<CSteamID> JoinRequested;
-    /// <summary>A lobby member left or disconnected.</summary>
+    /// <summary>A lobby member left or disconnected, or the peer-to-peer session with them failed.</summary>
     public static event Action<CSteamID> MemberLeft;
     public static event Action<string> Failed;
 
@@ -41,6 +41,7 @@ public static class SteamService
     private static Callback<GameLobbyJoinRequested_t> _joinRequested;
     private static Callback<LobbyChatUpdate_t> _chatUpdate;
     private static Callback<SteamNetworkingMessagesSessionRequest_t> _sessionRequest;
+    private static Callback<SteamNetworkingMessagesSessionFailed_t> _sessionFailed;
 
     /// <summary>Starts Steam once. Safe to call again; returns whether Steam is usable.</summary>
     public static bool Init()
@@ -82,6 +83,9 @@ public static class SteamService
         _joinRequested = Callback<GameLobbyJoinRequested_t>.Create(r => JoinRequested?.Invoke(r.m_steamIDLobby));
         _chatUpdate = Callback<LobbyChatUpdate_t>.Create(OnChatUpdate);
         _sessionRequest = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(OnSessionRequest);
+        // A dropped network: the lobby may not notice (or be able to tell us), the session does
+        _sessionFailed = Callback<SteamNetworkingMessagesSessionFailed_t>.Create(
+            r => MemberLeft?.Invoke(r.m_info.m_identityRemote.GetSteamID()));
 
         GD.Print($"Steam ready: {MyName} ({MyId})");
         return true;
@@ -145,7 +149,14 @@ public static class SteamService
         var lobby = new CSteamID(result.m_ulSteamIDLobby);
         if (result.m_EChatRoomEnterResponse != (uint)EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
         {
-            Failed?.Invoke($"Could not join the Steam lobby ({(EChatRoomEnterResponse)result.m_EChatRoomEnterResponse})");
+            var response = (EChatRoomEnterResponse)result.m_EChatRoomEnterResponse;
+            string reason = response switch
+            {
+                EChatRoomEnterResponse.k_EChatRoomEnterResponseDoesntExist => "it no longer exists",
+                EChatRoomEnterResponse.k_EChatRoomEnterResponseFull => "it is full",
+                _ => response.ToString(),
+            };
+            Failed?.Invoke($"Could not join the Steam lobby: {reason}.");
             return;
         }
         Lobby = lobby;
