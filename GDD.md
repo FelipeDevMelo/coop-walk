@@ -21,7 +21,7 @@ A cooperative puzzle game inspired by *Big Walk*. Two to four fairies work toget
 | Language | C# |
 | Dimension | 3D, low-poly / stylized |
 | Genre | Cooperative puzzle |
-| Networking | Godot high-level multiplayer (ENet), host-authoritative puzzle state |
+| Networking | Godot high-level multiplayer (ENet for LAN, a Steam transport online), host-authoritative puzzle state |
 | Portfolio target | International audience, English-first |
 | Camera | Third person |
 | Tone | Mysterious / atmospheric |
@@ -37,7 +37,7 @@ A cooperative puzzle game inspired by *Big Walk*. Two to four fairies work toget
 ## 3. Open design decisions
 
 ### 3.1 Camera (decided: third person)
-Players see each other's bodies, which supports gestures and non-verbal communication. The current prototype still uses a top-down placeholder camera and must be changed.
+Players see each other's bodies, which supports gestures and non-verbal communication. The build uses a free third-person camera (see section 4).
 
 ### 3.2 Setting and story (decided)
 - **Characters:** fairies. Each fairy represents a flower of the Brazilian flora.
@@ -67,13 +67,13 @@ Still open:
 - Why the forest is dying (the hidden story the environment hints at, any antagonist force, the ending, what the final area reveals).
 
 ### 3.3 Core cooperation mechanics (decided)
-- **Simultaneous actions** (current prototype: two pressure plates).
+- **Simultaneous actions** (first built as two pressure plates on the test course; the Caatinga gates now chain several).
 - **Carrying or moving objects together.**
 - **Per-player abilities:** each player has a distinct ability or role.
 
 Not chosen for now: asymmetric information (one player sees what the other cannot). It may return later.
 
-- **Movement:** fairies have limited flight (e.g. glide, long hops or a short flight with a limit). The ground still matters. Exact limit mechanic is open.
+- **Movement:** fairies have limited flight (e.g. glide, long hops or a short flight with a limit). The ground still matters. The limit is an energy bar (below); its final values and feel are open.
 - **Abilities:** fixed per fairy for the whole game (the It Takes Two approach), which gives each player an identity and makes them depend on each other.
 
 **Fairy roster.** Each fairy combines a **physical identity** (body type with a built-in trade-off between strength and flight) and a **magical identity** (the power of her flower). The four fairies keep their names and roles; the flowers evolve them rather than replace them. Physical part:
@@ -81,11 +81,11 @@ Not chosen for now: asymmetric information (one player sees what the other canno
 | Fairy | Body | Strengths | Weaknesses | Status |
 |---|---|---|---|---|
 | Heavy | Chubby, big | Lifts and moves heavy objects | Flies low and for a short time | Decided |
-| Small | Tiny, light | Fits through small gaps, flies high and for a long time | Cannot lift or move heavy things | Decided |
+| Small | Tiny, light | Fits through small gaps on foot, rides animals (3.10) | Barely flies; cannot lift or move heavy things | Decided |
 | Swift | Medium | Fast, with long hops or dashes; reaches plates and gaps quickly | Carries little; medium flight | Decided |
 | Lantern | Medium | Her glow reveals hidden paths and symbols in dark areas | The light attracts hazards; normal speed | Decided |
 
-- **Flight limit:** an energy bar that recharges on the ground. Each fairy has her own bar size (Heavy smallest, Small largest).
+- **Flight limit:** an energy bar that recharges on the ground. Each fairy has her own bar size (Small smallest, Lantern largest in the prototype).
 - **Fewer than 4 players (decided):** fairies without a player are controlled by bots, like in Left 4 Dead. Players can **swap into a bot fairy on the fly**, so with 2 or 3 players each person switches between fairies as the puzzle needs. Playing with 4 is the intended experience.
 - **Puzzles may require all 4 fairies.** Puzzles are NOT limited to what 2 players can solve alone, because that would erase each fairy's identity and the area themes. Players are never stuck because bots and swapping cover the missing fairies.
 - **Abilities come from the flower.** Each fairy's powers are defined by her plant, not only by her body (e.g. one fairy is strong and moves heavy objects, another controls animals, another makes flowers and trees grow so the group can climb). The body trade-offs in the table below are provisional and will be re-checked against the flower powers.
@@ -94,6 +94,8 @@ Still open:
 - Exact numbers for carry weight, flight height and energy bar size.
 - Bot behavior: how a bot holds an action while the player is swapped out (e.g. stays on a plate, keeps the light on, keeps holding an object), how she follows the group and how the swap is triggered (button, radial menu).
 - How puzzles that need several fairies at the same time work with 2 players (a swapped-out bot holding its action is the proposed answer).
+
+The prototype has a first version of the bot hold, follow and swap behavior (section 5), still to be validated in playtests.
 
 ### 3.4 Structure (decided: interconnected hub-and-areas map; 2 to 4 players)
 - **Unlocking:** the map opens through shortcuts and doors that only open from the inside, looping back to the hub (Bloodborne/Dark Souls style).
@@ -114,7 +116,7 @@ Still open:
 
 **Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows how many are missing, and each controlled fairy shows the player's name (Steam name in Steam sessions, otherwise "Player N"). The way then stays open, so late joiners just take a free fairy.
 
-**Hub (first greybox):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
+**Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
 **Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.
@@ -124,7 +126,7 @@ Still open:
 - Test levels keep everything unlocked.
 - Open: the starting kit and unlock list of each fairy, and what the landmarks are.
 
-**Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back.
+**Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back. (The current build has no shortcuts yet: the Caatinga has two checkpoints along its path.)
 
 Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should build the hub plus one area first, and the rest is added in order.
 
@@ -143,7 +145,7 @@ Besides online play, up to 4 players can play on one machine with **split-screen
 - Still open: hot-plugging gamepads mid-game, picking devices in a lobby screen, split-screen combined with online play.
 
 ### 3.6 Danger and failure (decided: light hazards)
-No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send the group back to a checkpoint without a heavy penalty.
+No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send whoever is caught or falls back to a checkpoint without a heavy penalty.
 
 **Respawn (decided):** only the fairy who fell goes back, to the group's last checkpoint; the others carry on. A bot fairy follows the same rule.
 
@@ -156,11 +158,11 @@ Simple shapes with strong lighting and color to build the mysterious mood. Low a
 - Swift: slim bark-brown body, yellow petal dress, a crown of golden trumpet flowers.
 - Lantern: a lily-pad hem, white petal dress, a glowing white-and-pink water lily bloom.
 
-Current models are placeholders built from primitive meshes in code (`Scripts/FairyModel.cs`), to be replaced by real art.
+Current models are first Blender versions (`tools/art/make_fairies.py`, in `Assets/Models/`), with simple walk, jump and flight animation driven by `Scripts/Fairies/FairyModel.cs`.
 
 **2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. World information is diegetic (decided): painted wooden boards instead of floating hints, fairy emblems on the objects meant for her, glow for state. Only name tags, button prompts and the HUD stay on screen. See [docs/ART.md](docs/ART.md).
 
-### 3.8 First area: Caatinga (greybox, second version)
+### 3.8 First area: Caatinga (greybox layout, second version, with first art)
 A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:** every beat goes through her, and the other fairies support or depend on her.
 1. **Stone and jar:** a stone holds a plate, and another is thrown over a low screen to break the jar that Irupe's light marks. (Breaking the wrong jars costs only time.)
 2. **Climb:** Jaru and a helper carry a boulder to the cliff as a step. A gate on the plateau opens from a high plate: Jaru throws Sumare onto it, or clings to the spine wall, creeps up and lends her head so a flyer can recharge. Checkpoint.
@@ -168,9 +170,9 @@ A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:**
 4. **All together:** Jaru breaks a jar over a screen, then hangs on a rope. Sumare walks into the caged flower, and Ipe holds a branch so Irupe reaches a high plate.
 5. **Sprout:** on an 11 m pillar. Ipe lifts a friend on a seed, and Jaru clings to the pillar as a place to recharge on the way up.
 
-Gates opened from far away or by several fairies stay open, so nobody who held one is left behind. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend, and a jar to throw at.
+Gates opened from far away or by several fairies stay open, so nobody who held one is left behind. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
 
-The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector. To playtest: heights and distances, and the moth (left out of this version).
+The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector, and `Scripts/Levels/CaatingaLevel.cs` applies the art over the blocks. To playtest: heights and distances, and the moth (left out of this version).
 
 ### 3.10 Fairy mechanics redesign (decided; first version of all four)
 Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.
@@ -206,7 +208,7 @@ First version of the other three (values to playtest):
 - Ipe: seeds and branches wither when released; her magic drains 0.2/s; the air dash (right mouse / `RB`) works once per time in the air.
 - Irupe: clues show within her 10 m light; chests stay once found; one moth hazard flies at her light and sends her to the checkpoint.
 
-Follow-ups: redesign the Caatinga final gate and the test stations that rely on the swarm or Small's long flight; give Ipe enough energy to hold a plant while the group crosses; define what a bot Sumare does when left mounted.
+Follow-ups (the Caatinga no longer relies on the swarm or Small's long flight): rework the test course stations that still do; give Ipe enough energy to hold a plant while the group crosses; define what a bot Sumare does when left mounted.
 
 ## 4. Controls
 
@@ -214,16 +216,16 @@ Follow-ups: redesign the Caatinga final gate and the test stations that rely on 
 - **Input:** keyboard and mouse plus gamepad, both supported from the start.
 - **Camera:** free third-person camera controlled by the player (mouse or right stick orbits around the fairy).
 - **Swapping fairies:** look at the bot fairy and confirm. The target is chosen by aiming the camera at her.
-- **Flower magic:** hold the button to use it. The magic stays active while the button is held and drains the fairy's energy.
+- **Flower magic:** hold the button to use it. The magic stays active while the button is held and drains the fairy's energy. (In the build this applies to Swift and Lantern; Heavy's strength costs no energy and Small presses the button to mount or dismount.)
 
 - **Swap assists (decided):** the bot fairy under the crosshair is highlighted, and a fallback button cycles through bot fairies when aiming is impractical.
 
-Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` / `Start` opens the pause menu (which frees the mouse); resuming or clicking the game captures it again. Flight values are placeholders shared by all fairies for now. Jumps are forgiving: a press up to 0.12 s after walking off a ledge still jumps (without spending energy), and a press up to 0.15 s before landing jumps on touchdown.
+Current prototype: `W A S D` / left stick to move, mouse / right stick to orbit the free third-person camera (with a spring arm so walls don't block it), `Space` / gamepad A to jump. Pressing jump again in the air and holding it flies while energy lasts; energy recharges on the ground and is shown as a bar at the bottom of the screen. `Esc` / `Start` opens the pause menu (which frees the mouse); resuming or clicking the game captures it again. Flight values are placeholders: energy, rise speed and height differ per fairy (table in section 5), while drain (1/s) and recharge (2/s) are shared. Jumps are forgiving: a press up to 0.12 s after walking off a ledge still jumps (without spending energy), and a press up to 0.15 s before landing jumps on touchdown.
 
 Still open:
 - Exact button layout for keyboard and gamepad (jump, fly, magic, swap, grab, emote, push to talk).
 - Final feel of flight (the prototype uses "press again in the air and hold"; to be validated in playtests).
-- Whether grown plants should shrink back over time.
+- Whether grown plants should shrink back over time. (3.10 decides that a plant lasts only while Ipe holds it, and the build withers it on release.)
 
 **Settings (first version):** mouse and stick sensitivity, inverted camera X and Y, and game volume, saved per machine (split-screen players share them).
 
@@ -232,35 +234,35 @@ Still open:
 ## 5. Technical notes
 
 - Project root: `D:\coop-walk`.
-- Network: the host runs the puzzle logic; clients receive results through RPCs. Player position and rotation are replicated by the owning peer.
-- Testing: Debug > Customize Run Instances. Instance 1 argument `--host`, instance 2 argument `--join=127.0.0.1`. Add `--fairy=heavy|small|swift|lantern` to pick a fairy.
-- Fairies: types and stats live in `Scripts/Fairy.cs`. All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
+- Network: the host runs the puzzle logic; clients receive results through RPCs and synchronizers. Each fairy's position, rotation, energy and action state are replicated by the peer that controls her.
+- Testing: Debug > Customize Run Instances. Instance 1 argument `--host`, instance 2 argument `--join=127.0.0.1`. Add `--fairy=heavy|small|swift|lantern` to pick a fairy. Launch arguments work in editor and debug builds only (full list in [README.md](README.md)).
+- Fairies: types and stats live in `Scripts/Fairies/FairyStats.cs` (code layout: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
 - There is no fairy choice in the menus: the host gives each player a free fairy and they swap in the hub. A player who leaves turns their fairy back into a bot.
-- Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was, so she keeps pressing a plate (the "park" behavior, for plates only so far).
-- Bots have two orders: **wait** (the default) and **follow**. A fairy that a player swaps away from waits in place and keeps whatever she was doing: standing on a plate, holding an object, or keeping her magic on. Parked magic drains energy more slowly than a player's (0.15/s instead of 0.5/s), so it eventually runs out: few-player groups can still solve big puzzles, but under time pressure.
+- Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was (the "park" behavior).
+- Bots have two orders: **wait** (the default) and **follow**. A fairy that a player swaps away from waits in place and keeps whatever she was doing: standing on a plate, holding an object, keeping her magic on, clinging, hanging on a rope or sitting on the frog. Parked magic drains energy at 0.15/s (a player's drains 0.2/s for Swift and 0.5/s for Lantern), so it eventually runs out: few-player groups can still solve big puzzles, but under time pressure.
 - Bot orders (prototype): aim at a bot and press `C` / gamepad `B` to toggle "follow me" / "wait here"; `Z` / D-pad up orders all bots to follow, `V` / D-pad down orders all to wait. Any player can order any bot; the host validates. A bot follows the *player*, so she keeps following after the player swaps fairies.
-- Following (prototype): the bot walks a route on a navigation map baked from the level's static geometry (so she goes around walls; doors, stones and hidden platforms are not part of the map, and with no route she steers in a straight line). She walks until about 2 m from her leader (more when carrying), hops when blocked by a wall, and teleports behind the leader after 2.5 s stuck or when more than 30 m behind. She never walks off a drop deeper than 4 m: at a precipice she stops and waits for a way across, and a catch-up teleport only lands on solid ground. A following bot that holds an object carries it along, so two fairies can move the boulder with only one player. Magic stays on while following (e.g. a following Lantern lights the way).
-- Flower magic (prototype): held on LMB / RT, drains energy at 0.5/s (energy does not recharge while it is on). If energy runs out, the magic stays off until the button is released. Each fairy's input (magic on/off and aim point) is replicated; the host applies the effects and replicates the results.
-  - **Heavy (strength):** her magic is lifting. Any fairy can grab a heavy object (hold F / X; Heavy can also use LMB / RT) and adds her strength (Heavy 3, others 1). The object lifts when the total reaches its weight: stones weigh 3 (Heavy alone), the boulder weighs 4 (Heavy plus one helper). Carriers move at 60% speed and cannot jump or fly. Objects also hold pressure plates down. Strength does not drain energy.
-  - **Small (animals):** a swarm of fireflies flies to her aim point (up to 15 m) and passes through walls and bars. Test station: a caged flower only the swarm can pollinate.
-  - **Swift (growth):** aiming at a seed within 15 m grows it (2 m/s, up to 5 m). Its leaf pad is an elevator: a fairy standing on it rides up. It keeps its height.
-  - **Lantern (light):** her light grows brighter and reveals hidden platforms within 10 m, which become visible and solid; her visible light has the same 10 m range, and the distance counts to the platform's nearest edge. When the light leaves, a platform stays solid for 1.5 s and blinks during the last 0.7 s. Test station: a hidden staircase to the 6 m ledge.
-- Levels: the host picks a level in the menu (Caatinga or the test course); joining clients load the same level before anything else, and level objects only replicate to peers that finished loading. The test course keeps one standalone station per magic.
-- Respawn: a fairy who falls out of the world reappears at the group's last checkpoint (the highest-order checkpoint any fairy has reached).
+- Following (prototype): the bot walks a route on a navigation map baked from the level's static geometry (so she goes around walls; doors, stones and hidden platforms are not part of the map, and with no route she steers in a straight line). She walks until about 2.2 m from her leader (more when carrying), hops when blocked by a wall, and, unless she is carrying something, teleports behind the leader after 2.5 s stuck or when more than 30 m behind. She never walks off a drop deeper than 4 m: at a precipice she stops and waits for a way across, and a catch-up teleport only lands on solid ground. A following bot that holds an object carries it along, so two fairies can move the boulder with only one player. Magic stays on while following (e.g. a following Lantern lights the way), but a Swift holding her magic stands still, and a Heavy told to follow lets go of a wall or rope.
+- Flower magic (prototype): on LMB / RT. Swift and Lantern hold it and it drains energy (Swift 0.2/s, Lantern 0.5/s; energy does not recharge while it is on, and if it runs out the magic stays off until the button is released). Each fairy's input and action state are replicated; the host applies the effects on the world and replicates the results.
+  - **Heavy (strength):** any fairy can grab a heavy object (hold F / X; Heavy can also use LMB / RT) and adds her strength (Heavy 3, others 1). The object lifts when the total reaches its weight: stones weigh 3 (Heavy alone), the boulder weighs 4 (Heavy plus one helper). Carriers move at 60% speed and cannot jump or fly. Objects also hold pressure plates down. Heavy also clings to marked walls, hangs on ropes, picks up Small and throws (3.10). None of this drains energy.
+  - **Small (animals):** next to the frog, a press mounts it and another press dismounts (3.10). On foot she fits through low gaps; test station: a caged flower behind one, which she pollinates by touching it.
+  - **Swift (growth):** holding the magic on a seed or golden mark within 15 m grows it: a seed becomes an elevator that lifts whoever stands on its leaf pad (2 m/s, up to 5 m), a mark grows a branch platform. Both wither when released. She stands still while holding, and has one air dash per time in the air (right mouse / `RB`).
+  - **Lantern (light):** her light grows brighter and reveals hidden platforms within 10 m, which become visible and solid; her visible light has the same 10 m range, and the distance counts to the platform's nearest edge. When the light leaves, a platform stays solid for 1.5 s and blinks during the last 0.7 s. The same light shows wall clues, finds chests for good and draws moths. Test station: a hidden staircase to the 6 m ledge.
+- Levels: the host picks a level in the menu: the forest (hub + Caatinga, the default), the Caatinga alone, the test course, one lab per fairy or the style lab (art test). Joining clients load the same level before anything else, and level objects only replicate to peers that finished loading. The test course has stations for the magics (the frog is only in the Small lab).
+- Respawn: a fairy who falls out of the world (or is caught by a moth) reappears at the group's last checkpoint (the highest-order checkpoint any fairy has reached), or at the level's spawn before the first one. Late joiners receive the checkpoint from the host.
 - Testing shortcuts: `--press=<a,b>` holds input actions (e.g. `magic`, `grab`, `bots_follow_all,move_forward`) one second after getting a fairy; `--log-positions` makes the host print every fairy's position every two seconds.
 - Problem reports: `F9` opens a form (screenshot taken without the pause menu, free text up to 1500 characters, Send / Cancel). The report goes to the developer's Discord channel; local split-screen pauses while the form is open.
-- The camera and HUD live in `Scripts/CameraRig.cs`, one per game instance, and follow whichever fairy the player controls.
+- The camera lives in `Scripts/Camera/CameraRig.cs` and the HUD in `Scripts/Camera/PlayerHud.cs`: one of each per local player (one online, up to four in split-screen), following whichever fairy that player controls.
 - Testing shortcut: `--auto-swap` swaps to the next free fairy one second after getting one.
 - Prototype fairy stats (placeholders, to tune in playtests):
 
 | Fairy | Size | Speed | Jump | Energy (s) | Max flight height |
 |---|---|---|---|---|---|
 | Heavy | 1.3x | 5 | 6 | 1.5 | 2 m |
-| Small | 0.6x | 6 | 7 | 5 | 8 m |
+| Small | 0.6x | 6 | 7 | 0.5 | 1 m |
 | Swift | 0.9x | 9 | 8.5 | 2.5 | 4 m |
 | Lantern | 1.0x | 6 | 7 | 3 | 4 m (glows, emits light) |
 
-- Test course in the prototype world: a low tunnel only Small fits through, a 3 m ledge (all but Heavy can reach) and a 6 m ledge (only Small can reach).
+- Test course: a low tunnel only Small fits through, a 3 m ledge (Swift and Lantern can fly onto it) and a 6 m ledge (out of reach by flight: use Swift's seed or Lantern's hidden staircase).
 
 ## 6. Roadmap
 
@@ -268,8 +270,8 @@ The detailed, up-to-date plan with every workstream is in [ROADMAP.md](ROADMAP.m
 
 1. **Prototype (done):** walking character, LAN co-op, one two-player puzzle.
 2. **Fairies and magic (done):** third-person camera, four fairies, bots and swapping, first version of all flower magic.
-3. **Bots and design lock (in progress):** bots follow the group; open decisions in section 3 resolved.
-4. **Vertical slice:** the hub plus one polished biome area with 2 to 3 chained puzzles.
-5. **Online play and proximity voice chat.**
+3. **Bots and design lock (done):** bots follow the group; main design questions closed (story parked for later).
+4. **Vertical slice (in progress):** the hub plus one polished biome area with 2 to 3 chained puzzles.
+5. **Online play and proximity voice chat (in progress).**
 6. **Content:** remaining areas, final and secret areas.
 7. **Polish and release:** menus, settings, language option, builds.
