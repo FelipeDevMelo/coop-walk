@@ -146,7 +146,7 @@ public partial class MainMenu : Node
         UiTheme.AddLabel(column, "Four flower fairies, one dying forest. A co-op adventure for 2 to 4 players.", UiTheme.Hint);
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 16) });
 
-        _pages = new PageStack { CustomMinimumSize = new Vector2(520, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        _pages = new PageStack { CustomMinimumSize = new Vector2(640, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         // Long pages (voice settings, controls) scroll instead of pushing the footer off screen
         var scroll = new ScrollContainer
         {
@@ -161,7 +161,6 @@ public partial class MainMenu : Node
         BuildHost();
         BuildJoin();
         BuildControls();
-        BuildVoice();
         BuildSettings();
 
         _notice = UiTheme.AddLabel(column, "");
@@ -234,20 +233,11 @@ public partial class MainMenu : Node
         PageButtons(page, null, null);
     }
 
-    private void BuildVoice()
-    {
-        var page = _pages.AddPage("voice");
-        UiTheme.AddLabel(page, "Voice settings", UiTheme.Header);
-        page.AddChild(new VoiceSettingsPanel { Voice = Game.Voice });
-        PageButtons(page, null, null);
-    }
-
     private void BuildSettings()
     {
         var page = _pages.AddPage("settings");
         UiTheme.AddLabel(page, "Settings", UiTheme.Header);
-        page.AddChild(new SettingsPanel());
-        UiTheme.AddButton(page, "Voice settings", () => _pages.Open("voice"));
+        page.AddChild(new SettingsPanel { Game = Game });
         PageButtons(page, null, null);
     }
 

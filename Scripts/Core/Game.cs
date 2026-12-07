@@ -23,6 +23,7 @@ public partial class Game : Node3D
     /// <summary>Offline local split-screen session (several local players, no network).</summary>
     public bool SplitScreen { get; set; }
 
+    public VideoOptions Video { get; private set; }
     public BotNavigation Navigation { get; private set; }
     public FairyRoster Roster { get; private set; }
     public PlayerNames Names { get; private set; }
@@ -49,8 +50,10 @@ public partial class Game : Node3D
         InputSetup.Register();
         GameSettings.Load();
         GameSettings.ApplyVolume();
+        VideoSettings.Load();
 
         // Creation order matters: each system may use the ones created before it in its _Ready.
+        Video = Add(new VideoOptions { Name = "Video" });
         Navigation = Add(new BotNavigation { Name = "BotNav" });
         Roster = Add(new FairyRoster { Name = "Roster", Game = this });
         Names = Add(new PlayerNames { Name = "Names", Game = this });

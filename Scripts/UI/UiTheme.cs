@@ -150,6 +150,15 @@ public static class UiTheme
         };
     }
 
+    /// <summary>A labelled on/off switch that reads its value again whenever it is shown.</summary>
+    public static void AddToggle(Node parent, string label, System.Func<bool> read, System.Action<bool> apply)
+    {
+        var toggle = AddRow(parent, label, new CheckButton { ButtonPressed = read() });
+        toggle.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        toggle.VisibilityChanged += () => toggle.SetPressedNoSignal(read());
+        toggle.Toggled += on => apply(on);
+    }
+
     private static void ButtonColors(Theme theme, string type, Color normal, Color hover, Color pressed, Color font, Color? focus = null)
     {
         theme.SetStylebox("normal", type, Box(normal, 10));

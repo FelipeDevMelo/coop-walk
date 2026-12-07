@@ -147,7 +147,7 @@ before building it (existing mechanics only).
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
 - ✅ Lobby inside the hub instead of a screen (see World); the gathering circle passed its first Steam playtest, player names still to be tried
-- 🟡 Settings: camera sensitivity, inverted axes and volume done; key rebinding pending
+- 🟡 Settings in tabs: video (screen, window size, VSync, FPS limit, shadows, anti-aliasing, render scale), audio and camera done; key rebinding pending
 - 🧊 Language option (English first)
 
 ### 12. Story and narrative ⬜
@@ -182,6 +182,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** Settings are now split into Video, Audio and Camera tabs, with new graphics options for screen mode, window size, VSync, FPS limit, shadows, anti-aliasing and render scale.
 - **2026-12-04:** Fixed players who joined mid-game respawning at the start instead of the group's checkpoint. Code reorganised with written growth rules; test tools no longer ship in release builds.
 - **2026-12-04:** `F9` problem reports now open a form: a screenshot of the game and a text field for what happened, both shown in the Discord message along with the zipped logs.
 - **2026-12-03:** The hub and the Caatinga are now at insect scale: a colossal Mother Tree, thickets of giant grass, mushrooms to climb, vines and seed pods.

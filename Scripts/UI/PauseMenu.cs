@@ -127,13 +127,8 @@ public partial class PauseMenu : Node
         UiTheme.AddButton(controls, "Back", () => _pages.Back());
 
         var settings = _pages.AddPage("settings");
-        settings.AddChild(new SettingsPanel { CustomMinimumSize = new Vector2(440, 0) });
-        UiTheme.AddButton(settings, "Voice settings", () => _pages.Open("voice"));
+        settings.AddChild(new SettingsPanel { Game = Game, CustomMinimumSize = new Vector2(660, 0), ScrollHeight = 320 });
         UiTheme.AddButton(settings, "Back", () => _pages.Back());
-
-        var voice = _pages.AddPage("voice");
-        voice.AddChild(new VoiceSettingsPanel { Voice = Game.Voice, CustomMinimumSize = new Vector2(440, 0) });
-        UiTheme.AddButton(voice, "Back", () => _pages.Back());
 
         var confirm = _pages.AddPage("confirm");
         _confirmText = UiTheme.AddLabel(confirm, "");

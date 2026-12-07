@@ -1,43 +1,86 @@
 using Godot;
+using System.Collections.Generic;
 
 namespace CoopWalk.UI;
 
-/// <summary>Camera and sound options, shown in the main menu and the pause menu.</summary>
+/// <summary>
+/// The settings page of the main menu and the pause menu: a row of tabs (video, audio, camera) over
+/// one panel each. Tabs are plain buttons, so they work with mouse, keyboard and gamepad.
+/// </summary>
 public partial class SettingsPanel : VBoxContainer
 {
+    public Game Game { get; set; }
+
+    /// <summary>When set, the tab contents scroll inside this height (for menus that do not scroll).</summary>
+    public float ScrollHeight { get; set; }
+
+    private readonly List<(Button Tab, Control Panel)> _tabs = new();
+    private HBoxContainer _bar;
+    private Container _content;
+
     public override void _Ready()
     {
-        AddThemeConstantOverride("separation", 8);
+        AddThemeConstantOverride("separation", 12);
 
-        AddSlider("Mouse sensitivity", 25, 300, () => GameSettings.MouseSensitivity, v => GameSettings.MouseSensitivity = v);
-        AddSlider("Stick sensitivity", 25, 300, () => GameSettings.StickSensitivity, v => GameSettings.StickSensitivity = v);
-        AddToggle("Invert camera X", () => GameSettings.InvertX, on => GameSettings.InvertX = on);
-        AddToggle("Invert camera Y", () => GameSettings.InvertY, on => GameSettings.InvertY = on);
-        AddSlider("Game volume", 0, 100, () => GameSettings.Volume, v =>
+        _bar = new HBoxContainer();
+        _bar.AddThemeConstantOverride("separation", 8);
+        AddChild(_bar);
+
+        _content = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        if (ScrollHeight > 0)
+        {
+            var scroll = new ScrollContainer
+            {
+                CustomMinimumSize = new Vector2(0, ScrollHeight),
+                HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+                FollowFocus = true,
+            };
+            // Keeps the values clear of the scroll bar
+            var gutter = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            gutter.AddThemeConstantOverride("margin_right", 20);
+            gutter.AddChild(_content);
+            scroll.AddChild(gutter);
+            AddChild(scroll);
+        }
+        else AddChild(_content);
+
+        AddTab("Video", new VideoSettingsPanel { Video = Game.Video });
+        AddTab("Audio", BuildAudio());
+        AddTab("Camera", new CameraSettingsPanel());
+        Show(0);
+    }
+
+    private Control BuildAudio()
+    {
+        var panel = new VBoxContainer();
+        panel.AddThemeConstantOverride("separation", 8);
+        UiTheme.AddPercentSlider(panel, "Game volume", 0, 100, () => GameSettings.Volume, v =>
         {
             GameSettings.Volume = v;
             GameSettings.ApplyVolume();
+            GameSettings.Save();
         });
+        panel.AddChild(new HSeparator());
+        panel.AddChild(new VoiceSettingsPanel { Voice = Game.Voice });
+        return panel;
     }
 
-    private void AddSlider(string label, int min, int max, System.Func<float> read, System.Action<float> apply) =>
-        UiTheme.AddPercentSlider(this, label, min, max, read, v =>
-        {
-            apply(v);
-            GameSettings.Save();
-        });
-
-    private void AddToggle(string label, System.Func<bool> read, System.Action<bool> apply)
+    private void AddTab(string name, Control panel)
     {
-        var toggle = UiTheme.AddRow(this, label, new CheckButton
+        int index = _tabs.Count;
+        var tab = UiTheme.AddButton(_bar, name, () => Show(index));
+        tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _content.AddChild(panel);
+        _tabs.Add((tab, panel));
+    }
+
+    private void Show(int index)
+    {
+        for (int i = 0; i < _tabs.Count; i++)
         {
-            ButtonPressed = read(), SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-        });
-        toggle.VisibilityChanged += () => toggle.SetPressedNoSignal(read());
-        toggle.Toggled += on =>
-        {
-            apply(on);
-            GameSettings.Save();
-        };
+            // Gold marks the open tab; the outline alone only says where the focus is
+            _tabs[i].Tab.ThemeTypeVariation = i == index ? UiTheme.Primary : "";
+            _tabs[i].Panel.Visible = i == index;
+        }
     }
 }

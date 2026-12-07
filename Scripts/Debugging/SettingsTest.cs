@@ -4,8 +4,8 @@ using System.Threading.Tasks;
 namespace CoopWalk.Debugging;
 
 /// <summary>
-/// "--settings-test" (any session): checks that camera choices change how the view turns, that the
-/// volume reaches the audio bus and that choices survive a save and load. Uses its own file.
+/// "--settings-test" (any session): checks that camera choices change how the view turns, that volume
+/// and graphics choices take effect and that choices survive a save and load. Uses its own files.
 /// </summary>
 public partial class SettingsTest : TestScenario
 {
@@ -37,6 +37,30 @@ public partial class SettingsTest : TestScenario
         GameSettings.Load();
         Report("save and load", GameSettings.MouseSensitivity == 2f && GameSettings.InvertY);
         DirAccess.RemoveAbsolute(GameSettings.Path);
+        TestVideo();
         return Task.CompletedTask;
+    }
+
+    private void TestVideo()
+    {
+        VideoSettings.Path = "user://video-test.cfg";
+        var sun = new DirectionalLight3D { ShadowEnabled = true };
+        VideoSettings.Shadows = ShadowQuality.Off;
+        VideoSettings.Msaa = Viewport.Msaa.Msaa4X;
+        VideoSettings.RenderScale = 0.75f;
+        VideoSettings.MaxFps = 60;
+        AddChild(sun); // a light that appears later must follow the choice too
+        Game.Video.Apply();
+        var view = GetViewport();
+        Report("graphics apply", !sun.ShadowEnabled && view.Msaa3D == Viewport.Msaa.Msaa4X &&
+                                 Mathf.IsEqualApprox(view.Scaling3DScale, 0.75f) && Engine.MaxFps == 60);
+
+        VideoSettings.Save();
+        VideoSettings.MaxFps = 0;
+        VideoSettings.Shadows = ShadowQuality.High;
+        VideoSettings.Load();
+        Report("graphics save and load", VideoSettings.MaxFps == 60 && VideoSettings.Shadows == ShadowQuality.Off);
+        DirAccess.RemoveAbsolute(VideoSettings.Path);
+        sun.QueueFree();
     }
 }
