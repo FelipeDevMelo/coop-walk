@@ -22,7 +22,11 @@ env:
   GODOT_VERSION: "4.7.2"
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   windows-build:
+    needs: test # a build that fails the smoke test never reaches players
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

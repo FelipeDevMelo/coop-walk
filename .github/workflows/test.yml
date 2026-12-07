@@ -1,0 +1,61 @@
+# Runs the smoke test (real headless game instances) on Windows. The release workflow calls it and
+# publishes only if it passes; pushing a branch named ci/... runs it without releasing anything.
+name: Test
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ["ci/**"]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  smoke-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Cache Godot
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-mono-win64
+
+      - name: Download Godot (.NET)
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSLf -o editor.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_win64.zip"
+          unzip -q editor.zip && rm editor.zip
+
+      - name: Smoke test
+        shell: powershell
+        run: |
+          $env:GODOT = (Get-ChildItem "$HOME\godot" -Recurse -Filter "Godot_v*_mono_win64_console.exe" | Select-Object -First 1).FullName
+          .\tools\smoke-test.ps1
+
+      - name: Collect the game logs of a failed run
+        if: failure()
+        shell: powershell
+        run: Copy-Item "$env:TEMP\coopwalk-smoke" smoke-logs -Recurse -ErrorAction SilentlyContinue
+
+      - name: Keep them
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-logs
+          path: smoke-logs
+          if-no-files-found: ignore

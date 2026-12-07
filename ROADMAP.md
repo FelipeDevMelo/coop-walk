@@ -172,7 +172,7 @@ before building it (existing mechanics only).
 - ✅ The host refuses clients on a different release build (the client is told to update)
 - ✅ Report destination: a Discord channel (`REPORT_WEBHOOK_URL` secret)
 - ⬜ Check a report with description and screenshot arriving in Discord from a release build
-- 🧊 Automated test script, CI
+- 🟡 CI: GitHub Actions runs the smoke test on Windows and releases only if it passes; first run still to be checked
 
 ### 14. Portfolio 🟡
 - ✅ README
@@ -184,6 +184,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** New builds are now tested automatically before they are published, and the instructions shipped with the game are up to date.
 - **2026-12-07:** The game can now be played in Brazilian Portuguese (Settings, Game tab); English stays the default.
 - **2026-12-07:** Keys, mouse buttons and gamepad buttons can be rebound in Settings; on-screen hints show your own bindings.
 - **2026-12-07:** Local co-op lets players choose their devices and plug gamepads back in mid-game; gamepad A and B now press and go back in menus.

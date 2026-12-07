@@ -107,7 +107,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 **Builds**
 
-- **Automatic:** the GitHub Actions workflow (`.github/workflows/release.yml`) exports the Windows build on every push to `main` and publishes it as the `latest` pre-release.
+- **Automatic:** the GitHub Actions workflow (`.github/workflows/release.yml`) runs the smoke test on every push to `main` (`test.yml`) and, only if it passes, exports the Windows build and publishes it as the `latest` pre-release.
 - **Local:** with the Godot 4.7.2 .NET export templates installed (Editor > Manage Export Templates), run `powershell -ExecutionPolicy Bypass -File tools/build.ps1`. It writes `build/CoopWalk-windows.zip` (the `build/` folder is ignored by git).
 
 **Testing multiplayer on one machine**

@@ -6,14 +6,22 @@ CoopWalk - prototype build
    If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
    (The executable is not code-signed yet, so Windows warns about it.)
 
-GAME MODES (menu on the left)
-- Play local split-screen: 2 to 4 players on one PC, one gamepad each
-  (player 1 uses keyboard + mouse if there are not enough gamepads).
-  Connect the gamepads BEFORE opening the game.
-- Host on Steam (friends): play online through Steam. Steam must be open.
-  The host presses F2 in game to invite friends. A friend can also paste the
-  "Lobby ID" into the text field and click "Join Steam lobby ID".
-- Host on LAN / IP and Join by IP: local network or direct IP (UDP port 7777).
+GAME MODES (main menu)
+- Local co-op: 2 to 4 players split-screen on one PC, one gamepad each (or
+  keyboard + mouse). The page shows which device each player gets and lets you
+  change it. A gamepad unplugged in game can be plugged back in.
+- Host online game: "Host on Steam" (friends only, Steam must be open; press F2 in
+  game to invite) or "Host on LAN / direct IP" (UDP port 7777).
+- Join online game: accept a Steam invite, or type an IP address or Steam lobby ID.
+  If the connection drops, a "Rejoin" button appears in the menu.
+
+SETTINGS (main menu or pause menu, saved on your PC)
+- Video: screen mode, window size, VSync, FPS limit, shadows, anti-aliasing and
+  render scale. If the game is slow, lower the shadows or the render scale.
+- Audio: game volume and voice chat (push to talk or open mic).
+- Camera: sensitivity and inverted axes.
+- Controls: change keys and buttons.
+- Game: language (English or Brazilian Portuguese).
 
 UPDATES AND PROBLEMS
 - The game updates itself: when you open it and a newer build exists, it downloads
@@ -25,16 +33,18 @@ UPDATES AND PROBLEMS
   send that file by hand.
 - Everyone playing together must be on the same build.
 
-CONTROLS (keyboard / gamepad)
+CONTROLS (keyboard / gamepad, defaults: change them in Settings)
 - Move: WASD / left stick
 - Camera: mouse / right stick
 - Jump: Space / A. In the air, press again and hold to fly (uses energy).
 - Flower magic (hold): left mouse button / RT
-- Grab and help carry stones (hold): F / X
+- Throw (Heavy) or air dash (Swift): right mouse button / RB
+- Grab and help carry (hold): F / X
 - Swap to the fairy you are aiming at: E / Y
 - Next free fairy: Q / LB
 - Aimed bot follows or waits: C / B
-- All bots follow / wait: Z / V
-- Talk (hold): T / left stick click. M toggles open mic.
-- Free the mouse: Esc
+- All bots follow / wait: Z / V, D-pad up / down
+- Talk (hold): T / left stick click. M / D-pad left toggles open mic.
+- Pause menu: Esc / Start
+- Invite Steam friends: F2 / Back
 - Send a problem report: F9
