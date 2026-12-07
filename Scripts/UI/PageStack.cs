@@ -14,6 +14,8 @@ public partial class PageStack : VBoxContainer
     private Control _returnFocus;
 
     public string Current { get; private set; }
+    /// <summary>Raised once the new page is visible and before focus moves, so the menu can restyle itself.</summary>
+    public event System.Action PageChanged;
 
     public VBoxContainer AddPage(string name)
     {
@@ -30,6 +32,7 @@ public partial class PageStack : VBoxContainer
         if (Current == _home && name != _home) _returnFocus = GetViewport()?.GuiGetFocusOwner();
         foreach (var (key, page) in _pages) page.Visible = key == name;
         Current = name;
+        PageChanged?.Invoke();
 
         var returned = name == _home && IsInstanceValid(_returnFocus) && _returnFocus.IsVisibleInTree()
             ? _returnFocus

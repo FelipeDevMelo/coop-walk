@@ -184,6 +184,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** New title screen drawn as a Brazilian cordel woodcut: the Mother Tree half dead and half in bloom, with the four fairies around it.
 - **2026-12-07:** New builds are now tested automatically before they are published, and the instructions shipped with the game are up to date.
 - **2026-12-07:** The game can now be played in Brazilian Portuguese (Settings, Game tab); English stays the default.
 - **2026-12-07:** Keys, mouse buttons and gamepad buttons can be rebound in Settings; on-screen hints show your own bindings.
