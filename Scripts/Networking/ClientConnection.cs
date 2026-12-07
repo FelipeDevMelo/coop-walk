@@ -47,7 +47,7 @@ public partial class ClientConnection : Node
     {
         if (_joinDeadline == 0) return;
         if (!Game.IsServer && Game.Levels.Current != null) Forget(); // joined
-        else if (Time.GetTicksMsec() > _joinDeadline) FailJoin("the host did not answer in time.");
+        else if (Time.GetTicksMsec() > _joinDeadline) FailJoin(Loc.T("the host did not answer in time."));
     }
 
     /// <summary>Drop the connection, go back to the menu and say why.</summary>
@@ -78,20 +78,20 @@ public partial class ClientConnection : Node
         GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
     }
 
-    private void FailJoin(string reason) => LeaveWithMessage($"Could not join {_target}: {reason}");
+    private void FailJoin(string reason) => LeaveWithMessage(Loc.T("Could not join {0}: {1}", _target.ToString(), reason));
 
-    private void OnConnectionFailed() => FailJoin("no answer from the host.");
+    private void OnConnectionFailed() => FailJoin(Loc.T("no answer from the host."));
 
     /// <summary>The host left or the connection dropped (neither transport says which).</summary>
     private void OnServerDisconnected()
     {
         if (_joinDeadline != 0)
         {
-            FailJoin("the host closed the connection.");
+            FailJoin(Loc.T("the host closed the connection."));
             return;
         }
         LostSession.Target = _target;
-        LostSession.Notice = "Disconnected: the host left the game or the connection was lost.";
+        LostSession.Notice = Loc.T("Disconnected: the host left the game or the connection was lost.");
         GD.Print($"Lost the connection to {_target}");
         // The dead peer is not closed: there is nobody left to tell
         Multiplayer.MultiplayerPeer = null;

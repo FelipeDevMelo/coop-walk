@@ -147,13 +147,13 @@ public partial class CameraRig : Node3D
         _hud.SetNotice(DeviceNotice);
         bool split = !string.IsNullOrEmpty(PlayerLabel);
         // Split-screen views are narrow: no help line there, and the corner names the player
-        _hud.SetHelp(split ? "" : $"{Bindings.Hint(InputSetup.SwapCycle)}: next free fairy   |   {Bindings.Hint(InputSetup.BotsFollowAll)}: all bots follow   |   {Bindings.Hint(InputSetup.BotsWaitAll)}: wait");
+        _hud.SetHelp(split ? "" : Loc.T("{0}: next free fairy   |   {1}: all bots follow   |   {2}: wait", Bindings.Hint(InputSetup.SwapCycle), Bindings.Hint(InputSetup.BotsFollowAll), Bindings.Hint(InputSetup.BotsWaitAll)));
         if (split) _hud.SetCorner(PlayerLabel, MicState.Hidden);
         else _hud.SetCorner("", Mic);
 
         // Bot hint wins; otherwise show what the player can do here
         _hud.SetHint(Highlighted != null
-            ? $"{Bindings.Hint(InputSetup.Swap)}: swap to {Highlighted.Stats.DisplayName}   |   {Bindings.Hint(InputSetup.BotToggle)}: {(Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me")}"
+            ? Loc.T("{0}: swap to {1}   |   {2}: {3}", Bindings.Hint(InputSetup.Swap), Highlighted.Stats.DisplayName, Bindings.Hint(InputSetup.BotToggle), Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me")
             : ContextHint, Highlighted != null);
         _hud.SetAiming(Aiming || Target.MagicActive || Highlighted != null);
     }

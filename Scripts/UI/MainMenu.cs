@@ -187,7 +187,7 @@ public partial class MainMenu : Node
         UiTheme.AddLabel(page, "Local co-op", UiTheme.Header);
         UiTheme.AddLabel(page, "Split-screen on this PC, one gamepad (or keyboard + mouse) per player.", UiTheme.Hint);
         _splitPicker = UiTheme.AddRow(page, "Players", new OptionButton());
-        for (int n = 2; n <= Game.MaxPlayers; n++) _splitPicker.AddItem($"{n} players");
+        for (int n = 2; n <= Game.MaxPlayers; n++) _splitPicker.AddItem(Loc.T("{0} players", n));
         AddLevelPicker(page);
         page.AddChild(new DevicePicker { Plan = Game.Locals.DevicePlan, PlayerCount = () => _splitPicker.Selected + 2 });
         PageButtons(page, "Start", () => Game.Session.StartSplitScreen(_splitPicker.Selected + 2));
@@ -201,7 +201,7 @@ public partial class MainMenu : Node
         _steamHost = UiTheme.AddButton(page, "Host on Steam (friends only)", () => Game.Session.HostSteam(), UiTheme.Primary);
         UiTheme.AddLabel(page, "Then press F2 / Back in game to invite friends. No port forwarding needed.", UiTheme.Hint);
         UiTheme.AddButton(page, "Host on LAN / direct IP", () => Game.Session.HostLan());
-        UiTheme.AddLabel(page, $"Friends join with your IP address. Over the internet, forward port {SessionManager.Port}.", UiTheme.Hint);
+        UiTheme.AddLabel(page, Loc.T("Friends join with your IP address. Over the internet, forward port {0}.", SessionManager.Port), UiTheme.Hint);
         PageButtons(page, null, null);
     }
 
@@ -255,8 +255,10 @@ public partial class MainMenu : Node
         _updateButton = new Button { Text = "Update and restart", ThemeTypeVariation = UiTheme.Primary };
         _updateButton.Pressed += () => Game.Updater.Install();
         footer.AddChild(_updateButton);
-        footer.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
-        _steamStatus = UiTheme.AddLabel(footer, "", UiTheme.Hint, wrap: false);
+        // Takes the space that is left and wraps, so long translations never push the report button off
+        _steamStatus = UiTheme.AddLabel(footer, "", UiTheme.Hint);
+        _steamStatus.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _steamStatus.HorizontalAlignment = HorizontalAlignment.Right;
         var report = new Button { Text = "Report a problem (F9)" };
         report.Pressed += () => Game.ReportForm.Open();
         footer.AddChild(report);

@@ -111,7 +111,7 @@ Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling 
 Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
-Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok")
+Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 5 objects, 6 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")

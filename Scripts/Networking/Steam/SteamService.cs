@@ -60,7 +60,7 @@ public static class SteamService
             if (result != ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
             {
                 InitError = result == ESteamAPIInitResult.k_ESteamAPIInitResult_NoSteamClient
-                    ? "Steam is not running: open the Steam client to play online. LAN / IP play still works."
+                    ? Core.Loc.T("Steam is not running: open the Steam client to play online. LAN / IP play still works.")
                     : $"Steam unavailable ({result}): {message.Trim()}";
                 GD.Print(InitError);
                 return false;
@@ -126,7 +126,7 @@ public static class SteamService
         _creatingLobby = false;
         if (ioFailure || result.m_eResult != EResult.k_EResultOK)
         {
-            Failed?.Invoke($"Could not create a Steam lobby ({result.m_eResult})");
+            Failed?.Invoke(Loc.T("Could not create a Steam lobby ({0})", result.m_eResult));
             return;
         }
         Lobby = new CSteamID(result.m_ulSteamIDLobby);
@@ -156,7 +156,7 @@ public static class SteamService
                 EChatRoomEnterResponse.k_EChatRoomEnterResponseFull => "it is full",
                 _ => response.ToString(),
             };
-            Failed?.Invoke($"Could not join the Steam lobby: {reason}.");
+            Failed?.Invoke(Loc.T("Could not join the Steam lobby: {0}.", reason));
             return;
         }
         Lobby = lobby;
@@ -209,7 +209,7 @@ public static class SteamService
             if (SteamMatchmaking.InviteUserToLobby(Lobby, friend)) invited++;
         }
         return invited > 0
-            ? $"Invited {invited} friend(s) who are in the game. Others: Join Game in the Steam friends list, or send them the lobby ID."
+            ? Loc.T("Invited {0} friend(s) who are in the game. Others: Join Game in the Steam friends list, or send them the lobby ID.", invited)
             : "No friends are in the game right now. Use Join Game in the Steam friends list, or send them the lobby ID.";
     }
 

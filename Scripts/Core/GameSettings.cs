@@ -3,7 +3,7 @@ using Godot;
 namespace CoopWalk.Core;
 
 /// <summary>
-/// The player's camera and sound choices, saved in user://settings.cfg so they survive leaving a
+/// The player's camera, sound and language choices, saved in user://settings.cfg so they survive leaving a
 /// session and restarting the game. They belong to this machine: split-screen players share them.
 /// Voice chat options live in <see cref="VoiceSettings"/>.
 /// </summary>
@@ -25,6 +25,9 @@ public static class GameSettings
     /// <summary>Linear volume of everything the game plays, 0..1.</summary>
     public static float Volume { get; set; } = 1f;
 
+    /// <summary>Locale of the texts, one of <see cref="Loc.Languages"/>.</summary>
+    public static string Language { get; set; } = "en";
+
     /// <summary>A camera movement (x right, y down) with the inversion choices applied.</summary>
     public static Vector2 Look(Vector2 movement) =>
         new(InvertX ? -movement.X : movement.X, InvertY ? -movement.Y : movement.Y);
@@ -41,6 +44,7 @@ public static class GameSettings
         InvertX = file.GetValue(Section, "invert_x", InvertX).AsBool();
         InvertY = file.GetValue(Section, "invert_y", InvertY).AsBool();
         Volume = file.GetValue(Section, "volume", Volume).AsSingle();
+        Language = file.GetValue(Section, "language", Language).AsString();
     }
 
     public static void Save()
@@ -51,6 +55,7 @@ public static class GameSettings
         file.SetValue(Section, "invert_x", InvertX);
         file.SetValue(Section, "invert_y", InvertY);
         file.SetValue(Section, "volume", Volume);
+        file.SetValue(Section, "language", Language);
         var error = file.Save(Path);
         if (error != Error.Ok) GD.Print($"Could not save settings: {error}");
     }

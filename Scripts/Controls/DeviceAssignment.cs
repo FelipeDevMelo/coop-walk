@@ -26,7 +26,7 @@ public readonly record struct InputDevice
     /// <summary>The engine's joypad id; only meaningful when <see cref="IsGamepad"/>.</summary>
     public int Pad => _code;
 
-    public string Name => IsNone ? "No device" : IsKeyboard ? "Keyboard + mouse" : $"Gamepad {_code + 1}";
+    public string Name => IsNone ? Core.Loc.T("No device") : IsKeyboard ? Core.Loc.T("Keyboard + mouse") : Core.Loc.T("Gamepad {0}", _code + 1);
 
     public PlayerInput CreateInput() =>
         IsNone ? new NoInput() : IsKeyboard ? new KeyboardMouseInput() : new JoypadInput(_code);

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace CoopWalk.UI;
 
 /// <summary>
-/// The settings page of the main menu and the pause menu: a row of tabs (video, audio, camera, controls) over
+/// The settings page of the main menu and the pause menu: a row of tabs (video, audio, camera, controls, game) over
 /// one panel each. Tabs are plain buttons, so they work with mouse, keyboard and gamepad.
 /// </summary>
 public partial class SettingsPanel : VBoxContainer
@@ -48,6 +48,7 @@ public partial class SettingsPanel : VBoxContainer
         AddTab("Audio", BuildAudio());
         AddTab("Camera", new CameraSettingsPanel());
         AddTab("Controls", new ControlsSettingsPanel());
+        AddTab("Game", new GameSettingsPanel());
         Show(0);
     }
 

@@ -27,7 +27,7 @@ public partial class DevicePicker : VBoxContainer
         for (int i = 0; i < Game.MaxPlayers; i++)
         {
             int player = i;
-            var button = UiTheme.AddRow(this, $"Player {i + 1}", new Button { ClipText = true });
+            var button = UiTheme.AddRow(this, Loc.T("Player {0}", i + 1), new Button { ClipText = true });
             button.Pressed += () => Cycle(player, 1);
             button.GuiInput += @event => OnRowInput(player, button, @event);
             _buttons.Add(button);
@@ -50,7 +50,7 @@ public partial class DevicePicker : VBoxContainer
             _buttons[i].GetParent<Control>().Visible = i < players;
             if (i < players) _buttons[i].Text = $"<   {Describe(devices[i])}   >";
         }
-        _hint.Text = $"Gamepads connected: {pads.Count}. Left / right, A or Enter changes a device.";
+        _hint.Text = Loc.T("Gamepads connected: {0}. Left / right, A or Enter changes a device.", pads.Count);
     }
 
     private static string Describe(InputDevice device)

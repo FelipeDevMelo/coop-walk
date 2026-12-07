@@ -176,7 +176,7 @@ public partial class FairyCharacter : CharacterBody3D
     private void UpdateTag()
     {
         if (_tag == null) return;
-        string text = _stats.DisplayName;
+        string text = Loc.T(_stats.DisplayName);
         if (IsBot) text += $"\nbot \u00b7 {_botStatus}";
         else if (_playerName != "") text = $"{_playerName}\n{text}";
         _tag.Text = text;

@@ -77,8 +77,10 @@ public static class WoodSign
     {
         var lines = text.Split('\n');
         float width = 0;
-        foreach (var line in lines)
-            width = Mathf.Max(width, ThemeDB.FallbackFont.GetStringSize(line, fontSize: FontSize).X);
+        // The label translates itself, so the board must fit the longest language
+        foreach (var version in Core.Loc.Versions(text))
+            foreach (var line in version.Split('\n'))
+                width = Mathf.Max(width, ThemeDB.FallbackFont.GetStringSize(line, fontSize: FontSize).X);
         return new Vector2(width * pixel + 0.35f, lines.Length * FontSize * 1.25f * pixel + 0.25f);
     }
 

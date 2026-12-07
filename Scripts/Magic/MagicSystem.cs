@@ -102,10 +102,10 @@ public partial class MagicSystem : Node
     /// <summary>What the fairy's magic button does, for the HUD.</summary>
     public string HintFor(FairyCharacter fairy) => fairy.Fairy switch
     {
-        FairyType.Small when fairy.Riding >= 0 => $"{Bindings.Hint(InputSetup.Jump)}: leap   |   {Bindings.Hint(InputSetup.Magic)}: get off",
-        FairyType.Small => FairyMagic.MountInReach(fairy) >= 0 ? $"{Bindings.Hint(InputSetup.Magic)}: talk to the animal and ride it" : "Find an animal to talk to",
-        FairyType.Swift => $"Hold {Bindings.Hint(InputSetup.Magic)} on a seed or golden mark   |   {Bindings.Hint(InputSetup.Throw)} in the air: dash",
-        FairyType.Lantern => $"Hold {Bindings.Hint(InputSetup.Magic)}: shine and reveal hidden things",
+        FairyType.Small when fairy.Riding >= 0 => Loc.T("{0}: leap   |   {1}: get off", Bindings.Hint(InputSetup.Jump), Bindings.Hint(InputSetup.Magic)),
+        FairyType.Small => FairyMagic.MountInReach(fairy) >= 0 ? Loc.T("{0}: talk to the animal and ride it", Bindings.Hint(InputSetup.Magic)) : Loc.T("Find an animal to talk to"),
+        FairyType.Swift => Loc.T("Hold {0} on a seed or golden mark   |   {1} in the air: dash", Bindings.Hint(InputSetup.Magic), Bindings.Hint(InputSetup.Throw)),
+        FairyType.Lantern => Loc.T("Hold {0}: shine and reveal hidden things", Bindings.Hint(InputSetup.Magic)),
         _ => "",
     };
 }

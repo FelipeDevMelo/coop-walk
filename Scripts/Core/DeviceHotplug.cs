@@ -93,9 +93,9 @@ public partial class DeviceHotplug : Node
     private string Notice(int player)
     {
         if (!_seats[player].IsNone) return "";
-        string keyboard = _seats.InUse(InputDevice.Keyboard) ? "" : " (or Space on the keyboard)";
+        string keyboard = _seats.InUse(InputDevice.Keyboard) ? "" : Loc.T(" (or Space on the keyboard)");
         return _seats.Lost(player)
-            ? $"Gamepad disconnected.\nPlug it back in, or press a button on an unused gamepad{keyboard}."
-            : $"No device.\nPress a button on an unused gamepad{keyboard} to join.";
+            ? Loc.T("Gamepad disconnected.\nPlug it back in, or press a button on an unused gamepad{0}.", keyboard)
+            : Loc.T("No device.\nPress a button on an unused gamepad{0} to join.", keyboard);
     }
 }

@@ -40,7 +40,7 @@ public partial class SessionManager : Node
             SteamService.MemberLeft += OnSteamMemberLeft;
             SteamService.Failed += OnSteamFailed;
         }
-        Game.Menu.SetSteamStatus(SteamService.IsReady ? $"Steam: signed in as {SteamService.MyName}" : SteamService.InitError);
+        Game.Menu.SetSteamStatus(SteamService.IsReady ? Loc.T("Steam: signed in as {0}", SteamService.MyName) : SteamService.InitError);
 
         // Launched from a Steam invite ("+connect_lobby <id>")
         var inviteLobby = SteamService.LobbyFromCommandLine();
@@ -77,9 +77,9 @@ public partial class SessionManager : Node
     {
         var peer = new ENetMultiplayerPeer();
         var err = peer.CreateServer(Port, Game.MaxPlayers);
-        if (err != Error.Ok) { Game.Menu.SetStatus($"Failed to host: {err}"); return; }
+        if (err != Error.Ok) { Game.Menu.SetStatus(Loc.T("Failed to host: {0}", err)); return; }
         StartHosting(peer);
-        Game.Menu.SetStatus($"Hosting {Game.Levels.Current.DisplayName} on port {Port}");
+        Game.Menu.SetStatus(Loc.T("Hosting {0} on port {1}", Game.Levels.Current.DisplayName, Port));
     }
 
     public void JoinLan(string address)
@@ -87,14 +87,14 @@ public partial class SessionManager : Node
         // Checked first: ENet logs an engine error for a name it cannot resolve
         if (address == "" || (!address.IsValidIPAddress() && IP.ResolveHostname(address) == ""))
         {
-            _client.ShowMessage($"Could not join: \"{address}\" is not a known address.");
+            _client.ShowMessage(Loc.T("Could not join: \"{0}\" is not a known address.", address));
             return;
         }
         var peer = new ENetMultiplayerPeer();
         var err = peer.CreateClient(address, Port);
-        if (err != Error.Ok) { _client.ShowMessage($"Could not join {address}: {err}"); return; }
+        if (err != Error.Ok) { _client.ShowMessage(Loc.T("Could not join {0}: {1}", address, err)); return; }
         _client.Begin(new JoinTarget(false, address), LanJoinSeconds);
-        StartJoining(peer, $"Connecting to {address}...");
+        StartJoining(peer, Loc.T("Connecting to {0}...", address));
     }
 
     // ---------------------------------------------------------------- Steam
@@ -128,8 +128,8 @@ public partial class SessionManager : Node
         _steamPeer.CreateServer();
         StartHosting(_steamPeer);
         DisplayServer.ClipboardSet(lobby.m_SteamID.ToString());
-        Game.Menu.SetStatus($"Hosting {Game.Levels.Current.DisplayName} on Steam. F2 / Back: invite friends. " +
-                            $"Lobby ID {lobby.m_SteamID} (copied to clipboard)");
+        Game.Menu.SetStatus(Loc.T("Hosting {0} on Steam. F2 / Back: invite friends. Lobby ID {1} (copied to clipboard)",
+                            Game.Levels.Current.DisplayName, lobby.m_SteamID));
         Game.Menu.ShowBanner("Steam lobby ready: press F2 to invite friends");
     }
 
@@ -145,7 +145,7 @@ public partial class SessionManager : Node
         _steamPeer = new SteamPeer();
         _steamPeer.CreateClient(host);
         _client.Begin(new JoinTarget(true, lobby.m_SteamID.ToString()), SteamJoinSeconds);
-        StartJoining(_steamPeer, $"Connecting to {SteamService.FriendName(host)} over Steam...");
+        StartJoining(_steamPeer, Loc.T("Connecting to {0} over Steam...", SteamService.FriendName(host)));
     }
 
     private void OnSteamMemberLeft(CSteamID user) => _steamPeer?.OnSteamUserLeft(user);
@@ -193,7 +193,7 @@ public partial class SessionManager : Node
         Game.Roster.UpdateRoles();
 
         Game.Menu.Close(captureMouse: keyboardFirst);
-        Game.Menu.SetStatus($"Local split-screen: {players} players on {Game.Levels.Current.DisplayName}");
+        Game.Menu.SetStatus(Loc.T("Local split-screen: {0} players on {1}", players, Game.Levels.Current.DisplayName));
     }
 
     // ---------------------------------------------------------------- common
@@ -253,16 +253,16 @@ public partial class SessionManager : Node
     public void OnBuildMismatch(string hostBuild)
     {
         var updater = Game.Updater;
-        string behind = $"The host is on build {hostBuild} and you are on {BuildInfo.Short}. ";
+        string behind = Loc.T("The host is on build {0} and you are on {1}. ", hostBuild, BuildInfo.Short);
         if (updater.State == Updater.UpdateState.Available)
         {
-            _client.LeaveWithMessage(behind + "Updating now, the game will restart: join again after that.");
+            _client.LeaveWithMessage(behind + Loc.T("Updating now, the game will restart: join again after that."));
             updater.Install();
         }
         else if (updater.State == Updater.UpdateState.UpToDate)
-            _client.LeaveWithMessage(behind + "You have the newest build: ask the host to update.");
+            _client.LeaveWithMessage(behind + Loc.T("You have the newest build: ask the host to update."));
         else
-            _client.LeaveWithMessage(behind + "Update to the latest build (menu button or download) and join again.");
+            _client.LeaveWithMessage(behind + Loc.T("Update to the latest build (menu button or download) and join again."));
     }
 
     /// <summary>

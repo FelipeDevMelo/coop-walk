@@ -74,7 +74,7 @@ public partial class LevelManager : Node
         Game.Roster.SetRespawnPoint(Current.SpawnPoint);
         if (host) Game.Roster.PlaceAt(Current.SpawnPoint);
         GD.Print($"Loaded level {Current.DisplayName}: {objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
-        Game.Menu.ShowBanner(Current.Tagline == "" ? Current.DisplayName : $"{Current.DisplayName}: {Current.Tagline}");
+        Game.Menu.ShowBanner(Current.Tagline == "" ? Current.DisplayName : $"{Loc.T(Current.DisplayName)}: {Loc.T(Current.Tagline)}");
     }
 
     private static void CollectAll(Node node, List<Node> into)
@@ -87,7 +87,7 @@ public partial class LevelManager : Node
     {
         if (_plantingSpot == null)
         {
-            Game.Menu.ShowBanner($"Sprout collected! The {Current.DisplayName} blooms again.");
+            Game.Menu.ShowBanner(Loc.T("Sprout collected! The {0} blooms again.", Current.DisplayName));
             Current.Restore();
             return;
         }
@@ -184,7 +184,7 @@ public partial class LevelManager : Node
     private void ClientLoadLevel(string id)
     {
         Load(id);
-        Game.Menu.SetStatus($"Playing {Current.DisplayName}");
+        Game.Menu.SetStatus(Loc.T("Playing {0}", Current.DisplayName));
         RpcId(1, nameof(LevelReady));
         Game.Names.Announce(); // before the fairy, so her tag is right from the start
         Game.Roster.RequestStartingFairy(Game.Menu.ChosenFairy);

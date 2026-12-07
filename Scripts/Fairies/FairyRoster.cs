@@ -271,12 +271,18 @@ public partial class FairyRoster : Node
     }
 
     /// <summary>Updates every bot's name tag ("following Swift" / "waiting").</summary>
+    public override void _Notification(int what)
+    {
+        // Name tags are put together from parts, so they do not translate by themselves
+        if (what == NotificationTranslationChanged && IsNodeReady()) RefreshBotStatus();
+    }
+
     private void RefreshBotStatus()
     {
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
             var leader = _botFollow[i] != 0 ? FairyOfPeer(_botFollow[i]) : null;
-            _fairies[i].SetBotStatus(_botFollow[i], leader != null ? $"following {leader.Stats.DisplayName}" : "waiting");
+            _fairies[i].SetBotStatus(_botFollow[i], leader != null ? Loc.T("following {0}", leader.Stats.DisplayName) : Loc.T("waiting"));
         }
     }
 }

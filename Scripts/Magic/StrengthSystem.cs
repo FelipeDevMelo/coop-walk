@@ -94,16 +94,16 @@ public partial class StrengthSystem : Node
     /// <summary>HUD hint for the local fairy, or null when this system has nothing to say.</summary>
     public string HintFor(FairyCharacter me)
     {
-        if (me.Fairy == FairyType.Small) return me.HeldBy != null ? $"Heavy is holding you. {Bindings.Hint(InputSetup.Jump)}: wriggle free" : null;
+        if (me.Fairy == FairyType.Small) return me.HeldBy != null ? Loc.T("Heavy is holding you. {0}: wriggle free", Bindings.Hint(InputSetup.Jump)) : null;
         if (me.Fairy != FairyType.Heavy) return null;
-        if (_charge > 0) return $"Charging throw: {_charge * 100:0}%. Release {Bindings.Hint(InputSetup.Throw)} to throw";
-        if (CanThrow(me)) return $"Hold {Bindings.Hint(InputSetup.Throw)}: charge a throw";
-        if (me.Hanging) return "Hanging: release to drop";
-        if (me.Clinging) return "Clinging: move to creep, release to drop";
+        if (_charge > 0) return Loc.T("Charging throw: {0:0}%. Release {1} to throw", _charge * 100, Bindings.Hint(InputSetup.Throw));
+        if (CanThrow(me)) return Loc.T("Hold {0}: charge a throw", Bindings.Hint(InputSetup.Throw));
+        if (me.Hanging) return Loc.T("Hanging: release to drop");
+        if (me.Clinging) return Loc.T("Clinging: move to creep, release to drop");
         if (me.Carrying != null) return null;
-        if (FairySpecialMoves.RopeInReach(me) != null) return $"Hold {Bindings.Hint(InputSetup.Magic)}: hang on the rope";
-        if (CanPickUp(me)) return $"Hold {Bindings.Hint(InputSetup.Grab)}: pick up Small";
-        return FairySpecialMoves.FacesClingSurface(me) ? $"Hold {Bindings.Hint(InputSetup.Magic)}: cling with your spines" : null;
+        if (FairySpecialMoves.RopeInReach(me) != null) return Loc.T("Hold {0}: hang on the rope", Bindings.Hint(InputSetup.Magic));
+        if (CanPickUp(me)) return Loc.T("Hold {0}: pick up Small", Bindings.Hint(InputSetup.Grab));
+        return FairySpecialMoves.FacesClingSurface(me) ? Loc.T("Hold {0}: cling with your spines", Bindings.Hint(InputSetup.Magic)) : null;
     }
 
     public bool CanThrow(FairyCharacter heavy) =>

@@ -60,7 +60,7 @@ public partial class VoiceSettingsPanel : VBoxContainer
     private void Refresh()
     {
         if (!IsVisibleInTree()) return;
-        _mode.SetItemText(0, $"Push to talk (hold {Bindings.KeyOf(InputSetup.PushToTalk).Name})");
+        _mode.SetItemText(0, Loc.T("Push to talk (hold {0})", Bindings.KeyOf(InputSetup.PushToTalk).Name));
         _mode.Select(Voice.OpenMic ? 1 : 0);
         _device.Clear();
         foreach (var name in AudioServer.GetInputDeviceList())

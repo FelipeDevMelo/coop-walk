@@ -118,7 +118,7 @@ public static class UiTheme
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
-        row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(150, 0), ThemeTypeVariation = Hint });
+        row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(210, 0), ThemeTypeVariation = Hint });
         control.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         row.AddChild(control);
         parent.AddChild(row);

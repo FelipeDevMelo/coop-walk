@@ -31,12 +31,17 @@ public partial class PageStack : VBoxContainer
         foreach (var (key, page) in _pages) page.Visible = key == name;
         Current = name;
 
-        var focus = name == _home && IsInstanceValid(_returnFocus) && _returnFocus.IsVisibleInTree()
+        var returned = name == _home && IsInstanceValid(_returnFocus) && _returnFocus.IsVisibleInTree()
             ? _returnFocus
-            : FirstFocusable(_pages[name]);
+            : null;
+        var focus = returned ?? FirstFocusable(_pages[name]);
         if (name == _home) _returnFocus = null;
         // Deferred: the page only becomes visible (and focusable) after this frame's layout
         if (focus != null) Callable.From(() => focus.GrabFocus()).CallDeferred();
+        // A page opens at its top. Following the focus alone can run before the layout settles and
+        // leave the first button scrolled out of sight.
+        if (focus != returned && GetParent() is ScrollContainer scroll)
+            scroll.SetDeferred(ScrollContainer.PropertyName.ScrollVertical, 0);
     }
 
     public void OpenHome() => Open(_home);

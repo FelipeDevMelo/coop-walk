@@ -39,7 +39,17 @@ public partial class SettingsTest : TestScenario
         DirAccess.RemoveAbsolute(GameSettings.Path);
         TestVideo();
         TestBindings();
+        TestLanguage();
         return Task.CompletedTask;
+    }
+
+    private void TestLanguage()
+    {
+        TranslationServer.SetLocale("pt_BR");
+        bool translated = Loc.T("Settings") == "Configurações" &&
+                          Loc.T("following {0}", "Heavy") == "seguindo Pesada";
+        TranslationServer.SetLocale("en");
+        Report("language", translated && Loc.T("Settings") == "Settings");
     }
 
     private void TestBindings()

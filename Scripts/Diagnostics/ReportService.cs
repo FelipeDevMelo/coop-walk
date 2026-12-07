@@ -57,7 +57,7 @@ public partial class ReportService : Node
             var zip = BuildZip(info, description, screenshot);
             if (BuildInfo.ReportEndpoint == "")
             {
-                message = $"Report saved: {zip}. Send this file to the developer.";
+                message = Loc.T("Report saved: {0}. Send this file to the developer.", zip);
                 // Show the file to the player (not in headless test runs)
                 if (DisplayServer.GetName() != "headless") Callable.From(() => OS.ShellOpen(Path.GetDirectoryName(zip))).CallDeferred();
             }
@@ -74,13 +74,13 @@ public partial class ReportService : Node
                 using var response = await Http.PostAsync(BuildInfo.ReportEndpoint, form);
                 message = response.IsSuccessStatusCode
                     ? "Report sent. Thank you!"
-                    : $"Report upload failed ({(int)response.StatusCode}). Saved at {zip}";
+                    : Loc.T("Report upload failed ({0}). Saved at {1}", (int)response.StatusCode, zip);
             }
         }
         catch (Exception e)
         {
             GD.PrintErr($"Report failed: {e}");
-            message = $"Report failed: {e.Message}";
+            message = Loc.T("Report failed: {0}", e.Message);
         }
         Callable.From(() => Finish(message)).CallDeferred();
     }

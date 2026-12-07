@@ -1,0 +1,718 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Heavy"
+msgstr "Pesada"
+
+msgid "Small"
+msgstr "Pequena"
+
+msgid "Swift"
+msgstr "Veloz"
+
+msgid "Lantern"
+msgstr "Lanterna"
+
+msgid "Frog"
+msgstr "Sapo"
+
+msgid "Stone"
+msgstr "Pedra"
+
+msgid "Boulder"
+msgstr "Rochedo"
+
+msgid "Mother Tree"
+msgstr "Árvore-Mãe"
+
+msgid "the dying forest"
+msgstr "a floresta que morre"
+
+msgid "the dry forest"
+msgstr "a mata seca"
+
+msgid "The forest (hub + Caatinga)"
+msgstr "A floresta (refúgio + Caatinga)"
+
+msgid "Caatinga only"
+msgstr "Só a Caatinga"
+
+msgid "Test course"
+msgstr "Pista de testes"
+
+msgid "Heavy lab (mechanics)"
+msgstr "Laboratório da Pesada"
+
+msgid "Small lab (mechanics)"
+msgstr "Laboratório da Pequena"
+
+msgid "Swift lab (mechanics)"
+msgstr "Laboratório da Veloz"
+
+msgid "Lantern lab (mechanics)"
+msgstr "Laboratório da Lanterna"
+
+msgid "Style lab (art test)"
+msgstr "Laboratório de estilo (arte)"
+
+msgid "Four flower fairies, one dying forest. A co-op adventure for 2 to 4 players."
+msgstr "Quatro fadas-flor, uma floresta que morre. Uma aventura cooperativa para 2 a 4 jogadores."
+
+msgid "Local co-op"
+msgstr "Co-op local"
+
+msgid "Host online game"
+msgstr "Criar jogo online"
+
+msgid "Join online game"
+msgstr "Entrar em jogo online"
+
+msgid "Controls"
+msgstr "Controles"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Quit"
+msgstr "Sair"
+
+msgid "Split-screen on this PC, one gamepad (or keyboard + mouse) per player."
+msgstr "Tela dividida neste PC, um controle (ou teclado + mouse) por jogador."
+
+msgid "Players"
+msgstr "Jogadores"
+
+msgid "{0} players"
+msgstr "{0} jogadores"
+
+msgid "Player {0}"
+msgstr "Jogador {0}"
+
+msgid "Start"
+msgstr "Começar"
+
+msgid "Level"
+msgstr "Fase"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Host on Steam (friends only)"
+msgstr "Criar na Steam (só amigos)"
+
+msgid "Then press F2 / Back in game to invite friends. No port forwarding needed."
+msgstr "Depois, aperte F2 / Back no jogo para convidar amigos. Não precisa abrir portas."
+
+msgid "Host on LAN / direct IP"
+msgstr "Criar na rede local / IP direto"
+
+msgid "Friends join with your IP address. Over the internet, forward port {0}."
+msgstr "Os amigos entram pelo seu endereço IP. Pela internet, abra a porta {0}."
+
+msgid "Accepting a Steam invite joins automatically. Otherwise, type the host's address:"
+msgstr "Aceitar um convite da Steam já entra no jogo. Se não, digite o endereço de quem criou:"
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "IP address or Steam lobby ID"
+msgstr "Endereço IP ou ID do lobby Steam"
+
+msgid "Join by IP"
+msgstr "Entrar por IP"
+
+msgid "Join Steam lobby ID"
+msgstr "Entrar pelo ID do lobby Steam"
+
+msgid "Update and restart"
+msgstr "Atualizar e reiniciar"
+
+msgid "Report a problem (F9)"
+msgstr "Relatar um problema (F9)"
+
+msgid "Esc / Start: pause and controls"
+msgstr "Esc / Start: pausa e controles"
+
+msgid "Rejoin Steam game"
+msgstr "Voltar ao jogo na Steam"
+
+msgid "Rejoin {0}"
+msgstr "Voltar para {0}"
+
+msgid "Gamepads connected: {0}. Left / right, A or Enter changes a device."
+msgstr "Controles conectados: {0}. Esquerda / direita, A ou Enter troca o dispositivo."
+
+msgid "Paused"
+msgstr "Pausado"
+
+msgid "The game is paused."
+msgstr "O jogo está pausado."
+
+msgid "Online games keep running for the other players while this menu is open."
+msgstr "No online, o jogo continua para os outros enquanto este menu está aberto."
+
+msgid "Resume"
+msgstr "Continuar"
+
+msgid "Report a problem"
+msgstr "Relatar um problema"
+
+msgid "Leave to main menu"
+msgstr "Voltar ao menu principal"
+
+msgid "Leave the game? You are the host: everyone else will be disconnected too."
+msgstr "Sair do jogo? Você é o anfitrião: todos os outros serão desconectados."
+
+msgid "Leave the game and go back to the main menu?"
+msgstr "Sair do jogo e voltar ao menu principal?"
+
+msgid "Leave"
+msgstr "Sair"
+
+msgid "Quit to desktop"
+msgstr "Fechar o jogo"
+
+msgid "Quit CoopWalk? You are the host: everyone else will be disconnected too."
+msgstr "Fechar o CoopWalk? Você é o anfitrião: todos os outros serão desconectados."
+
+msgid "Quit CoopWalk?"
+msgstr "Fechar o CoopWalk?"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "What happened? What were you doing?"
+msgstr "O que aconteceu? O que você estava fazendo?"
+
+msgid "Your text, this screenshot and the game logs go to the developer."
+msgstr "Seu texto, esta captura de tela e os registros do jogo vão para o desenvolvedor."
+
+msgid "Send report"
+msgstr "Enviar relatório"
+
+msgid "Sending report..."
+msgstr "Enviando relatório..."
+
+msgid "Report sent. Thank you!"
+msgstr "Relatório enviado. Obrigado!"
+
+msgid "Report saved: {0}. Send this file to the developer."
+msgstr "Relatório salvo: {0}. Mande este arquivo ao desenvolvedor."
+
+msgid "Report upload failed ({0}). Saved at {1}"
+msgstr "Falha ao enviar o relatório ({0}). Salvo em {1}"
+
+msgid "Report failed: {0}"
+msgstr "O relatório falhou: {0}"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Camera"
+msgstr "Câmera"
+
+msgid "Game"
+msgstr "Jogo"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Screen"
+msgstr "Tela"
+
+msgid "Windowed"
+msgstr "Janela"
+
+msgid "Borderless fullscreen"
+msgstr "Tela cheia sem bordas"
+
+msgid "Exclusive fullscreen"
+msgstr "Tela cheia exclusiva"
+
+msgid "Window size"
+msgstr "Tamanho da janela"
+
+msgid "Default"
+msgstr "Padrão"
+
+msgid "VSync"
+msgstr "VSync"
+
+msgid "FPS limit"
+msgstr "Limite de FPS"
+
+msgid "Unlimited"
+msgstr "Sem limite"
+
+msgid "Shadows"
+msgstr "Sombras"
+
+msgid "Off"
+msgstr "Desligado"
+
+msgid "Low"
+msgstr "Baixo"
+
+msgid "High"
+msgstr "Alto"
+
+msgid "Anti-aliasing"
+msgstr "Antisserrilhado"
+
+msgid "Render scale"
+msgstr "Escala de render"
+
+msgid "Lower the render scale or shadows if the game runs slowly."
+msgstr "Reduza a escala de render ou as sombras se o jogo estiver lento."
+
+msgid "Game volume"
+msgstr "Volume do jogo"
+
+msgid "Talk mode"
+msgstr "Modo de voz"
+
+msgid "Open mic (voice activation)"
+msgstr "Microfone aberto (ativado por voz)"
+
+msgid "Push to talk (hold {0})"
+msgstr "Apertar para falar (segure {0})"
+
+msgid "Microphone"
+msgstr "Microfone"
+
+msgid "Sensitivity"
+msgstr "Sensibilidade"
+
+msgid "Mic level"
+msgstr "Nível do mic"
+
+msgid "Mic volume"
+msgstr "Volume do mic"
+
+msgid "Friends' voices"
+msgstr "Voz dos amigos"
+
+msgid "Loud enough: open mic would send this."
+msgstr "Alto o bastante: o microfone aberto enviaria isto."
+
+msgid "Speak normally and raise the sensitivity until the bar turns green."
+msgstr "Fale normalmente e aumente a sensibilidade até a barra ficar verde."
+
+msgid "Mouse sensitivity"
+msgstr "Sensibilidade do mouse"
+
+msgid "Stick sensitivity"
+msgstr "Sensibilidade do analógico"
+
+msgid "Invert camera X"
+msgstr "Inverter câmera X"
+
+msgid "Invert camera Y"
+msgstr "Inverter câmera Y"
+
+msgid "Action"
+msgstr "Ação"
+
+msgid "Keyboard + mouse"
+msgstr "Teclado + mouse"
+
+msgid "Gamepad"
+msgstr "Controle"
+
+msgid "Left stick"
+msgstr "Analógico esquerdo"
+
+msgid "Right stick"
+msgstr "Analógico direito"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Reset to defaults"
+msgstr "Restaurar padrão"
+
+msgid "Press..."
+msgstr "Aperte..."
+
+msgid "Press a gamepad button or trigger. Start or Esc cancels."
+msgstr "Aperte um botão ou gatilho do controle. Start ou Esc cancela."
+
+msgid "Press a key or mouse button. Esc cancels."
+msgstr "Aperte uma tecla ou botão do mouse. Esc cancela."
+
+msgid "Select a cell to change it. An input already in use swaps places."
+msgstr "Selecione um campo para mudar. Se já estiver em uso, os dois trocam de lugar."
+
+msgid "Move forward"
+msgstr "Andar para frente"
+
+msgid "Move back"
+msgstr "Andar para trás"
+
+msgid "Move left"
+msgstr "Andar para a esquerda"
+
+msgid "Move right"
+msgstr "Andar para a direita"
+
+msgid "Jump / fly"
+msgstr "Pular / voar"
+
+msgid "Flower magic"
+msgstr "Magia da flor"
+
+msgid "Throw / dash"
+msgstr "Arremessar / avanço"
+
+msgid "Grab and carry"
+msgstr "Pegar e carregar"
+
+msgid "Swap to aimed fairy"
+msgstr "Trocar para a fada mirada"
+
+msgid "Swap to next fairy"
+msgstr "Trocar para a próxima fada"
+
+msgid "Bot follow / wait"
+msgstr "Bot seguir / esperar"
+
+msgid "All bots follow"
+msgstr "Todos os bots seguem"
+
+msgid "All bots wait"
+msgstr "Todos os bots esperam"
+
+msgid "Talk (hold)"
+msgstr "Falar (segure)"
+
+msgid "Open mic on / off"
+msgstr "Ligar / desligar mic aberto"
+
+msgid "D-pad up"
+msgstr "D-pad cima"
+
+msgid "D-pad down"
+msgstr "D-pad baixo"
+
+msgid "D-pad left"
+msgstr "D-pad esquerda"
+
+msgid "D-pad right"
+msgstr "D-pad direita"
+
+msgid "Move"
+msgstr "Andar"
+
+msgid "Jump, again in the air to fly (hold)"
+msgstr "Pular; no ar, de novo para voar (segure)"
+
+msgid "Flower magic (hold)"
+msgstr "Magia da flor (segure)"
+
+msgid "Grab and carry (hold)"
+msgstr "Pegar e carregar (segure)"
+
+msgid "Heavy: cling to walls, hang on ropes (hold)"
+msgstr "Pesada: agarrar paredes e cordas (segure)"
+
+msgid "Heavy: charge a throw, release to throw"
+msgstr "Pesada: carregar o arremesso e soltar"
+
+msgid "Small: ride / leave an animal"
+msgstr "Pequena: montar / descer do animal"
+
+msgid "Swift: dash in the air"
+msgstr "Veloz: avanço no ar"
+
+msgid "Swap to the fairy you aim at"
+msgstr "Trocar para a fada mirada"
+
+msgid "Swap to the next free fairy"
+msgstr "Trocar para a próxima fada livre"
+
+msgid "Aimed bot: follow or wait"
+msgstr "Bot mirado: seguir ou esperar"
+
+msgid "Open mic on / off (see Settings, Audio)"
+msgstr "Mic aberto (veja Configurações, Áudio)"
+
+msgid "Invite Steam friends"
+msgstr "Convidar amigos da Steam"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Send a problem report"
+msgstr "Enviar relatório de problema"
+
+msgid "No device"
+msgstr "Sem dispositivo"
+
+msgid "Gamepad {0}"
+msgstr "Controle {0}"
+
+msgid " (or Space on the keyboard)"
+msgstr " (ou Espaço no teclado)"
+
+msgid "Gamepad disconnected.\nPlug it back in, or press a button on an unused gamepad{0}."
+msgstr "Controle desconectado.\nConecte de novo ou aperte um botão num controle livre{0}."
+
+msgid "No device.\nPress a button on an unused gamepad{0} to join."
+msgstr "Sem dispositivo.\nAperte um botão num controle livre{0} para entrar."
+
+msgid "{0}: next free fairy   |   {1}: all bots follow   |   {2}: wait"
+msgstr "{0}: próxima fada livre   |   {1}: bots seguem   |   {2}: esperam"
+
+msgid "{0}: swap to {1}   |   {2}: {3}"
+msgstr "{0}: trocar para {1}   |   {2}: {3}"
+
+msgid "wait here"
+msgstr "esperar aqui"
+
+msgid "follow me"
+msgstr "me seguir"
+
+msgid "following {0}"
+msgstr "seguindo {0}"
+
+msgid "waiting"
+msgstr "esperando"
+
+msgid "Carrying {0}. Release to drop it."
+msgstr "Carregando {0}. Solte o botão para largar."
+
+msgid "Too heavy: strength {0}/{1}. Ask for help!"
+msgstr "Pesado demais: força {0}/{1}. Peça ajuda!"
+
+msgid "Hold {0} (or {1}): lift {2} (weight {3}, your strength {4})"
+msgstr "Segure {0} (ou {1}): levantar {2} (peso {3}, sua força {4})"
+
+msgid "Hold {0}: help carry {1} (+{2} strength, weight {3})"
+msgstr "Segure {0}: ajudar a carregar {1} (+{2} de força, peso {3})"
+
+msgid "{0}: leap   |   {1}: get off"
+msgstr "{0}: saltar   |   {1}: descer"
+
+msgid "{0}: talk to the animal and ride it"
+msgstr "{0}: falar com o animal e montar"
+
+msgid "Find an animal to talk to"
+msgstr "Encontre um animal para conversar"
+
+msgid "Hold {0} on a seed or golden mark   |   {1} in the air: dash"
+msgstr "Segure {0} numa semente ou marca dourada   |   {1} no ar: avanço"
+
+msgid "Hold {0}: shine and reveal hidden things"
+msgstr "Segure {0}: brilhar e revelar o que está escondido"
+
+msgid "Heavy is holding you. {0}: wriggle free"
+msgstr "A Pesada está segurando você. {0}: se soltar"
+
+msgid "Charging throw: {0:0}%. Release {1} to throw"
+msgstr "Carregando arremesso: {0:0}%. Solte {1} para arremessar"
+
+msgid "Hold {0}: charge a throw"
+msgstr "Segure {0}: carregar o arremesso"
+
+msgid "Hold {0}: hang on the rope"
+msgstr "Segure {0}: pendurar na corda"
+
+msgid "Hold {0}: pick up Small"
+msgstr "Segure {0}: pegar a Pequena"
+
+msgid "Hold {0}: cling with your spines"
+msgstr "Segure {0}: agarrar com os espinhos"
+
+msgid "Hanging: release to drop"
+msgstr "Pendurada: solte para cair"
+
+msgid "Clinging: move to creep, release to drop"
+msgstr "Agarrada: ande para escalar, solte para cair"
+
+msgid "Sprout collected! The {0} blooms again."
+msgstr "Broto coletado! {0} volta a florescer."
+
+msgid "Sprout collected! Take it back to the Mother Tree."
+msgstr "Broto coletado! Leve de volta à Árvore-Mãe."
+
+msgid "The Mother Tree blooms again."
+msgstr "A Árvore-Mãe volta a florescer."
+
+msgid "Checkpoint reached"
+msgstr "Ponto de retorno alcançado"
+
+msgid "Playing {0}"
+msgstr "Jogando: {0}"
+
+msgid "Gather in the ring of flowers\nto wake the roots"
+msgstr "Reúnam-se no círculo de flores\npara acordar as raízes"
+
+msgid "Aim at a free fairy to swap into her\nF2 / Back: invite friends"
+msgstr "Mire numa fada livre para trocar\nF2 / Back: convidar amigos"
+
+msgid "Jaru holds the rope,\na friend looks inside"
+msgstr "Jaru segura a corda,\num amigo olha lá dentro"
+
+msgid "Jaru: charge a throw at the jar"
+msgstr "Jaru: carregue um arremesso no jarro"
+
+msgid "Jaru: a stone on the plate, another thrown at the marked jar.\nIrupe: your light shows the mark."
+msgstr "Jaru: uma pedra na placa, outra no jarro marcado.\nIrupe: sua luz mostra a marca."
+
+msgid "Too high to fly.\nCarry the boulder to the cliff as a step (Jaru + a helper)."
+msgstr "Alto demais para voar.\nLevem o rochedo até o paredão como degrau (Jaru + ajuda)."
+
+msgid "Someone must reach the high plate:\nJaru throws Small, or climbs and lends her head to rest on."
+msgstr "Alguém precisa chegar à placa alta:\nJaru arremessa a Sumare, ou escala e empresta a cabeça de apoio."
+
+msgid "Jaru: throw Small across, then creep along the spines.\nIrupe: light the hidden bridge."
+msgstr "Jaru: arremesse a Sumare e atravesse pelos espinhos.\nIrupe: ilumine a ponte escondida."
+
+msgid "Break the jar, then open it together:\nJaru on the rope, Small at the caged flower,\nIpe holds a branch so Irupe reaches the high plate."
+msgstr "Quebrem o jarro e abram juntas:\nJaru na corda, Sumare na flor engaiolada,\nIpe segura um galho para Irupe alcançar a placa alta."
+
+msgid "Steam: signed in as {0}"
+msgstr "Steam: conectado como {0}"
+
+msgid "Failed to host: {0}"
+msgstr "Falha ao criar o jogo: {0}"
+
+msgid "Hosting {0} on port {1}"
+msgstr "Hospedando {0} na porta {1}"
+
+msgid "Could not join: \"{0}\" is not a known address."
+msgstr "Não deu para entrar: \"{0}\" não é um endereço conhecido."
+
+msgid "Could not join {0}: {1}"
+msgstr "Não deu para entrar em {0}: {1}"
+
+msgid "Connecting to {0}..."
+msgstr "Conectando a {0}..."
+
+msgid "Creating Steam lobby..."
+msgstr "Criando o lobby na Steam..."
+
+msgid "Paste the host's Steam lobby ID in the field first."
+msgstr "Cole primeiro o ID do lobby Steam no campo."
+
+msgid "Joining Steam lobby..."
+msgstr "Entrando no lobby Steam..."
+
+msgid "Joining your friend's Steam lobby..."
+msgstr "Entrando no lobby do seu amigo..."
+
+msgid "Hosting {0} on Steam. F2 / Back: invite friends. Lobby ID {1} (copied to clipboard)"
+msgstr "Hospedando {0} na Steam. F2 / Back: convidar amigos. ID do lobby {1} (copiado)"
+
+msgid "Steam lobby ready: press F2 to invite friends"
+msgstr "Lobby pronto: aperte F2 para convidar amigos"
+
+msgid "Connecting to {0} over Steam..."
+msgstr "Conectando a {0} pela Steam..."
+
+msgid "Local split-screen: {0} players on {1}"
+msgstr "Tela dividida: {0} jogadores em {1}"
+
+msgid "Connected! Loading level..."
+msgstr "Conectado! Carregando a fase..."
+
+msgid "the Steam lobby"
+msgstr "o lobby Steam"
+
+msgid "the host did not answer in time."
+msgstr "o anfitrião não respondeu a tempo."
+
+msgid "no answer from the host."
+msgstr "sem resposta do anfitrião."
+
+msgid "the host closed the connection."
+msgstr "o anfitrião fechou a conexão."
+
+msgid "Disconnected: the host left the game or the connection was lost."
+msgstr "Desconectado: o anfitrião saiu ou a conexão caiu."
+
+msgid "The host is on build {0} and you are on {1}. "
+msgstr "O anfitrião está na versão {0} e você na {1}. "
+
+msgid "Updating now, the game will restart: join again after that."
+msgstr "Atualizando agora, o jogo vai reiniciar: entre de novo depois."
+
+msgid "You have the newest build: ask the host to update."
+msgstr "Você tem a versão mais nova: peça ao anfitrião para atualizar."
+
+msgid "Update to the latest build (menu button or download) and join again."
+msgstr "Atualize para a versão mais nova (botão no menu ou download) e entre de novo."
+
+msgid "Steam is not running: open the Steam client to play online. LAN / IP play still works."
+msgstr "A Steam não está aberta: abra para jogar online. Rede local / IP ainda funciona."
+
+msgid "Could not create a Steam lobby ({0})"
+msgstr "Não deu para criar o lobby Steam ({0})"
+
+msgid "Could not join the Steam lobby: {0}."
+msgstr "Não deu para entrar no lobby Steam: {0}."
+
+msgid "it no longer exists"
+msgstr "ele não existe mais"
+
+msgid "it is full"
+msgstr "está cheio"
+
+msgid "Steam is not available."
+msgstr "A Steam não está disponível."
+
+msgid "Host on Steam first, then invite friends."
+msgstr "Primeiro crie o jogo na Steam, depois convide."
+
+msgid "Invited {0} friend(s) who are in the game. Others: Join Game in the Steam friends list, or send them the lobby ID."
+msgstr "{0} amigo(s) que estão no jogo foram convidados. Os outros: \"Entrar no jogo\" na lista da Steam, ou mande o ID do lobby."
+
+msgid "No friends are in the game right now. Use Join Game in the Steam friends list, or send them the lobby ID."
+msgstr "Nenhum amigo está no jogo agora. Use \"Entrar no jogo\" na lista da Steam, ou mande o ID do lobby."
+
+msgid "Build: {0} (no self-update)"
+msgstr "Versão: {0} (sem atualização automática)"
+
+msgid "Build {0}: checking for updates..."
+msgstr "Versão {0}: procurando atualizações..."
+
+msgid "Build {0}: up to date"
+msgstr "Versão {0}: atualizada"
+
+msgid "Update available ({0}), you have {1}"
+msgstr "Atualização disponível ({0}), você tem a {1}"
+
+msgid ". The automatic update did not work: click the button to retry."
+msgstr ". A atualização automática falhou: clique no botão para tentar de novo."
+
+msgid "Build {0}: could not check for updates"
+msgstr "Versão {0}: não deu para procurar atualizações"
+
+msgid "Downloading the update..."
+msgstr "Baixando a atualização..."
+
+msgid "Restarting into the new build..."
+msgstr "Reiniciando na versão nova..."
+
+msgid "Update failed: {0}"
+msgstr "A atualização falhou: {0}"
+
+msgid "Ipe lifts a friend on the seed.\nJaru clings to the pillar: rest on her head\nand fly on to the sprout."
+msgstr "Ipe leva um amigo na semente.\nJaru se agarra ao pilar: descanse na cabeça dela\ne voe até o broto."
+
+msgid "Cactus"
+msgstr "Cacto"
+
+msgid "Orchid"
+msgstr "Orquídea"
+
+msgid "Golden trumpet"
+msgstr "Ipê-amarelo"
+
+msgid "Water lily"
+msgstr "Vitória-régia"

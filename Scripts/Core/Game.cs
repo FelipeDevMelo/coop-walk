@@ -51,6 +51,7 @@ public partial class Game : Node3D
         InputSetup.Register();
         GameSettings.Load();
         GameSettings.ApplyVolume();
+        Loc.Apply();
         VideoSettings.Load();
 
         // Creation order matters: each system may use the ones created before it in its _Ready.

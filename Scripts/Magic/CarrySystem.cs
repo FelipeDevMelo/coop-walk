@@ -78,16 +78,16 @@ public partial class CarrySystem : Node
         {
             var o = _objects[_grabbedBy[idx]];
             return o.IsLifted
-                ? $"Carrying {o.DisplayName}. Release to drop it."
-                : $"Too heavy: strength {o.Strength}/{o.Weight}. Ask for help!";
+                ? Loc.T("Carrying {0}. Release to drop it.", o.DisplayName)
+                : Loc.T("Too heavy: strength {0}/{1}. Ask for help!", o.Strength, o.Weight);
         }
 
         int near = NearestObjectInReach(me);
         if (near < 0) return null;
         var obj = _objects[near];
         return me.Fairy == FairyType.Heavy
-            ? $"Hold {Bindings.Hint(InputSetup.Magic)} (or {Bindings.Hint(InputSetup.Grab)}): lift {obj.DisplayName} (weight {obj.Weight}, your strength {me.Stats.Strength})"
-            : $"Hold {Bindings.Hint(InputSetup.Grab)}: help carry {obj.DisplayName} (+{me.Stats.Strength} strength, weight {obj.Weight})";
+            ? Loc.T("Hold {0} (or {1}): lift {2} (weight {3}, your strength {4})", Bindings.Hint(InputSetup.Magic), Bindings.Hint(InputSetup.Grab), obj.DisplayName, obj.Weight, me.Stats.Strength)
+            : Loc.T("Hold {0}: help carry {1} (+{2} strength, weight {3})", Bindings.Hint(InputSetup.Grab), obj.DisplayName, me.Stats.Strength, obj.Weight);
     }
 
     private void AskToGrab(long sender, int fairy, int obj)

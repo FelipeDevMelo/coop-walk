@@ -8,6 +8,10 @@ namespace CoopWalk.Core;
 /// </summary>
 public partial class VideoOptions : Node
 {
+    // The cap the game was launched with (--max-fps), which "Unlimited" must not erase. Static:
+    // read once, because the node is created again each time the scene reloads.
+    private static readonly int LaunchFps = Engine.MaxFps;
+
     public override void _Ready()
     {
         GetTree().NodeAdded += Dress;
@@ -22,7 +26,7 @@ public partial class VideoOptions : Node
         DisplayServer.WindowSetVsyncMode(VideoSettings.VSync
             ? DisplayServer.VSyncMode.Enabled
             : DisplayServer.VSyncMode.Disabled);
-        Engine.MaxFps = VideoSettings.MaxFps;
+        Engine.MaxFps = VideoSettings.MaxFps > 0 ? VideoSettings.MaxFps : LaunchFps;
         RenderingServer.DirectionalShadowAtlasSetSize(VideoSettings.Shadows == ShadowQuality.Low ? 2048 : 4096, true);
         DressTree(GetTree().Root);
     }

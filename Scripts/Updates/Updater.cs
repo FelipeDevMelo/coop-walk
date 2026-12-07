@@ -47,11 +47,11 @@ public partial class Updater : Node
     {
         if (!BuildInfo.IsPackaged || OS.GetName() != "Windows")
         {
-            Message = $"Build: {BuildInfo.Short} (no self-update)";
+            Message = Loc.T("Build: {0} (no self-update)", BuildInfo.Short);
             return;
         }
         State = UpdateState.Checking;
-        Message = $"Build {BuildInfo.Short}: checking for updates...";
+        Message = Loc.T("Build {0}: checking for updates...", BuildInfo.Short);
         Task.Run(CheckAsync);
     }
 
@@ -75,16 +75,16 @@ public partial class Updater : Node
             if (_downloadUrl == "" || latest == "") throw new Exception("the release has no build attached");
             if (latest.StartsWith(BuildInfo.Commit, StringComparison.OrdinalIgnoreCase) || BuildInfo.Commit.StartsWith(latest, StringComparison.OrdinalIgnoreCase))
             {
-                Message = $"Build {BuildInfo.Short}: up to date";
+                Message = Loc.T("Build {0}: up to date", BuildInfo.Short);
                 State = UpdateState.UpToDate;
                 if (File.Exists(AttemptFile)) File.Delete(AttemptFile);
             }
             else
             {
                 _latest = latest;
-                Message = $"Update available ({latest[..Math.Min(7, latest.Length)]}), you have {BuildInfo.Short}";
+                Message = Loc.T("Update available ({0}), you have {1}", latest[..Math.Min(7, latest.Length)], BuildInfo.Short);
                 State = UpdateState.Available;
-                if (TriedBefore()) Message += ". The automatic update did not work: click the button to retry.";
+                if (TriedBefore()) Message += Loc.T(". The automatic update did not work: click the button to retry.");
                 else Install();
             }
         }
@@ -92,7 +92,7 @@ public partial class Updater : Node
         {
             // Offline or rate-limited: not worth bothering the player
             GD.Print($"Update check failed: {e.Message}");
-            Message = $"Build {BuildInfo.Short}: could not check for updates";
+            Message = Loc.T("Build {0}: could not check for updates", BuildInfo.Short);
             State = UpdateState.Failed;
         }
     }
@@ -163,7 +163,7 @@ public partial class Updater : Node
         catch (Exception e)
         {
             GD.PrintErr($"Update failed: {e}");
-            Message = $"Update failed: {e.Message}";
+            Message = Loc.T("Update failed: {0}", e.Message);
             State = UpdateState.Failed;
         }
     }

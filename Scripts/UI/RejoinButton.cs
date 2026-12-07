@@ -24,6 +24,6 @@ public partial class RejoinButton : Button
     {
         var target = LostSession.Target;
         Visible = target != null;
-        if (target != null) Text = target.IsSteam ? "Rejoin Steam game" : $"Rejoin {target.Address}";
+        if (target != null) Text = target.IsSteam ? "Rejoin Steam game" : Loc.T("Rejoin {0}", target.Address);
     }
 }
