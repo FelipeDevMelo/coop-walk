@@ -112,11 +112,13 @@ before building it (existing mechanics only).
 - 🟡 Tested between three Steam accounts: online play and voice work; fixed a handshake bug that hid earlier clients from later ones; retest with 3+ players needed
 - ✅ `F2` invite works without the Steam overlay (invites friends who are in the game); retest with friends
 - ⬜ **Next:** retest the level-load fix and `F2` with friends
-- ⬜ Reconnect handling, lobby browser, own Steam app ID (instead of test app 480)
+- 🟡 Disconnect handling with a message and a Rejoin button; verified on LAN, to be tried on Steam
+- ⬜ Lobby browser, own Steam app ID (instead of test app 480)
 - ⬜ Authority handoff on swap/disconnect: the old owner's last position packets arrive after the
   fairy changed owner and Godot logs "Ignoring sync data from non-authority" (harmless, intermittent)
 - ✅ Local split-screen co-op for 2 to 4 players (per-player viewports, cameras, HUD and device input)
-- ⬜ Split-screen: hot-plug gamepads, device picker, split-screen combined with online
+- 🟡 Split-screen: device picker and gamepad hot-plug done, to be tried with real gamepads
+- ⬜ Split-screen combined with online
 - ⬜ Host migration or graceful host-leave
 
 ### 8. Proximity voice chat 🟡
@@ -182,6 +184,8 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** Local co-op lets players choose their devices and plug gamepads back in mid-game; gamepad A and B now press and go back in menus.
+- **2026-12-07:** A lost or failed connection now returns to the menu with a message, with a Rejoin button after unexpected drops.
 - **2026-12-07:** Settings are now split into Video, Audio and Camera tabs, with new graphics options for screen mode, window size, VSync, FPS limit, shadows, anti-aliasing and render scale.
 - **2026-12-04:** Fixed players who joined mid-game respawning at the start instead of the group's checkpoint. Code reorganised with written growth rules; test tools no longer ship in release builds.
 - **2026-12-04:** `F9` problem reports now open a form: a screenshot of the game and a text field for what happened, both shown in the Discord message along with the zipped logs.
