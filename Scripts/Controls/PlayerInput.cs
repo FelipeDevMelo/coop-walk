@@ -62,6 +62,15 @@ public abstract class PlayerInput
         }
     }
 
+    /// <summary>
+    /// For a device handed over mid-game: buttons already down (the one pressed to join) count as
+    /// held, not as new presses.
+    /// </summary>
+    public void Prime()
+    {
+        for (int i = 0; i < ActionCount; i++) _held[i] = !Suspended && RawHeld((GameAction)i);
+    }
+
     public bool Held(GameAction action) => _held[(int)action];
 
     /// <summary>
@@ -168,10 +177,10 @@ public sealed class JoypadInput : PlayerInput
     }
 }
 
-/// <summary>A split-screen slot with no device connected: the fairy just stands still.</summary>
+/// <summary>A split-screen slot with no device: the fairy just stands still.</summary>
 public sealed class NoInput : PlayerInput
 {
-    public override string DeviceName => "No device (connect a gamepad)";
+    public override string DeviceName => "No device";
     public override bool UsesMouse => false;
     protected override Vector2 ReadMove() => Vector2.Zero;
     protected override Vector2 ReadLook() => Vector2.Zero;

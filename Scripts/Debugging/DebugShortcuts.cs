@@ -25,6 +25,7 @@ namespace CoopWalk.Debugging;
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --caatinga-test     (caatinga, hosting as Heavy) check that her puzzles there are physically possible
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
+///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
@@ -51,6 +52,7 @@ public partial class DebugShortcuts : Node
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
         ["--fix-test"] = () => new RegressionTest(),
+        ["--device-test"] = () => new DeviceTest(),
     };
 
     private bool _autoSwap;

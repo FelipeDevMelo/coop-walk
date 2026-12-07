@@ -81,6 +81,11 @@ $split = Run-Game "split" @("--level=caatinga", "--split=4", "--report", "--paus
 $split | Wait-Process -Timeout 120
 Expect "split" @("Window opened \| .* mode=","Loaded level Caatinga", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
 
+Write-Host "Split-screen devices (join, unplug and plug back, with fake gamepads)..."
+$devices = Run-Game "devices" @("--level=test", "--split=4", "--device-test") 600 @("--fixed-fps", "60")
+$devices | Wait-Process -Timeout 120
+Expect "devices" @(@("default devices", "choosing devices", "unplug and replug rules", "gamepad presses menu buttons", "waiting player is told", "button press claims a gamepad", "unplugged player is told", "plugging back in returns the gamepad") | ForEach-Object { "Device test: $_ ok" })
+
 Write-Host "3/5 Version mismatch (host and client on different release builds)..."
 $vhost = Run-Game "vhost" @("--level=test", "--fake-build=aaaaaaa1111", "--host") 900
 Start-Sleep 5
