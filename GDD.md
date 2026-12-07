@@ -116,7 +116,7 @@ Still open:
 
 **Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows how many are missing, and each controlled fairy shows the player's name (Steam name in Steam sessions, otherwise "Player N"). The way then stays open, so late joiners just take a free fairy.
 
-**Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (for now the area's gates stay open once it is collected, until real shortcuts exist) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
+**Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (the area's gates stay open once it is collected, and a shortcut opens from the sprout arena back to the entrance, through a gully behind the east wall) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
 **Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.
@@ -126,7 +126,7 @@ Still open:
 - Test levels keep everything unlocked.
 - Open: the starting kit and unlock list of each fairy, and what the landmarks are.
 
-**Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back. (The current build has no shortcuts yet: the Caatinga has two checkpoints along its path.)
+**Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back. (The current build has one greybox shortcut, opened by the sprout, but the Caatinga still has its two checkpoints along the path.)
 
 Scope note: 5 to 6 dense areas is a lot of content. The vertical slice should build the hub plus one area first, and the rest is added in order.
 

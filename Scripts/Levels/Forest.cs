@@ -37,6 +37,7 @@ public partial class Forest : CodeLevel
         HubDressing.Build(this, _kit, TreeAt);
         BuildWarmUp();
         BuildLobby();
+        BuildShortcut();
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 6.8f) });
         base._Ready();
     }
@@ -115,6 +116,58 @@ public partial class Forest : CodeLevel
         Stone("HubStone", new Vector3(-12, 0.6f, 42));
         AddChild(new Jar { Name = "HubJar", Position = new Vector3(-12, 0, 32) });
         Standing("Jaru: charge a throw at the jar", new Vector3(-9, 1.7f, 37));
+    }
+
+    /// <summary>
+    /// The way home from the end of the Caatinga: a side gully behind its east wall, from the sprout
+    /// arena down to the entrance. Its two gates have no triggers, so they open only when the sprout
+    /// is collected (every door is latched open then). Greybox, to be reshaped with the area.
+    /// </summary>
+    private void BuildShortcut()
+    {
+        const float wallX = 8.5f, x = 11f, width = 4f, high = 3.5f;
+        const float arenaZ = -78f, rampTop = -16f, rampFoot = -2f, exitZ = 4f, end = 7f;
+        var rock = Props.Rough(new Color(0.55f, 0.38f, 0.26f), 0.3f);
+
+        // The two openings are cut out of the wall itself
+        var wall = _caatinga.GetNode<CsgBox3D>("Geometry/WallRight");
+        foreach (var (z, floor) in new[] { (arenaZ, high), (exitZ, 0f) })
+            wall.AddChild(new CsgBox3D
+            {
+                Operation = CsgShape3D.OperationEnum.Subtraction,
+                Size = new Vector3(1.2f, 5f, width),
+                Position = new Vector3(wallX, floor + 2.5f, z) - wall.Position,
+                Material = wall.Material,
+            });
+
+        float start = arenaZ - width / 2;
+        Box("GullyHigh", new Vector3(x, high - 0.5f, (start + rampTop) / 2), new Vector3(width, 1, rampTop - start), rock);
+        Box("GullyLow", new Vector3(x, -0.5f, (rampFoot + end) / 2), new Vector3(width, 1, end - rampFoot), rock);
+        Ramp("GullyRamp", new Vector3(x, high, rampTop), new Vector3(x, 0, rampFoot), width, rock);
+        float outer = x + width / 2 + 0.5f;
+        Box("GullyWall", new Vector3(outer, 5, (start + end) / 2), new Vector3(1, 14, end - start + 2), rock);
+        foreach (var (name, z) in new[] { ("GullyNorthEnd", start - 0.5f), ("GullySouthEnd", end + 0.5f) })
+            Box(name, new Vector3(x, 5, z), new Vector3(width, 14, 1), rock);
+
+        var gate = new Vector3(0.5f, 5, width);
+        AddChild(new Door { Name = "ShortcutGate", Position = new Vector3(wallX, high, arenaZ), Size = gate });
+        AddChild(new Door { Name = "ShortcutExit", Position = new Vector3(wallX, 0, exitZ), Size = gate });
+    }
+
+    /// <summary>
+    /// A slope between two floor heights. Left out of the bot map on purpose: otherwise bots would
+    /// plan their way to the arena through the gully while its gates are still shut.
+    /// </summary>
+    private void Ramp(string name, Vector3 top, Vector3 foot, float width, Material material)
+    {
+        var along = foot - top;
+        var size = new Vector3(width, 0.6f, along.Length());
+        var tilt = Basis.LookingAt(along.Normalized(), Vector3.Up);
+        var at = (top + foot) / 2 - tilt.Y * size.Y / 2;
+        var body = new StaticBody3D { Name = name, Transform = new Transform3D(tilt, at) };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = material });
+        AddChild(body);
     }
 
     /// <summary>A board on two posts reaching the ground.</summary>

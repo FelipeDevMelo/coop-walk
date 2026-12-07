@@ -114,7 +114,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 5 objects, 6 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: planting the sprout ok")
+Expect "forest" @("Loaded level Mother Tree: 5 objects, 8 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: shortcut home opens with the sprout ok", "Hub test: planting the sprout ok")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
