@@ -16,7 +16,8 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 3. ~~Retest Steam online and try the flower circle~~ ✅ (2026-12-03)
 4. Playtest the Caatinga online.
 
-Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
+Still open from Milestone 4: playtest and tune the Caatinga, and design the first real level together
+before building it (existing mechanics only).
 
 ---
 
@@ -27,7 +28,7 @@ Still open from Milestone 4: playtest and tune the Caatinga, greybox the hub.
 | 1 | Prototype | ✅ | Walk, LAN co-op, one two-player puzzle |
 | 2 | Fairies and magic | ✅ | Third-person camera, four fairies, bots and swapping, first version of all flower magic |
 | 3 | Bots and design lock | ✅ | Bots follow the group; main design questions closed (story parked for later) |
-| 4 | Vertical slice | 🟡 | ~~Caatinga greybox~~ ✅, ~~placeholder fairy models~~ ✅; hub greybox, playtests, first real art |
+| 4 | Vertical slice | 🟡 | ~~Caatinga greybox~~ ✅, ~~placeholder fairy models~~ ✅; ~~hub greybox~~ ✅; playtests, first real art |
 | 5 | Online and voice | 🟡 | ~~Proximity voice chat~~ ✅; play over the internet with Steam |
 | 6 | Content | ⬜ | Remaining biome areas, final area, secret area |
 | 7 | Polish and release | 🧊 | Menus, settings, language option, performance, builds, trailer |
