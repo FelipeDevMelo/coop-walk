@@ -25,6 +25,8 @@ namespace CoopWalk.Debugging;
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --caatinga-test     (caatinga, hosting as Heavy) check that her puzzles there are physically possible
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
+///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
+///   --rejoin-test       (joining) once disconnected, press Rejoin
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
 ///   --log-positions     the host prints every fairy's position every two seconds
 ///   --fake-build=<x>    pretend to be release build x (tests the version check when joining)
@@ -51,6 +53,7 @@ public partial class DebugShortcuts : Node
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
         ["--fix-test"] = () => new RegressionTest(),
+        ["--rejoin-test"] = () => new RejoinTest(),
     };
 
     private bool _autoSwap;
@@ -71,6 +74,8 @@ public partial class DebugShortcuts : Node
     private bool _openReportForm;
     private float[] _view;   // --view: photo camera position and target
     private bool _bloom;
+    private bool _quitWithClient;
+    private double _quitTimer;
 
     public override void _Ready()
     {
@@ -100,6 +105,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--pause") _openPause = true;
             else if (arg == "--report-form") _openReportForm = true;
             else if (arg == "--bloom") _bloom = true;
+            else if (arg == "--quit-with-client") _quitWithClient = true;
             else if (arg.StartsWith("--view="))
                 _view = arg[7..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
@@ -114,7 +120,8 @@ public partial class DebugShortcuts : Node
         {
             if (arg == "--host") Game.Session.HostLan();
             else if (arg == "--host-steam") Game.Session.HostSteam();
-            else if (arg.StartsWith("--join=")) Game.Session.JoinLan(arg[7..]);
+            // Not again after a lost connection reloaded the scene: the player decides about rejoining
+            else if (arg.StartsWith("--join=") && LostSession.Target == null) Game.Session.JoinLan(arg[7..]);
             else if (arg.StartsWith("--split=") && int.TryParse(arg[8..], out int players)) Game.Session.StartSplitScreen(players);
         }
     }
@@ -125,6 +132,12 @@ public partial class DebugShortcuts : Node
         TickPositionLog(delta);
         TickPhoto(delta);
         TickNavTest();
+        if (_quitWithClient && Game.IsActiveHost && Multiplayer.GetPeers().Length > 0 && (_quitTimer += delta) > 4.0)
+        {
+            _quitWithClient = false;
+            GD.Print("Test: host quitting");
+            Game.Session.QuitGame();
+        }
         if (_bloom && Game.Levels.Current != null)
         {
             _bloom = false;

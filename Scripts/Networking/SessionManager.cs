@@ -8,22 +8,28 @@ namespace CoopWalk.Networking;
 /// LAN / direct IP (ENet), Steam lobbies (<see cref="SteamPeer"/>) or offline local split-screen.
 /// Also reacts to the multiplayer signals (peers joining and leaving, connection lost) and
 /// hands joining peers to the systems that must bring them up to date.
+/// How a client's side of it ends (failed join, lost connection) is <see cref="ClientConnection"/>'s job.
 /// </summary>
 public partial class SessionManager : Node
 {
     public const int Port = 7777;
+    // Longest wait from asking to join until the level is loaded. Steam's is above SteamPeer's own timeout.
+    private const double LanJoinSeconds = 12;
+    private const double SteamJoinSeconds = 30;
 
     public Game Game { get; set; }
 
     private SteamPeer _steamPeer;
+    private ClientConnection _client;
+    private static bool _inviteUsed; // the launch invite counts once, not again after each scene reload
 
     public override void _Ready()
     {
         Multiplayer.PeerConnected += OnPeerConnected;
         Multiplayer.PeerDisconnected += OnPeerDisconnected;
         Multiplayer.ConnectedToServer += OnConnectedToServer;
-        Multiplayer.ConnectionFailed += OnConnectionFailed;
-        Multiplayer.ServerDisconnected += OnServerDisconnected;
+        _client = new ClientConnection { Name = "Client", Game = Game };
+        AddChild(_client);
 
         // Steam is optional: without the Steam client, LAN/IP and split-screen still work
         if (SteamService.Init())
@@ -38,7 +44,8 @@ public partial class SessionManager : Node
 
         // Launched from a Steam invite ("+connect_lobby <id>")
         var inviteLobby = SteamService.LobbyFromCommandLine();
-        if (SteamService.IsReady && inviteLobby != CSteamID.Nil) SteamService.JoinLobby(inviteLobby);
+        if (!_inviteUsed && SteamService.IsReady && inviteLobby != CSteamID.Nil) JoinSteam(inviteLobby, "Joining Steam lobby...");
+        _inviteUsed = true;
     }
 
     public override void _ExitTree()
@@ -77,10 +84,17 @@ public partial class SessionManager : Node
 
     public void JoinLan(string address)
     {
+        // Checked first: ENet logs an engine error for a name it cannot resolve
+        if (address == "" || (!address.IsValidIPAddress() && IP.ResolveHostname(address) == ""))
+        {
+            _client.ShowMessage($"Could not join: \"{address}\" is not a known address.");
+            return;
+        }
         var peer = new ENetMultiplayerPeer();
         var err = peer.CreateClient(address, Port);
-        if (err != Error.Ok) { Game.Menu.SetStatus($"Failed to join: {err}"); return; }
-        StartJoining(peer, "Connecting...");
+        if (err != Error.Ok) { _client.ShowMessage($"Could not join {address}: {err}"); return; }
+        _client.Begin(new JoinTarget(false, address), LanJoinSeconds);
+        StartJoining(peer, $"Connecting to {address}...");
     }
 
     // ---------------------------------------------------------------- Steam
@@ -98,8 +112,14 @@ public partial class SessionManager : Node
     {
         if (!SteamService.IsReady) { Game.Menu.SetStatus(SteamService.InitError); return; }
         if (!ulong.TryParse(text.Trim(), out var id)) { Game.Menu.SetStatus("Paste the host's Steam lobby ID in the field first."); return; }
-        Game.Menu.SetStatus("Joining Steam lobby...");
-        SteamService.JoinLobby(new CSteamID(id));
+        JoinSteam(new CSteamID(id), "Joining Steam lobby...");
+    }
+
+    private void JoinSteam(CSteamID lobby, string status)
+    {
+        Game.Menu.SetStatus(status);
+        _client.Begin(new JoinTarget(true, lobby.m_SteamID.ToString()), SteamJoinSeconds);
+        SteamService.JoinLobby(lobby);
     }
 
     private void OnSteamLobbyCreated(CSteamID lobby)
@@ -117,14 +137,14 @@ public partial class SessionManager : Node
     private void OnSteamJoinRequested(CSteamID lobby)
     {
         if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer or SteamPeer) return; // already in a game
-        Game.Menu.SetStatus("Joining your friend's Steam lobby...");
-        SteamService.JoinLobby(lobby);
+        JoinSteam(lobby, "Joining your friend's Steam lobby...");
     }
 
     private void OnSteamLobbyJoined(CSteamID lobby, CSteamID host)
     {
         _steamPeer = new SteamPeer();
         _steamPeer.CreateClient(host);
+        _client.Begin(new JoinTarget(true, lobby.m_SteamID.ToString()), SteamJoinSeconds);
         StartJoining(_steamPeer, $"Connecting to {SteamService.FriendName(host)} over Steam...");
     }
 
@@ -132,8 +152,18 @@ public partial class SessionManager : Node
 
     private void OnSteamFailed(string message)
     {
-        Game.Menu.SetStatus(message);
+        _client.Stop();
+        _client.ShowMessage(message);
         Game.Menu.Open();
+    }
+
+    /// <summary>Client: back into the game we lost the connection to.</summary>
+    public void Rejoin()
+    {
+        var target = LostSession.Target;
+        if (target == null) return;
+        if (target.IsSteam) JoinSteamLobby(target.Address);
+        else JoinLan(target.Address);
     }
 
     // ---------------------------------------------------------------- local split-screen
@@ -144,6 +174,7 @@ public partial class SessionManager : Node
     /// </summary>
     public void StartSplitScreen(int players)
     {
+        _client.Forget();
         players = Mathf.Clamp(players, 1, Game.MaxPlayers);
         Game.SplitScreen = true;
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
@@ -170,6 +201,7 @@ public partial class SessionManager : Node
     /// <summary>Common hosting setup, whatever the transport.</summary>
     private void StartHosting(MultiplayerPeer peer)
     {
+        _client.Forget();
         Multiplayer.MultiplayerPeer = peer;
         Game.LocalPeer = 1;
         Game.IsServer = true;
@@ -213,8 +245,6 @@ public partial class SessionManager : Node
         Game.Levels.AskForLevel();
     }
 
-    private void OnConnectionFailed() => LeaveWithMessage("Connection failed.");
-
     /// <summary>
     /// Client: the host runs another release build. If a newer build exists than ours we are the outdated
     /// one, so update right away (the player only has to join again); if we already have the newest, the
@@ -226,23 +256,13 @@ public partial class SessionManager : Node
         string behind = $"The host is on build {hostBuild} and you are on {BuildInfo.Short}. ";
         if (updater.State == Updater.UpdateState.Available)
         {
-            LeaveWithMessage(behind + "Updating now, the game will restart: join again after that.");
+            _client.LeaveWithMessage(behind + "Updating now, the game will restart: join again after that.");
             updater.Install();
         }
         else if (updater.State == Updater.UpdateState.UpToDate)
-            LeaveWithMessage(behind + "You have the newest build: ask the host to update.");
+            _client.LeaveWithMessage(behind + "You have the newest build: ask the host to update.");
         else
-            LeaveWithMessage(behind + "Update to the latest build (menu button or download) and join again.");
-    }
-
-    /// <summary>Client: drop the connection, go back to the menu and say why.</summary>
-    public void LeaveWithMessage(string message)
-    {
-        GD.Print($"Left the session: {message}");
-        Disconnect();
-        Game.Menu.SetStatus(message);
-        Game.Menu.ShowBanner(message);
-        Game.Menu.Open();
+            _client.LeaveWithMessage(behind + "Update to the latest build (menu button or download) and join again.");
     }
 
     /// <summary>
@@ -252,10 +272,9 @@ public partial class SessionManager : Node
     public void LeaveSession()
     {
         GD.Print("Left the session from the pause menu");
+        _client.Forget();
         Disconnect();
-        GetTree().Paused = false;
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+        _client.ReloadToMenu();
     }
 
     public void QuitGame()
@@ -268,19 +287,10 @@ public partial class SessionManager : Node
     /// Close before dropping the peer: otherwise the other side is not told we left and the port
     /// stays taken, so hosting or joining again fails.
     /// </summary>
-    private void Disconnect()
+    public void Disconnect()
     {
         Multiplayer.MultiplayerPeer?.Close();
         Multiplayer.MultiplayerPeer = null;
         SteamService.LeaveLobby();
-    }
-
-    /// <summary>Simplest clean reset: drop the connection and reload the whole scene.</summary>
-    private void OnServerDisconnected()
-    {
-        Multiplayer.MultiplayerPeer = null;
-        SteamService.LeaveLobby();
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
     }
 }
