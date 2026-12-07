@@ -7,7 +7,7 @@ public enum MicState { Hidden, Muted, Open, Talking }
 
 /// <summary>
 /// One player's on-screen HUD: crosshair, the hint chip under it, the fairy card at the bottom
-/// (emblem, name, flight energy) and the corner line (microphone or split-screen player).
+/// (emblem, name, flight energy), the device notice and the corner line (microphone or split-screen player).
 /// It only displays what <see cref="CameraRig"/> gives it.
 /// </summary>
 public partial class PlayerHud : Control
@@ -15,6 +15,8 @@ public partial class PlayerHud : Control
     private const float LowEnergy = 0.2f;
 
     private TextureRect _crosshair;
+    private PanelContainer _noticeChip;
+    private Label _notice;
     private PanelContainer _hintChip;
     private Label _hint;
     private Panel _portrait;
@@ -42,6 +44,7 @@ public partial class PlayerHud : Control
         BuildCenter();
         BuildCard();
         BuildCorner();
+        BuildNotice();
     }
 
     public void SetFairy(FairyType type, FairyStats stats)
@@ -78,6 +81,13 @@ public partial class PlayerHud : Control
     public void SetAiming(bool aiming) => _crosshair.SelfModulate = new Color(1, 1, 1, aiming ? 1f : 0.25f);
 
     public void SetHelp(string text) => _help.Text = text;
+
+    /// <summary>A message at the top of this view (a missing device). Empty hides it.</summary>
+    public void SetNotice(string text)
+    {
+        _notice.Text = text;
+        _noticeChip.Visible = !string.IsNullOrEmpty(text);
+    }
 
     /// <summary>Bottom-left corner: the microphone icon, or a line of text (split-screen player).</summary>
     public void SetCorner(string text, MicState mic)
@@ -196,6 +206,20 @@ public partial class PlayerHud : Control
         _corner.AddThemeFontSizeOverride("font_size", 15);
         Outline(_corner);
         row.AddChild(_corner);
+    }
+
+    private void BuildNotice()
+    {
+        // As wide as the view, so the text wraps in the narrow split-screen quarters
+        _noticeChip = new PanelContainer { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        _noticeChip.AddThemeStyleboxOverride("panel", Chip(10, 14, 8));
+        _noticeChip.SetAnchorsPreset(LayoutPreset.TopWide);
+        _noticeChip.OffsetLeft = 24; _noticeChip.OffsetRight = -24; _noticeChip.OffsetTop = 44;
+        AddChild(_noticeChip);
+        _notice = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _notice.AddThemeFontSizeOverride("font_size", 17);
+        _notice.AddThemeColorOverride("font_color", UiTheme.GoldLight);
+        _noticeChip.AddChild(_notice);
     }
 
     private static TextureRect Icon(Texture2D texture, int size) => new()

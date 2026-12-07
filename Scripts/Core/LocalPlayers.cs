@@ -15,6 +15,12 @@ public partial class LocalPlayers : Node
 
     public List<LocalSlot> Slots { get; } = new();
 
+    /// <summary>The devices chosen in the menu for the next split-screen game.</summary>
+    public DevicePlan DevicePlan { get; } = new();
+
+    /// <summary>Handles unplugged and newly plugged devices; only exists in split-screen.</summary>
+    public DeviceHotplug Hotplug { get; private set; }
+
     /// <summary>The first local player's camera (the only one outside split-screen).</summary>
     public CameraRig Primary => Slots[0].Rig;
 
@@ -24,6 +30,13 @@ public partial class LocalPlayers : Node
         var rig = new CameraRig { Name = "CameraRig", Controls = controls };
         AddChild(rig);
         Slots.Add(new LocalSlot { Id = 0, Controls = controls, Rig = rig });
+    }
+
+    // The pause menu only takes the mouse back for player 1, but any player may be on keyboard + mouse
+    public override void _Notification(int what)
+    {
+        if (what == NotificationUnpaused && Game.SplitScreen && Slots.Any(s => s.Controls.UsesMouse))
+            Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
     // Read here and not in the camera rigs: in split-screen those sit inside SubViewports, which only
@@ -58,19 +71,12 @@ public partial class LocalPlayers : Node
     }
 
     /// <summary>
-    /// Replaces the single camera with one viewport per player (2 side by side, 3 or 4 in a 2x2 grid).
-    /// Devices: all gamepads if there are enough, otherwise keyboard + mouse for player 1.
-    /// Returns whether player 1 uses keyboard + mouse.
+    /// Replaces the single camera with one viewport per player (2 side by side, 3 or 4 in a 2x2 grid),
+    /// with the devices of <see cref="DevicePlan"/>. Returns whether anyone uses keyboard + mouse.
     /// </summary>
     public bool SetupSplitScreen(int players)
     {
-        var pads = InputSetup.Gamepads();
-        var devices = new List<PlayerInput>();
-        bool keyboardFirst = pads.Count < players;
-        if (keyboardFirst) devices.Add(new KeyboardMouseInput());
-        foreach (var pad in pads)
-            if (devices.Count < players) devices.Add(new JoypadInput(pad));
-        while (devices.Count < players) devices.Add(new NoInput());
+        var devices = DevicePlan.Resolve(players, InputSetup.Gamepads());
 
         Primary.QueueFree();
         Slots.Clear();
@@ -95,9 +101,10 @@ public partial class LocalPlayers : Node
             var viewport = new SubViewport { Name = $"Player{i + 1}View", AudioListenerEnable3D = i == 0 };
             container.AddChild(viewport);
 
-            var rig = new CameraRig { Name = "CameraRig", Controls = devices[i], PlayerLabel = $"P{i + 1}: {devices[i].DeviceName}" };
+            var controls = devices[i].CreateInput();
+            var rig = new CameraRig { Name = "CameraRig", Controls = controls, PlayerLabel = Label(i, controls) };
             viewport.AddChild(rig);
-            Slots.Add(new LocalSlot { Id = i + 1, Controls = devices[i], Rig = rig });
+            Slots.Add(new LocalSlot { Id = i + 1, Controls = controls, Device = devices[i], Rig = rig });
         }
         if (players == 3)
         {
@@ -110,7 +117,29 @@ public partial class LocalPlayers : Node
             });
         }
 
-        GD.Print($"Split-screen started: {string.Join(", ", devices.Select((d, i) => $"P{i + 1} {d.DeviceName}"))}");
-        return keyboardFirst;
+        Hotplug = new DeviceHotplug { Name = "Hotplug", Locals = this };
+        AddChild(Hotplug);
+        Hotplug.Seat(devices);
+
+        GD.Print($"Split-screen started: {string.Join(", ", devices.Select((d, i) => $"P{i + 1} {d.Name}"))}");
+        return devices.Any(d => d.IsKeyboard);
     }
+
+    /// <summary>Gives a split-screen player a device (or none) and the notice to show in their view.</summary>
+    public void SetDevice(int player, InputDevice device, string notice)
+    {
+        var slot = Slots[player];
+        slot.Rig.DeviceNotice = notice;
+        if (slot.Device == device) return;
+
+        var controls = device.CreateInput();
+        controls.Prime();
+        slot.Device = device;
+        slot.Controls = slot.Rig.Controls = controls;
+        slot.Rig.PlayerLabel = Label(player, controls);
+        Game.Roster.UpdateRoles(); // the fairy holds a reference to its player's controls
+        if (device.IsKeyboard) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    private static string Label(int player, PlayerInput controls) => $"P{player + 1}: {controls.DeviceName}";
 }

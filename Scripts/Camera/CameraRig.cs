@@ -58,6 +58,9 @@ public partial class CameraRig : Node3D
     /// <summary>Split-screen: which player and device this view belongs to, shown in the corner.</summary>
     public string PlayerLabel { get; set; } = "";
 
+    /// <summary>Split-screen: what to tell this player about their device (empty: nothing).</summary>
+    public string DeviceNotice { get; set; } = "";
+
     /// <summary>The microphone icon on this view (hidden in split-screen).</summary>
     public MicState Mic { get; set; }
 
@@ -141,6 +144,7 @@ public partial class CameraRig : Node3D
             _hud.SetFairy(Target.Fairy, Target.Stats);
         }
         _hud.SetEnergy(Target.Energy, Target.Stats.MaxEnergy);
+        _hud.SetNotice(DeviceNotice);
         bool split = !string.IsNullOrEmpty(PlayerLabel);
         // Split-screen views are narrow: no help line there, and the corner names the player
         _hud.SetHelp(split ? "" : "Q / LB: next free fairy   |   Z / V: all bots follow / wait");

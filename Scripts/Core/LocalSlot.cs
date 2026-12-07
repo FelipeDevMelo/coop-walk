@@ -9,5 +9,7 @@ public sealed class LocalSlot
 {
     public long Id;
     public PlayerInput Controls;
+    /// <summary>Split-screen only: the device behind <see cref="Controls"/>.</summary>
+    public InputDevice Device;
     public CameraRig Rig;
 }

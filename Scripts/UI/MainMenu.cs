@@ -28,7 +28,6 @@ public partial class MainMenu : Node
     private Label _pauseHint;
     private Label _banner;
     private Label _steamStatus;
-    private Label _padCount;
     private Label _updateStatus;
     private Button _updateButton;
     private Button _steamHost;
@@ -52,9 +51,6 @@ public partial class MainMenu : Node
             : updater.Message;
         _updateButton.Visible = updater.State == Updater.UpdateState.Available;
         _pauseHint.Visible = !IsOpen && !Game.Pause.IsOpen;
-        if (_pages.Current == "local")
-            _padCount.Text = $"Gamepads connected: {InputSetup.Gamepads().Count}. " +
-                             "Player 1 uses keyboard + mouse when there are fewer gamepads than players.";
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -193,7 +189,7 @@ public partial class MainMenu : Node
         _splitPicker = UiTheme.AddRow(page, "Players", new OptionButton());
         for (int n = 2; n <= Game.MaxPlayers; n++) _splitPicker.AddItem($"{n} players");
         AddLevelPicker(page);
-        _padCount = UiTheme.AddLabel(page, "", UiTheme.Hint);
+        page.AddChild(new DevicePicker { Plan = Game.Locals.DevicePlan, PlayerCount = () => _splitPicker.Selected + 2 });
         PageButtons(page, "Start", () => Game.Session.StartSplitScreen(_splitPicker.Selected + 2));
     }
 

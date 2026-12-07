@@ -98,6 +98,16 @@ public static class InputSetup
 
         // Pause menu: Esc / gamepad Start
         BindButton(Pause, Key.Escape, JoyButton.Start);
+
+        // The engine's menu actions move focus with a gamepad but have no button to press or go back
+        AddMenuButton("ui_accept", JoyButton.A);
+        AddMenuButton("ui_cancel", JoyButton.B);
+    }
+
+    private static void AddMenuButton(string action, JoyButton button)
+    {
+        var press = new InputEventJoypadButton { Device = AnyDevice, ButtonIndex = button };
+        if (!InputMap.ActionHasEvent(action, press)) InputMap.ActionAddEvent(action, press);
     }
 
     private static void BindButton(string action, Key key, JoyButton button)
