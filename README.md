@@ -4,11 +4,11 @@ A cooperative 3D puzzle game for 2 to 4 players, built with **Godot 4.7** and **
 
 Four fairies, each one a flower of the Brazilian flora, work together to revive their dying enchanted forest. Every area of the forest is a Brazilian biome, and every puzzle needs the group to combine their bodies and flower magic.
 
-> **Status:** early prototype. The core co-op loop, networking, fairy swapping and a first version of all four flower magics work; art and the real areas are still to come. See the [Game Design Document](GDD.md).
+> **Status:** early prototype. The core co-op loop, networking, fairy swapping and a first version of all four fairies' mechanics work, and the hub and first area have a first art pass; the remaining areas and final art are still to come. See the [Game Design Document](GDD.md).
 
 ## Download
 
-**[Latest Windows build](https://github.com/FelipeDevMelo/coop-walk/releases/tag/latest)**: download `CoopWalk-windows.zip`, extract it and open `CoopWalk.exe`. No install needed. It is rebuilt automatically on every push to `main`.
+**[Latest Windows build](https://github.com/FelipeDevMelo/coop-walk/releases/tag/latest)**: download `CoopWalk-windows.zip`, extract it and open `CoopWalk.exe`. No install needed. It is rebuilt automatically on every push to `main` (except pushes that only change documentation).
 
 ## Inspirations
 
@@ -21,7 +21,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 | Fairy | Flower | Body | Flower magic | Biome |
 |---|---|---|---|---|
-| **Heavy** | Cactus (mandacaru) | Big and strong; flies low and briefly | Strength: lifts heavy objects alone, or the heaviest ones with a helper | Caatinga |
+| **Heavy** | Cactus (mandacaru) | Big and strong; flies low and briefly | Strength: lifts heavy objects alone (the heaviest with a helper), clings to spine walls, pulls ropes and throws | Caatinga |
 | **Small** | Orchid / bromeliad | Tiny; fits through gaps on foot, barely flies | Talks to animals and rides them (a frog so far) | Atlantic Forest |
 | **Swift** | Golden trumpet tree (ipe-amarelo) | Fast, long jumps | Grows branches and elevators that last while held; air dash | Cerrado |
 | **Lantern** | Victoria water lily | Average body, glows | Light that reveals platforms, clues and chests, and draws moths | Amazon |
@@ -32,21 +32,24 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **LAN / direct IP co-op for up to 4 players** over ENet, with the host deciding puzzle state.
 - **Local split-screen for 2 to 4 players** on one machine, offline: one view, camera and HUD per player, one device each (gamepads, plus keyboard + mouse for player 1 when there are not enough gamepads). Connect gamepads before pressing Start.
 - **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
-- **Flower magic for all four fairies,** each with a test station: carry stones and a boulder together, send a swarm into a cage, grow a seed into a climbable plant, and reveal a hidden staircase with light. The host simulates every effect and replicates it.
+- **Flower magic for all four fairies,** with the host deciding the effects on the world:
+  - **Heavy:** carry stones and a boulder together, cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and make a charged throw of stones, or of Small, that breaks jars.
+  - **Small:** ride a frog (faster, with a great leap) and, on foot, squeeze through low gaps.
+  - **Swift:** grow seeds into elevators and golden marks into branch platforms that last while she holds the magic, plus an air dash.
+  - **Lantern:** reveal hidden platforms, wall clues and chests with her light, which also draws moths.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground. Jumping is forgiving: it still works just after leaving a ledge (coyote time) or when pressed just before landing (jump buffer).
-- **First area, the Caatinga (greybox):** a canyon built around the Heavy fairy: throwing stones and Small, spine walls to creep over an abyss and to rest on, a rope and breakable jars, combined with the other fairies' magic, ending at the area's sprout, which turns the dry forest green. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn. The hub has a small optional warm-up.
+- **First area, the Caatinga (greybox layout with first art):** a canyon built around the Heavy fairy: throwing stones and Small, spine walls to creep over an abyss and to rest on, a rope and breakable jars, combined with the other fairies' magic, ending at the area's sprout, which brings the dry forest back to life. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn. The hub has a small optional warm-up.
 - **Proximity voice chat:** microphone capture, mu-law compression and 3D playback from each fairy (louder when close, silent past 30 m), with a pitch shift that gives everyone a small fairy voice. Push-to-talk or open mic. A **Voice settings** page (under Settings in the main and pause menus) picks the microphone and talk mode, sets open-mic sensitivity against a live level meter, and the microphone and friends' volumes; the choices are saved.
 - **Settings:** mouse and gamepad camera sensitivity, inverted camera axes and game volume, from the main or pause menu, saved on this machine.
-- **Main menu and pause menu:** a title screen with one page per way to play (local co-op, host online, join online) plus a controls page, and an in-game pause menu (`Esc` / `Start`) with resume, controls, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
-- **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon (also shown above a fairy who is talking). Text in the 3D world shares that look: fairy and object tags keep a small fixed size on screen (outlined in the fairy's color), and greybox hints fade out with distance so only nearby ones show. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
-- **Placeholder flower-fairy models:** humanoid flower creatures with petal dresses, bloom heads and wings, built from primitives.
-- **Heavy's new moves (test course):** cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and a charged throw of stones, or of Small, that breaks jars.
-- **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world. Bring the area's sprout back and plant it at the tree to make both bloom.
+- **Main menu and pause menu:** a title screen with one page per way to play (local co-op, host online, join online) plus controls and settings pages, and an in-game pause menu (`Esc` / `Start`) with resume, controls, settings, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
+- **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon (also shown above a fairy who is talking). Text in the 3D world shares that look: fairy and object tags keep a small fixed size on screen (outlined in the fairy's color), while hints are painted wooden boards in the world and fairy emblems mark the objects meant for her. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
+- **Flower-fairy models:** first Blender versions of the four humanoid flower creatures, with simple walk, jump and flight animation.
+- **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world at insect scale, with first art ([art direction](docs/ART.md)). Bring the area's sprout back and plant it at the tree to make both bloom.
 - **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, each fairy shows who is playing her (Steam name, or "Player N"), and the roots open once everyone has stood in the flower circle together.
-- **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for the new mechanics.
+- **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for her mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
-- **A test course** with one station per magic, a tunnel only Small fits through, and ledges that show each fairy's flight ceiling.
+- **A test course** with stations for the magics, a tunnel only Small fits through, and ledges that show flight ceilings.
 
 ## Controls
 
@@ -90,7 +93,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 1. Open the project folder in the Godot editor.
 2. Build the C# solution (`Alt+B`, or the hammer icon).
-3. Press `F5`. Then **Host** or **Join** (fairies are swapped in game) (default IP `127.0.0.1`).
+3. Press `F5`. Then choose **Local co-op**, **Host online game** (Steam, or LAN / direct IP) or **Join online game** (default IP `127.0.0.1`). The default level is the forest; fairies are swapped in game.
 
 **Playtest tooling**
 
@@ -124,17 +127,20 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--host-steam` / `--invite-test` | Host on Steam (Steam client must be running); with `--invite-test`, press the `F2` invite once the lobby exists. Manual check, not in the smoke test |
 | `--report-form` | Open the report form once a level is loaded (with `--photo`: check its look) |
 | `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
-| `--photo=<file.png>` | Windowed only: photograph the four fairies from the front, save, quit |
+| `--photo=<file.png>` | Windowed only: photograph the four fairies from the front (or the split-screen, or the main menu when no session starts), save, quit |
+| `--pause` | Open the pause menu once a level is loaded |
+| `--nav-test` | (test course) check that the bot map routes around the wall |
+| `--mechanics-test` | Check jump timings and other fairy mechanics with scripted inputs |
 | `--fix-test` | (test course, hosting) replay reported bugs: a bot at a precipice, a stone dropped inside a fairy, voice after rejoining |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
 | `--lab-test` | In the Small, Swift or Lantern lab, as that fairy: act out her mechanics and log the outcomes |
 | `--settings-test` | Hosting: check camera inversion, volume and that settings save and load (uses its own file) |
-| `--view=x,y,z,tx,ty,tz` / `--bloom` | With `--photo`, place the camera; show the level restored |
+| `--view=x,y,z,tx,ty,tz` / `--bloom` | With `--photo`, place the camera; `--bloom` shows the level restored |
 | `--lobby-test` | In the forest, hosting or split-screen: check that the root gate waits for every player |
 | `--checkpoint-test` | In the forest, hosting: reach a checkpoint and walk back, so a client joining later must get it from the host |
 | `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
-| `--caatinga-test` | Caatinga, hosting as Heavy: check that its puzzles are physically possible |
+| `--caatinga-test` | Caatinga-only level, hosting as Heavy: check that its puzzles are physically possible |
 
 The game also runs headless, which is how the networking is smoke-tested:
 
@@ -151,31 +157,38 @@ Where new code goes, and the rules that keep it from sprawling: [docs/ARCHITECTU
 
 ```
 Main.tscn                Entry scene (runs Core/Game.cs)
-Assets/                  2D art as SVG: game icon (+ icon.ico for the .exe), fairy emblems, HUD icons
+Assets/                  2D art as SVG (game icon + icon.ico for the .exe, fairy emblems, HUD icons)
+                         and 3D models (Models/)
 Levels/                  Level scenes, built with CSG blocks and puzzle element nodes
-  Caatinga.tscn          First area (greybox)
+  Caatinga.tscn          First area (greybox layout; art applied in code)
 Scripts/
-  Core/                  Game (composition root), LocalPlayers (local players, split-screen views)
+  Core/                  Game (composition root), LocalPlayers (local players, split-screen views), settings
   Networking/            SessionManager (LAN, Steam, split-screen sessions), level sync gating
     Steam/               Steamworks init, lobbies and invites; Godot transport over Steam
-  Fairies/               FairyCharacter (movement, flight, magic input, sync), stats, placeholder models,
-                         FairyRoster (who controls which fairy, swaps, bot orders)
+  Fairies/               FairyCharacter (movement, magic input, sync), flight, special moves, stats, models,
+                         FairyRoster (who controls which fairy, swaps, bot orders), player names
   Bots/                  Follow steering for bot fairies
   Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes
-  Levels/                Level root, level catalog and loading, checkpoints and sprouts
-    Labs/                Code-built test course and mechanics playgrounds
-    Elements/            Puzzle elements: plates, doors, checkpoints, sprout, seeds, hidden platforms, flower switch,
+  Levels/                Level root, level catalog and loading, the forest hub and the Caatinga
+    Labs/                Code-built test course, mechanics playgrounds and style lab
+    Elements/            Puzzle elements: plates, doors, checkpoints, sprout and planting spot, flower circle,
+                         seeds, branches, hidden platforms, clues, chests, moths, mounts, flower switch,
                          cling walls, pull ropes, jars
+    Art/                 Environment kit, hub dressing, atmosphere, wooden signs
   Controls/              Input map and per-player devices
   Camera/                Camera, HUD and swap targeting
   Audio/                 Proximity voice chat
-  UI/                    Main menu, pause menu, shared theme
+  UI/                    Main menu, pause menu, settings, report form, shared theme
+  Diagnostics/           Build info, problem reports, window log
+  Updates/               Self-update
   Debugging/             Command-line test shortcuts and scripted tests (not in release builds)
 tools/
-  smoke-test.ps1         Builds and runs headless LAN and split-screen sessions, checking the logs
+  smoke-test.ps1         Builds and runs headless sessions and scripted tests, checking the logs
+  art/                   Blender scripts that generate the models
   build.ps1              Local Windows build and zip
   release/               Files shipped with every build (HOW_TO_PLAY.txt)
-.github/workflows/       Automatic build and release
+.github/workflows/       Automatic build and release, Discord roadmap posts
+docs/                    Architecture and art direction notes
 GDD.md                   Game Design Document
 ROADMAP.md               Workstreams, status and changelog
 ```
@@ -188,7 +201,7 @@ Current focus: **online play over Steam and proximity voice chat.**
 |---|---|
 | Prototype: walking, LAN co-op, first puzzle | ✅ |
 | Fairies and magic: camera, four fairies, bots and swapping, all flower magic | ✅ |
-| Bots and design lock | 🟡 |
+| Bots and design lock | ✅ |
 | Vertical slice: hub + one biome area | 🟡 |
 | Online play and proximity voice | 🟡 |
 | Content, polish, language option | ⬜ |
