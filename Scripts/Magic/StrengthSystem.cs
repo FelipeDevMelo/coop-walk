@@ -94,16 +94,16 @@ public partial class StrengthSystem : Node
     /// <summary>HUD hint for the local fairy, or null when this system has nothing to say.</summary>
     public string HintFor(FairyCharacter me)
     {
-        if (me.Fairy == FairyType.Small) return me.HeldBy != null ? "Heavy is holding you. Space / A: wriggle free" : null;
+        if (me.Fairy == FairyType.Small) return me.HeldBy != null ? $"Heavy is holding you. {Bindings.Hint(InputSetup.Jump)}: wriggle free" : null;
         if (me.Fairy != FairyType.Heavy) return null;
-        if (_charge > 0) return $"Charging throw: {_charge * 100:0}%. Release RMB / RB to throw";
-        if (CanThrow(me)) return "Hold RMB / RB: charge a throw";
+        if (_charge > 0) return $"Charging throw: {_charge * 100:0}%. Release {Bindings.Hint(InputSetup.Throw)} to throw";
+        if (CanThrow(me)) return $"Hold {Bindings.Hint(InputSetup.Throw)}: charge a throw";
         if (me.Hanging) return "Hanging: release to drop";
         if (me.Clinging) return "Clinging: move to creep, release to drop";
         if (me.Carrying != null) return null;
-        if (FairySpecialMoves.RopeInReach(me) != null) return "Hold LMB / RT: hang on the rope";
-        if (CanPickUp(me)) return "Hold F / X: pick up Small";
-        return FairySpecialMoves.FacesClingSurface(me) ? "Hold LMB / RT: cling with your spines" : null;
+        if (FairySpecialMoves.RopeInReach(me) != null) return $"Hold {Bindings.Hint(InputSetup.Magic)}: hang on the rope";
+        if (CanPickUp(me)) return $"Hold {Bindings.Hint(InputSetup.Grab)}: pick up Small";
+        return FairySpecialMoves.FacesClingSurface(me) ? $"Hold {Bindings.Hint(InputSetup.Magic)}: cling with your spines" : null;
     }
 
     public bool CanThrow(FairyCharacter heavy) =>

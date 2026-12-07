@@ -147,13 +147,13 @@ public partial class CameraRig : Node3D
         _hud.SetNotice(DeviceNotice);
         bool split = !string.IsNullOrEmpty(PlayerLabel);
         // Split-screen views are narrow: no help line there, and the corner names the player
-        _hud.SetHelp(split ? "" : "Q / LB: next free fairy   |   Z / V: all bots follow / wait");
+        _hud.SetHelp(split ? "" : $"{Bindings.Hint(InputSetup.SwapCycle)}: next free fairy   |   {Bindings.Hint(InputSetup.BotsFollowAll)}: all bots follow   |   {Bindings.Hint(InputSetup.BotsWaitAll)}: wait");
         if (split) _hud.SetCorner(PlayerLabel, MicState.Hidden);
         else _hud.SetCorner("", Mic);
 
         // Bot hint wins; otherwise show what the player can do here
         _hud.SetHint(Highlighted != null
-            ? $"E / Y: swap to {Highlighted.Stats.DisplayName}   |   C / B: {(Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me")}"
+            ? $"{Bindings.Hint(InputSetup.Swap)}: swap to {Highlighted.Stats.DisplayName}   |   {Bindings.Hint(InputSetup.BotToggle)}: {(Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me")}"
             : ContextHint, Highlighted != null);
         _hud.SetAiming(Aiming || Target.MagicActive || Highlighted != null);
     }

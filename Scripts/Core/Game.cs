@@ -47,6 +47,7 @@ public partial class Game : Node3D
 
     public override void _Ready()
     {
+        Bindings.Load();
         InputSetup.Register();
         GameSettings.Load();
         GameSettings.ApplyVolume();

@@ -102,10 +102,10 @@ public partial class MagicSystem : Node
     /// <summary>What the fairy's magic button does, for the HUD.</summary>
     public string HintFor(FairyCharacter fairy) => fairy.Fairy switch
     {
-        FairyType.Small when fairy.Riding >= 0 => "Space / A: leap   |   LMB / RT: get off",
-        FairyType.Small => FairyMagic.MountInReach(fairy) >= 0 ? "LMB / RT: talk to the animal and ride it" : "Find an animal to talk to",
-        FairyType.Swift => "Hold LMB / RT on a seed or golden mark   |   RMB / RB in the air: dash",
-        FairyType.Lantern => "Hold LMB / RT: shine and reveal hidden things",
+        FairyType.Small when fairy.Riding >= 0 => $"{Bindings.Hint(InputSetup.Jump)}: leap   |   {Bindings.Hint(InputSetup.Magic)}: get off",
+        FairyType.Small => FairyMagic.MountInReach(fairy) >= 0 ? $"{Bindings.Hint(InputSetup.Magic)}: talk to the animal and ride it" : "Find an animal to talk to",
+        FairyType.Swift => $"Hold {Bindings.Hint(InputSetup.Magic)} on a seed or golden mark   |   {Bindings.Hint(InputSetup.Throw)} in the air: dash",
+        FairyType.Lantern => $"Hold {Bindings.Hint(InputSetup.Magic)}: shine and reveal hidden things",
         _ => "",
     };
 }

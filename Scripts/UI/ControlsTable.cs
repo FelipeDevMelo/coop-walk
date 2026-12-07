@@ -1,29 +1,32 @@
 using Godot;
+using System;
 
 namespace CoopWalk.UI;
 
-/// <summary>The controls reference shown in the main menu and the pause menu.</summary>
+/// <summary>The controls reference shown in the main menu and the pause menu, with the current bindings.</summary>
 public static class ControlsTable
 {
-    private static readonly string[,] Rows =
+    private static readonly (string Label, Func<string> Keyboard, Func<string> Gamepad)[] Rows =
     {
-        { "Move", "W A S D", "Left stick" },
-        { "Camera", "Mouse", "Right stick" },
-        { "Jump, again in the air to fly (hold)", "Space", "A" },
-        { "Flower magic (hold)", "Left mouse", "RT" },
-        { "Grab and carry (hold)", "F", "X" },
-        { "Heavy: cling to walls, hang on ropes (hold)", "Left mouse", "RT" },
-        { "Heavy: charge a throw, release to throw", "Right mouse", "RB" },
-        { "Small: ride / leave an animal", "Left mouse", "RT" },
-        { "Swift: dash in the air", "Right mouse", "RB" },
-        { "Swap to the fairy you aim at", "E", "Y" },
-        { "Swap to the next free fairy", "Q", "LB" },
-        { "Aimed bot: follow or wait", "C", "B" },
-        { "All bots follow / wait", "Z / V", "D-pad up / down" },
-        { "Talk (hold) / open mic (see Settings, Audio)", "T / M", "L3 / D-pad left" },
-        { "Invite Steam friends", "F2", "Back" },
-        { "Pause", "Esc", "Start" },
-        { "Send a problem report", "F9", "" },
+        ("Move", () => Keys(InputSetup.MoveForward, InputSetup.MoveLeft, InputSetup.MoveBack, InputSetup.MoveRight), () => "Left stick"),
+        ("Camera", () => "Mouse", () => "Right stick"),
+        Bound("Jump, again in the air to fly (hold)", InputSetup.Jump),
+        Bound("Flower magic (hold)", InputSetup.Magic),
+        Bound("Grab and carry (hold)", InputSetup.Grab),
+        Bound("Heavy: cling to walls, hang on ropes (hold)", InputSetup.Magic),
+        Bound("Heavy: charge a throw, release to throw", InputSetup.Throw),
+        Bound("Small: ride / leave an animal", InputSetup.Magic),
+        Bound("Swift: dash in the air", InputSetup.Throw),
+        Bound("Swap to the fairy you aim at", InputSetup.Swap),
+        Bound("Swap to the next free fairy", InputSetup.SwapCycle),
+        Bound("Aimed bot: follow or wait", InputSetup.BotToggle),
+        Bound("All bots follow", InputSetup.BotsFollowAll),
+        Bound("All bots wait", InputSetup.BotsWaitAll),
+        Bound("Talk (hold)", InputSetup.PushToTalk),
+        Bound("Open mic on / off (see Settings, Audio)", InputSetup.ToggleOpenMic),
+        ("Invite Steam friends", () => "F2", () => "Back"),
+        ("Pause", () => "Esc", () => "Start"),
+        ("Send a problem report", () => "F9", () => ""),
     };
 
     public static GridContainer Build()
@@ -33,14 +36,28 @@ public static class ControlsTable
         grid.AddThemeConstantOverride("v_separation", 6);
         foreach (var head in new[] { "Action", "Keyboard + mouse", "Gamepad" })
             grid.AddChild(new Label { Text = head, ThemeTypeVariation = UiTheme.Hint });
-        for (int r = 0; r < Rows.GetLength(0); r++)
-            for (int c = 0; c < 3; c++)
-            {
-                var cell = new Label { Text = Rows[r, c] };
-                cell.AddThemeFontSizeOverride("font_size", 18);
-                if (c > 0) cell.AddThemeColorOverride("font_color", UiTheme.GoldLight);
-                grid.AddChild(cell);
-            }
+        foreach (var row in Rows)
+        {
+            Cell(grid, () => row.Label, UiTheme.Text);
+            Cell(grid, row.Keyboard, UiTheme.GoldLight);
+            Cell(grid, row.Gamepad, UiTheme.GoldLight);
+        }
         return grid;
+    }
+
+    private static (string, Func<string>, Func<string>) Bound(string label, string action) =>
+        (label, () => Bindings.KeyOf(action).Name, () => Bindings.PadOf(action).Name);
+
+    private static string Keys(params string[] actions) =>
+        string.Join(" ", Array.ConvertAll(actions, a => Bindings.KeyOf(a).Name));
+
+    private static void Cell(Node grid, Func<string> text, Color color)
+    {
+        var cell = new Label { Text = text() };
+        cell.AddThemeFontSizeOverride("font_size", 18);
+        cell.AddThemeColorOverride("font_color", color);
+        // Bindings may have changed in Settings since the page was built
+        cell.VisibilityChanged += () => cell.Text = text();
+        grid.AddChild(cell);
     }
 }

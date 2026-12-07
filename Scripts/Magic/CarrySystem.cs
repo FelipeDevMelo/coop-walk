@@ -86,8 +86,8 @@ public partial class CarrySystem : Node
         if (near < 0) return null;
         var obj = _objects[near];
         return me.Fairy == FairyType.Heavy
-            ? $"Hold LMB / RT (or F / X): lift {obj.DisplayName} (weight {obj.Weight}, your strength {me.Stats.Strength})"
-            : $"Hold F / X: help carry {obj.DisplayName} (+{me.Stats.Strength} strength, weight {obj.Weight})";
+            ? $"Hold {Bindings.Hint(InputSetup.Magic)} (or {Bindings.Hint(InputSetup.Grab)}): lift {obj.DisplayName} (weight {obj.Weight}, your strength {me.Stats.Strength})"
+            : $"Hold {Bindings.Hint(InputSetup.Grab)}: help carry {obj.DisplayName} (+{me.Stats.Strength} strength, weight {obj.Weight})";
     }
 
     private void AskToGrab(long sender, int fairy, int obj)

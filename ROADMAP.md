@@ -149,7 +149,7 @@ before building it (existing mechanics only).
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
 - ✅ Lobby inside the hub instead of a screen (see World); the gathering circle passed its first Steam playtest, player names still to be tried
-- 🟡 Settings in tabs: video (screen, window size, VSync, FPS limit, shadows, anti-aliasing, render scale), audio and camera done; key rebinding pending
+- 🟡 Settings in tabs: video (screen, window size, VSync, FPS limit, shadows, anti-aliasing, render scale), audio, camera and key rebinding done
 - 🧊 Language option (English first)
 
 ### 12. Story and narrative ⬜
@@ -184,6 +184,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** Keys, mouse buttons and gamepad buttons can be rebound in Settings; on-screen hints show your own bindings.
 - **2026-12-07:** Local co-op lets players choose their devices and plug gamepads back in mid-game; gamepad A and B now press and go back in menus.
 - **2026-12-07:** A lost or failed connection now returns to the menu with a message, with a Rejoin button after unexpected drops.
 - **2026-12-07:** Settings are now split into Video, Audio and Camera tabs, with new graphics options for screen mode, window size, VSync, FPS limit, shadows, anti-aliasing and render scale.

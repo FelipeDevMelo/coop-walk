@@ -86,15 +86,21 @@ public abstract class PlayerInput
     }
 }
 
-/// <summary>Uses the input map: keyboard, mouse and any gamepad all drive the same player.</summary>
-public sealed class ActionInput : PlayerInput
+/// <summary>The input map name of each gameplay action.</summary>
+internal static class ActionNames
 {
-    private static readonly string[] Actions =
+    private static readonly string[] Names =
     {
         InputSetup.Jump, InputSetup.Magic, InputSetup.Grab, InputSetup.Swap, InputSetup.SwapCycle,
         InputSetup.BotToggle, InputSetup.BotsFollowAll, InputSetup.BotsWaitAll, InputSetup.Throw,
     };
 
+    public static string Of(GameAction action) => Names[(int)action];
+}
+
+/// <summary>Uses the input map: keyboard, mouse and any gamepad all drive the same player.</summary>
+public sealed class ActionInput : PlayerInput
+{
     public override string DeviceName => "Keyboard, mouse or gamepad";
     public override bool UsesMouse => true;
 
@@ -104,7 +110,7 @@ public sealed class ActionInput : PlayerInput
     protected override Vector2 ReadLook() =>
         Input.GetVector(InputSetup.CamLeft, InputSetup.CamRight, InputSetup.CamUp, InputSetup.CamDown);
 
-    protected override bool RawHeld(GameAction action) => Input.IsActionPressed(Actions[(int)action]);
+    protected override bool RawHeld(GameAction action) => Input.IsActionPressed(ActionNames.Of(action));
 }
 
 /// <summary>Keyboard and mouse only (split-screen player using the PC controls).</summary>
@@ -116,28 +122,16 @@ public sealed class KeyboardMouseInput : PlayerInput
     protected override Vector2 ReadMove()
     {
         var v = new Vector2(
-            (Pressed(Godot.Key.D) ? 1 : 0) - (Pressed(Godot.Key.A) ? 1 : 0),
-            (Pressed(Godot.Key.S) ? 1 : 0) - (Pressed(Godot.Key.W) ? 1 : 0));
+            Axis(InputSetup.MoveRight) - Axis(InputSetup.MoveLeft),
+            Axis(InputSetup.MoveBack) - Axis(InputSetup.MoveForward));
         return v.LimitLength(1f);
     }
 
     protected override Vector2 ReadLook() => Vector2.Zero;
 
-    protected override bool RawHeld(GameAction action) => action switch
-    {
-        GameAction.Jump => Pressed(Godot.Key.Space),
-        GameAction.Magic => Input.IsMouseButtonPressed(MouseButton.Left),
-        GameAction.Grab => Pressed(Godot.Key.F),
-        GameAction.Swap => Pressed(Godot.Key.E),
-        GameAction.SwapCycle => Pressed(Godot.Key.Q),
-        GameAction.BotToggle => Pressed(Godot.Key.C),
-        GameAction.BotsFollowAll => Pressed(Godot.Key.Z),
-        GameAction.BotsWaitAll => Pressed(Godot.Key.V),
-        GameAction.Throw => Input.IsMouseButtonPressed(MouseButton.Right),
-        _ => false,
-    };
+    protected override bool RawHeld(GameAction action) => Bindings.KeyOf(ActionNames.Of(action)).IsDown();
 
-    private static bool Pressed(Key key) => Input.IsPhysicalKeyPressed(key);
+    private static float Axis(string action) => Bindings.KeyOf(action).IsDown() ? 1f : 0f;
 }
 
 /// <summary>One specific gamepad (split-screen).</summary>
@@ -154,21 +148,7 @@ public sealed class JoypadInput : PlayerInput
     protected override Vector2 ReadMove() => Stick(JoyAxis.LeftX, JoyAxis.LeftY);
     protected override Vector2 ReadLook() => Stick(JoyAxis.RightX, JoyAxis.RightY);
 
-    protected override bool RawHeld(GameAction action) => action switch
-    {
-        GameAction.Jump => Button(JoyButton.A),
-        GameAction.Magic => Input.GetJoyAxis(_device, JoyAxis.TriggerRight) > 0.5f,
-        GameAction.Grab => Button(JoyButton.X),
-        GameAction.Swap => Button(JoyButton.Y),
-        GameAction.SwapCycle => Button(JoyButton.LeftShoulder),
-        GameAction.BotToggle => Button(JoyButton.B),
-        GameAction.BotsFollowAll => Button(JoyButton.DpadUp),
-        GameAction.BotsWaitAll => Button(JoyButton.DpadDown),
-        GameAction.Throw => Button(JoyButton.RightShoulder),
-        _ => false,
-    };
-
-    private bool Button(JoyButton button) => Input.IsJoyButtonPressed(_device, button);
+    protected override bool RawHeld(GameAction action) => Bindings.PadOf(ActionNames.Of(action)).IsDown(_device);
 
     private Vector2 Stick(JoyAxis x, JoyAxis y)
     {

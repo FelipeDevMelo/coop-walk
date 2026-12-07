@@ -25,6 +25,6 @@ public partial class SwiftLab : FairyLab
         AddChild(new GrowBranch { Name = "BridgeA", Position = new Vector3(-8, -0.15f, -9.5f), Size = new Vector3(2, 0.3f, 3), RotationDegrees = new Vector3(0, 180, 0) });
         Sign("3. Hold a step over the pit for a friend", new Vector3(-8, 2.6f, -6));
 
-        Sign("4. Jump, then dash across (RMB / RB)", new Vector3(4, 2.6f, -6));
+        Sign($"4. Jump, then dash across ({Bindings.Hint(InputSetup.Throw)})", new Vector3(4, 2.6f, -6));
     }
 }

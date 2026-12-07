@@ -49,11 +49,11 @@ public static class InputSetup
 
     public static void Register()
     {
-        // Movement: WASD / left stick
-        Bind(MoveLeft, Key.A, JoyAxis.LeftX, -1f);
-        Bind(MoveRight, Key.D, JoyAxis.LeftX, 1f);
-        Bind(MoveForward, Key.W, JoyAxis.LeftY, -1f);
-        Bind(MoveBack, Key.S, JoyAxis.LeftY, 1f);
+        // Movement sticks; the keys come from the player's bindings (see Bindings)
+        BindAxis(MoveLeft, JoyAxis.LeftX, -1f);
+        BindAxis(MoveRight, JoyAxis.LeftX, 1f);
+        BindAxis(MoveForward, JoyAxis.LeftY, -1f);
+        BindAxis(MoveBack, JoyAxis.LeftY, 1f);
 
         // Camera: mouse is handled directly; the right stick uses these actions
         BindAxis(CamLeft, JoyAxis.RightX, -1f);
@@ -61,37 +61,8 @@ public static class InputSetup
         BindAxis(CamUp, JoyAxis.RightY, -1f);
         BindAxis(CamDown, JoyAxis.RightY, 1f);
 
-        // Jump / fly: Space / gamepad A
-        Ensure(Jump);
-        InputMap.ActionAddEvent(Jump, new InputEventKey { PhysicalKeycode = Key.Space });
-        InputMap.ActionAddEvent(Jump, new InputEventJoypadButton { Device = AnyDevice, ButtonIndex = JoyButton.A });
-
-        // Swap to the bot fairy under the crosshair: E / gamepad Y
-        BindButton(Swap, Key.E, JoyButton.Y);
-        // Fallback: cycle to the next free bot fairy: Q / gamepad LB
-        BindButton(SwapCycle, Key.Q, JoyButton.LeftShoulder);
-
-        // Flower magic, held while in use: left mouse button / right trigger
-        Ensure(Magic);
-        InputMap.ActionAddEvent(Magic, new InputEventMouseButton { ButtonIndex = MouseButton.Left });
-        InputMap.ActionAddEvent(Magic, new InputEventJoypadMotion { Device = AnyDevice, Axis = JoyAxis.TriggerRight, AxisValue = 1f });
-
-        // Grab / help carry a heavy object, held: F / gamepad X (Heavy can also use her magic button)
-        BindButton(Grab, Key.F, JoyButton.X);
-
-        // Heavy's charged throw, held then released: right mouse button / gamepad RB
-        Ensure(Throw);
-        InputMap.ActionAddEvent(Throw, new InputEventMouseButton { ButtonIndex = MouseButton.Right });
-        InputMap.ActionAddEvent(Throw, new InputEventJoypadButton { Device = AnyDevice, ButtonIndex = JoyButton.RightShoulder });
-
-        // Bot orders: toggle follow/wait on the bot you aim at, or order all bots at once
-        BindButton(BotToggle, Key.C, JoyButton.B);
-        BindButton(BotsFollowAll, Key.Z, JoyButton.DpadUp);
-        BindButton(BotsWaitAll, Key.V, JoyButton.DpadDown);
-
-        // Voice: hold T / left stick click to talk; M / D-pad left toggles open mic (voice activation)
-        BindButton(PushToTalk, Key.T, JoyButton.LeftStick);
-        BindButton(ToggleOpenMic, Key.M, JoyButton.DpadLeft);
+        foreach (var binding in Bindings.All) Ensure(binding.Action);
+        Bindings.ApplyAll();
 
         // Steam: open the overlay's invite dialog for our lobby
         BindButton(InviteFriends, Key.F2, JoyButton.Back);
@@ -120,13 +91,6 @@ public static class InputSetup
     private static void Ensure(string action)
     {
         if (!InputMap.HasAction(action)) InputMap.AddAction(action, 0.2f);
-    }
-
-    private static void Bind(string action, Key key, JoyAxis axis, float value)
-    {
-        Ensure(action);
-        InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
-        InputMap.ActionAddEvent(action, new InputEventJoypadMotion { Device = AnyDevice, Axis = axis, AxisValue = value });
     }
 
     private static void BindAxis(string action, JoyAxis axis, float value)

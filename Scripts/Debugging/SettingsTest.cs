@@ -38,7 +38,30 @@ public partial class SettingsTest : TestScenario
         Report("save and load", GameSettings.MouseSensitivity == 2f && GameSettings.InvertY);
         DirAccess.RemoveAbsolute(GameSettings.Path);
         TestVideo();
+        TestBindings();
         return Task.CompletedTask;
+    }
+
+    private void TestBindings()
+    {
+        Bindings.Path = "user://bindings-test.cfg";
+        Bindings.Reset();
+        var jump = Bindings.KeyOf(InputSetup.Jump);
+        var grab = Bindings.KeyOf(InputSetup.Grab);
+        Bindings.Set(InputSetup.Jump, grab); // taken by grab: the two must swap
+        var press = new InputEventKey { PhysicalKeycode = Key.F, Pressed = true };
+        Report("rebinding", Bindings.KeyOf(InputSetup.Grab) == jump &&
+                            InputMap.EventIsAction(press, InputSetup.Jump) && !InputMap.EventIsAction(press, InputSetup.Grab));
+
+        Bindings.Set(InputSetup.Jump, InputCode.Of(Key.Escape));
+        bool reserved = Bindings.KeyOf(InputSetup.Jump) == grab;
+        Bindings.Save();
+        Bindings.Reset();
+        bool wasReset = Bindings.KeyOf(InputSetup.Jump) == jump;
+        Bindings.Load();
+        Report("bindings save and load", reserved && wasReset && Bindings.KeyOf(InputSetup.Jump) == grab);
+        DirAccess.RemoveAbsolute(Bindings.Path);
+        Bindings.Reset();
     }
 
     private void TestVideo()

@@ -20,7 +20,7 @@ public partial class VoiceSettingsPanel : VBoxContainer
         AddThemeConstantOverride("separation", 8);
 
         _mode = UiTheme.AddRow(this, "Talk mode", new OptionButton());
-        _mode.AddItem("Push to talk (hold T)");
+        _mode.AddItem("");
         _mode.AddItem("Open mic (voice activation)");
         _mode.ItemSelected += index => Voice.OpenMic = index == 1;
 
@@ -60,6 +60,7 @@ public partial class VoiceSettingsPanel : VBoxContainer
     private void Refresh()
     {
         if (!IsVisibleInTree()) return;
+        _mode.SetItemText(0, $"Push to talk (hold {Bindings.KeyOf(InputSetup.PushToTalk).Name})");
         _mode.Select(Voice.OpenMic ? 1 : 0);
         _device.Clear();
         foreach (var name in AudioServer.GetInputDeviceList())
