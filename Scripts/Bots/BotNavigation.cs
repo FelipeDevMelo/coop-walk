@@ -14,6 +14,12 @@ public partial class BotNavigation : Node3D
 {
     public const string GeometryGroup = "nav_geometry";
 
+    /// <summary>
+    /// Extra collision layer a code-built static body needs to be baked. CSG blocks must not have it:
+    /// the server would read their visual meshes back from the GPU, and they are added by hand anyway.
+    /// </summary>
+    public const uint BakedBodyLayer = 1u << 19;
+
     private NavigationRegion3D _region;
 
     /// <summary>Number of walkable polygons in the current map (0: no map, bots steer straight).</summary>
@@ -56,6 +62,7 @@ public partial class BotNavigation : Node3D
             GeometryParsedGeometryType = NavigationMesh.ParsedGeometryType.StaticColliders,
             GeometrySourceGeometryMode = NavigationMesh.SourceGeometryMode.GroupsWithChildren,
             GeometrySourceGroupName = GeometryGroup,
+            GeometryCollisionMask = BakedBodyLayer,
         };
 
         var source = new NavigationMeshSourceGeometryData3D();
@@ -74,7 +81,7 @@ public partial class BotNavigation : Node3D
         AddChild(_region);
     }
 
-    /// <summary>Adds every CSG block under a "nav_geometry" node (static colliders are parsed by the server).</summary>
+    /// <summary>Adds every CSG block under a "nav_geometry" node (code-built static bodies are parsed by the server).</summary>
     private static void AddCsgBlocks(Node node, NavigationMeshSourceGeometryData3D source, bool inGroup)
     {
         inGroup |= node.IsInGroup(GeometryGroup);

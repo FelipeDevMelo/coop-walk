@@ -22,7 +22,7 @@ public partial class CodeLevel : Level
 
     protected void Box(string name, Vector3 pos, Vector3 size, Material material)
     {
-        var body = new StaticBody3D { Name = name, Position = pos };
+        var body = new StaticBody3D { Name = name, Position = pos, CollisionLayer = 1 | BotNavigation.BakedBodyLayer };
         body.AddToGroup(BotNavigation.GeometryGroup);
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
         // The visual sits next to the body, not in it: the navigation bake reads the collision only
@@ -33,7 +33,7 @@ public partial class CodeLevel : Level
     /// <summary>Collision without a visual, for places where a model provides the look.</summary>
     protected void Solid(Vector3 position, Shape3D shape)
     {
-        var body = new StaticBody3D { Position = position };
+        var body = new StaticBody3D { Position = position, CollisionLayer = 1 | BotNavigation.BakedBodyLayer };
         body.AddToGroup(BotNavigation.GeometryGroup);
         body.AddChild(new CollisionShape3D { Shape = shape });
         AddChild(body);

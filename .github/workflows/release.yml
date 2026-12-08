@@ -29,16 +29,16 @@ jobs:
     needs: test # a build that fails the smoke test never reaches players
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
 
       # The editor and the 1.2 GB template package are downloaded once and cached
       - name: Cache Godot and export templates
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/godot

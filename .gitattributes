@@ -1,0 +1,5 @@
+# Godot writes these with LF; without this, Windows checkouts keep showing them as modified
+*.import text eol=lf
+*.uid text eol=lf
+*.tscn text eol=lf
+*.godot text eol=lf
