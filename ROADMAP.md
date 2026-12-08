@@ -139,10 +139,10 @@ before building it (existing mechanics only).
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
 
-### 10. Audio ⬜
+### 10. Audio 🟡
 - ⬜ Ambience per biome
 - ⬜ Magic and interaction sounds
-- ⬜ Music direction
+- 🟡 Music direction: Northeastern Brazilian sound (viola, pife, rabeca, zabumba); first menu and hub themes in, areas still silent
 
 ### 11. UI and UX 🟡
 - ✅ Placeholder menu (fairy pick, host, join) and HUD (energy, hints, swap target)
@@ -185,6 +185,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** First music: a baião theme on the main menu and a lighter, calmer version of it in the Mother Tree hub.
 - **2026-12-07:** Collecting the Caatinga sprout now opens a shortcut from the end of the area back to its entrance.
 - **2026-12-07:** New builds are now tested automatically before they are published, and the instructions shipped with the game are up to date.
 - **2026-12-07:** The game can now be played in Brazilian Portuguese (Settings, Game tab); English stays the default.

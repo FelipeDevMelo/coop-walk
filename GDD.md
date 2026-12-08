@@ -162,6 +162,13 @@ Current models are first Blender versions (`tools/art/make_fairies.py`, in `Asse
 
 **2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. World information is diegetic (decided): painted wooden boards instead of floating hints, fairy emblems on the objects meant for her, glow for state. Only name tags, button prompts and the HUD stay on screen. See [docs/ART.md](docs/ART.md).
 
+### 3.11 Music (first themes in)
+
+- Northeastern Brazilian sound, matching the cordel look: viola, pife (cane flute), rabeca (folk fiddle), zabumba and triangle.
+- Menu: a baião where pife and rabeca call, answer and finally play together, like the players do.
+- Hub: the same theme thinned out and quieter, leaving room for voice chat and thinking. It stops outside the hub; the areas have no music yet.
+- Both are original, synthesized by `tools/make_music.py`; placeholders until the timbres are judged good enough or recorded.
+
 ### 3.8 First area: Caatinga (greybox layout, second version, with first art)
 A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:** every beat goes through her, and the other fairies support or depend on her.
 1. **Stone and jar:** a stone holds a plate, and another is thrown over a low screen to break the jar that Irupe's light marks. (Breaking the wrong jars costs only time.)

@@ -51,6 +51,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, each fairy shows who is playing her (Steam name, or "Player N"), and the roots open once everyone has stood in the flower circle together.
 - **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for her mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
+- **Music:** an original baião theme on the main menu and a lighter version of it in the hub, both looping with cross-fades and following the game volume.
 - **A test course** with stations for the magics, a tunnel only Small fits through, and ledges that show flight ceilings.
 
 ## Controls
@@ -182,7 +183,7 @@ Scripts/
     Art/                 Environment kit, hub dressing, atmosphere, wooden signs
   Controls/              Input map and per-player devices
   Camera/                Camera, HUD and swap targeting
-  Audio/                 Proximity voice chat
+  Audio/                 Proximity voice chat and music
   UI/                    Main menu, pause menu, settings, report form, shared theme
   Diagnostics/           Build info, problem reports, window log
   Updates/               Self-update
@@ -190,6 +191,7 @@ Scripts/
 tools/
   smoke-test.ps1         Builds and runs headless sessions and scripted tests, checking the logs
   art/                   Blender scripts that generate the models
+  make_music.py          Synthesizes the music in Assets/Music
   build.ps1              Local Windows build and zip
   release/               Files shipped with every build (HOW_TO_PLAY.txt)
 .github/workflows/       Automatic build and release, Discord roadmap posts

@@ -26,6 +26,9 @@ public partial class Level : Node3D
 
     public Vector3 SpawnPoint => GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? new Vector3(0, 1, 8);
 
+    /// <summary>Whether a position is in the hub, the safe home area with its own music.</summary>
+    public virtual bool IsInHub(Vector3 position) => false;
+
     public override void _Ready()
     {
         // Hints placed in the editor become painted boards; tags (fixed size) style themselves

@@ -11,6 +11,7 @@ namespace CoopWalk.Levels;
 public partial class Forest : CodeLevel
 {
     private const float WallHeight = 12f;
+    private const float NorthWallZ = 11.5f; // the clearing is south of it, the Caatinga north
     private static readonly Vector3 TreeAt = new(0, 0, 32);
 
     private const float DyingFog = 0.012f; // thinner than the style lab: puzzles must read from afar
@@ -41,6 +42,8 @@ public partial class Forest : CodeLevel
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 6.8f) });
         base._Ready();
     }
+
+    public override bool IsInHub(Vector3 position) => position.Z > NorthWallZ;
 
     /// <summary>The sprout is planted: the tree leafs out and the connected area blooms with it.</summary>
     public override void Restore()
