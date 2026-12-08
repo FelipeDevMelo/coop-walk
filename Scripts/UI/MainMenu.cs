@@ -23,6 +23,12 @@ public partial class MainMenu : Node
 
     private Control _menu;
     private PageStack _pages;
+    private TitleScreen _title;
+    private Control _classic;
+    private VBoxContainer _column;
+    private ScrollContainer _scroll;
+    private VBoxContainer _bottom;
+    private HSeparator _footerLine;
     private Label _notice;
     private Label _status;
     private Label _pauseHint;
@@ -50,6 +56,7 @@ public partial class MainMenu : Node
             ? $"{updater.Message} {updater.Progress:P0}"
             : updater.Message;
         _updateButton.Visible = updater.State == Updater.UpdateState.Available;
+        _notice.Visible = _notice.Text != "";
         _pauseHint.Visible = !IsOpen && !Game.Pause.IsOpen;
     }
 
@@ -118,14 +125,17 @@ public partial class MainMenu : Node
         _menu.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(_menu);
         _menu.AddChild(UiTheme.Backdrop(1f));
+        _title = new TitleScreen();
+        _menu.AddChild(_title);
 
         var margin = new MarginContainer();
         margin.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         foreach (var side in new[] { "left", "right", "top", "bottom" })
             margin.AddThemeConstantOverride($"margin_{side}", side == "left" ? 96 : 48);
         _menu.AddChild(margin);
+        _classic = margin;
 
-        var column = new VBoxContainer();
+        var column = _column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 8);
         margin.AddChild(column);
         var titleRow = new HBoxContainer();
@@ -144,7 +154,7 @@ public partial class MainMenu : Node
 
         _pages = new PageStack { CustomMinimumSize = new Vector2(640, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         // Long pages (voice settings, controls) scroll instead of pushing the footer off screen
-        var scroll = new ScrollContainer
+        var scroll = _scroll = new ScrollContainer
         {
             SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
@@ -159,19 +169,45 @@ public partial class MainMenu : Node
         BuildControls();
         BuildSettings();
 
-        _notice = UiTheme.AddLabel(column, "");
+        _bottom = new VBoxContainer();
+        column.AddChild(_bottom);
+        _notice = UiTheme.AddLabel(_bottom, "");
         _notice.AddThemeColorOverride("font_color", UiTheme.GoldLight);
         _notice.CustomMinimumSize = new Vector2(520, 0);
         _notice.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        column.AddChild(new HSeparator());
-        BuildFooter(column);
+        _bottom.AddChild(_footerLine = new HSeparator());
+        BuildFooter(_bottom);
 
+        _pages.PageChanged += ShowPageStyle;
         _pages.OpenHome();
+    }
+
+    /// <summary>
+    /// The home page sits on the title art; the other pages need more room and use the plain layout.
+    /// The buttons and footer are the same nodes in both, only moved.
+    /// </summary>
+    private void ShowPageStyle()
+    {
+        bool home = _pages.Current == "home";
+        _title.Visible = home;
+        _footerLine.Visible = !home; // the title screen's dock already separates the footer
+        _classic.Visible = !home;
+        _pages.CustomMinimumSize = new Vector2(home ? 0 : 640, 0);
+        _pages.SizeFlagsHorizontal = home ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin;
+        Move(_scroll, home ? _title.Slot : _column);
+        Move(_bottom, home ? _title.Dock : _column);
+        if (home) _scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    }
+
+    private static void Move(Control node, Node parent)
+    {
+        if (node.GetParent() != parent) node.Reparent(parent, keepGlobalTransform: false);
     }
 
     private void BuildHome()
     {
         var page = _pages.AddPage("home");
+        page.AddThemeConstantOverride("separation", 2);
         page.AddChild(new RejoinButton { Game = Game });
         UiTheme.AddButton(page, "Local co-op", () => _pages.Open("local"), UiTheme.Primary);
         UiTheme.AddButton(page, "Host online game", () => _pages.Open("host"));
@@ -179,6 +215,9 @@ public partial class MainMenu : Node
         UiTheme.AddButton(page, "Controls", () => _pages.Open("controls"));
         UiTheme.AddButton(page, "Settings", () => _pages.Open("settings"));
         UiTheme.AddButton(page, "Quit", () => Game.Session.QuitGame());
+        // Flush left, like the lines of a printed booklet
+        foreach (var child in page.GetChildren())
+            if (child is Button button) button.Alignment = HorizontalAlignment.Left;
     }
 
     private void BuildLocal()

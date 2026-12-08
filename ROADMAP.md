@@ -185,6 +185,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-07:** New title screen drawn as a Brazilian cordel woodcut: the Mother Tree half dead and half in bloom, with the four fairies around it.
 - **2026-12-07:** First music: a baião theme on the main menu and a lighter, calmer version of it in the Mother Tree hub.
 - **2026-12-07:** Collecting the Caatinga sprout now opens a shortcut from the end of the area back to its entrance.
 - **2026-12-07:** New builds are now tested automatically before they are published, and the instructions shipped with the game are up to date.
