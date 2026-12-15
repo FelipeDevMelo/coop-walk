@@ -41,9 +41,6 @@ function Expect([string]$name, [string[]]$patterns) {
     }
     foreach ($line in ($text -split "`n")) {
         if ($line -notmatch "ERROR|Exception" -or $line -match "Steam") { continue }
-        # Known benign race: a peer's last position packets arrive after its fairy changed owner
-        # (swap or disconnect) and Godot drops them. Tracked in ROADMAP.md (authority handoff).
-        if ($line -match "Ignoring sync data from non-authority") { Write-Host "  (known warning) ${name}: $line" -ForegroundColor Yellow; continue }
         $script:failures += "${name}: $line"
     }
 }
@@ -74,7 +71,7 @@ $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions"
 Start-Sleep 5
 $client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
 $hostProc, $client | Wait-Process -Timeout 240
-Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok")
+Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: closed door blocks the route", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok")
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy shows Player 1", "Tag: Swift shows Player 2", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/5 Local split-screen (4 players)..."

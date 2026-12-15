@@ -44,6 +44,10 @@ public partial class Door : AnimatableBody3D, IHostSimulated
         }
     }
 
+    /// <summary>Where the door's box is while closed, in world space (also while it is open or moving).</summary>
+    public Transform3D ClosedTransform =>
+        (GetParentOrNull<Node3D>()?.GlobalTransform ?? Transform3D.Identity) * new Transform3D(Basis, _closedPosition);
+
     public override void _Ready()
     {
         _closedPosition = Position;

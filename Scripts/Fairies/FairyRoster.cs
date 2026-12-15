@@ -70,7 +70,8 @@ public partial class FairyRoster : Node
     /// <summary>Host: bring a joining peer up to date.</summary>
     public void SendStateTo(long peer)
     {
-        RpcId(peer, nameof(SyncControllers), _controllers.ToArray());
+        RpcId(peer, nameof(SyncControllers), _controllers.ToArray(),
+            _fairies.Select(f => f.OwnershipEpoch).ToArray());
         RpcId(peer, nameof(SyncBotOrders), _botFollow.ToArray());
     }
 
@@ -200,7 +201,7 @@ public partial class FairyRoster : Node
     private void SetController(int fairy, long controller)
     {
         _controllers[fairy] = controller;
-        _fairies[fairy].SetController(controller);
+        _fairies[fairy].SetController(controller, _fairies[fairy].OwnershipEpoch + 1);
         // A fairy that changes hands starts with no bot order: a freshly parked bot waits in place
         _botFollow[fairy] = 0;
         GD.Print($"{(FairyType)fairy} -> {(controller == 0 ? "bot" : $"peer {controller}")}");
@@ -210,12 +211,12 @@ public partial class FairyRoster : Node
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void SyncControllers(long[] controllers)
+    private void SyncControllers(long[] controllers, int[] epochs)
     {
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
             _controllers[i] = controllers[i];
-            _fairies[i].SetController(controllers[i]);
+            _fairies[i].SetController(controllers[i], epochs[i]);
         }
         UpdateRoles();
         RefreshBotStatus();

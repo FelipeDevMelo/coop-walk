@@ -134,21 +134,19 @@ public partial class FairyCharacter : CharacterBody3D
         _energy = _stats.MaxEnergy;
         BuildBody();
 
-        var config = new SceneReplicationConfig();
-        foreach (var path in new[] { ":position", ":rotation", ":MagicActive", ":MagicAim", ":Energy", ":Clinging", ":Hanging", ":Launched", ":Riding" })
-        {
-            config.AddProperty(path);
-            config.PropertySetReplicationMode(path, SceneReplicationConfig.ReplicationMode.Always);
-        }
-        AddChild(new MultiplayerSynchronizer { Name = "Sync", ReplicationConfig = config });
-
-        SetController(0);
+        AddChild(_sync);
+        SetController(0, 0);
     }
 
+    /// <summary>How many times this fairy has changed hands (see <see cref="FairySync"/>).</summary>
+    public int OwnershipEpoch => _sync.Epoch;
+    private readonly FairySync _sync = new() { Name = "Sync" };
+
     /// <summary>Give this fairy to a peer (or to the bots with 0). Must be applied on every peer.</summary>
-    public void SetController(long peer)
+    public void SetController(long peer, int epoch)
     {
         Controller = peer;
+        _sync.SetEpoch(epoch);
         // Bots are simulated by the host (peer 1). Recursive, so the synchronizer follows.
         SetMultiplayerAuthority(peer == 0 ? 1 : (int)peer, true);
         UpdateTag();

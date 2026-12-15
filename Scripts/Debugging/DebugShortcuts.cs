@@ -65,6 +65,7 @@ public partial class DebugShortcuts : Node
     private bool _logPositions;
     private double _logTimer;
     private bool _navTest;
+    private bool _navDoorOpened;
     private bool _inviteTest;
     private bool _sendReport;
     private double _reportTimer;
@@ -200,6 +201,16 @@ public partial class DebugShortcuts : Node
         var to = new Vector3(-10, 0.3f, -18); // behind the left wall piece, whose gap is at the centre
         var path = Game.Navigation.FindPath(from, to);
         if (path.Length == 0) return; // the map is not synced yet: try again next frame
+        // The door is the only way through the wall: no route while it is closed, one after it opens
+        if (!_navDoorOpened)
+        {
+            bool blocked = path[^1].DistanceTo(to) > 3f;
+            GD.Print($"Nav test: closed door {(blocked ? "blocks the route" : "FAILED to block the route")}");
+            Game.Levels.Current.GetNode<Door>("Door").Latched = true;
+            _navDoorOpened = true;
+            return;
+        }
+        if (path[^1].DistanceTo(to) > 3f) return; // still baking the open door
         _navTest = false;
         float length = 0;
         for (int i = 1; i < path.Length; i++) length += path[i - 1].DistanceTo(path[i]);

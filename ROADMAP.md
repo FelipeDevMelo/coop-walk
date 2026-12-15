@@ -78,8 +78,8 @@ before building it (existing mechanics only).
 - ✅ Bots follow the group (straight-line steering, hop over walls, catch-up teleport)
 - ✅ Bots help carry: a following bot keeps carrying what she holds
 - ✅ Commands: aimed bot follow/wait, all bots follow/wait
-- ✅ Pathfinding: a navigation map baked at runtime from the level's `nav_geometry` group; bots walk around walls (still teleport when truly stuck, e.g. at a closed door)
-- ⬜ **Next:** playtest bot following in the Caatinga; maybe re-bake when doors open
+- ✅ Pathfinding: a navigation map baked at runtime from the level's `nav_geometry` group; bots walk around walls; closed doors are cut out of it and it is re-baked when one opens or closes
+- ⬜ **Next:** playtest bot following in the Caatinga
 - 🧊 Bots that fly or use their magic on their own
 
 ### 5. Puzzles and level design 🟡
@@ -115,8 +115,7 @@ before building it (existing mechanics only).
 - ⬜ **Next:** retest the level-load fix and `F2` with friends
 - 🟡 Disconnect handling with a message and a Rejoin button; verified on LAN, to be tried on Steam
 - ⬜ Lobby browser, own Steam app ID (instead of test app 480)
-- ⬜ Authority handoff on swap/disconnect: the old owner's last position packets arrive after the
-  fairy changed owner and Godot logs "Ignoring sync data from non-authority" (harmless, intermittent)
+- ✅ Authority handoff on swap/disconnect: fairy state packets carry an ownership epoch, so late ones from the old owner are dropped
 - ✅ Local split-screen co-op for 2 to 4 players (per-player viewports, cameras, HUD and device input)
 - 🟡 Split-screen: device picker and gamepad hot-plug done, to be tried with real gamepads
 - ⬜ Split-screen combined with online
@@ -185,6 +184,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-15:** Following bots no longer plan routes through closed gates, and swapping fairies online drops the previous owner's late position updates.
 - **2026-12-15:** First sound effects (doors, plates, jars, ropes, growing plants, lantern light, stones, checkpoints, sprout) and a wind and cicada ambience in the Caatinga.
 - **2026-12-07:** New title screen drawn as a Brazilian cordel woodcut: the Mother Tree half dead and half in bloom, with the four fairies around it.
 - **2026-12-07:** First music: a baião theme on the main menu and a lighter, calmer version of it in the Mother Tree hub.
