@@ -11,6 +11,8 @@ public partial class CaatingaLevel : Level
 {
     private readonly ForestKit _kit = new();
 
+    public override bool IsInCaatinga(Vector3 position) => true;
+
     public override void _Ready()
     {
         base._Ready();

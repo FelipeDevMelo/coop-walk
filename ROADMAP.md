@@ -140,8 +140,8 @@ before building it (existing mechanics only).
 - ⬜ VFX: swarm, growth, light reveal, blooming
 
 ### 10. Audio 🟡
-- ⬜ Ambience per biome
-- ⬜ Magic and interaction sounds
+- 🟡 Ambience per biome: first Caatinga loop (wind, cicadas, birds); other areas to come
+- 🟡 Magic and interaction sounds: first synthesized set (`tools/make_sfx.py`); to be heard and tuned in game
 - 🟡 Music direction: Northeastern Brazilian sound (viola, pife, rabeca, zabumba); first menu and hub themes in, areas still silent
 
 ### 11. UI and UX 🟡
@@ -185,6 +185,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-15:** First sound effects (doors, plates, jars, ropes, growing plants, lantern light, stones, checkpoints, sprout) and a wind and cicada ambience in the Caatinga.
 - **2026-12-07:** New title screen drawn as a Brazilian cordel woodcut: the Mother Tree half dead and half in bloom, with the four fairies around it.
 - **2026-12-07:** First music: a baião theme on the main menu and a lighter, calmer version of it in the Mother Tree hub.
 - **2026-12-07:** Collecting the Caatinga sprout now opens a shortcut from the end of the area back to its entrance.

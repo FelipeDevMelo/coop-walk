@@ -114,7 +114,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 5 objects, 8 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: shortcut home opens with the sprout ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off")
+Expect "forest" @("Loaded level Mother Tree: 5 objects, 8 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: shortcut home opens with the sprout ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -145,6 +145,7 @@ Write-Host "Caatinga puzzles..."
 $caa = Run-Game "caatinga" @("--level=caatinga", "--fairy=heavy", "--caatinga-test", "--host") 60000 @("--fixed-fps", "60")
 $caa | Wait-Process -Timeout 400
 Expect "caatinga" @(@("stone and thrown jar open gate 1", "thrown Small reaches the plateau plate", "thrown Small crosses the abyss", "creeping across the abyss", "thrown stone breaks the arena jar", "final gate opens and stays open", "Swift flight fits the ledges", "Lantern flight fits the ledges") | ForEach-Object { "Caatinga test: $_ ok" })
+Expect "caatinga" @("Ambience: caatinga", "Sfx: door", "Sfx: jar", "Sfx: plate")
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000

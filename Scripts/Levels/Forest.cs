@@ -44,6 +44,7 @@ public partial class Forest : CodeLevel
     }
 
     public override bool IsInHub(Vector3 position) => position.Z > NorthWallZ;
+    public override bool IsInCaatinga(Vector3 position) => !IsInHub(position);
 
     /// <summary>The sprout is planted: the tree leafs out and the connected area blooms with it.</summary>
     public override void Restore()
