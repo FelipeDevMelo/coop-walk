@@ -24,6 +24,7 @@ namespace CoopWalk.Debugging;
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --caatinga-test     (caatinga, hosting as Heavy) check that her puzzles there are physically possible
+///   --bots-test         (caatinga or heavylab, hosting as Swift) bot companions: pacing, solving alone, help requests
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
 ///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
@@ -36,6 +37,7 @@ namespace CoopWalk.Debugging;
 ///   --photo=&lt;file.png&gt;  windowed only: photograph the fairies (or the split-screen, or the main menu
 ///                       when no session starts), save, quit
 ///   --view=x,y,z,tx,ty,tz  with --photo: place the photo camera and point it
+///   --photo-at=&lt;s&gt;     with --photo: take it s seconds after start instead of 5 (e.g. to catch bots at work)
 ///   --bloom             show the level restored
 ///   --pause             open the pause menu once the level is loaded (with --photo: check its look)
 /// </summary>
@@ -51,6 +53,7 @@ public partial class DebugShortcuts : Node
         ["--hub-test"] = () => new HubTest(),
         ["--lobby-test"] = () => new LobbyTest(),
         ["--caatinga-test"] = () => new CaatingaTest(),
+        ["--bots-test"] = () => new BotCompanionTest(),
         ["--mandacaru-test"] = () => new MandacaruTest(),
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
@@ -73,6 +76,7 @@ public partial class DebugShortcuts : Node
     private double _reportFormTimer;
     private string _photoPath;
     private double _photoTimer;
+    private double _photoAt = 5.0; // --photo-at: seconds after start
     private Camera3D _photoCamera;
     private bool _openPause;
     private bool _openReportForm;
@@ -101,6 +105,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--press=")) _autoPress = arg[8..];
             else if (arg == "--log-positions") _logPositions = true;
             else if (arg.StartsWith("--photo=")) _photoPath = arg[8..];
+            else if (arg.StartsWith("--photo-at=")) _photoAt = double.Parse(arg[11..], CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
             else if (arg == "--mechanics-test") MechanicsTest.Run();
@@ -250,7 +255,7 @@ public partial class DebugShortcuts : Node
             }
             foreach (var fairy in Game.Roster.All) fairy.Rotation = Vector3.Zero; // face the camera (-Z)
         }
-        if (_photoTimer > 5.0) // long enough for --bloom to finish
+        if (_photoTimer > _photoAt) // 5 s by default: long enough for --bloom to finish
         {
             var err = GetViewport().GetTexture().GetImage().SavePng(_photoPath);
             GD.Print(err == Error.Ok ? $"Photo saved to {_photoPath}" : $"Photo failed: {err}");

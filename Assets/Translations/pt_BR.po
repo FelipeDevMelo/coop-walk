@@ -390,6 +390,9 @@ msgstr "Todos os bots seguem"
 msgid "All bots wait"
 msgstr "Todos os bots esperam"
 
+msgid "Ask a bot for help"
+msgstr "Pedir ajuda a um bot"
+
 msgid "Talk (hold)"
 msgstr "Falar (segure)"
 
@@ -441,6 +444,9 @@ msgstr "Trocar para a próxima fada livre"
 msgid "Aimed bot: follow or wait"
 msgstr "Bot mirado: seguir ou esperar"
 
+msgid "Ask for help (aim at a bot or at something)"
+msgstr "Pedir ajuda (mire num bot ou em algo)"
+
 msgid "Open mic on / off (see Settings, Audio)"
 msgstr "Mic aberto (veja Configurações, Áudio)"
 
@@ -471,8 +477,8 @@ msgstr "Sem dispositivo.\nAperte um botão num controle livre{0} para entrar."
 msgid "{0}: next free fairy   |   {1}: all bots follow   |   {2}: wait"
 msgstr "{0}: próxima fada livre   |   {1}: bots seguem   |   {2}: esperam"
 
-msgid "{0}: swap to {1}   |   {2}: {3}"
-msgstr "{0}: trocar para {1}   |   {2}: {3}"
+msgid "{0}: swap to {1}   |   {2}: {3}   |   {4}: help here"
+msgstr "{0}: trocar para {1}   |   {2}: {3}   |   {4}: ajudar aqui"
 
 msgid "wait here"
 msgstr "esperar aqui"
@@ -725,3 +731,40 @@ msgstr "Ipê-amarelo"
 
 msgid "Water lily"
 msgstr "Vitória-régia"
+
+# Bot companions: the help prompt and the names of what can be asked about
+msgid "{0}: ask a friend to help with the {1}"
+msgstr "{0}: pedir ajuda a uma amiga com {1}"
+
+msgid "plate"
+msgstr "a placa"
+
+msgid "rope"
+msgstr "a corda"
+
+msgid "jar"
+msgstr "o jarro"
+
+msgid "caged flower"
+msgstr "a flor na gaiola"
+
+msgid "seed"
+msgstr "a semente"
+
+msgid "golden mark"
+msgstr "a marca dourada"
+
+msgid "hidden platform"
+msgstr "a plataforma escondida"
+
+msgid "dark wall"
+msgstr "a parede escura"
+
+msgid "dark nook"
+msgstr "o canto escuro"
+
+msgid "spiny wall"
+msgstr "a parede de espinhos"
+
+msgid "frog"
+msgstr "o sapo"

@@ -56,6 +56,7 @@ public partial class LevelManager : Node
         Game.Magic.SetTargets(nodes);
 
         Game.Strength.SetTargets(nodes.OfType<PullRope>(), nodes.OfType<Jar>());
+        Game.Bots.OnLevelLoaded(Current);
 
         _doors.Clear();
         _doors.AddRange(nodes.OfType<Door>());

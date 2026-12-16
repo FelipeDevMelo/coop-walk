@@ -27,6 +27,7 @@ public static class InputSetup
     public const string BotToggle = "bot_toggle";
     public const string BotsFollowAll = "bots_follow_all";
     public const string BotsWaitAll = "bots_wait_all";
+    public const string Help = "bot_help";
     public const string PushToTalk = "push_to_talk";
     public const string ToggleOpenMic = "toggle_open_mic";
     public const string InviteFriends = "invite_friends";

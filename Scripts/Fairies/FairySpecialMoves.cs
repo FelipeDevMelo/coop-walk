@@ -87,11 +87,11 @@ public sealed class FairySpecialMoves
     // Players hold magic or grab to stay attached; a bot stays until she is told to follow
     private static bool Wants(FairyCharacter f, bool local) => local
         ? f.Controls != null && (f.Controls.Held(GameAction.Magic) || f.Controls.Held(GameAction.Grab))
-        : f.FollowTarget == null;
+        : f.FollowTarget == null || f.Intent.Hold;
 
     private static bool Hang(FairyCharacter f, bool local, float dt)
     {
-        var rope = f.Carrying == null && (local || f.Hanging) && Wants(f, local) ? RopeInReach(f) : null;
+        var rope = f.Carrying == null && (local || f.Hanging || f.Intent.Hang) && Wants(f, local) ? RopeInReach(f) : null;
         if (rope == null)
         {
             f.Hanging = false;
@@ -108,7 +108,7 @@ public sealed class FairySpecialMoves
 
     private bool Cling(FairyCharacter f, bool local, float dt)
     {
-        bool start = local && !f.Clinging;
+        bool start = (local || f.Intent.Cling) && !f.Clinging;
         if (f.Carrying != null || !(start || f.Clinging) || !Wants(f, local))
         {
             f.Clinging = false;
@@ -123,10 +123,10 @@ public sealed class FairySpecialMoves
         }
 
         f.Velocity = Vector3.Zero;
-        if (!local) return true; // a parked fairy stays put
+        if (!local && f.Intent.Creep == Vector2.Zero) return true; // a parked fairy stays put
 
         // Creep over the wall: forward/back climbs, left/right shifts along it, never off the marks
-        var input = f.Controls?.Move() ?? Vector2.Zero;
+        var input = local ? f.Controls?.Move() ?? Vector2.Zero : f.Intent.Creep;
         var normal = f.GlobalBasis.Z; // she faces the wall, so her back points away from it
         var right = Vector3.Up.Cross(normal).Normalized();
         var velocity = (right * input.X + Vector3.Up * -input.Y) * ClimbSpeed;

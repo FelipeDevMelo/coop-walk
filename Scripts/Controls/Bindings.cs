@@ -35,6 +35,7 @@ public static class Bindings
         new(InputSetup.BotToggle, "Bot follow / wait", InputCode.Of(Key.C), InputCode.Of(JoyButton.B)),
         new(InputSetup.BotsFollowAll, "All bots follow", InputCode.Of(Key.Z), InputCode.Of(JoyButton.DpadUp)),
         new(InputSetup.BotsWaitAll, "All bots wait", InputCode.Of(Key.V), InputCode.Of(JoyButton.DpadDown)),
+        new(InputSetup.Help, "Ask a bot for help", InputCode.Of(Key.G), InputCode.Of(JoyButton.DpadRight)),
         new(InputSetup.PushToTalk, "Talk (hold)", InputCode.Of(Key.T), InputCode.Of(JoyButton.LeftStick)),
         new(InputSetup.ToggleOpenMic, "Open mic on / off", InputCode.Of(Key.M), InputCode.Of(JoyButton.DpadLeft)),
     };

@@ -30,6 +30,7 @@ public partial class Game : Node3D
     public MagicSystem Magic { get; private set; }
     public CarrySystem Carry { get; private set; }
     public StrengthSystem Strength { get; private set; }
+    public BotDirector Bots { get; private set; }
     public LevelManager Levels { get; private set; }
     public VoiceChat Voice { get; private set; }
     public LocalPlayers Locals { get; private set; }
@@ -63,6 +64,7 @@ public partial class Game : Node3D
         Magic = Add(new MagicSystem { Name = "Magic", Game = this });
         Carry = Add(new CarrySystem { Name = "Carry", Game = this });
         Strength = Add(new StrengthSystem { Name = "Strength", Game = this });
+        Bots = Add(new BotDirector { Name = "Bots", Game = this });
         Levels = Add(new LevelManager { Name = "Levels", Game = this });
         Voice = Add(new VoiceChat
         {
@@ -105,6 +107,7 @@ public partial class Game : Node3D
         if (!IsActiveHost) return;
         float dt = (float)delta;
         Roster.AssignFollowTargets();
+        Bots.Think(dt);
         Magic.Simulate(dt);
         Carry.ReleaseOverstretchedGrabs();
         Strength.Simulate(dt);
