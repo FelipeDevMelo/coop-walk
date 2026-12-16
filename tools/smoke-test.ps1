@@ -65,7 +65,10 @@ Pop-Location
 if ($LASTEXITCODE -ne 0) { $build | Select-String "error" | ForEach-Object { Write-Host $_ }; throw "Release build failed" }
 
 # Import new or changed assets (SVG art) so the headless runs can load them
+# Warnings on stderr (e.g. a stray project.godot under references/) must not stop the run
+$ErrorActionPreference = "Continue"
 & $godot --headless --path $root --import 2>&1 | Out-Null
+$ErrorActionPreference = "Stop"
 
 Write-Host "1/5 LAN session (host + client)..."
 $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions", "--nav-test", "--mechanics-test", "--host") 2500
