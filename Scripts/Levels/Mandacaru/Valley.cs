@@ -19,7 +19,7 @@ public static class Valley
     public static readonly Vector2 Pillar = new(-10.6f, -50f);
     private static readonly Vector2 Hollow = Terrain.Pond + new Vector2(6.5f, -1.5f);
     private static readonly Vector2 GourdAt = new(Terrain.PathX(-66f), -66f);
-    private const float PillarHeight = 9f;
+    private const float PillarHeight = 15f; // higher than any jump, flight or throw
 
     /// <summary>Whether the dressing must leave a spot free for these pieces.</summary>
     public static bool Occupies(float x, float z)
@@ -47,8 +47,6 @@ public static class Valley
         float top = foot.Y + PillarHeight;
         var rock = Props.Rough(new Color("5C5258"), 0.3f);
         Box(level, "Pillar", new Vector3(Pillar.X, (top + foot.Y - 2) / 2, Pillar.Y), new Vector3(4.5f, top - foot.Y + 2, 4.5f), rock);
-        for (int i = 0; i < 4; i++)
-            kit.Place(level, "rock", Terrain.On(Pillar.X, Pillar.Y) + new Vector3(Mathf.Cos(i * 1.7f) * 2.6f, -0.3f, Mathf.Sin(i * 1.7f) * 2.6f), i * 1.3f, 2.2f);
         level.AddChild(new TreasureChest { Name = "Chest", Position = new Vector3(Pillar.X, top, Pillar.Y), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
 
         // Ipe's seed at the foot, on the trail side: its pad rises level with the top

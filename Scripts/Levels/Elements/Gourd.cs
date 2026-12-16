@@ -31,6 +31,7 @@ public partial class Gourd : TongueTarget, IHostSimulated
 
     public bool Simulate { get; set; }
     public override Vector3 GrabPoint => _gourd.GlobalPosition;
+    public override bool Catches(Vector3 point) => point.DistanceTo(GrabPoint) < 1.6f;
 
     private int _splashes;
     private bool _poured;
@@ -58,6 +59,7 @@ public partial class Gourd : TongueTarget, IHostSimulated
             MaterialOverride = shell,
             Position = new Vector3(0, 0.75f, 0),
         });
+        AddKnot(_gourd, new Vector3(0, 0.95f, 0), 0.9f);
         _water = new CpuParticles3D
         {
             Emitting = false,
@@ -87,9 +89,11 @@ public partial class Gourd : TongueTarget, IHostSimulated
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.Always, ":Tip", ":Splashes"));
     }
 
-    public override void Step(bool pulled, float dt)
+    public override void Step(bool held, bool reeling, float dt)
     {
-        Tip = Mathf.MoveToward(Tip, pulled ? 1f : 0f, (pulled ? 1.6f : 0.7f) * dt);
+        // Reeling tips it toward the frog; just held, it stays tipped; let go, it swings back
+        if (reeling) Tip = Mathf.MoveToward(Tip, 1f, 1.6f * dt);
+        else if (!held) Tip = Mathf.MoveToward(Tip, 0f, 0.7f * dt);
         if (Tip >= 1f && !_poured)
         {
             _poured = true;

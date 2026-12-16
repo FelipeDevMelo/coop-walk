@@ -30,6 +30,9 @@ public partial class AnimalMount : Node3D
 
     public bool CanRide => Saddled && !_asleep;
 
+    /// <summary>Asleep, but a light is bothering it: it squints, grumbles and turns away. Every peer.</summary>
+    public bool Stirring { get; private set; }
+
     private bool _asleep;
     private Vector3 _home;
     private Node3D _body;
@@ -38,6 +41,10 @@ public partial class AnimalMount : Node3D
     private Label3D _snore;
     private MeshInstance3D _tongue;
     private float _hopOffset;
+    private bool _lit;
+    private float _stir;   // time into the current grumble
+    private float _turn;   // how far it has turned away from the light
+    private float _extend; // how far the tongue is out, 0..1
 
     public override void _Ready()
     {
@@ -93,27 +100,41 @@ public partial class AnimalMount : Node3D
         else Position = _home;
     }
 
-    /// <summary>Every frame on every peer: the tongue stretched to a world point, or hidden.</summary>
-    public void ShowTongue(Vector3? target)
+    /// <summary>Every frame on every peer: whether a soft light (Irupe's, magic off) reaches it.</summary>
+    public void Bother(bool lit) => _lit = lit;
+
+    /// <summary>
+    /// Every frame on every peer: the tongue stretched toward a world point (<paramref name="reach"/>
+    /// 0..1 of the way, for shooting and pulling back), or hidden. Unset reach animates it out.
+    /// </summary>
+    public void ShowTongue(Vector3? target, float? reach = null)
     {
-        _tongue.Visible = target.HasValue;
-        if (!target.HasValue) return;
+        _extend = target.HasValue ? reach ?? Mathf.MoveToward(_extend, 1f, (float)GetProcessDeltaTime() * 7f) : 0f;
+        _tongue.Visible = target.HasValue && _extend > 0.02f;
+        if (!_tongue.Visible) return;
         var mouth = _body.GlobalTransform * new Vector3(0, 0.45f, -0.6f);
-        var along = target.Value - mouth;
+        var along = (target.Value - mouth) * _extend;
         var up = along.Normalized();
         var side = up.Cross(Mathf.Abs(up.Y) > 0.99f ? Vector3.Right : Vector3.Up).Normalized();
-        _tongue.GlobalTransform = new Transform3D(new Basis(side, up, side.Cross(up)).Scaled(new Vector3(1, along.Length(), 1)), mouth + along / 2);
+        _tongue.GlobalTransform = new Transform3D(new Basis(side, up, side.Cross(up)) * Basis.FromScale(new Vector3(1, along.Length(), 1)), mouth + along / 2);
     }
 
     public override void _Process(double delta)
     {
-        float t = Time.GetTicksMsec() / 1000f;
-        _eyes.Visible = !_asleep;
-        _snore.Visible = _asleep;
+        float t = Time.GetTicksMsec() / 1000f, dt = (float)delta;
+        // A light on its face makes it grumble now and then and turn its back: light matters to it
+        _stir = _asleep && _lit ? _stir + dt : 0f;
+        Stirring = _stir > 0.3f && Mathf.PosMod(_stir, 2.6f) < 0.7f;
+        _turn = Mathf.MoveToward(_turn, _asleep && _lit ? 0.9f : 0f, 1.5f * dt);
+        _body.Rotation = new Vector3(0, _turn, 0);
+        _eyes.Visible = !_asleep || Stirring;
+        _snore.Visible = _asleep && !Stirring;
         _snore.Position = new Vector3(0.3f, 1.3f + Mathf.Sin(t * 1.5f) * 0.12f, 0);
         if (_asleep)
         {
-            _body.Scale = new Vector3(1, 1 + Mathf.Sin(t * 1.8f) * 0.04f, 1); // breathing
+            _body.Scale = Stirring
+                ? new Vector3(1.05f, 0.92f + 0.06f * Mathf.Sin(t * 30f), 1.05f) // a grumpy shudder
+                : new Vector3(1, 1 + Mathf.Sin(t * 1.8f) * 0.04f, 1);           // breathing
             return;
         }
         _body.Scale = Vector3.One;

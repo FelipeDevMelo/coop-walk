@@ -58,7 +58,7 @@ public partial class Sfx : Node
                 var lantern = Game.Roster[FairyType.Lantern];
                 At(lantern, "lantern", () => lantern.MagicActive);
                 var small = Game.Roster[FairyType.Small];
-                At(small, "tongue", () => small.MagicActive && small.Riding >= 0);
+                At(small, "tongue", () => small.TongueTip != null || small.MagicActive && small.Riding >= 0);
             }
         }
 
@@ -92,7 +92,10 @@ public partial class Sfx : Node
             case PlantingSpot spot: Everywhere("bloom", () => spot.Planted); break;
             case TreasureChest treasure: At(treasure, "chest", () => treasure.Opened); break;
             case Gourd gourd: At(gourd, "splash", () => gourd.Tip >= 0.99f); break;
-            case AnimalMount mount: At(mount, "croak", () => !mount.Asleep); break;
+            case AnimalMount mount:
+                At(mount, "croak", () => !mount.Asleep);
+                At(mount, "croak", () => mount.Stirring);
+                break;
             case SwingBridge bridge:
                 At(bridge, "rope", () => bridge.Drop < 0.95f);
                 At(bridge, "drop", () => bridge.Drop > 0.99f);

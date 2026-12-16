@@ -33,12 +33,12 @@ public partial class FairySync : Node
         if (!IsMultiplayerAuthority()) return;
         if (Multiplayer.GetPeers().Length == 0) return;
         Rpc(nameof(Receive), Epoch, ++_sent, _fairy.Position, _fairy.Rotation, _fairy.MagicActive, _fairy.MagicAim,
-            _fairy.Energy, _fairy.Clinging, _fairy.Hanging, _fairy.Launched, _fairy.Riding);
+            _fairy.Energy, _fairy.Clinging, _fairy.Hanging, _fairy.Launched, _fairy.Riding, _fairy.Reeling);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
     private void Receive(int epoch, uint sequence, Vector3 position, Vector3 rotation, bool magicActive, Vector3 magicAim,
-        float energy, bool clinging, bool hanging, bool launched, int riding)
+        float energy, bool clinging, bool hanging, bool launched, int riding, bool reeling)
     {
         if (epoch != Epoch || Multiplayer.GetRemoteSenderId() != GetMultiplayerAuthority()) return;
         if (sequence <= _received) return; // unreliable packets can arrive out of order
@@ -52,5 +52,6 @@ public partial class FairySync : Node
         _fairy.Hanging = hanging;
         _fairy.Launched = launched;
         _fairy.Riding = riding;
+        _fairy.Reeling = reeling;
     }
 }

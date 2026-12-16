@@ -69,6 +69,13 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Thrown and still in the air, with no control. Replicated.</summary>
     [Export] public bool Launched { get; set; }
 
+    /// <summary>Small's frog is reeling its stuck tongue in. Replicated.</summary>
+    [Export] public bool Reeling { get; set; }
+
+    /// <summary>Local only: the frog's tongue tip while it flies out or snaps back.</summary>
+    public Vector3? TongueTip => _magic.TongueTip;
+    public float TongueReach => _magic.TongueReach;
+
     /// <summary>The animal Small is riding (index in the level), or -1. Replicated.</summary>
     [Export] public int Riding { get; set; } = -1;
 

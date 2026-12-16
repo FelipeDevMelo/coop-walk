@@ -48,25 +48,31 @@ public partial class MandacaruTest : TestScenario
         Report("tongue tips the gourd", gourd.Splashes > 0);
 
         var bridge = level.GetNode<SwingBridge>("Bridge");
+        Report("tongue catches the knots and nothing else",
+            TongueTarget.Catching(this, bridge.GrabPoint) == bridge && TongueTarget.Catching(this, gourd.GrabPoint) == gourd &&
+            TongueTarget.Catching(this, bridge.GlobalPosition + Vector3.Down * 3) == null && TongueTarget.Catching(this, frog.GlobalPosition) == null);
         var edge = Terrain.OnPath(Terrain.CanyonSouth + 3.5f) + Vector3.Up * 0.3f;
         Place(small, edge);
         await Wait(0.3);
         small.MagicAim = bridge.GrabPoint;
-        small.MagicActive = true;
-        await Wait(4.5);
+        small.MagicActive = small.Reeling = true;
+        await Wait(5);
         bool raised = bridge.Drop < 0.01f;
-        small.MagicActive = false;
+        small.Reeling = false;
         await Wait(1.5);
-        Report("bridge falls back when let go", raised && bridge.Drop > 0.9f && !bridge.Locked);
+        Report("stuck tongue holds the bridge up", raised && bridge.Drop < 0.01f);
+        small.MagicActive = false;
+        await Wait(2);
+        Report("bridge falls back when let go", bridge.Drop > 0.9f && !bridge.Locked);
 
         small.MagicAim = bridge.GrabPoint;
-        small.MagicActive = true;
-        await Wait(4.5);
+        small.MagicActive = small.Reeling = true;
+        await Wait(5);
         var stone = level.GetNode<HeavyObject>("StoneBridge");
         stone.GlobalPosition = bridge.GrabPoint + Vector3.Up * 1.2f - bridge.GlobalBasis.Z * 1.5f;
         stone.Velocity = Vector3.Zero;
         await Wait(1.5);
-        small.MagicActive = false;
+        small.MagicActive = small.Reeling = false;
         small.Riding = -1;
         await Wait(2);
         Report("stone locks the bridge", bridge.Locked && bridge.Drop < 0.01f);
@@ -90,9 +96,9 @@ public partial class MandacaruTest : TestScenario
     {
         await Wait(0.3);
         small.MagicAim = at;
-        small.MagicActive = true;
+        small.MagicActive = small.Reeling = true;
         await Wait(seconds);
-        small.MagicActive = false;
+        small.MagicActive = small.Reeling = false;
         await Wait(0.3);
     }
 

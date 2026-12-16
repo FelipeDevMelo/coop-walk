@@ -25,32 +25,91 @@ public sealed class FairyMagic
         return mounts.FindIndex(m => m.CanRide && m.GlobalPosition.DistanceTo(f.GlobalPosition) < MountReach);
     }
 
-    /// <summary>Whether a sleeping animal is close by (it needs light to wake up).</summary>
-    public static bool SleeperInReach(FairyCharacter f) =>
-        f.GetTree().GetNodesInGroup(AnimalMount.Group).OfType<AnimalMount>()
-            .Any(m => m.Asleep && m.GlobalPosition.DistanceTo(f.GlobalPosition) < MountReach * 2);
-
     /// <summary>Applies the button (players) or keeps the parked state (bots).</summary>
     public void Step(FairyCharacter f, bool local, float dt)
     {
-        if (f.Fairy == FairyType.Small) StepMount(f, local);
+        if (f.Fairy == FairyType.Small) StepMount(f, local, dt);
         else if (f.HasChanneledMagic) StepChannel(f, local, dt);
     }
 
-    /// <summary>Magic mounts and leaves; held Throw while riding shoots the frog's tongue (MagicActive + aim).
-    /// A bot keeps her tongue as her player left it, so she can hold a bridge for the others.</summary>
-    private static void StepMount(FairyCharacter f, bool local)
+    /// <summary>
+    /// Magic mounts and leaves. On the frog, Throw shoots the tongue at the crosshair; if it lands on
+    /// something it can catch it sticks (MagicActive, MagicAim) and held Grab reels it in (Reeling);
+    /// Throw again lets go. A bot keeps her tongue as her player left it, so she can hold a bridge.
+    /// </summary>
+    private void StepMount(FairyCharacter f, bool local, float dt)
     {
         if (!local) return;
         bool free = f.HeldBy == null && !f.Launched;
-        f.MagicActive = free && f.Riding >= 0 && (f.Controls?.Held(GameAction.Throw) ?? false);
-        if (f.MagicActive) f.MagicAim = f.Rig?.AimPoint ?? f.GlobalPosition;
+        if (free && f.Riding >= 0) StepTongue(f, dt);
+        else DropTongue(f);
         if (!free || !(f.Controls?.Consume(GameAction.Magic) ?? false)) return;
         int next = f.Riding >= 0 ? -1 : MountInReach(f);
         if (next == f.Riding) return;
         f.Riding = next;
-        f.MagicActive = false;
+        DropTongue(f);
         GD.Print(next >= 0 ? "Small rides the animal" : "Small gets off");
+    }
+
+    /// <summary>Local only: the tongue's tip while it flies out or snaps back (it is not stuck yet).</summary>
+    public Vector3? TongueTip { get; private set; }
+    /// <summary>0..1 of the way to <see cref="TongueTip"/>.</summary>
+    public float TongueReach { get; private set; }
+
+    private const float TongueSeconds = 0.2f;
+    private float _shot;    // > 0 while flying out
+    private float _back;    // > 0 while snapping back after a miss
+    private bool _hits;
+
+    private void StepTongue(FairyCharacter f, float dt)
+    {
+        var c = f.Controls;
+        if (f.MagicActive)
+        {
+            f.Reeling = c?.Held(GameAction.Grab) ?? false;
+            if (c?.Consume(GameAction.Throw) ?? false)
+            {
+                DropTongue(f);
+                GD.Print("Small lets go with the tongue");
+            }
+            return;
+        }
+        if (_shot > 0)
+        {
+            _shot -= dt;
+            TongueReach = 1f - Mathf.Max(_shot, 0) / TongueSeconds;
+            if (_shot > 0) return;
+            if (_hits)
+            {
+                f.MagicAim = TongueTip.Value;
+                f.MagicActive = true;
+                TongueTip = null;
+                GD.Print("The tongue sticks");
+            }
+            else _back = TongueSeconds;
+            return;
+        }
+        if (_back > 0)
+        {
+            _back -= dt;
+            TongueReach = Mathf.Max(_back, 0) / TongueSeconds;
+            if (_back <= 0) TongueTip = null;
+            return;
+        }
+        if (!(c?.Consume(GameAction.Throw) ?? false)) return;
+        var mouth = f.GlobalPosition + Vector3.Up * 0.8f;
+        var aim = f.Rig?.AimPoint ?? f.GlobalPosition + f.Forward * 5;
+        TongueTip = mouth + (aim - mouth).LimitLength(TongueTarget.Range);
+        _hits = TongueTarget.Catching(f, TongueTip.Value) != null;
+        _shot = TongueSeconds;
+        TongueReach = 0;
+    }
+
+    private void DropTongue(FairyCharacter f)
+    {
+        f.MagicActive = f.Reeling = false;
+        _shot = _back = 0;
+        TongueTip = null;
     }
 
     // Running out of energy locks the magic until the button is released, so it doesn't flicker

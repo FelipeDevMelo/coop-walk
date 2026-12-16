@@ -20,8 +20,6 @@ public partial class MagicSystem : Node
     /// <summary>Also the range of her visible light, so players see exactly what it can reveal.</summary>
     public const float LanternRevealRadius = 10f;
     private const float WakeRadius = 7f;
-    private const float TongueRange = 30f;
-    private const float TongueAimDegrees = 22f;
 
     public Game Game { get; set; }
 
@@ -90,29 +88,33 @@ public partial class MagicSystem : Node
         foreach (var mount in _mounts)
             if (mount.Asleep && lantern.MagicActive && from.DistanceTo(mount.GlobalPosition) < WakeRadius) mount.Asleep = false;
 
-        // Small: the frog's tongue pulls what it caught
-        foreach (var target in _tongueTargets) target.Step(target == _tongue, dt);
+        // Small: the frog's tongue holds what it caught, and pulls while reeling
+        var small = Game.Roster[FairyType.Small];
+        foreach (var target in _tongueTargets) target.Step(target == _tongue, target == _tongue && small.Reeling, dt);
     }
 
-    /// <summary>Every peer: keeps hold of the caught target, or catches the one she aims at.</summary>
+    /// <summary>Every peer: what the stuck tongue holds, worked out from the replicated stick point.</summary>
     private void UpdateTongue(FairyCharacter small)
     {
-        var mouth = small.GlobalPosition + Vector3.Up * 0.8f;
         if (!small.MagicActive || small.Riding < 0) _tongue = null;
-        else if (_tongue == null || mouth.DistanceTo(_tongue.GrabPoint) > TongueRange + 2f)
+        else if (_tongue == null && (_tongue = TongueTarget.Catching(this, small.MagicAim)) != null)
+            GD.Print($"The frog's tongue catches {_tongue.Name}");
+    }
+
+    /// <summary>Every peer: the tongue drawn on the frog, and (for the local rider) the knot under the crosshair.</summary>
+    private void DrawTongue(FairyCharacter small)
+    {
+        var aimed = small.Role == ControlRole.LocalPlayer && small.Riding >= 0 && !small.MagicActive && small.Rig != null &&
+                    small.GlobalPosition.DistanceTo(small.Rig.AimPoint) < TongueTarget.Range
+            ? TongueTarget.Catching(this, small.Rig.AimPoint) : null;
+        foreach (var target in _tongueTargets) target.SetAimed(target == aimed);
+        for (int i = 0; i < _mounts.Count; i++)
         {
-            var look = small.MagicAim - mouth;
-            _tongue = null;
-            float best = TongueAimDegrees;
-            foreach (var target in _tongueTargets)
-            {
-                var to = target.GrabPoint - mouth;
-                float angle = Mathf.RadToDeg(look.AngleTo(to));
-                if (to.Length() > TongueRange || angle >= best) continue;
-                best = angle;
-                _tongue = target;
-            }
-            if (_tongue != null) GD.Print($"The frog's tongue catches {_tongue.Name}");
+            _mounts[i].Follow(small.Riding == i ? small : null);
+            if (small.Riding != i) _mounts[i].ShowTongue(null);
+            else if (_tongue != null) _mounts[i].ShowTongue(_tongue.GrabPoint);
+            else if (small.TongueTip is { } tip) _mounts[i].ShowTongue(tip, small.TongueReach);
+            else _mounts[i].ShowTongue(null);
         }
     }
 
@@ -126,11 +128,9 @@ public partial class MagicSystem : Node
 
         var small = Game.Roster[FairyType.Small];
         UpdateTongue(small);
-        for (int i = 0; i < _mounts.Count; i++)
-        {
-            _mounts[i].Follow(small.Riding == i ? small : null);
-            _mounts[i].ShowTongue(small.Riding == i && _tongue != null ? _tongue.GrabPoint : null);
-        }
+        DrawTongue(small);
+        foreach (var mount in _mounts)
+            mount.Bother(mount.Asleep && !lantern.MagicActive && lantern.GlobalPosition.DistanceTo(mount.GlobalPosition) < WakeRadius);
     }
 
     /// <summary>A hazard caught a fairy: only the peer simulating her moves her back.</summary>
@@ -145,9 +145,10 @@ public partial class MagicSystem : Node
     /// <summary>What the fairy's magic button does, for the HUD.</summary>
     public string HintFor(FairyCharacter fairy) => fairy.Fairy switch
     {
-        FairyType.Small when fairy.Riding >= 0 => Loc.T("{0}: leap   |   Hold {1}: tongue   |   {2}: get off", Bindings.Hint(InputSetup.Jump), Bindings.Hint(InputSetup.Throw), Bindings.Hint(InputSetup.Magic)),
+        FairyType.Small when fairy.Riding >= 0 && fairy.MagicActive => Loc.T("Hold {0}: pull   |   {1}: let go", Bindings.Hint(InputSetup.Grab), Bindings.Hint(InputSetup.Throw)),
+        FairyType.Small when fairy.Riding >= 0 => Loc.T("{0}: leap   |   {1}: shoot the tongue   |   {2}: get off", Bindings.Hint(InputSetup.Jump), Bindings.Hint(InputSetup.Throw), Bindings.Hint(InputSetup.Magic)),
         FairyType.Small when FairyMagic.MountInReach(fairy) >= 0 => Loc.T("{0}: talk to the animal and ride it", Bindings.Hint(InputSetup.Magic)),
-        FairyType.Small => FairyMagic.SleeperInReach(fairy) ? Loc.T("The frog is fast asleep in the dark") : Loc.T("Find an animal to talk to"),
+        FairyType.Small => Loc.T("Find an animal to talk to"),
         FairyType.Swift => Loc.T("Hold {0} on a seed or golden mark   |   {1} in the air: dash", Bindings.Hint(InputSetup.Magic), Bindings.Hint(InputSetup.Throw)),
         FairyType.Lantern => Loc.T("Hold {0}: shine and reveal hidden things", Bindings.Hint(InputSetup.Magic)),
         _ => "",

@@ -51,7 +51,7 @@ public partial class CarrySystem : Node
     public void HandleSlotInput(LocalSlot slot)
     {
         var me = slot.Rig.Target;
-        if (me == null) return;
+        if (me == null || me.Riding >= 0) return; // on the frog, Grab reels its tongue in
         int idx = (int)me.Fairy;
         bool isHeavy = me.Fairy == FairyType.Heavy;
         var c = slot.Controls;
