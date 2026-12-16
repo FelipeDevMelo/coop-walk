@@ -36,6 +36,9 @@ msgstr "a mata seca"
 msgid "The forest (hub + Caatinga)"
 msgstr "A floresta (refúgio + Caatinga)"
 
+msgid "Level 1: Mandacaru (preview)"
+msgstr "Fase 1: Mandacaru (prévia)"
+
 msgid "Caatinga only"
 msgstr "Só a Caatinga"
 

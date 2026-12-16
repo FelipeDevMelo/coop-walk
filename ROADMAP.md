@@ -88,7 +88,8 @@ before building it (existing mechanics only).
 - ✅ Chained puzzles in the Caatinga: stone on a plate, boulder step, light bridge, all-together gate, seed elevator to the sprout
 - ✅ Editor-ready puzzle nodes: plates (fairy or stone-only), doors with trigger lists, checkpoints, sprout
 - ✅ Caatinga second version: five beats around Jaru, with an automatic test of her throws, creeping and rope
-- ⬜ **Next:** playtest and tune the Caatinga puzzles
+- 🟡 Level 1 (Mandacaru), first pass: layout and art walkable from the overlook to the sprout in the colossal cactus; its puzzles are not built yet
+- ⬜ **Next:** playtest the distances of Level 1, then design its puzzles
 - ⬜ Puzzles that scale from 2 to 4 players
 - ⬜ Puzzle design document per area
 
@@ -184,6 +185,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-15:** First version of Level 1, Mandacaru (preview in the level list): a dead dry forest at insect scale, a trail to a colossal mandacaru with the sprout in its crown, and a blue-sky bloom when it is collected.
 - **2026-12-15:** Following bots no longer plan routes through closed gates, and swapping fairies online drops the previous owner's late position updates.
 - **2026-12-15:** First sound effects (doors, plates, jars, ropes, growing plants, lantern light, stones, checkpoints, sprout) and a wind and cicada ambience in the Caatinga.
 - **2026-12-07:** New title screen drawn as a Brazilian cordel woodcut: the Mother Tree half dead and half in bloom, with the four fairies around it.

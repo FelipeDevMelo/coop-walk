@@ -15,6 +15,7 @@ public static class LevelCatalog
     public static readonly Entry[] All =
     {
         new("forest", "The forest (hub + Caatinga)", () => new Forest()),
+        new("mandacaru", "Level 1: Mandacaru (preview)", () => new Mandacaru.MandacaruLevel()),
         new("caatinga", "Caatinga only", () => Scene("res://Levels/Caatinga.tscn")),
         new("test", "Test course", () => new TestCourse()),
         new("heavylab", "Heavy lab (mechanics)", () => new HeavyLab()),

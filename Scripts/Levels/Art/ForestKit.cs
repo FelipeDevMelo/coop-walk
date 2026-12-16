@@ -10,7 +10,7 @@ namespace CoopWalk.Levels.Art;
 /// </summary>
 public class ForestKit
 {
-    private static readonly Dictionary<string, (string Dying, string Restored)> Palette = new()
+    private static readonly Dictionary<string, (string Dying, string Restored)> Defaults = new()
     {
         ["Ground"] = ("7A5C40", "4F8A45"),
         ["Bark"] = ("46332B", "6B4530"),
@@ -25,11 +25,23 @@ public class ForestKit
         ["Dew"] = ("8FB4D0", "CFF4FF"),
     };
 
+    private readonly Dictionary<string, (string Dying, string Restored)> Palette = new(Defaults);
     private readonly Dictionary<string, StandardMaterial3D> _materials = new();
+    private readonly StandardMaterial3D _bare; // what tree canopies are painted with when they are left out
     private readonly Dictionary<string, PackedScene> _models = new();
 
-    public ForestKit()
+    /// <param name="overrides">Colors that replace the shared ones, by material name.</param>
+    /// <param name="bareTrees">Dead trees are placed without their canopies, just branches.</param>
+    public ForestKit(Dictionary<string, (string, string)> overrides = null, bool bareTrees = false)
     {
+        foreach (var (name, colors) in overrides ?? new()) Palette[name] = colors;
+        if (bareTrees)
+            _bare = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(0, 0, 0, 0),
+                Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor,
+            };
+
         foreach (var (name, colors) in Palette)
             _materials[name] = new StandardMaterial3D
             {
@@ -66,7 +78,7 @@ public class ForestKit
         node.Rotation = new Vector3(0, yaw, 0);
         node.Scale = Vector3.One * scale;
         parent.AddChild(node);
-        Paint(node);
+        Paint(node, model == "dead_tree");
         return node;
     }
 
@@ -78,12 +90,14 @@ public class ForestKit
                 new Color(new Color(Palette[name].Restored), material.AlbedoColor.A), seconds); // dew stays clear
     }
 
-    private void Paint(Node node)
+    private void Paint(Node node, bool tree)
     {
         if (node is MeshInstance3D { Mesh: { } mesh } instance)
             for (int i = 0; i < mesh.GetSurfaceCount(); i++)
-                if (_materials.TryGetValue(mesh.SurfaceGetMaterial(i)?.ResourceName ?? "", out var material))
+                if (tree && _bare != null && mesh.SurfaceGetMaterial(i)?.ResourceName == "Foliage")
+                    instance.SetSurfaceOverrideMaterial(i, _bare);
+                else if (_materials.TryGetValue(mesh.SurfaceGetMaterial(i)?.ResourceName ?? "", out var material))
                     instance.SetSurfaceOverrideMaterial(i, material);
-        foreach (var child in node.GetChildren()) Paint(child);
+        foreach (var child in node.GetChildren()) Paint(child, tree);
     }
 }

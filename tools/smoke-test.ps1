@@ -144,6 +144,11 @@ $caa | Wait-Process -Timeout 400
 Expect "caatinga" @(@("stone and thrown jar open gate 1", "thrown Small reaches the plateau plate", "thrown Small crosses the abyss", "creeping across the abyss", "thrown stone breaks the arena jar", "final gate opens and stays open", "Swift flight fits the ledges", "Lantern flight fits the ledges") | ForEach-Object { "Caatinga test: $_ ok" })
 Expect "caatinga" @("Ambience: caatinga", "Sfx: door", "Sfx: jar", "Sfx: plate")
 
+Write-Host "Level 1 (Mandacaru)..."
+$manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
+$manda | Wait-Process -Timeout 180
+Expect "mandacaru" @(@("ground along the trail", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000
 $fix | Wait-Process -Timeout 120
