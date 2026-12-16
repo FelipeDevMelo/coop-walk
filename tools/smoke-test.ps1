@@ -157,6 +157,11 @@ $botlab = Run-Game "botlab" @("--level=heavylab", "--fairy=swift", "--bots-test"
 $botlab | Wait-Process -Timeout 200
 Expect "botlab" @(@("asked Heavy holds the far rope", "asked Heavy breaks GateJarA", "asked Heavy breaks GateJarB", "the jar gate opens", "an asked bot comes over", "a bot helps carry the boulder") | ForEach-Object { "Bots test: $_ ok" })
 
+Write-Host "Bot companions in Level 1..."
+$botmanda = Run-Game "botmanda" @("--level=mandacaru", "--fairy=lantern", "--bots-test", "--host") 24000 @("--fixed-fps", "60")
+$botmanda | Wait-Process -Timeout 400
+Expect "botmanda" @("Bots test: a friend rides the seed to the chest .* ok", "Bots test: the player's light wakes the frog ok", "Bots test: Sumare hauls the bridge up with the tongue .* ok", "Bots test: Jaru locks the bridge with a stone .* ok")
+
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180

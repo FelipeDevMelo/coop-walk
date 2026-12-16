@@ -87,6 +87,8 @@ public partial class BotDirector : Node
     {
         AffordanceKind.ThrowSmall => Game.Roster[FairyType.Small] is { IsBot: true } small && MindOf(small).Available,
         AffordanceKind.Mount => bot.Riding < 0,
+        // A stone goes on the bridge's end only once the end is up on this side
+        AffordanceKind.CarryStone when a.Element is SwingBridge bridge => bridge.Drop < 0.15f,
         _ => true,
     };
 
@@ -157,7 +159,7 @@ public partial class BotDirector : Node
         var near = Oracle.All.Where(a => !a.IsDone && PuzzleOracle.Distance(a, point) < AskRadius).OrderBy(a => PuzzleOracle.Distance(a, point));
         foreach (var a in near)
         {
-            var helper = _minds.Where(m => m.Me.IsBot && a.CanBeDoneBy(m.Me.Fairy) && ReservedBy(m.Me) == null && CanReach(m.Me, a))
+            var helper = _minds.Where(m => m.Me.IsBot && CanAttempt(m.Me, a) && ReservedBy(m.Me) == null && CanReach(m.Me, a))
                 .Where(m => a.Kind != AffordanceKind.ThrowSmall || CanThrowSmall(sender))
                 .OrderBy(m => m.Available ? 0 : 1).ThenBy(m => m.Me.GlobalPosition.DistanceTo(point)).FirstOrDefault();
             if (helper == null) continue;

@@ -23,6 +23,7 @@ public sealed class PuzzleOracle
     private readonly List<Affordance> _all = new();
     private readonly List<Door> _doors = new();
     private readonly List<Sprout> _sprouts = new();
+    private readonly List<Node3D> _others = new(); // bridges to lock, chests to open
     private int _progress = -1;
     private Node3D _goal;
 
@@ -54,6 +55,8 @@ public sealed class PuzzleOracle
         _doors.AddRange(nodes.OfType<Door>().Where(d => d.Triggers.Count > 0));
         _sprouts.Clear();
         _sprouts.AddRange(nodes.OfType<Sprout>());
+        _others.Clear();
+        _others.AddRange(nodes.OfType<SwingBridge>().Cast<Node3D>().Concat(nodes.OfType<TreasureChest>()));
         _progress = -1;
         _goal = null;
         Stuck = 0;
@@ -63,7 +66,8 @@ public sealed class PuzzleOracle
     /// <summary>Host, every physics frame: advance the stuck clock around the players' goal.</summary>
     public void Step(float dt, IReadOnlyList<FairyCharacter> players)
     {
-        int progress = _doors.Count(IsSolved) + _sprouts.Count(s => s.IsCollected) + _all.Count(a => a.Opens != null && a.IsDone); // a decoy jar is not progress
+        int progress = _doors.Count(Solved) + _sprouts.Count(s => s.IsCollected) + _others.Count(Solved) +
+                       _all.Count(a => a.Opens != null && a.IsDone); // a decoy jar is not progress
         var goal = players.Count == 0 ? null : NearestGoal(players);
         // Only new progress counts: a plate pressed and let go again is not a step forward
         if (progress > _progress || goal != _goal)
@@ -76,12 +80,19 @@ public sealed class PuzzleOracle
         if (goal != null && players.Any(p => p.GlobalPosition.DistanceTo(goal.GlobalPosition) < GoalRange)) Stuck += dt;
     }
 
-    private static bool IsSolved(Door door) => door.Open;
+    /// <summary>Whether a goal is reached: a door open, a bridge locked, a chest opened, a sprout collected.</summary>
+    public static bool Solved(Node3D goal) => goal switch
+    {
+        Door door => door.Open,
+        SwingBridge bridge => bridge.Locked,
+        TreasureChest chest => chest.Opened,
+        Sprout sprout => sprout.IsCollected,
+        _ => true,
+    };
 
     private Node3D NearestGoal(IReadOnlyList<FairyCharacter> players)
     {
-        var goals = _doors.Where(d => !IsSolved(d)).Cast<Node3D>()
-            .Concat(_sprouts.Where(s => !s.IsCollected));
+        var goals = _doors.Cast<Node3D>().Concat(_sprouts).Concat(_others).Where(g => !Solved(g));
         return goals.OrderBy(g => players.Min(p => p.GlobalPosition.DistanceTo(g.GlobalPosition)))
             .FirstOrDefault(g => players.Any(p => p.GlobalPosition.DistanceTo(g.GlobalPosition) < GoalRange * 2));
     }
@@ -94,7 +105,7 @@ public sealed class PuzzleOracle
     public IEnumerable<Affordance> RelevantTo(Node3D goal, FairyType who)
     {
         if (goal == null) return Enumerable.Empty<Affordance>();
-        var anchors = _all.Where(a => a.Opens == goal).Select(a => a.Element.GlobalPosition).Append(goal.GlobalPosition).ToList();
+        var anchors = _all.Where(a => a.Opens == goal).Select(a => a.Spot).Append(goal.GlobalPosition).ToList();
         return _all.Where(a => a.CanBeDoneBy(who) && !a.IsDone && (a.Opens == goal || (a.Opens == null && IsHelper(a) &&
             anchors.Any(p => p.DistanceTo(a.Element.GlobalPosition) < SupportRange))));
     }
@@ -134,6 +145,7 @@ public sealed class PuzzleOracle
     {
         if (a.Element is HiddenPlatform h) return h.ClosestPointTo(point).DistanceTo(point);
         if (a.Element is ClingSurface c) return Mathf.Max(0, c.GlobalPosition.DistanceTo(point) - c.Size.X / 2);
+        if (a.Element is TongueTarget t) return Mathf.Min(t.GrabPoint.DistanceTo(point), a.Spot.DistanceTo(point));
         return a.Element.GlobalPosition.DistanceTo(point);
     }
 }

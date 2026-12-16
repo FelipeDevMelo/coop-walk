@@ -44,6 +44,8 @@ public sealed class BotIdeas
         AffordanceKind.CarryStone => new CarryStoneTask(target),
         AffordanceKind.Channel => new ChannelTask(target),
         AffordanceKind.Cling => new ClingTask(target),
+        AffordanceKind.Tongue => new TongueTask(target),
+        AffordanceKind.RideLift => new RideLiftTask(target),
         _ => new MountTask(target),
     };
 
@@ -83,7 +85,7 @@ public sealed class BotIdeas
     /// </summary>
     public Affordance PlateUnderFeet() =>
         Oracle.All.FirstOrDefault(a => a.Kind == AffordanceKind.StandOn && a.Element is PressurePlate p &&
-                                       a.Opens is { Open: false } && _director.ClaimedBy(a) == null &&
+                                       a.Opens is Door { Open: false } && _director.ClaimedBy(a) == null &&
                                        p.GetOverlappingBodies().Contains(Me));
 
     /// <summary>Something to glance at: a thing she could do, or a friend. False when there is nothing.</summary>

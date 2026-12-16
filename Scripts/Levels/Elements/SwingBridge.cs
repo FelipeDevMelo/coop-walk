@@ -41,6 +41,12 @@ public partial class SwingBridge : TongueTarget, IHostSimulated, ITrigger
 
     public override Vector3 GrabPoint => ToGlobal(Point(1f, 0.3f));
 
+    /// <summary>Where the loose end rests once laid across: a stone here locks it.</summary>
+    public Vector3 RestEnd => ToGlobal(new Basis(Vector3.Right, Mathf.DegToRad(RestPitchDegrees)) * new Vector3(0, 0, Length - 1f));
+
+    /// <summary>A good place to stand on the near side and catch the knot with the tongue.</summary>
+    public Vector3 TongueSpot => RestEnd + GlobalBasis.Z * 4f;
+
     private float _swing = 90f, _swingVelocity; // degrees below level, as drawn
     private float _sway, _swayVelocity;         // sideways, metres at the middle
     private int _onDeck;

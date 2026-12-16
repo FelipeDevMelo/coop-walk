@@ -47,10 +47,12 @@ public static class Valley
         float top = foot.Y + PillarHeight;
         var rock = Props.Rough(new Color("5C5258"), 0.3f);
         Box(level, "Pillar", new Vector3(Pillar.X, (top + foot.Y - 2) / 2, Pillar.Y), new Vector3(4.5f, top - foot.Y + 2, 4.5f), rock);
+        // A lip on the seed's side, so stepping off the risen pad onto the pillar has no gap
+        Box(level, "PillarLip", new Vector3(Pillar.X - 2.35f, top - 0.15f, Pillar.Y), new Vector3(0.2f, 0.3f, 2.5f), rock);
         level.AddChild(new TreasureChest { Name = "Chest", Position = new Vector3(Pillar.X, top, Pillar.Y), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
 
         // Ipe's seed at the foot, on the trail side: its pad rises level with the top
-        var seed = Terrain.On(Pillar.X - 3.9f, Pillar.Y);
+        var seed = Terrain.On(Pillar.X - 3.3f, Pillar.Y);
         level.AddChild(new GrowPlant { Name = "ChestSeed", Position = seed, MaxHeight = top - seed.Y - 0.1f });
     }
 

@@ -82,6 +82,7 @@ before building it (existing mechanics only).
 - ✅ Bot companions (first version): two brains. An oracle knows every affordance in the level (plates, ropes, jars, stones, seeds, golden marks, hidden platforms, spiny walls, the frog, the caged flower) and which door each opens; each bot's own mind only gets hints as the group stays stuck: 0-15 s she looks around, 15-45 s she tries things near her (often the wrong jar), 45-90 s she goes for what matters, then acts directly. Bots stand on plates, hang on ropes, throw stones or Small at jars and onto plates, grow seeds and branches, light hidden platforms, cling, ride the frog, fly up to ledges by a perch, help carry a boulder, take a friend's place on a plate and show what they think in a bubble over the head
 - ✅ "Help here" (`G` / D-pad right): aim at an element and the best free bot works it out with her own abilities; aim at a bot and she comes over and looks for something to do
 - ✅ Affordances are one line per element type in `AffordanceCatalog`, so new elements (the frog tongue, the broken bridge) plug in
+- ✅ Level 1 pieces taught to the bots: the sleeping frog, the frog tongue on the bridge and the gourd, the stone on the bridge end, and riding a seed up to the coin chest
 - ⬜ **Next:** playtest the pacing and the help button solo in the Caatinga; add the Mandacaru elements to the catalog
 - 🧊 Bots creeping along spiny walls across pits on their own (they still catch up by teleport)
 
@@ -189,6 +190,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-15:** Bots now know Level 1: Irupe wakes the sleeping frog, a friend rides Ipe's seed up to the coin chest (Ipe waits for her to step on), Sumare hauls the bridge up with the frog's tongue and holds it, and Jaru brings a stone to lock it.
 - **2026-12-15:** Level 1 valley: a chest with a collectible coin, a sleeping frog Irupe's light wakes, the frog's tongue (aimed and shot with Throw, reeled in with Grab) tipping a gourd of water and hauling up a swaying rope bridge that Jaru locks with a stone; Ipe's seeds and the sleeping frog react when their fairy comes close.
 - **2026-12-15:** Bot companions: one player and three bots can get through the Caatinga. Bots know what they can do but not the solution, so they look around, try things (sometimes the wrong jar) and get more direct the longer the group is stuck; a new "help here" button (`G` / D-pad right) asks a bot to deal with what you aim at, or calls the aimed bot over. A thought bubble shows what each bot is thinking.
 - **2026-12-15:** First version of Level 1, Mandacaru (preview in the level list): a dead dry forest at insect scale, a trail to a colossal mandacaru with the sprout in its crown, and a blue-sky bloom when it is collected.

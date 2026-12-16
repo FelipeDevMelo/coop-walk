@@ -24,7 +24,10 @@ public partial class AnimalMount : Node3D
         {
             if (_asleep == value) return;
             _asleep = value;
-            if (!value) GD.Print($"{Name} wakes up");
+            if (value || _body == null) return;
+            GD.Print($"{Name} wakes up");
+            // Awake, it hops out of its hiding place to where it can be ridden
+            _home += -Transform.Basis.Z * 3f;
         }
     }
 

@@ -14,8 +14,12 @@ namespace CoopWalk.Debugging;
 public partial class BotCompanionTest : TestScenario
 {
     protected override string Label => "Bots test";
-    protected override bool CanStart => Game.Locals.Primary.Target?.Fairy == FairyType.Swift &&
-                                        Game.Levels.CurrentId is "caatinga" or "heavylab";
+    protected override bool CanStart => Game.Levels.CurrentId switch
+    {
+        "caatinga" or "heavylab" => Game.Locals.Primary.Target?.Fairy == FairyType.Swift,
+        "mandacaru" => Game.Locals.Primary.Target?.Fairy == FairyType.Lantern,
+        _ => false,
+    };
 
     private long Me => Game.Locals.Slots[0].Id;
     private Node Level => Game.Levels.Current;
@@ -24,6 +28,7 @@ public partial class BotCompanionTest : TestScenario
     {
         await Wait(1.5);
         if (Game.Levels.CurrentId == "caatinga") await Caatinga();
+        else if (Game.Levels.CurrentId == "mandacaru") await Mandacaru();
         else await HeavyLab();
         GetTree().Quit();
     }
@@ -147,6 +152,44 @@ public partial class BotCompanionTest : TestScenario
         Report("a bot helps carry the boulder", boulder.IsLifted);
         Input.ActionRelease(InputSetup.Grab);
         await Wait(1);
+    }
+
+    /// <summary>
+    /// Level 1 valley, playing Irupe: a friend rides Ipe's seed up to the chest, the player's light wakes
+    /// the frog, Sumare hauls the bridge up with the tongue and Jaru locks it with a stone.
+    /// </summary>
+    private async Task Mandacaru()
+    {
+        var me = Game.Locals.Primary.Target;
+        var chest = Level.GetNode<TreasureChest>("Chest");
+        var seed = Level.GetNode<GrowPlant>("ChestSeed");
+        Place(me, seed.GlobalPosition + new Vector3(-5, 0.5f, 3));
+        foreach (var fairy in Game.Roster.All.Where(f => f.IsBot))
+            Place(fairy, Levels.Mandacaru.Terrain.OnPath(-42 + (int)fairy.Fairy * 1.5f) + Vector3.Up * 0.5f);
+        await Wait(1);
+        Game.Bots.Ask(Me, -1, chest.GlobalPosition);
+        await Wait(1);
+        Game.Bots.Ask(Me, -1, seed.GlobalPosition);
+        double took = await Until(() => chest.Opened, 70);
+        Report($"a friend rides the seed to the chest ({took:0}s)", chest.Opened);
+
+        var frog = Level.GetNode<AnimalMount>("SleepyFrog");
+        Place(me, frog.GlobalPosition + new Vector3(-4, 0.5f, 0));
+        await Wait(0.5);
+        Input.ActionPress(InputSetup.Magic);
+        took = await Until(() => !frog.Asleep, 5);
+        Input.ActionRelease(InputSetup.Magic);
+        Report("the player's light wakes the frog", !frog.Asleep);
+
+        var bridge = Level.GetNode<SwingBridge>("Bridge");
+        Place(me, bridge.TongueSpot + new Vector3(3, 0.5f, 2));
+        await Wait(0.5);
+        Game.Bots.Ask(Me, -1, bridge.GrabPoint);
+        took = await Until(() => bridge.Drop < 0.05f, 90);
+        Report($"Sumare hauls the bridge up with the tongue ({took:0}s)", bridge.Drop < 0.05f);
+        Game.Bots.Ask(Me, -1, bridge.RestEnd);
+        took = await Until(() => bridge.Locked, 90);
+        Report($"Jaru locks the bridge with a stone ({took:0}s)", bridge.Locked);
     }
 
     /// <summary>Waits until done or out of time; returns the seconds waited.</summary>

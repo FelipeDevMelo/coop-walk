@@ -21,7 +21,7 @@ public sealed class CarryStoneTask : BotTask
             return TaskStatus.Done;
         }
         _stone ??= Game.Carry.Objects
-            .Where(o => o.Weight <= Me.Stats.Strength && o.Carriers.Count == 0 && !o.Thrown && o.GlobalPosition.DistanceTo(Me.GlobalPosition) < 20f)
+            .Where(o => o.Weight <= Me.Stats.Strength && o.Carriers.Count == 0 && !o.Thrown && o.GlobalPosition.DistanceTo(Me.GlobalPosition) < 45f)
             .Where(o => o.GlobalPosition.DistanceTo(Target.Spot) > 1.6f)
             .OrderBy(o => o.GlobalPosition.DistanceTo(Me.GlobalPosition)).FirstOrDefault();
         if (_stone == null) return Fail("no stone to carry");

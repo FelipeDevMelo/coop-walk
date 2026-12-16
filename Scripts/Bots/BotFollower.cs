@@ -50,7 +50,7 @@ public sealed class BotFollower
         Vector3 dir;
         if (intent.Goal is not { } goal) dir = Steer(self, self.FollowTarget, nav, dt, out jump);
         else if (intent.MayFly) dir = FlyTo(self, goal, intent.StopDistance, intent.TakeOffHere, nav, dt, out jump, out hold);
-        else dir = SteerTo(self, goal, intent.StopDistance, nav, dt, out jump);
+        else dir = SteerTo(self, goal, intent.StopDistance, nav, dt, out jump, intent.MayDrop);
 
         if (dir == Vector3.Zero && intent.LookAt is { } at)
         {
@@ -76,7 +76,7 @@ public sealed class BotFollower
     }
 
     /// <summary>Direction to walk toward a point (zero when within <paramref name="stop"/>), and whether to hop.</summary>
-    public Vector3 SteerTo(FairyCharacter self, Vector3 goal, float stop, BotNavigation nav, float dt, out bool jump)
+    public Vector3 SteerTo(FairyCharacter self, Vector3 goal, float stop, BotNavigation nav, float dt, out bool jump, bool mayDrop = false)
     {
         jump = false;
         var to = goal - self.GlobalPosition;
@@ -97,7 +97,7 @@ public sealed class BotFollower
 
         var dir = Detour(self, heading.Normalized(), dt);
         var ahead = self.GlobalPosition + dir * (self.Radius * 0.5f + 0.3f);
-        if (!HasGround(self, ahead)) return Vector3.Zero;
+        if (!mayDrop && !HasGround(self, ahead)) return Vector3.Zero;
 
         jump = self.IsOnFloor() && self.IsOnWall() && self.Carrying == null;
         return dir;

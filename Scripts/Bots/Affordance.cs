@@ -14,6 +14,8 @@ public enum AffordanceKind
     Channel,    // Swift grows a seed or a branch, Lantern lights hidden things
     Cling,      // Heavy clings to a spiny wall, as a perch for flyers
     Mount,      // Small rides an animal
+    Tongue,     // Small, on the frog, catches something with its tongue and reels it in
+    RideLift,   // a friend of Swift stands on a seed's pad and rides it up to what it reaches
 }
 
 /// <summary>
@@ -35,11 +37,17 @@ public sealed class Affordance
     /// <summary>Whether it already did its job (a broken jar, a pressed plate). Null: never "done", only held.</summary>
     public Func<bool> Done { get; init; }
 
-    /// <summary>The door this element opens (one of its triggers), or null: a decoy or a helper for others.</summary>
-    public Door Opens { get; set; }
+    /// <summary>
+    /// The goal this element works toward (a door it triggers, a bridge, a chest), or null: a decoy or a
+    /// helper for others. See <see cref="PuzzleOracle.Solved"/>.
+    /// </summary>
+    public Node3D Opens { get; set; }
+
+    /// <summary>Where a fairy has to be, when it is not the element itself (the near edge of a bridge).</summary>
+    public Func<Vector3> SpotAt { get; init; }
 
     /// <summary>Where a fairy stands on it, for elements that are walked onto (else the element's position).</summary>
-    public Vector3 Spot => Element.GlobalPosition;
+    public Vector3 Spot => SpotAt?.Invoke() ?? Element.GlobalPosition;
 
     public bool IsDone => Done?.Invoke() ?? false;
 

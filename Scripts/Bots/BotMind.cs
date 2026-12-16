@@ -151,7 +151,7 @@ public sealed class BotMind
         {
             if (_task.Age < TrialSeconds) return true;
             // Noticing that it did something: now she knows, and keeps at it
-            if (target.Opens is { Open: false } && target.IsDone)
+            if (target.Opens != null && !PuzzleOracle.Solved(target.Opens) && target.IsDone)
             {
                 GD.Print($"Bot {Name}: notices the {target.Label} does something");
                 Feel(BotMood.Idea, 2.5f);
@@ -161,7 +161,8 @@ public sealed class BotMind
             Feel(BotMood.Thinking, 2f);
             return false;
         }
-        if (target.Opens is { } door)
+        if (target.Opens is { } goal and not Door) return !PuzzleOracle.Solved(goal);
+        if (target.Opens is Door door)
         {
             if (!door.Open) return true;
             if (door.StaysOpen || door.Latched)

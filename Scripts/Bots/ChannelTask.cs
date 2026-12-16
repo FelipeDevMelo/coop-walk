@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 namespace CoopWalk.Bots;
 
@@ -46,6 +47,12 @@ public sealed class ChannelTask : BotTask
         if (Me.Energy <= 0.05f)
         {
             _resting = true;
+            return TaskStatus.Holding;
+        }
+        // A friend is on her way to ride this seed up: wait for her to step on before growing it
+        if (Target.Element is GrowPlant seed && Director.Minds.Any(m => m.Task is RideLiftTask { OnPad: false } r && r.Seed == seed))
+        {
+            Me.MagicActive = false;
             return TaskStatus.Holding;
         }
         Me.MagicActive = true;
