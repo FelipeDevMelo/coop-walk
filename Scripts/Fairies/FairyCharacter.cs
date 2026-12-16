@@ -116,6 +116,12 @@ public partial class FairyCharacter : CharacterBody3D
     private readonly FairySpecialMoves _special = new();
     private CollisionShape3D _perch;
 
+    /// <summary>Host only: what this bot's mind asks of her this frame (see BotMind).</summary>
+    public BotIntent Intent { get; } = new();
+
+    /// <summary>The bot's thought bubble (replicated).</summary>
+    public BotEmote Emote { get; private set; }
+
     /// <summary>Walkable map the following bot uses to go around obstacles (set by the roster).</summary>
     public BotNavigation Navigation { get; set; }
     private string _botStatus = "waiting";
@@ -243,6 +249,9 @@ public partial class FairyCharacter : CharacterBody3D
         _tag.VisibilityRangeEnd = 0f; // fairies stay tagged at any distance
         AddChild(_tag);
 
+        Emote = new BotEmote { Position = _tag.Position };
+        AddChild(Emote);
+
         _voiceIcon = WorldLabels.Icon(GameArt.Mic);
         _voiceIcon.Position = _tag.Position;
         AddChild(_voiceIcon);
@@ -279,8 +288,7 @@ public partial class FairyCharacter : CharacterBody3D
         }
         else
         {
-            dir = _follower.Steer(this, FollowTarget, Navigation, dt, out jumpPressed);
-            jumpHeld = false;
+            dir = _follower.Drive(this, Intent, Navigation, dt, out jumpPressed, out jumpHeld);
         }
 
         // Swift stands still while she holds a plant
@@ -313,7 +321,7 @@ public partial class FairyCharacter : CharacterBody3D
             Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, target, 12f * dt), 0);
         }
 
-        if (!local) _follower.Unstick(this, FollowTarget, dir, dt);
+        if (!local && Intent.Goal == null) _follower.Unstick(this, FollowTarget, dir, dt);
 
         RespawnIfFallen();
     }

@@ -58,13 +58,14 @@ public partial class LocalPlayers : Node
         {
             slot.Controls.Update();
             Game.Roster.HandleSlotInput(slot);
+            Game.Bots.HandleSlotInput(slot);
             Game.Carry.HandleSlotInput(slot);
             Game.Strength.HandleSlotInput(slot, (float)delta);
 
             var fairy = slot.Rig.Target;
             if (fairy != null)
             {
-                slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Magic.HintFor(fairy);
+                slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Bots.HintFor(slot) ?? Game.Magic.HintFor(fairy);
                 slot.Rig.Aiming = Game.Strength.CanThrow(fairy);
             }
         }

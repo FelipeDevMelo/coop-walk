@@ -126,6 +126,16 @@ public partial class CarrySystem : Node
         if (_grabbedBy[fairy] != obj) Rpc(nameof(SetGrab), fairy, obj);
     }
 
+    /// <summary>Host: a bot grabs an object (null: lets go), with the same reach rule as a player.</summary>
+    public void BotGrab(FairyCharacter bot, HeavyObject obj)
+    {
+        if (!Game.IsServer || !bot.IsBot) return;
+        int fairy = (int)bot.Fairy;
+        int index = obj == null ? -1 : _objects.IndexOf(obj);
+        if (obj != null && (index < 0 || bot.GlobalPosition.DistanceTo(obj.GlobalPosition) > ReachOf(bot, obj) + 0.5f)) return;
+        if (_grabbedBy[fairy] != index) Rpc(nameof(SetGrab), fairy, index);
+    }
+
     /// <summary>Host: a carrier who walks away from a stuck object lets go.</summary>
     public void ReleaseOverstretchedGrabs()
     {

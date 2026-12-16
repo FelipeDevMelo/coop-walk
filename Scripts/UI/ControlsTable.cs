@@ -22,6 +22,7 @@ public static class ControlsTable
         Bound("Aimed bot: follow or wait", InputSetup.BotToggle),
         Bound("All bots follow", InputSetup.BotsFollowAll),
         Bound("All bots wait", InputSetup.BotsWaitAll),
+        Bound("Ask for help (aim at a bot or at something)", InputSetup.Help),
         Bound("Talk (hold)", InputSetup.PushToTalk),
         Bound("Open mic on / off (see Settings, Audio)", InputSetup.ToggleOpenMic),
         ("Invite Steam friends", () => "F2", () => "Back"),

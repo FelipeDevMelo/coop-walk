@@ -4,6 +4,7 @@
 #   3. Version mismatch: two fake release builds, the host refuses the client.
 #   2. Local split-screen with 4 players on the Caatinga, which also builds a problem report (zip of the logs).
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
+#   Also: bot companions solving the first Caatinga gate alone, and answering help requests there and in the Heavy lab.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -143,6 +144,15 @@ $caa = Run-Game "caatinga" @("--level=caatinga", "--fairy=heavy", "--caatinga-te
 $caa | Wait-Process -Timeout 400
 Expect "caatinga" @(@("stone and thrown jar open gate 1", "thrown Small reaches the plateau plate", "thrown Small crosses the abyss", "creeping across the abyss", "thrown stone breaks the arena jar", "final gate opens and stays open", "Swift flight fits the ledges", "Lantern flight fits the ledges") | ForEach-Object { "Caatinga test: $_ ok" })
 Expect "caatinga" @("Ambience: caatinga", "Sfx: door", "Sfx: jar", "Sfx: plate")
+
+Write-Host "Bot companions (one player, three bots)..."
+$bots = Run-Game "bots" @("--level=caatinga", "--fairy=swift", "--bots-test", "--host") 36000 @("--fixed-fps", "60")
+$bots | Wait-Process -Timeout 400
+Expect "bots" @(@("bots take their time", "bots open gate 1 on their own", "asked Small pollinates the caged flower", "asked Lantern reveals the hidden bridge", "asked Heavy throws Small onto the ledge plate", "asked Swift grows the branch", "asked Lantern flies onto the high plate by the branch") | ForEach-Object { "Bots test: $_ ok" })
+Expect "bots" @("Bot oracle: \d+ affordances", "Bot \w+: tries ")
+$botlab = Run-Game "botlab" @("--level=heavylab", "--fairy=swift", "--bots-test", "--host") 12000 @("--fixed-fps", "60")
+$botlab | Wait-Process -Timeout 200
+Expect "botlab" @(@("asked Heavy holds the far rope", "asked Heavy breaks GateJarA", "asked Heavy breaks GateJarB", "the jar gate opens", "an asked bot comes over", "a bot helps carry the boulder") | ForEach-Object { "Bots test: $_ ok" })
 
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")

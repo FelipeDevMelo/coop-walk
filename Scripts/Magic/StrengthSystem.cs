@@ -169,6 +169,31 @@ public partial class StrengthSystem : Node
         }
     }
 
+    /// <summary>Host: a bot Heavy picks up (or puts down) Small, with the same rules as a player.</summary>
+    public void BotHoldSmall(bool hold)
+    {
+        if (!Game.IsServer || !Heavy.IsBot || hold == _holdingSmall) return;
+        if (hold && !CanPickUp(Heavy)) return;
+        Rpc(nameof(SetHold), hold);
+    }
+
+    /// <summary>Host: a bot Heavy throws what she holds with a velocity she worked out herself.</summary>
+    public void BotThrow(Vector3 velocity)
+    {
+        if (!Game.IsServer || !Heavy.IsBot || !CanThrow(Heavy) || !velocity.IsFinite()) return;
+        velocity = velocity.LimitLength(MaxThrowSpeed);
+        if (_holdingSmall)
+        {
+            Rpc(nameof(SetHold), false);
+            Rpc(nameof(SetThrown), velocity);
+            return;
+        }
+        var thrown = Heavy.Carrying;
+        Game.Carry.Release(FairyType.Heavy);
+        thrown.Launch(velocity, Heavy);
+        GD.Print($"Heavy throws {thrown.DisplayName}");
+    }
+
     /// <summary>Host: ropes follow whoever hangs on them, and thrown things break jars.</summary>
     public void Simulate(float dt)
     {

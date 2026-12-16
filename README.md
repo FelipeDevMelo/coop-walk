@@ -33,7 +33,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Local split-screen for 2 to 4 players** on one machine, offline: one view, camera and HUD per player, one device each (gamepads, plus keyboard + mouse for player 1 when there are not enough gamepads).
 - **Split-screen devices:** the Local co-op page shows which device each player gets and lets them change it; an unplugged gamepad can be plugged back in, and a player without a device joins by pressing a button.
 - **Disconnects:** a lost or failed connection returns to the menu with a message, and a Rejoin button brings you back after an unexpected drop.
-- **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. This lets 1 or 2 players handle puzzles designed for 4.
+- **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. Bots are also companions: they know what each fairy can do but not the solution, so the longer the group is stuck the more they look around, try things and finally act, with a thought bubble over the head; aim at something and press `G` / D-pad right to ask the best-suited bot to help with it, or aim at a bot to call her over. This lets 1 or 2 players handle puzzles designed for 4.
 - **Flower magic for all four fairies,** with the host deciding the effects on the world:
   - **Heavy:** carry stones and a boulder together, cling to marked walls with her spines (others can land on her and recharge), hang on a rope to pull it down and hold a gate open, and make a charged throw of stones, or of Small, that breaks jars.
   - **Small:** ride a frog (faster, with a great leap) and, on foot, squeeze through low gaps.
@@ -72,6 +72,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 | Swap to the next free fairy | `Q` | `LB` |
 | Aimed bot: follow me / wait here | `C` | `B` |
 | All bots follow / all bots wait | `Z` / `V` | D-pad up / down |
+| Ask for help (aim at something, or at a bot) | `G` | D-pad right |
 | Push to talk (hold) | `T` | Left stick click |
 | Toggle open mic | `M` | D-pad left |
 | Invite Steam friends | `F2` | Back / View |
@@ -133,6 +134,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front (or the split-screen, or the main menu when no session starts), save, quit |
 | `--pause` | Open the pause menu once a level is loaded |
 | `--nav-test` | (test course) check that the bot map routes around the wall |
+| `--bots-test` | (Caatinga or Heavy lab, hosting as Swift) bot companions: they take their time, open the first gate alone, and answer help requests |
 | `--mechanics-test` | Check jump timings and other fairy mechanics with scripted inputs |
 | `--fix-test` | (test course, hosting) replay reported bugs: a bot at a precipice, a stone dropped inside a fairy, voice after rejoining |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
@@ -173,7 +175,8 @@ Scripts/
     Steam/               Steamworks init, lobbies and invites; Godot transport over Steam
   Fairies/               FairyCharacter (movement, magic input, sync), flight, special moves, stats, models,
                          FairyRoster (who controls which fairy, swaps, bot orders), player names
-  Bots/                  Follow steering for bot fairies
+  Bots/                  Bot companions: navigation and steering, the oracle (affordances, hints), each bot's
+                         mind and ideas, one task per way of acting, help requests, thought bubbles
   Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes
   Levels/                Level root, level catalog and loading, the forest hub and the Caatinga
     Labs/                Code-built test course, mechanics playgrounds and style lab

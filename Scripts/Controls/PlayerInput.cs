@@ -6,7 +6,7 @@ namespace CoopWalk.Controls;
 /// <summary>Gameplay actions a local player can trigger.</summary>
 public enum GameAction
 {
-    Jump, Magic, Grab, Swap, SwapCycle, BotToggle, BotsFollowAll, BotsWaitAll, Throw,
+    Jump, Magic, Grab, Swap, SwapCycle, BotToggle, BotsFollowAll, BotsWaitAll, Throw, Help,
 }
 
 /// <summary>
@@ -92,7 +92,7 @@ internal static class ActionNames
     private static readonly string[] Names =
     {
         InputSetup.Jump, InputSetup.Magic, InputSetup.Grab, InputSetup.Swap, InputSetup.SwapCycle,
-        InputSetup.BotToggle, InputSetup.BotsFollowAll, InputSetup.BotsWaitAll, InputSetup.Throw,
+        InputSetup.BotToggle, InputSetup.BotsFollowAll, InputSetup.BotsWaitAll, InputSetup.Throw, InputSetup.Help,
     };
 
     public static string Of(GameAction action) => Names[(int)action];

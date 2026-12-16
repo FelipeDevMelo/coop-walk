@@ -29,8 +29,39 @@ public sealed class BotFollower
     private float _repathTimer;
     private Vector3[] _path = System.Array.Empty<Vector3>();
     private int _pathIndex;
+    private Vector3 _pathGoal;
+    private float _airTime;
+    private const float BlockedSeconds = 0.4f;
+    private const float DetourSeconds = 0.8f;
+    private float _blocked;
+    private float _detour;
+    private float _detourSide = 1f;
 
-    /// <summary>Direction to walk this frame (zero when close enough), and whether to jump.</summary>
+    // A flying bot takes off this close (horizontally) to a goal above her, then rises in place
+    private const float TakeOffDistance = 2f;
+
+    /// <summary>
+    /// A bot's movement this frame: toward her mind's goal (flying up if allowed), else after her leader.
+    /// Standing still, she turns toward what she is looking at.
+    /// </summary>
+    public Vector3 Drive(FairyCharacter self, BotIntent intent, BotNavigation nav, float dt, out bool jump, out bool hold)
+    {
+        hold = false;
+        Vector3 dir;
+        if (intent.Goal is not { } goal) dir = Steer(self, self.FollowTarget, nav, dt, out jump);
+        else if (intent.MayFly) dir = FlyTo(self, goal, intent.StopDistance, intent.TakeOffHere, nav, dt, out jump, out hold);
+        else dir = SteerTo(self, goal, intent.StopDistance, nav, dt, out jump);
+
+        if (dir == Vector3.Zero && intent.LookAt is { } at)
+        {
+            var d = at - self.GlobalPosition;
+            if (new Vector2(d.X, d.Z).Length() > 0.2f)
+                self.Rotation = new Vector3(0, Mathf.LerpAngle(self.Rotation.Y, Mathf.Atan2(-d.X, -d.Z), 6f * dt), 0);
+        }
+        return dir;
+    }
+
+    /// <summary>Direction to walk this frame toward the leader (zero when close enough), and whether to jump.</summary>
     public Vector3 Steer(FairyCharacter self, FairyCharacter leader, BotNavigation nav, float dt, out bool jump)
     {
         jump = false;
@@ -39,35 +70,89 @@ public sealed class BotFollower
             _path = System.Array.Empty<Vector3>();
             return Vector3.Zero;
         }
-
-        var to = leader.GlobalPosition - self.GlobalPosition;
-        to.Y = 0;
         // Keep a little more room when carrying, so the object fits between carriers
         float stop = StopDistance + (self.Carrying != null ? self.Carrying.Size : 0f);
+        return SteerTo(self, leader.GlobalPosition, stop, nav, dt, out jump);
+    }
+
+    /// <summary>Direction to walk toward a point (zero when within <paramref name="stop"/>), and whether to hop.</summary>
+    public Vector3 SteerTo(FairyCharacter self, Vector3 goal, float stop, BotNavigation nav, float dt, out bool jump)
+    {
+        jump = false;
+        var to = goal - self.GlobalPosition;
+        to.Y = 0;
         if (to.Length() <= stop) return Vector3.Zero;
 
         var heading = to;
         if (nav != null)
         {
             _repathTimer -= dt;
-            if (_repathTimer <= 0)
+            if (_repathTimer <= 0 || _pathGoal.DistanceTo(goal) > 1f)
             {
                 _repathTimer = RepathSeconds;
-                RefreshPath(self, leader, nav);
+                RefreshPath(self, goal, nav);
             }
             heading = NextWaypointDirection(self) ?? to;
         }
 
-        var dir = heading.Normalized();
+        var dir = Detour(self, heading.Normalized(), dt);
         var ahead = self.GlobalPosition + dir * (self.Radius * 0.5f + 0.3f);
         if (!HasGround(self, ahead)) return Vector3.Zero;
 
-        jump = self.IsOnFloor() && self.IsOnWall();
+        jump = self.IsOnFloor() && self.IsOnWall() && self.Carrying == null;
         return dir;
     }
 
+    /// <summary>
+    /// Things that are not on the map (jars, stones, other fairies) block her head-on: after a moment
+    /// against one, walk along it for a while, always to the same side, until it is out of the way.
+    /// </summary>
+    private Vector3 Detour(FairyCharacter self, Vector3 dir, float dt)
+    {
+        var real = self.GetRealVelocity();
+        bool blocked = self.IsOnWall() && new Vector2(real.X, real.Z).Length() < 1f &&
+                       dir.Dot(self.GetWallNormal()) < -0.5f;
+        _blocked = blocked ? _blocked + dt : 0;
+        if (_blocked > BlockedSeconds) _detour = DetourSeconds;
+        if (_detour <= 0) return dir;
+        _detour -= dt;
+        var side = Vector3.Up.Cross(dir).Normalized() * _detourSide;
+        if (blocked && _blocked > BlockedSeconds * 4) _detourSide = -_detourSide; // a dead end: try the other side
+        return (side * 0.9f + dir * 0.3f).Normalized();
+    }
+
+    /// <summary>
+    /// Toward a point that may be above her: walk close, take off, rise in place until above it, then
+    /// glide over. <paramref name="hold"/> is the jump button held (flight). <paramref name="takeOffHere"/>:
+    /// she stands on a perch, so walking closer first would take her off it.
+    /// </summary>
+    public Vector3 FlyTo(FairyCharacter self, Vector3 goal, float stop, bool takeOffHere, BotNavigation nav, float dt, out bool jump, out bool hold)
+    {
+        hold = false;
+        float rise = goal.Y - self.GlobalPosition.Y;
+        var flat = goal - self.GlobalPosition;
+        flat.Y = 0;
+        bool grounded = self.IsOnFloor();
+        // Flight starts with a second press in the air: let go of jump right after taking off
+        _airTime = grounded ? 0 : _airTime + dt;
+        if (grounded && rise < 0.4f) return SteerTo(self, goal, stop, nav, dt, out jump);
+        if (grounded && !takeOffHere && flat.Length() > TakeOffDistance) return SteerTo(self, goal, TakeOffDistance * 0.8f, nav, dt, out jump);
+        // Low on energy: catch her breath on the ground before taking off again
+        if (grounded && self.Energy < self.Stats.MaxEnergy * 0.9f)
+        {
+            jump = false;
+            return Vector3.Zero;
+        }
+        jump = grounded;
+        // Over the spot: stop flying and drop onto it
+        bool over = flat.Length() <= stop && rise < 0;
+        hold = !grounded && _airTime > 0.12f && rise > -0.6f && !over;
+        // Flight tops out about at the ledge: glide in as soon as her feet clear it
+        return rise < -0.05f && flat.Length() > stop ? flat.Normalized() : Vector3.Zero;
+    }
+
     /// <summary>Whether there is something to stand on at, or not too far below, a point.</summary>
-    private static bool HasGround(FairyCharacter self, Vector3 point)
+    public static bool HasGround(FairyCharacter self, Vector3 point)
     {
         var query = PhysicsRayQueryParameters3D.Create(
             point + Vector3.Up * ProbeHeight, point + Vector3.Down * MaxDrop);
@@ -76,10 +161,11 @@ public sealed class BotFollower
         return self.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 
-    private void RefreshPath(FairyCharacter self, FairyCharacter leader, BotNavigation nav)
+    private void RefreshPath(FairyCharacter self, Vector3 goal, BotNavigation nav)
     {
-        var path = nav.FindPath(self.GlobalPosition, leader.GlobalPosition);
-        bool complete = path.Length >= 2 && path[^1].DistanceTo(leader.GlobalPosition) <= RouteEndTolerance;
+        _pathGoal = goal;
+        var path = nav.FindPath(self.GlobalPosition, goal);
+        bool complete = path.Length >= 2 && path[^1].DistanceTo(goal) <= RouteEndTolerance;
         _path = complete ? path : System.Array.Empty<Vector3>();
         _pathIndex = 1; // [0] is where we stand now
     }
