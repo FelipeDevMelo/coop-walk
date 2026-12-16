@@ -77,7 +77,8 @@ public static class Dressing
         (z < Terrain.CanyonSouth + 5 && z > Terrain.CanyonNorth - 5) || // canyon
         (z < -124 && z > -163 && x > 6 && x < 32) ||                    // cliff stairs
         Mathf.Abs(z + 205) < 6 ||                                       // palisade
-        new Vector2(x - Terrain.PathX(-255), z + 255).Length() < 34;    // the colossus
+        new Vector2(x - Terrain.PathX(-255), z + 255).Length() < 34 ||  // the colossus
+        Valley.Occupies(x, z);
 
     private static void Trunk(Node level, Vector3 at, float radius)
     {

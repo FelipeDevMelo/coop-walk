@@ -128,6 +128,31 @@ def drop():
     return fade(x)
 
 
+def croak():
+    x = np.zeros(int(0.7 * SR))
+    for i, f in enumerate((150, 135)):
+        t = t_axis(0.26)
+        pulses = (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 32 * t))) * np.sin(np.pi * t / 0.26)
+        tone = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.02 * t) + 0.25 * np.sin(2 * np.pi * f * 3.1 * t)
+        place(x, fade(tone * pulses), i * 0.32, 1 - i * 0.2)
+    return fade(x)
+
+
+def splash():
+    x = np.zeros(int(1.2 * SR))
+    place(x, noise(0.7, 400, 6000) * np.exp(-t_axis(0.7) * 6), 0)
+    for _ in range(26):
+        at = rng.uniform(0.05, 0.9)
+        place(x, bell(rng.uniform(900, 2600), 0.06, 70), at, rng.uniform(0.05, 0.25))
+    return fade(x)
+
+
+def tongue():
+    t = t_axis(0.3)
+    sweep = np.sin(2 * np.pi * np.cumsum(300 + 1400 * t / 0.3) / SR) * np.exp(-t * 9)
+    return fade(0.5 * sweep + 0.6 * noise(0.3, 1500, 7000) * np.exp(-t * 14))
+
+
 def ambience():
     """40 s of dry afternoon: gusting wind, cicadas swelling in and out, a few far birds. Loops."""
     seconds = 40
@@ -180,4 +205,7 @@ save("sprout", notes((587, 740, 880, 1047, 1175), 0.14, 1.6, 3.2), 0.6)
 save("bloom", notes((294, 440, 587, 740, 880, 1175), 0.22, 2.4, 2), 0.65)
 save("lift", lift(), 0.5)
 save("drop", drop(), 0.65)
+save("croak", croak(), 0.55)
+save("splash", splash(), 0.6)
+save("tongue", tongue(), 0.45)
 save("ambience_caatinga", ambience(), 0.3)

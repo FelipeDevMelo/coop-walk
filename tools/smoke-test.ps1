@@ -147,7 +147,7 @@ Expect "caatinga" @("Ambience: caatinga", "Sfx: door", "Sfx: jar", "Sfx: plate")
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
-Expect "mandacaru" @(@("ground along the trail", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "bridge falls back when let go", "stone locks the bridge", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000

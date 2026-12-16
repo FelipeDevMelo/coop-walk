@@ -37,7 +37,7 @@ public partial class MandacaruLevel : CodeLevel
         Dressing.Build(this, _kit);
         AddChild(new Marker3D { Name = "Spawn", Position = Terrain.On(0, 4) + Vector3.Up * 0.3f });
 
-        BuildBridge();
+        Valley.Build(this, _kit);
         BuildStairs();
         BuildPalisade();
 
@@ -128,41 +128,6 @@ public partial class MandacaruLevel : CodeLevel
         AddChild(_sun);
     }
 
-    /// <summary>A plank bridge over the canyon. Becomes the throw puzzle later.</summary>
-    private void BuildBridge()
-    {
-        var wood = Props.Rough(new Color("5B4433"), 0.5f);
-        Vector3 south = Terrain.OnPath(-99), north = Terrain.OnPath(-127);
-        south.Y = north.Y = 0; // valley floor on both sides
-        var along = north - south;
-        var basis = Basis.LookingAt(along.Normalized(), Vector3.Up);
-        var deck = new Vector3(5.5f, 0.6f, along.Length());
-        var place = new Transform3D(basis, (south + north) / 2 + Vector3.Down * 0.22f);
-        var body = new StaticBody3D { Name = "Bridge", Transform = place, CollisionLayer = 1 | BotNavigation.BakedBodyLayer };
-        body.AddToGroup(BotNavigation.GeometryGroup);
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = deck } });
-        AddChild(body);
-        int planks = (int)(deck.Z / 1.1f);
-        for (int i = 0; i < planks; i++)
-        {
-            var local = new Vector3(0, i % 3 * 0.03f, (i + 0.5f) * deck.Z / planks - deck.Z / 2);
-            AddChild(new MeshInstance3D
-            {
-                Transform = place * new Transform3D(new Basis(Vector3.Up, (i % 5 - 2) * 0.035f), local),
-                Mesh = new BoxMesh { Size = new Vector3(deck.X, deck.Y, 0.92f) },
-                MaterialOverride = wood,
-            });
-            if (i % 4 != 0) continue;
-            foreach (float side in new[] { -1f, 1f })
-                AddChild(new MeshInstance3D
-                {
-                    Transform = place * new Transform3D(Basis.Identity, local + new Vector3(side * (deck.X / 2 + 0.15f), 1f, 0)),
-                    Mesh = new CylinderMesh { TopRadius = 0.14f, BottomRadius = 0.2f, Height = 2.6f, RadialSegments = 6 },
-                    MaterialOverride = wood,
-                });
-        }
-    }
-
     /// <summary>Rock ledges up the cliff, each one a jump any fairy can make. Becomes Swift's branches later.</summary>
     private void BuildStairs()
     {
@@ -171,9 +136,9 @@ public partial class MandacaruLevel : CodeLevel
         float rise = Terrain.PlateauHeight / steps;
         for (int i = 0; i < steps; i++)
         {
-            float top = (i + 1) * rise;
+            float top = Terrain.FarShelf + (i + 1) * rise;
             float length = i == steps - 1 ? 4f : depth;
-            var size = new Vector3(13, top + 1, length);
+            var size = new Vector3(13, (i + 1) * rise + 2, length);
             var at = new Vector3(19, top - size.Y / 2, front - i * depth - length / 2);
             Box($"Ledge{i}", at, size, _earth);
         }
@@ -197,8 +162,9 @@ public partial class MandacaruLevel : CodeLevel
             });
         }
         float left = gate - gap + 150, right = 150 - gate - gap;
-        Solid(new Vector3(-150 + left / 2, Terrain.PlateauHeight + 8, z), new BoxShape3D { Size = new Vector3(left, 20, 1.4f) });
-        Solid(new Vector3(150 - right / 2, Terrain.PlateauHeight + 8, z), new BoxShape3D { Size = new Vector3(right, 20, 1.4f) });
+        const float y = Terrain.FarShelf + Terrain.PlateauHeight + 8;
+        Solid(new Vector3(-150 + left / 2, y, z), new BoxShape3D { Size = new Vector3(left, 20, 1.4f) });
+        Solid(new Vector3(150 - right / 2, y, z), new BoxShape3D { Size = new Vector3(right, 20, 1.4f) });
     }
 
     private void BuildBounds()

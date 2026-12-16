@@ -498,11 +498,17 @@ msgstr "Segure {0} (ou {1}): levantar {2} (peso {3}, sua força {4})"
 msgid "Hold {0}: help carry {1} (+{2} strength, weight {3})"
 msgstr "Segure {0}: ajudar a carregar {1} (+{2} de força, peso {3})"
 
-msgid "{0}: leap   |   {1}: get off"
-msgstr "{0}: saltar   |   {1}: descer"
-
 msgid "{0}: talk to the animal and ride it"
 msgstr "{0}: falar com o animal e montar"
+
+msgid "{0}: leap   |   Hold {1}: tongue   |   {2}: get off"
+msgstr "{0}: pular   |   Segure {1}: língua   |   {2}: descer"
+
+msgid "The frog is fast asleep in the dark"
+msgstr "O sapo dorme pesado no escuro"
+
+msgid "Found a coin! {0}/{1} in this area"
+msgstr "Achou uma moeda! {0}/{1} nesta área"
 
 msgid "Find an animal to talk to"
 msgstr "Encontre um animal para conversar"

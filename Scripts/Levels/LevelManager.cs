@@ -23,6 +23,7 @@ public partial class LevelManager : Node
     private readonly List<Checkpoint> _checkpoints = new();
     private readonly List<Sprout> _sprouts = new();
     private PlantingSpot _plantingSpot; // only the hub world has one
+    private readonly List<TreasureChest> _chests = new();
     private int _respawnOrder;
     private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
 
@@ -64,6 +65,10 @@ public partial class LevelManager : Node
         _sprouts.AddRange(nodes.OfType<Sprout>());
         foreach (var sprout in _sprouts) sprout.Collected += OnSproutCollected;
 
+        _chests.Clear();
+        _chests.AddRange(nodes.OfType<TreasureChest>());
+        foreach (var chest in _chests) chest.OpenedNow += OnChestOpened;
+
         _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
         if (_plantingSpot != null) _plantingSpot.PlantedSprout += OnSproutPlanted;
 
@@ -96,6 +101,9 @@ public partial class LevelManager : Node
         _plantingSpot.Await();
         Game.Menu.ShowBanner("Sprout collected! Take it back to the Mother Tree.");
     }
+
+    private void OnChestOpened() =>
+        Game.Menu.ShowBanner(Loc.T("Found a coin! {0}/{1} in this area", _chests.Count(c => c.Opened), _chests.Count));
 
     private void OnSproutPlanted()
     {

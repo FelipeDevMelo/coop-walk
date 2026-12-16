@@ -283,8 +283,8 @@ public partial class FairyCharacter : CharacterBody3D
             jumpHeld = false;
         }
 
-        // Swift stands still while she holds a plant
-        if (Fairy == FairyType.Swift && MagicActive)
+        // Swift stands still while she holds a plant, the frog while its tongue pulls
+        if (MagicActive && (Fairy == FairyType.Swift || Fairy == FairyType.Small && Riding >= 0))
         {
             dir = Vector3.Zero;
             jumpHeld = jumpPressed = false;

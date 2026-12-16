@@ -57,6 +57,8 @@ public partial class Sfx : Node
                 Collect(level);
                 var lantern = Game.Roster[FairyType.Lantern];
                 At(lantern, "lantern", () => lantern.MagicActive);
+                var small = Game.Roster[FairyType.Small];
+                At(small, "tongue", () => small.MagicActive && small.Riding >= 0);
             }
         }
 
@@ -88,6 +90,14 @@ public partial class Sfx : Node
             case Checkpoint checkpoint: At(checkpoint, "checkpoint", () => checkpoint.Activated); break;
             case Sprout sprout: Everywhere("sprout", () => sprout.IsCollected); break;
             case PlantingSpot spot: Everywhere("bloom", () => spot.Planted); break;
+            case TreasureChest treasure: At(treasure, "chest", () => treasure.Opened); break;
+            case Gourd gourd: At(gourd, "splash", () => gourd.Tip >= 0.99f); break;
+            case AnimalMount mount: At(mount, "croak", () => !mount.Asleep); break;
+            case SwingBridge bridge:
+                At(bridge, "rope", () => bridge.Drop < 0.95f);
+                At(bridge, "drop", () => bridge.Drop > 0.99f);
+                At(bridge, "door", () => bridge.Locked);
+                break;
             case HeavyObject heavy:
                 At(heavy, "lift", () => heavy.IsLifted);
                 At(heavy, "drop", () => !heavy.IsLifted);

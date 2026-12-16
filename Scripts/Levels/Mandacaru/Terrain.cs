@@ -9,19 +9,28 @@ namespace CoopWalk.Levels.Mandacaru;
 public static class Terrain
 {
     public const float OverlookHeight = 26f;
+    /// <summary>The far side of the canyon is higher than any fairy can fly from the near side.</summary>
+    public const float FarShelf = 10f;
+    /// <summary>The plateau, above the far shelf.</summary>
     public const float PlateauHeight = 12f;
-    public const float CanyonSouth = -103f, CanyonNorth = -123f;
+    public const float CanyonSouth = -101f, CanyonNorth = -117f;
+    public static readonly Vector2 Pond = new(4.6f, -80f);
+    private const float PondRadius = 7f;
     private const float CanyonDepth = 45f;
 
     public static float PathX(float z) => Mathf.Sin(z * 0.035f) * 22f;
 
     public static float Height(float x, float z)
     {
-        float h = OverlookHeight * Mathf.SmoothStep(-70f, -12f, z);
+        float h = OverlookHeight * Mathf.SmoothStep(-55f, 0f, z);
+        if (z <= CanyonNorth) h += FarShelf;
         h += PlateauHeight * (1f - Mathf.SmoothStep(-156f, -150f, z));
         if (z < CanyonSouth && z > CanyonNorth) h -= CanyonDepth;
-        // Rolling ground, flattened along the trail so it stays easy to walk
+        // Rolling ground, flattened along the trail and in a shallow bowl around the pond
         float rough = Mathf.SmoothStep(4f, 16f, Mathf.Abs(x - PathX(z)));
+        float pond = new Vector2(x, z).DistanceTo(Pond);
+        rough *= Mathf.SmoothStep(PondRadius, PondRadius + 5f, pond);
+        h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));
     }
 
