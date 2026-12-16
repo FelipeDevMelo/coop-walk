@@ -83,7 +83,7 @@ before building it (existing mechanics only).
 - ✅ "Help here" (`G` / D-pad right): aim at an element and the best free bot works it out with her own abilities; aim at a bot and she comes over and looks for something to do
 - ✅ Affordances are one line per element type in `AffordanceCatalog`, so new elements (the frog tongue, the broken bridge) plug in
 - ✅ Level 1 pieces taught to the bots: the sleeping frog, the frog tongue on the bridge and the gourd, the stone on the bridge end, and riding a seed up to the coin chest
-- ⬜ **Next:** playtest the pacing and the help button solo in the Caatinga; add the Mandacaru elements to the catalog
+- ⬜ **Next:** playtest the pacing and the help button solo, in the Caatinga and in Level 1
 - 🧊 Bots creeping along spiny walls across pits on their own (they still catch up by teleport)
 
 ### 5. Puzzles and level design 🟡
