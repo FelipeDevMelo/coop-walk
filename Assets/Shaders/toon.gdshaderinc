@@ -10,11 +10,16 @@ uniform vec3 shadow_tint : source_color = vec3(0.5, 0.5, 0.68);
 uniform float shadow_fill = 0.35;   // share of the tinted shadow tone always present
 uniform float mid_tone = 0.72;      // brightness of the half-lit band
 uniform float band_edge = 0.04;     // softness of the band edges
+uniform float full_at = 0.32;       // light (n·l) where the fully lit band starts
+uniform float soft_shadows = 0.0;  // 1: follow the shadow map's soft edges (the world, whose shadows come from far)
 uniform float rim_strength = 0.35;
 uniform float gloss = 0.0;          // 0: matte, 1: a small hard highlight
 uniform float emission = 0.0;
 
 void fragment() {
+#ifdef DOUBLE_SIDED
+	if (!FRONT_FACING) NORMAL = -NORMAL;   // thin leaves and blades are lit from whichever side we see
+#endif
 	vec3 base = albedo * COLOR.rgb;
 	ALBEDO = base;
 	EMISSION = pow(base, vec3(1.25)) * shadow_tint * 1.15 * shadow_fill + base * emission;
@@ -25,10 +30,11 @@ void fragment() {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	float lit = min(ndl, 1.0) * smoothstep(0.2, 0.8, ATTENUATION);
-	float full = smoothstep(0.32 - band_edge, 0.32 + band_edge, lit);
+	float shade = mix(smoothstep(0.2, 0.8, ATTENUATION), ATTENUATION, soft_shadows);
+	float lit = min(ndl, 1.0) * shade;
+	float full = smoothstep(full_at - band_edge, full_at + band_edge, lit);
 	float half_ = smoothstep(-band_edge, band_edge, lit);
-	float tone = mid_tone * half_ + (1.0 - mid_tone) * full;
+	float tone = (mid_tone * half_ + (1.0 - mid_tone) * full) * mix(1.0, shade, soft_shadows);
 	DIFFUSE_LIGHT += tone * LIGHT_COLOR / PI;
 
 	float fres = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
