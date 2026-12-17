@@ -146,7 +146,7 @@ public abstract partial class ToonFairyModel : Node3D
         ["Bow"] = new Color("4a1040"),
         ["IpeSkin"] = new Color("4a2e10"), ["TrumpetTube"] = new Color("8a4a08"), ["TrumpetLobe"] = new Color("8a4a08"),
         ["PalmLeaf"] = new Color("27421f"), ["Twig"] = new Color("2e1e14"), ["SeedWing"] = new Color("8a7a5a"),
-        ["Seed"] = new Color("3a2a1a"),
+        ["Seed"] = new Color("3a2a1a"), ["Bud"] = new Color("8a4a08"),
     };
 
     private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal", "SeedWing" };

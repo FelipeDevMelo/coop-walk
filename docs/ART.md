@@ -52,9 +52,10 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
   `godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small|swift` (`--side` films her from the side) (one picture per pose in
   `user://fairy-poses/`, or every frame for a GIF with `--animation`). Sumare comes from `tools/art/make_sumare.py`
   (built as volumes and petals, then everything under the chin squashed so she stays small and compact).
-  Ipe comes from `tools/art/make_ipe.py`: a little ipe-amarelo in bloom, not a girl in costume: a chubby trunk of
-  grey fissured bark on root feet, branch arms, and a big round crown of golden trumpets with her face set in it,
-  side tufts that stream back with speed and winged-seed wings. Name no mesh after a bone (the
+  Ipe comes from `tools/art/make_ipe.py`, shaped for speed: her crown of golden trumpets is swept back into a
+  teardrop (the flowers at the back point backward like streamlines) with two pointed quills that whip behind,
+  her bark trunk is an inverted pear on springy tiptoe legs, and her seed wings are long and pointed. Round,
+  bottom-heavy shapes read as slow; swept-back points and weight forward read as fast. Name no mesh after a bone (the
   glTF importer renames the bone, e.g. "Body" to "Body_2"; ToonFairyModel answers to both names).
   Fairy arms, legs and wings are separate pieces that the game animates.
 
