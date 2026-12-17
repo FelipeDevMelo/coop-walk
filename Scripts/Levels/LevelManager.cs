@@ -45,6 +45,7 @@ public partial class LevelManager : Node
         Current = LevelCatalog.Create(id);
         Current.Name = "Level";
         Game.AddChild(Current);
+        Art.ToonWorld.Apply(Current); // the code-built scenery gets the world's cel shading
 
         var nodes = new List<Node>();
         CollectAll(Current, nodes);

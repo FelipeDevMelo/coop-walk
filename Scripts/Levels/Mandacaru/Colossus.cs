@@ -12,7 +12,7 @@ public partial class Colossus : Node3D
     private const float TrunkRadius = 8.5f;
     private const float StepRise = 0.75f;
 
-    private readonly StandardMaterial3D _skin = new() { AlbedoColor = new Color("2A2620"), Roughness = 0.95f };
+    private readonly StandardMaterial3D _skin = new() { AlbedoColor = new Color("2A2620"), Roughness = 0.95f, VertexColorUseAsAlbedo = true };
     private readonly StandardMaterial3D _thorn = new() { AlbedoColor = new Color("8D7350"), Roughness = 0.95f };
     private Node3D _flower;
 
@@ -102,16 +102,54 @@ public partial class Colossus : Node3D
         AddChild(new MeshInstance3D
         {
             Transform = new Transform3D(new Basis(side, up, side.Cross(up)), (from + to) / 2),
-            Mesh = new CylinderMesh { BottomRadius = bottom, TopRadius = top, Height = from.DistanceTo(to), RadialSegments = 8, Rings = 0 },
+            Mesh = Ribbed(bottom, top, from.DistanceTo(to)),
             MaterialOverride = _skin,
         });
         if (!cap) return;
         AddChild(new MeshInstance3D
         {
             Position = to,
-            Mesh = new SphereMesh { Radius = top, Height = top * 2, RadialSegments = 8, Rings = 4 },
+            Mesh = new SphereMesh { Radius = top * 0.93f, Height = top * 1.86f, RadialSegments = 20, Rings = 10 },
             MaterialOverride = _skin,
         });
+    }
+
+    private const int Ribs = 10;
+
+    /// <summary>
+    /// A cactus column like the small mandacaru's: ten rounded ribs, the crests painted lighter than the
+    /// grooves (the material uses the vertex colors), centred on its middle like a CylinderMesh.
+    /// </summary>
+    private static ArrayMesh Ribbed(float bottom, float top, float height)
+    {
+        const int around = Ribs * 6;
+        int rings = Mathf.Max(2, Mathf.CeilToInt(height / 2f));
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetSmoothGroup(0);
+        Vector3 At(int j, int k)
+        {
+            float t = j / (float)rings, a = Mathf.Tau * k / around;
+            float r = Mathf.Lerp(bottom, top, t) * (1 - 0.12f * (0.5f - 0.5f * Mathf.Cos(a * Ribs)));
+            return new Vector3(Mathf.Cos(a) * r, (t - 0.5f) * height, Mathf.Sin(a) * r);
+        }
+        Color Shade(int k)
+        {
+            float crest = 0.5f + 0.5f * Mathf.Cos(Mathf.Tau * k / around * Ribs);
+            float v = 0.72f + 0.38f * crest;
+            return new Color(v, v, v);
+        }
+        for (int j = 0; j < rings; j++)
+            for (int k = 0; k < around; k++)
+            {
+                int k1 = (k + 1) % around;
+                void V(int jj, int kk) { tool.SetColor(Shade(kk)); tool.AddVertex(At(jj, kk)); }
+                V(j, k); V(j + 1, k); V(j + 1, k1);
+                V(j, k); V(j + 1, k1); V(j, k1);
+            }
+        tool.Index();
+        tool.GenerateNormals();
+        return tool.Commit();
     }
 
     private void Solid(Transform3D place, Shape3D shape)
