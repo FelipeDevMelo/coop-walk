@@ -4,8 +4,9 @@ using System.Threading.Tasks;
 namespace CoopWalk.Debugging;
 
 /// <summary>
-/// "--hub-test" (forest level, hosting): teleports the player's fairy to the Caatinga sprout and then
-/// to the Mother Tree, to check that the shortcut home opens and that carrying the sprout there plants it.
+/// "--hub-test" (forest level, hosting): checks that Level 1 is joined to the hub (the trail through the
+/// root gate has ground under it and comes out on the Mandacaru overlook), then teleports the player's
+/// fairy to the sprout on the colossus and back to the Mother Tree, where carrying it plants it.
 /// </summary>
 public partial class HubTest : TestScenario
 {
@@ -15,46 +16,37 @@ public partial class HubTest : TestScenario
     protected override async Task Run()
     {
         var level = Game.Levels.Current;
-        var sprout = level.GetNode<Sprout>("Caatinga/Finale_Sprout/Sprout");
+        var sprout = level.GetNode<Sprout>("Mandacaru/Sprout");
         var spot = level.GetNode<PlantingSpot>("PlantingSpot");
         var fairy = Game.Locals.Primary.Target;
         await Wait(1);
 
+        Report("the root gate leads onto the Level 1 overlook", GroundAcrossGate(fairy));
+
         fairy.GlobalPosition = spot.GlobalPosition + Vector3.Up * 0.2f;
         await Wait(0.5);
         bool emptyHanded = !spot.Planted;
-
-        var gates = new[] { level.GetNode<Door>("ShortcutGate"), level.GetNode<Door>("ShortcutExit") };
-        bool shut = !gates[0].Open && !gates[1].Open;
-
         fairy.GlobalPosition = sprout.GlobalPosition + Vector3.Up * 0.1f;
-        await Wait(0.5);
-        await Wait(1.5); // the gates sink
-        Report("shortcut home opens with the sprout", shut && gates[0].Open && gates[1].Open && WayIsClear(fairy));
+        await Wait(1);
         fairy.GlobalPosition = spot.GlobalPosition + Vector3.Up * 0.2f;
         await Wait(0.5);
         Report("planting the sprout", emptyHanded && sprout.IsCollected && spot.Planted);
     }
 
-    /// <summary>Chest-height rays along the gully, from the arena back to the entrance, with floor below.</summary>
-    private static bool WayIsClear(FairyCharacter fairy)
+    /// <summary>Ground within a step of the hub's floor all the way from the gather circle out onto the overlook.</summary>
+    private static bool GroundAcrossGate(FairyCharacter fairy)
     {
-        Vector3[] way =
-        {
-            new(5, 4.4f, -78), new(11, 4.4f, -78), new(11, 4.4f, -16), new(11, 0.9f, -2),
-            new(11, 0.9f, 4), new(5, 0.9f, 4),
-        };
         var space = fairy.GetWorld3D().DirectSpaceState;
-        bool Hit(Vector3 from, Vector3 to)
+        for (float z = 16; z >= -4; z -= 1)
         {
-            var query = PhysicsRayQueryParameters3D.Create(from, to);
+            var query = PhysicsRayQueryParameters3D.Create(new Vector3(0, 3, z), new Vector3(0, -3, z));
             query.Exclude = new Godot.Collections.Array<Rid> { fairy.GetRid() };
-            return space.IntersectRay(query).Count > 0;
-        }
-        for (int i = 1; i < way.Length; i++)
-        {
-            if (Hit(way[i - 1], way[i])) return false;
-            if (!Hit(way[i], way[i] + Vector3.Down * 1.5f)) return false;
+            var hit = space.IntersectRay(query);
+            if (hit.Count == 0 || Mathf.Abs(((Vector3)hit["position"]).Y) > 0.6f)
+            {
+                GD.Print($"Hub test: no level ground at z={z}");
+                return false;
+            }
         }
         return true;
     }

@@ -8,7 +8,7 @@ namespace CoopWalk.Debugging;
 
 /// <summary>
 /// Command-line shortcuts for testing (user arguments after "--"), used by tools/smoke-test.ps1:
-///   --level=&lt;id&gt;        pick the level to host (forest, caatinga, test, heavylab, smalllab, swiftlab, lanternlab)
+///   --level=&lt;id&gt;        pick the level to host (forest, mandacaru, test, heavylab, smalllab, swiftlab, lanternlab)
 ///   --fairy=&lt;name&gt;      pick the starting fairy
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
@@ -23,8 +23,7 @@ namespace CoopWalk.Debugging;
 ///   --lobby-test        (forest, hosting or split-screen) check that the root gate waits for every player
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
-///   --caatinga-test     (caatinga, hosting as Heavy) check that her puzzles there are physically possible
-///   --bots-test         (caatinga or heavylab, hosting as Swift) bot companions: pacing, solving alone, help requests
+///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
 ///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
@@ -52,7 +51,6 @@ public partial class DebugShortcuts : Node
         ["--lab-test"] = () => new FairyLabTest(),
         ["--hub-test"] = () => new HubTest(),
         ["--lobby-test"] = () => new LobbyTest(),
-        ["--caatinga-test"] = () => new CaatingaTest(),
         ["--bots-test"] = () => new BotCompanionTest(),
         ["--mandacaru-test"] = () => new MandacaruTest(),
         ["--checkpoint-test"] = () => new CheckpointTest(),

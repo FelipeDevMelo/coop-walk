@@ -181,7 +181,7 @@ A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:**
 
 Gates opened from far away or by several fairies stay open, so nobody who held one is left behind. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
 
-The level is an editor scene (`Levels/Caatinga.tscn`) built with CSG blocks; puzzle elements are nodes configured in the Inspector, and `Scripts/Levels/CaatingaLevel.cs` applies the art over the blocks. To playtest: heights and distances, and the moth (left out of this version).
+This first Caatinga greybox (an editor scene) is retired: Level 1 is now the Mandacaru (`Scripts/Levels/Mandacaru/`), joined to the hub through the root gate. To playtest: heights and distances, and the moth (left out of this version).
 
 ### 3.10 Fairy mechanics redesign (decided; first version of all four)
 Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.

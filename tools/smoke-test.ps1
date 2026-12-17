@@ -2,9 +2,9 @@
 #   1. LAN session on the test course: host (Heavy) + client (Swift) that orders bots to follow,
 #      walks, swaps fairy and sends a voice test tone.
 #   3. Version mismatch: two fake release builds, the host refuses the client.
-#   2. Local split-screen with 4 players on the Caatinga, which also builds a problem report (zip of the logs).
+#   2. Local split-screen with 4 players on Level 1 (Mandacaru), which also builds a problem report (zip of the logs).
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
-#   Also: bot companions solving the first Caatinga gate alone, and answering help requests there and in the Heavy lab.
+#   Also: bot companions solving Level 1 alone, and answering help requests in the Heavy lab.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -79,9 +79,9 @@ Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy shows Player 1", "Tag: Swift shows Player 2", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/5 Local split-screen (4 players)..."
-$split = Run-Game "split" @("--level=caatinga", "--split=4", "--report", "--pause", "--report-form") 600
+$split = Run-Game "split" @("--level=mandacaru", "--split=4", "--report", "--pause", "--report-form") 600
 $split | Wait-Process -Timeout 120
-Expect "split" @("Window opened \| .* mode=","Loaded level Caatinga", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
+Expect "split" @("Window opened \| .* mode=","Loaded level Mandacaru", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
 
 Write-Host "Split-screen devices (join, unplug and plug back, with fake gamepads)..."
 $devices = Run-Game "devices" @("--level=test", "--split=4", "--device-test") 600 @("--fixed-fps", "60")
@@ -115,7 +115,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 5 objects, 8 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: shortcut home opens with the sprout ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -141,18 +141,7 @@ $style = Run-Game "style" @("--level=stylelab", "--bloom", "--host") 600
 $style | Wait-Process -Timeout 120
 Expect "style" @("Loaded level Style lab", "Bot navigation: [1-9]")
 
-Write-Host "Caatinga puzzles..."
-# Fixed frame rate: simulated time runs as fast as the machine allows
-$caa = Run-Game "caatinga" @("--level=caatinga", "--fairy=heavy", "--caatinga-test", "--host") 60000 @("--fixed-fps", "60")
-$caa | Wait-Process -Timeout 400
-Expect "caatinga" @(@("stone and thrown jar open gate 1", "thrown Small reaches the plateau plate", "thrown Small crosses the abyss", "creeping across the abyss", "thrown stone breaks the arena jar", "final gate opens and stays open", "Swift flight fits the ledges", "Lantern flight fits the ledges") | ForEach-Object { "Caatinga test: $_ ok" })
-Expect "caatinga" @("Ambience: caatinga", "Sfx: door", "Sfx: jar", "Sfx: plate")
-
 Write-Host "Bot companions (one player, three bots)..."
-$bots = Run-Game "bots" @("--level=caatinga", "--fairy=swift", "--bots-test", "--host") 36000 @("--fixed-fps", "60")
-$bots | Wait-Process -Timeout 400
-Expect "bots" @(@("bots take their time", "bots open gate 1 on their own", "asked Small pollinates the caged flower", "asked Lantern reveals the hidden bridge", "asked Heavy throws Small onto the ledge plate", "asked Swift grows the branch", "asked Lantern flies onto the high plate by the branch") | ForEach-Object { "Bots test: $_ ok" })
-Expect "bots" @("Bot oracle: \d+ affordances", "Bot \w+: tries ")
 $botlab = Run-Game "botlab" @("--level=heavylab", "--fairy=swift", "--bots-test", "--host") 12000 @("--fixed-fps", "60")
 $botlab | Wait-Process -Timeout 200
 Expect "botlab" @(@("asked Heavy holds the far rope", "asked Heavy breaks GateJarA", "asked Heavy breaks GateJarB", "the jar gate opens", "an asked bot comes over", "a bot helps carry the boulder") | ForEach-Object { "Bots test: $_ ok" })

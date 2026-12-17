@@ -41,13 +41,13 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
   - **Lantern:** reveal hidden platforms, wall clues and chests with her light, which also draws moths.
 - **Free third-person camera** with keyboard + mouse and gamepad support.
 - **Per-fairy movement:** size, speed, jump and limited flight powered by an energy bar that recharges on the ground. Jumping is forgiving: it still works just after leaving a ledge (coyote time) or when pressed just before landing (jump buffer).
-- **First area, the Caatinga (greybox layout with first art):** a canyon built around the Heavy fairy: throwing stones and Small, spine walls to creep over an abyss and to rest on, a rope and breakable jars, combined with the other fairies' magic, ending at the area's sprout, which brings the dry forest back to life. Built as an editor scene with configurable puzzle nodes, checkpoints and respawn. The hub has a small optional warm-up.
+- **Level 1, the Mandacaru (in the Caatinga):** from an overlook the fairies see a colossal dead mandacaru with the sprout glowing in its crown; the trail crosses a valley (a coin chest reached on Ipe's seed, a sleeping frog Irupe's light wakes, its tongue tipping a gourd and hauling up a rope bridge that Jaru locks with a stone), climbs a cliff, passes a palisade and goes up the cactus. Checkpoints and respawn; the hub has a small optional warm-up.
 - **Proximity voice chat:** microphone capture, mu-law compression and 3D playback from each fairy (louder when close, silent past 30 m), with a pitch shift that gives everyone a small fairy voice. Push-to-talk or open mic. A **Voice settings** page (under Settings in the main and pause menus) picks the microphone and talk mode, sets open-mic sensitivity against a live level meter, and the microphone and friends' volumes; the choices are saved.
 - **Settings** in tabs, from the main or pause menu, saved on this machine: video (screen mode, window size, VSync, FPS limit, shadows, anti-aliasing, render scale), audio (game volume and voice chat) camera (sensitivity, inverted axes), controls (rebind keys, mouse buttons and gamepad buttons; hints on screen follow) and game (language: English or Brazilian Portuguese).
 - **Main menu and pause menu:** a title screen drawn as a Brazilian cordel woodcut (rebuild its images with `tools/make-title.ps1`), with one page per way to play (local co-op, host online, join online) plus controls and settings pages, and an in-game pause menu (`Esc` / `Start`) with resume, controls, settings, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
 - **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon (also shown above a fairy who is talking). Text in the 3D world shares that look: fairy and object tags keep a small fixed size on screen (outlined in the fairy's color), while hints are painted wooden boards in the world and fairy emblems mark the objects meant for her. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
 - **Flower-fairy models:** first Blender versions of the four humanoid flower creatures, with simple walk, jump and flight animation.
-- **The forest:** the Mother Tree hub with the Caatinga attached, one continuous world at insect scale, with first art ([art direction](docs/ART.md)). Bring the area's sprout back and plant it at the tree to make both bloom.
+- **The forest:** the Mother Tree hub with Level 1 (Mandacaru) through its root gate, one continuous world at insect scale, with first art ([art direction](docs/ART.md)). Bring the area's sprout back and plant it at the tree to make both bloom.
 - **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, each fairy shows who is playing her (Steam name, or "Player N"), and the roots open once everyone has stood in the flower circle together.
 - **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for her mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
@@ -120,7 +120,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | Argument | Effect |
 |---|---|
 | `--host` | Host a game on start |
-| `--level=forest` / `caatinga` / `test` / `heavylab` / `smalllab` / `swiftlab` / `lanternlab` / `stylelab` | Pick the level to host |
+| `--level=forest` / `mandacaru` / `test` / `heavylab` / `smalllab` / `swiftlab` / `lanternlab` / `stylelab` | Pick the level to host |
 | `--split=2` / `3` / `4` | Start local split-screen with that many players |
 | `--join=127.0.0.1` | Join a game on start |
 | `--fairy=heavy` / `small` / `swift` / `lantern` | Pick the starting fairy |
@@ -134,7 +134,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front (or the split-screen, or the main menu when no session starts), save, quit |
 | `--pause` | Open the pause menu once a level is loaded |
 | `--nav-test` | (test course) check that the bot map routes around the wall |
-| `--bots-test` | (Caatinga or Heavy lab, hosting as Swift) bot companions: they take their time, open the first gate alone, and answer help requests |
+| `--bots-test` | (Heavy lab as Swift, or Level 1 as Lantern, hosting) bot companions: they solve Level 1's valley and answer help requests |
 | `--mechanics-test` | Check jump timings and other fairy mechanics with scripted inputs |
 | `--fix-test` | (test course, hosting) replay reported bugs: a bot at a precipice, a stone dropped inside a fairy, voice after rejoining |
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
@@ -148,7 +148,6 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--lobby-test` | In the forest, hosting or split-screen: check that the root gate waits for every player |
 | `--checkpoint-test` | In the forest, hosting: reach a checkpoint and walk back, so a client joining later must get it from the host |
 | `--hub-test` | In the forest, hosting: collect the sprout and plant it at the Mother Tree |
-| `--caatinga-test` | Caatinga-only level, hosting as Heavy: check that its puzzles are physically possible |
 
 The game also runs headless, which is how the networking is smoke-tested:
 
@@ -168,7 +167,6 @@ Main.tscn                Entry scene (runs Core/Game.cs)
 Assets/                  2D art as SVG (game icon + icon.ico for the .exe, fairy emblems, HUD icons)
                          and 3D models (Models/)
 Levels/                  Level scenes, built with CSG blocks and puzzle element nodes
-  Caatinga.tscn          First area (greybox layout; art applied in code)
 Scripts/
   Core/                  Game (composition root), LocalPlayers (local players, split-screen views), settings
   Networking/            SessionManager (LAN, Steam, split-screen sessions), level sync gating
@@ -178,7 +176,7 @@ Scripts/
   Bots/                  Bot companions: navigation and steering, the oracle (affordances, hints), each bot's
                          mind and ideas, one task per way of acting, help requests, thought bubbles
   Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes
-  Levels/                Level root, level catalog and loading, the forest hub and the Caatinga
+  Levels/                Level root, level catalog and loading, the forest hub and Level 1 (Mandacaru/)
     Labs/                Code-built test course, mechanics playgrounds and style lab
     Elements/            Puzzle elements: plates, doors, checkpoints, sprout and planting spot, flower circle,
                          seeds, branches, hidden platforms, clues, chests, moths, mounts, flower switch,

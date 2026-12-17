@@ -14,6 +14,8 @@ public static class Terrain
     /// <summary>The plateau, above the far shelf.</summary>
     public const float PlateauHeight = 12f;
     public const float CanyonSouth = -101f, CanyonNorth = -117f;
+    /// <summary>Where the trail meets the hub's root gate when the level is part of the forest.</summary>
+    public static readonly Vector2 HubGate = new(0, 11.5f);
     public static readonly Vector2 Pond = new(4.6f, -80f);
     private const float PondRadius = 7f;
     private const float CanyonDepth = 45f;
@@ -30,6 +32,7 @@ public static class Terrain
         float rough = Mathf.SmoothStep(4f, 16f, Mathf.Abs(x - PathX(z)));
         float pond = new Vector2(x, z).DistanceTo(Pond);
         rough *= Mathf.SmoothStep(PondRadius, PondRadius + 5f, pond);
+        rough *= Mathf.SmoothStep(6f, 14f, new Vector2(x, z).DistanceTo(HubGate)); // level with the hub's floor
         h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));
     }
@@ -37,13 +40,14 @@ public static class Terrain
     public static Vector3 On(float x, float z) => new(x, Height(x, z), z);
     public static Vector3 OnPath(float z) => On(PathX(z), z);
 
-    public static void Build(Node level, StandardMaterial3D material)
+    /// <param name="southEdge">The ground stops here (the hub takes over when the level is part of the forest).</param>
+    public static void Build(Node level, StandardMaterial3D material, int southEdge = 46)
     {
         var random = new RandomNumberGenerator { Seed = 7 };
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         tool.SetSmoothGroup(uint.MaxValue);
-        for (int gz = -320; gz < 46; gz += 2)
+        for (int gz = -320; gz < southEdge; gz += 2)
             for (int gx = -160; gx < 160; gx += 2)
             {
                 float trail = 1f - Mathf.SmoothStep(1.8f, 3.6f, Mathf.Abs(gx + 1 - PathX(gz)));

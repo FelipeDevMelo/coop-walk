@@ -7,6 +7,8 @@ namespace CoopWalk.Levels.Mandacaru;
 /// The first real level: the fairies arrive on an overlook and see a colossal dead mandacaru far away,
 /// with the sprout glowing in its crown. The trail crosses a canyon, climbs a cliff, passes a palisade
 /// and ends up the cactus itself. First pass: the obstacles are walkable, their puzzles come later.
+/// It is Level 1 of the forest: the Forest places it north of the hub (see <see cref="Embedded"/>), and it
+/// can also be hosted on its own for quick tests.
 /// </summary>
 public partial class MandacaruLevel : CodeLevel
 {
@@ -27,13 +29,26 @@ public partial class MandacaruLevel : CodeLevel
 
     public override bool IsInCaatinga(Vector3 position) => true;
 
+    /// <summary>
+    /// Part of the forest: the hub owns the sun and the world's sky, so this level keeps its dusk as an
+    /// environment that the hub gives to cameras out here (<see cref="AreaEnvironment"/>), its ground
+    /// stops at the hub and the hub closes the south side.
+    /// </summary>
+    public bool Embedded { get; init; }
+
+    /// <summary>This area's sky, fog and ambient light, for the cameras in it.</summary>
+    public Environment AreaEnvironment => Environment;
+
+    /// <summary>The hub's floor is this level's overlook height: the forest places the level this far down.</summary>
+    public const float HubDrop = Terrain.OverlookHeight;
+
     public override void _Ready()
     {
         DisplayName = "Mandacaru";
         Tagline = "the dry forest";
 
         BuildLight();
-        Terrain.Build(this, _earth);
+        Terrain.Build(this, _earth, Embedded ? 12 : 46);
         Dressing.Build(this, _kit);
         AddChild(new Marker3D { Name = "Spawn", Position = Terrain.On(0, 4) + Vector3.Up * 0.3f });
 
@@ -86,6 +101,7 @@ public partial class MandacaruLevel : CodeLevel
         tween.TweenProperty(Environment, "fog_light_color", new Color("CFE3F2"), seconds);
         tween.TweenProperty(Environment, "fog_density", RestoredFog, seconds);
         tween.TweenProperty(Environment, "fog_sky_affect", 0f, seconds);
+        if (_sun == null) return;
         tween.TweenProperty(_sun, "light_color", new Color("FFF0D0"), seconds);
         tween.TweenProperty(_sun, "rotation_degrees", new Vector3(-48, 55, 0), seconds);
     }
@@ -115,6 +131,7 @@ public partial class MandacaruLevel : CodeLevel
             FogDensity = DyingFog,
             FogSkyAffect = 0.4f,
         };
+        if (Embedded) return;
         AddChild(new WorldEnvironment { Environment = Environment });
         _sun = new DirectionalLight3D
         {
@@ -171,7 +188,9 @@ public partial class MandacaruLevel : CodeLevel
     {
         foreach (float side in new[] { -1f, 1f })
             Solid(new Vector3(side * 150, 60, -135), new BoxShape3D { Size = new Vector3(2, 240, 370) });
-        Solid(new Vector3(0, 60, 36), new BoxShape3D { Size = new Vector3(300, 240, 2) });
+        if (!Embedded) Solid(new Vector3(0, 60, 36), new BoxShape3D { Size = new Vector3(300, 240, 2) });
+        else foreach (float side in new[] { -1f, 1f }) // beside the hub, whose own walls close the middle
+            Solid(new Vector3(side * 85.5f, 60, 11.5f), new BoxShape3D { Size = new Vector3(129, 240, 1) });
         Solid(new Vector3(0, 60, -310), new BoxShape3D { Size = new Vector3(300, 240, 2) });
     }
 }

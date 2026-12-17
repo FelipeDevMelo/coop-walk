@@ -38,6 +38,12 @@ public partial class CameraRig : Node3D
     public Vector3 LookDirection => -_camera.GlobalBasis.Z;
     public Vector3 Eye => _camera.GetCameraTransform().Origin;
 
+    /// <summary>Every local camera rig is in this group (levels give each camera the look of the area it is in).</summary>
+    public const string Group = "camera_rigs";
+
+    /// <summary>The rig's camera, e.g. for an area's own environment (null = the world's).</summary>
+    public Camera3D Camera => _camera;
+
     /// <summary>The player is aiming something, so the crosshair shows at full strength.</summary>
     public bool Aiming { get; set; }
     public FairyCharacter Target { get; private set; }
@@ -80,6 +86,7 @@ public partial class CameraRig : Node3D
         // The spring arm pulls the camera in when walls are behind the fairy
         _arm = new SpringArm3D { SpringLength = 6f, Margin = 0.3f };
         AddChild(_arm);
+        AddToGroup(Group);
         _camera = new Camera3D { Current = true };
         _arm.AddChild(_camera);
 

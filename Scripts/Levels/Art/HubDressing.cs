@@ -20,7 +20,7 @@ public static class HubDressing
         kit.Place(level, "ground_square", new Vector3(0, 0, (North + South) / 2));
         ForestKit.Solidify(kit.Place(level, "colossus", treeAt));
 
-        // Rock faces over the north wall, on each side of the way into the Caatinga
+        // Rock faces over the north wall, on each side of the way out to Level 1
         foreach (float side in new[] { -1f, 1f })
         {
             kit.Place(level, "cliff", new Vector3(side * 11.5f, 0, North + 1f));
