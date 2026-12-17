@@ -19,7 +19,16 @@ public partial class Forest : CodeLevel
 
     private const float DyingFog = 0.012f; // thinner than the style lab: puzzles must read from afar
 
-    private readonly ForestKit _kit = new();
+    // The blight has not reached the hub yet: the Mother Tree's clearing is still green, the last refuge.
+    // Restored, it only grows lusher.
+    private readonly ForestKit _kit = new(new()
+    {
+        ["Ground"] = ("557F38", "64A043"),
+        ["Foliage"] = ("6A9A42", "7DBA50"),
+        ["Moss"] = ("4F7E36", "5FA043"),
+        ["Path"] = ("85664A", "947352"),
+        ["Seedhead"] = ("C2AE72", "E8D7A0"),
+    });
     private MandacaruLevel _level1;
     private Environment _hubEnvironment;
 

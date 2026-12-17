@@ -20,6 +20,8 @@ public class ForestKit
         ["Petal"] = ("BFB6A6", "FFF6E8"),
         ["Cap"] = ("8A4B34", "D2553C"),
         ["Gills"] = ("8F7A5C", "EED8B4"),
+        ["Path"] = ("7A5C40", "8A6A48"),
+        ["Seedhead"] = ("A8915E", "E8D7A0"),
         ["Stem"] = ("BCAE92", "F0E2C0"),
         ["Moss"] = ("6B6334", "5E9A3E"),
         ["Blossom"] = ("B79AA8", "FFB8E0"),
@@ -35,7 +37,7 @@ public class ForestKit
     private readonly Dictionary<string, PackedScene> _models = new();
 
     /// <summary>Models rebuilt for the cel-shaded style (smooth, painted, outlined); the rest are the first low-poly pass.</summary>
-    private static readonly HashSet<string> Redone = new() { "mushroom" };
+    private static readonly HashSet<string> Redone = new() { "mushroom", "grass_tuft", "blade_clump", "ground_square" };
 
     private static readonly Shader Toon = GD.Load<Shader>("res://Assets/Shaders/toon.gdshader");
     private static readonly Shader ToonDouble = GD.Load<Shader>("res://Assets/Shaders/toon_double.gdshader");
@@ -84,7 +86,8 @@ public class ForestKit
         m.SetShaderParameter("full_at", 0.62f);   // under the low sun flat ground stays in the half-lit band
         m.SetShaderParameter("soft_shadows", 1.0f);
         m.SetShaderParameter("shadow_fill", 0.18f);
-        if (outlined && !thin)
+        // Grass and the floor get no outline: lines on every blade and along the ground would be noise
+        if (outlined && !thin && name is not ("Ground" or "Path" or "Seedhead"))
         {
             var line = new ShaderMaterial { Shader = Outline };
             line.SetShaderParameter("width", 2.0f);

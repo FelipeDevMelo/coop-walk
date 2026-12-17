@@ -48,7 +48,7 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
   Mother Tree): `tools/art/make_kit.py` rebuilds each asset with the same size, origin and material names, smooth
   and painted with vertex colors that multiply the area's palette color. ForestKit paints every kit model with
   the toon shader (the world's settings: a softer half-lit band for the low sun, soft shadow edges) and adds an
-  outline to the ones already redone. Check one with
+  outline to the ones already redone. The hub keeps a green palette (the blight has not reached it); the levels beyond have their own. Check one with
   `godot --path . res://Scripts/Debugging/KitBooth.tscn -- --asset=mushroom --scale=3` (dying and restored side
   by side, Jaru for scale; saved to `user://kit-booth/`). Note: the toon shader's `albedo` is a vec3, which
   takes linear values, so sRGB colors are converted before they are passed.

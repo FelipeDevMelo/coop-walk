@@ -141,7 +141,122 @@ def mushroom():
     return [s_obj, c_obj]
 
 
-ASSETS = {"mushroom": mushroom}
+# ---------------------------------------------------------------- grass
+def blade(part, mat, base, lean, height, width, steps=6, fold=0.2, dark=0.55, light=1.1, twist=0.0):
+    """One grass blade: rises, bends over toward lean, tapers to a point, folded along its midrib.
+    Painted dark at the foot (in the shade of the others) and light toward the tip."""
+    base, lean = Vector(base), Vector(lean)
+    side = Vector((-lean.y, lean.x, 0)).normalized() if lean.length > 1e-4 else Vector((1, 0, 0))
+    rows, cols = [], []
+    for i in range(steps + 1):
+        t = i / steps
+        mid = base + lean * (t * t) + Vector((0, 0, height * (t - 0.2 * t ** 3)))
+        s_ = (Matrix.Rotation(twist * t, 3, UP) @ side)
+        half = s_ * (width * (1 - t ** 1.6) * 0.5 + 0.001)
+        crease = (lean.normalized() if lean.length > 1e-4 else Vector((0, 1, 0))) * width * fold * (1 - t)
+        rows.append([mid - half, mid - crease, mid + half])
+        v = dark + (light - dark) * smoothstep(0.0, 0.9, t)
+        cols.append([grey(v * 0.96), grey(v * 0.86), grey(v)])        # the crease a little darker
+    part.grid(rows, mat, cap=False, colors=cols)
+
+
+def grass_tuft():
+    """A small tuft of young grass for the open ground: soft blades curling out from one root."""
+    random.seed(31)
+    mat = paint("Foliage")
+    p = Part("Blades")
+    for i in range(13):
+        a = math.tau * i / 13 + random.uniform(-0.3, 0.3)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        h = random.uniform(0.28, 0.62)
+        blade(p, mat, out * random.uniform(0.0, 0.08), out * random.uniform(0.12, 0.32), h, random.uniform(0.11, 0.16),
+              steps=5, twist=random.uniform(-0.6, 0.6))
+    return [p.build()]
+
+
+def blade_clump():
+    """Giant grass at the edge of the clearing: long arching blades, one bearing a seed head."""
+    random.seed(32)
+    mat = paint("Foliage")
+    p = Part("Blades")
+    for i in range(14):
+        a = math.tau * i / 14 + random.uniform(-0.35, 0.35)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        h = random.uniform(0.45, 1.0) * (1.0 if i % 3 else 0.7)
+        blade(p, mat, out * random.uniform(0.01, 0.07), out * random.uniform(0.15, 0.5), h, random.uniform(0.1, 0.15),
+              steps=9, fold=0.25, dark=0.45, twist=random.uniform(-0.5, 0.5))
+    # a seed head on a stiff stalk, the clump's tallest point
+    stalk = [Vector((0.02, 0.0, 0)), Vector((0.05, 0.01, 0.55)), Vector((0.1, 0.02, 1.05)), Vector((0.16, 0.03, 1.25))]
+    p.tube(stalk, [0.012, 0.01, 0.008, 0.006], mat, sides=6, cap=False, colors=[grey(0.6), grey(0.8), grey(0.95), grey(1.0)])
+    head = paint("Seedhead")
+    for k in range(9):
+        t = k / 8
+        c = stalk[2].lerp(stalk[3], t) + Vector((0, 0, 0.02 * t))
+        for sgn in (1, -1):
+            p.blob(c + Vector((sgn * 0.018, 0, 0)), (0.016, 0.012, 0.03), head, sides=8, rings=6,
+                   turn=Matrix.Rotation(sgn * 0.5, 3, 'Y'), color=grey(1.0 - 0.15 * t))
+    return [p.build()]
+
+
+# ---------------------------------------------------------------- the hub's floor
+def ground_square():
+    """The hub's 41 x 41 m floor: a lawn (Ground) with a worn earth trail (Path) from the arrival point
+    to the root gate, ringing the Mother Tree. Uneven by a few centimetres, finer than before so the
+    trail's edge and the lawn's light and dark patches read. Game +Z is -Y here; the floor's centre
+    is the game's (0, 31)."""
+    random.seed(33)
+    grass, earth = paint("Ground"), paint("Path")
+    cells, size = 72, 41.0
+    tree = Vector((0, -1, 0))              # game (0, 32)
+    # the trail, in floor coordinates: arrival (game z 45) -> south of the tree -> round it -> gate (game z 11.5)
+    trail = [Vector(p) for p in ((0.5, -20.5, 0), (0.8, -14, 0), (-0.6, -10.5, 0))]
+    gate = [Vector(p) for p in ((0, 5.8, 0), (-0.8, 10, 0), (0.6, 14, 0), (0, 20.5, 0))]
+
+    def to_line(p, pts):
+        best = 1e9
+        for a, b in zip(pts, pts[1:]):
+            ab = b - a
+            t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+            best = min(best, (p - (a + ab * t)).length)
+        return best
+
+    def trail_at(p):
+        """Distance to the trail's middle, with a wavy edge."""
+        ring = abs((p - tree).length - 6.6)
+        d = min(to_line(p, trail), to_line(p, gate), ring)
+        return d - 0.35 * noise.noise(p * 0.45)
+
+    verts, faces, mats, cols = [], [], [], []
+    for j in range(cells + 1):
+        for i in range(cells + 1):
+            inner = 0 < i < cells and 0 < j < cells
+            p = Vector((size * (i / cells - 0.5), size * (j / cells - 0.5), 0))
+            if inner:
+                p += Vector((random.uniform(-0.15, 0.15), random.uniform(-0.15, 0.15), 0))
+                p.z = 0.05 * noise.noise(p * 0.3) + 0.02 * random.uniform(-1, 1)
+            on_trail = trail_at(p) < 1.3
+            if on_trail:
+                p.z -= 0.03                                            # worn a little lower
+            verts.append(p)
+            patch = noise.noise(p * 0.12) * 0.5 + noise.noise(p * 0.5) * 0.2
+            edge = smoothstep(1.3, 2.2, trail_at(p))                    # grass thins out at the trail's edge
+            cols.append(grey(1.0 + 0.14 * patch - 0.12 * (1 - edge)) if not on_trail else
+                        grey(0.95 + 0.12 * noise.noise(p * 0.8)))
+    p_ = Part("Soil")
+    p_.verts = verts
+    p_.cols = cols
+    for j in range(cells):
+        for i in range(cells):
+            a = j * (cells + 1) + i
+            quad = (a, a + 1, a + cells + 2, a + cells + 1)
+            centre = sum((verts[k] for k in quad), Vector()) / 4
+            m = p_._slot(earth if trail_at(centre) < 1.3 else grass)
+            p_.faces += [(a, a + 1, a + cells + 2), (a, a + cells + 2, a + cells + 1)]
+            p_.mats += [m, m]
+    return [p_.build()]
+
+
+ASSETS = {"mushroom": mushroom, "grass_tuft": grass_tuft, "blade_clump": blade_clump, "ground_square": ground_square}
 
 
 def export(name, build):
