@@ -133,7 +133,7 @@ public abstract partial class ToonFairyModel : Node3D
         ["Jequiriti"] = (0.8f, 0.3f, 0f, true), ["JequiritiEye"] = (0.5f, 0f, 0f, false),
         ["WingPetal"] = (0f, 0.5f, 0.25f, true),
         // Ipe
-        ["SeedGlow"] = (0.4f, 0.3f, 0.7f, false), ["WingGold"] = (0f, 0.5f, 0.3f, true), ["SeedWing"] = (0f, 0.3f, 0.1f, true),
+        ["SeedWing"] = (0f, 0.5f, 0.25f, true),
     };
 
     // Outline colors for surfaces whose material color is white (painted with vertex colors)
@@ -144,13 +144,14 @@ public abstract partial class ToonFairyModel : Node3D
         ["OrchidLip"] = new Color("5a1240"), ["AerialRoot"] = new Color("3e5a45"), ["OrchidLeaf"] = new Color("27421f"),
         ["LeafSheath"] = new Color("2f4a24"), ["WingPetal"] = new Color("8a6aa8"), ["Antenna"] = new Color("4a1040"),
         ["Bow"] = new Color("4a1040"),
-        ["IpeBody"] = new Color("3a2a1e"), ["HairPetal"] = new Color("8a4a08"), ["TrumpetTube"] = new Color("8a4a08"),
-        ["TrumpetLobe"] = new Color("8a4a08"), ["FlowerStalk"] = new Color("3a2a1e"), ["BarkBelt"] = new Color("2e1e14"),
-        ["PalmLeaf"] = new Color("27421f"), ["WingGold"] = new Color("b08a30"), ["SeedWing"] = new Color("8a7a5a"),
+        ["IpeSkin"] = new Color("4a2e10"), ["TrumpetTube"] = new Color("8a4a08"), ["TrumpetLobe"] = new Color("8a4a08"),
+        ["PalmLeaf"] = new Color("27421f"), ["Twig"] = new Color("2e1e14"), ["SeedWing"] = new Color("8a7a5a"),
+        ["Seed"] = new Color("3a2a1a"),
     };
 
-    private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal", "WingGold" };
+    private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal", "SeedWing" };
     private static readonly HashSet<string> StayWhite = new() { "NightPetal", "Stamen", "Stigma" };
+    private static readonly HashSet<string> WarmShadow = new() { "IpeSkin" };   // her face would go grey in shade
 
     private static readonly Shader Toon = GD.Load<Shader>("res://Assets/Shaders/toon.gdshader");
     private static readonly Shader Translucent = GD.Load<Shader>("res://Assets/Shaders/toon_translucent.gdshader");
@@ -180,6 +181,8 @@ public abstract partial class ToonFairyModel : Node3D
         m.SetShaderParameter("emission", look.Item3);
         if (StayWhite.Contains(name))
             m.SetShaderParameter("shadow_tint", new Vector3(0.8f, 0.78f, 0.84f)); // white petals stay white in shade
+        else if (WarmShadow.Contains(name))
+            m.SetShaderParameter("shadow_tint", new Vector3(0.95f, 0.8f, 0.74f));
         if (look.Item4)
         {
             Color ink;

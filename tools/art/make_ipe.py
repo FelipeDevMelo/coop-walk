@@ -1,13 +1,11 @@
 """Builds Ipe, the golden trumpet tree fairy, for cel shading.
 
   blender --background --python tools/art/make_ipe.py -- <out.glb>
-The ipe-amarelo flowers on bare grey branches at the end of the dry season, and Ipe is that burst
-of gold on a lean runner's body. Her limbs are fissured bark, long and light; her face is warm
-cream with amber eyes and a confident grin. Her hair is a bob of golden petals with a crown of
-trumpet flowers, and a long ponytail of flower clusters streams behind her, so she reads as speed
-even standing still. A short skirt of inverted trumpets, a palm leaf on one shoulder, winged ipe
-seeds as hair clips, a glowing seed pendant for her growing magic, and long sickle wings like a
-swift's. Faces +Y (the game's -Z), about 1.85 tall with her crown.
+She is a little ipe-amarelo in full bloom more than a girl dressed as one: a short, chubby trunk of
+grey fissured bark on two root feet, stubby branch arms, and for a head a big round crown of golden
+trumpet flowers with her face set in the middle of the bloom. Two side tufts of flowers stream back
+when she runs, and her wings are the papery winged seeds the tree scatters. The silhouette is the
+tree's: a ball of gold on a grey trunk. Faces +Y (the game's -Z), about 1.5 tall.
 Animated in the game by Scripts/Fairies/IpeModel.cs.
 """
 import math
@@ -25,137 +23,123 @@ random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def curve(points, radii, n=28):
-    """Catmull-Rom through the points, so a limb bends smoothly instead of in straight segments."""
-    pts = [points[0]] + list(points) + [points[-1]]
-    out, rad = [], []
-    for i in range(n):
-        u = i / (n - 1) * (len(points) - 1)
-        k = min(int(u), len(points) - 2)
-        t = u - k
-        p0, p1, p2, p3 = pts[k], pts[k + 1], pts[k + 2], pts[k + 3]
-        out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
-        rad.append(radii[k] + (radii[k + 1] - radii[k]) * t)
-    return out, rad
-
-
 def frame_for(axis):
     """A rotation whose Z axis points along axis."""
     return Vector(axis).normalized().to_track_quat('Z', 'Y').to_matrix()
 
 
-# ---------------------------------------------------------------- body: lean and long legged
-HEAD_C = Vector((0, 0.0, 1.47))
-HEAD_R = (0.15, 0.135, 0.145)
-NECK = 1.3
-TORSO = [(0.78, 0.0), (0.8, 0.09), (0.87, 0.105), (0.97, 0.07), (1.05, 0.072), (1.14, 0.09), (1.22, 0.092), (1.27, 0.07),
-         (1.3, 0.034), (1.36, 0.031), (1.38, 0.0)]
-# a runner's stance: the right leg straight, the left a little bent and forward, on the balls of the feet
-LEG_R = [Vector(p) for p in ((0.06, 0.0, 0.84), (0.065, 0.01, 0.62), (0.068, 0.02, 0.42), (0.07, 0.0, 0.22), (0.072, -0.01, 0.07))]
-LEG_L = [Vector(p) for p in ((-0.06, 0.0, 0.84), (-0.064, 0.03, 0.62), (-0.066, 0.06, 0.43), (-0.068, 0.03, 0.23), (-0.07, 0.02, 0.07))]
-LEG_RADII = [0.062, 0.046, 0.031, 0.037, 0.022]
-ARM = [Vector(p) for p in ((0.1, -0.005, 1.23), (0.16, 0.0, 1.06), (0.2, 0.03, 0.9))]
-ARM_RADII = [0.033, 0.026, 0.022]
-HAND_OFF = Vector((0.012, 0.012, -0.045))
+# ---------------------------------------------------------------- body: a chubby little trunk under a big crown
+CROWN_C, CROWN_R = Vector((0, 0, 0.99)), 0.37
+NECK = 0.67
+TRUNK = [(0.08, 0.0), (0.1, 0.22), (0.2, 0.245), (0.32, 0.235), (0.44, 0.2), (0.54, 0.17), (0.63, 0.15), (0.69, 0.0)]
+FEET = [Vector((s * 0.12, 0.05, 0.075)) for s in (1, -1)]                  # right first
+ARM = [Vector(p) for p in ((0.17, 0.0, 0.52), (0.3, 0.04, 0.43), (0.39, 0.1, 0.35))]
+ARM_RADII = [0.068, 0.052, 0.044]
+HAND = ARM[2] + Vector((0.015, 0.02, -0.04))
 
-skin = paint("IpeBody")
+skin = paint("IpeSkin")
 body = Part("Skin")   # not "Body": the glTF importer would rename the bone of that name
-body.lathe(TORSO, skin, sides=32, squash=0.78)
-body.blob(HEAD_C, HEAD_R, skin, sides=48, rings=28)
-body.blob(HEAD_C + Vector((0, 0.05, -0.075)), (0.085, 0.07, 0.06), skin, sides=24, rings=14)          # cheeks and chin
-for s in (1, -1):
+body.lathe(TRUNK, skin, sides=36, squash=0.9)
+body.blob(CROWN_C, (CROWN_R, CROWN_R * 0.92, CROWN_R * 0.95), skin, sides=56, rings=32)
+body.blob(CROWN_C + Vector((0, 0.17, -0.12)), (0.2, 0.17, 0.16), skin, sides=32, rings=18)        # round cheeks
+for s, foot in zip((1, -1), FEET):
+    body.blob(foot, (0.085, 0.13, 0.075), skin, sides=24, rings=14)                                    # root feet
+    for k in range(3):                                                                                 # root toes
+        a = -0.5 + 0.5 * k
+        tip = foot + Vector((s * 0.02 + math.sin(a) * 0.09, 0.13 + math.cos(a) * 0.03, -0.06))
+        body.tube([foot + Vector((math.sin(a) * 0.04, 0.06, -0.01)), tip], [0.03, 0.012], skin, sides=10)
     m = Vector((s, 1, 1))
-    leg = LEG_R if s > 0 else LEG_L
-    body.tube(*curve(leg, LEG_RADII), skin, sides=16)
-    foot = leg[-1]
-    body.blob(foot + Vector((s * 0.004, 0.045, -0.035)), (0.03, 0.075, 0.032), skin, sides=16, rings=10)  # pointed slipper
     arm = [p * m for p in ARM]
-    body.tube(*curve(arm, ARM_RADII, n=16), skin, sides=12)
-    body.blob(arm[-1] + HAND_OFF * m, (0.022, 0.03, 0.04), skin)                                       # hand
-    body.blob(arm[-1] + HAND_OFF * m + Vector((-s * 0.018, 0.015, 0.01)), (0.009, 0.009, 0.02), skin)   # thumb
+    body.tube(arm, ARM_RADII, skin, sides=14)
+    body.blob(HAND * m, (0.062, 0.062, 0.066), skin, sides=20, rings=12)                                 # mitten hand
+    body.blob(HAND * m + Vector((-s * 0.045, 0.035, 0.025)), (0.022, 0.022, 0.032), skin)                # thumb
 obj = body.build()
-fuse(obj, voxel=0.005, smooth=6, factor=0.5)
+fuse(obj, voxel=0.007, smooth=8, factor=0.6)
 
-FACE_SKIN, FACE_SHADE, BLUSH = lin("F7D2A2"), lin("E6AE78"), lin("F08A55")
-HAIR_ROOT, HAIR_GOLD = lin("D98A10"), lin("F4B414")
-BARK, BARK_DARK, BARK_LIGHT = lin("8A6A55"), lin("4A3426"), lin("B39A84")
-HANDS, SLIPPER, SLIPPER_TIP = lin("D9B48C"), lin("5E8F3A"), lin("3E6A2A")
+FACE_SKIN, FACE_SHADE, BLUSH = lin("FCE7C0"), lin("F2C98E"), lin("F58A52")
+GOLD, GOLD_LIGHT, GOLD_DEEP = lin("F7BE12"), lin("FFE15C"), lin("D9800E")
+BARK, BARK_DARK, BARK_LIGHT, MOSS = lin("8E847C"), lin("4C433D"), lin("BDB4A8"), lin("6E8B4A")
+HANDS = lin("A89684")
 
 
-def bark(p, stretch=7.0):
-    """Ipe bark: grey brown with deep vertical fissures and a few light flakes."""
-    n = noise.noise(Vector((p.x * 38, p.y * 38, p.z * stretch)))
-    c = BARK.lerp(BARK_DARK, smoothstep(0.12, 0.0, abs(n)) * 0.85)
-    flake = noise.noise(p * 60)
-    return c.lerp(BARK_LIGHT, smoothstep(0.35, 0.6, flake) * 0.5)
+def in_face(p):
+    """The open front of the bloom where her face shows."""
+    q = p - CROWN_C
+    return q.y > 0.12 and q.z < 0.12 - 2.0 * q.x * q.x and q.z > -0.42
+
+
+def bark(p):
+    """Ipe bark: grey with deep vertical fissures, light flakes and moss at the foot."""
+    a = math.atan2(p.y, p.x)
+    n = noise.noise(Vector((math.cos(a) * 3, math.sin(a) * 3, p.z * 5)))
+    c = BARK.lerp(BARK_DARK, smoothstep(0.1, 0.0, abs(n)) * 0.8)
+    c = c.lerp(BARK_LIGHT, smoothstep(0.35, 0.6, noise.noise(p * 25)) * 0.5)
+    return c.lerp(MOSS, smoothstep(0.2, 0.05, p.z) * 0.5 * smoothstep(-0.2, 0.3, noise.noise(p * 12)))
 
 
 def body_color(p, n):
-    q = p - HEAD_C
-    if p.z > HEAD_C.z - 0.07 or (q.y < -0.02 and p.z > NECK + 0.04):  # hair painted on the skull, around the face
-        face = q.y > 0.02 and q.z < 0.085 - 0.35 * abs(q.x) + 0.25 * q.y
-        if not face:
-            return HAIR_ROOT.lerp(HAIR_GOLD, smoothstep(-0.1, 0.12, q.z))
-    if p.z > NECK:                                                 # face and neck: warm cream
-        c = FACE_SKIN.lerp(FACE_SHADE, smoothstep(0.2, -0.5, n.y) * 0.6)
-        for s in (1, -1):
-            d_ = (p - (HEAD_C + Vector((s * 0.085, 0.1, -0.05)))).length
-            c = c.lerp(BLUSH, 0.6 * (1 - smoothstep(0.01, 0.04, d_)))
-        return c
-    if p.z < 0.06:                                                 # leaf slippers
-        return SLIPPER.lerp(SLIPPER_TIP, smoothstep(0.0, 0.08, p.y))
-    for s in (1, -1):                                              # light wood hands
-        if (p - (ARM[2] * Vector((s, 1, 1)) + HAND_OFF * Vector((s, 1, 1)))).length < 0.055 and p.z < ARM[2].z + 0.01:
+    if p.z > NECK - 0.02:
+        if in_face(p):
+            c = FACE_SKIN.lerp(FACE_SHADE, smoothstep(0.6, 0.1, n.y) * 0.7)
+            for s in (1, -1):
+                d_ = (p - (CROWN_C + Vector((s * 0.15, 0.32, -0.12)))).length
+                c = c.lerp(BLUSH, 0.6 * (1 - smoothstep(0.015, 0.06, d_)))
+            return c
+        q = p - CROWN_C                                           # the bloom: deep gold in the hollows, lighter on top
+        return GOLD_DEEP.lerp(GOLD, smoothstep(-0.35, 0.2, q.z)).lerp(GOLD_LIGHT, smoothstep(0.2, 0.4, q.z) * 0.5)
+    for s in (1, -1):
+        if (p - HAND * Vector((s, 1, 1))).length < 0.09:
             return HANDS
     return bark(p)
 
 
 paint_vertices(obj, body_color)
-apply_modifier(obj, 'DECIMATE', decimate_type='COLLAPSE', ratio=0.35)
+apply_modifier(obj, 'DECIMATE', decimate_type='COLLAPSE', ratio=0.22)
 for poly in obj.data.polygons:
     poly.use_smooth = True
 surf = Surface(obj)
 d = Part("Details")
 
-# ---------------------------------------------------------------- face: amber eyes, a confident look
+# ---------------------------------------------------------------- face: big amber eyes, a cheeky grin
 EYE, IRIS, PUPIL = paint("Eye", "2B1A10"), paint("Iris", "C9781A"), paint("Pupil", "2A140A")
-SHINE, LASH, MOUTH, BROW = paint("Shine", "FFFFFF"), paint("Lash", "2B1A10"), paint("Mouth", "8A3A22"), paint("Brow", "7A4A1E")
+SHINE, LASH, MOUTH, BROW = paint("Shine", "FFFFFF"), paint("Lash", "2B1A10"), paint("Mouth", "7A2E1A"), paint("Brow", "A8600E")
+EYE_Z = CROWN_C.z - 0.05
 for s in (1, -1):
-    p, n = surf.hit((s * 0.055, 0.6, HEAD_C.z - 0.015), (s * 0.04, 0, HEAD_C.z - 0.015))
+    p, n = surf.hit((s * 0.12, 1.0, EYE_Z), (s * 0.09, 0, EYE_Z))
     up = (UP - n * n.dot(UP)).normalized()
     right = n.cross(up)
     frame = Matrix((right, up, n)).transposed()
-    tilt = frame @ Matrix.Rotation(s * 0.12, 3, 'Z')               # eyes tilt up at the outer corner: keen
-    d.blob(p + n * 0.004, (0.028, 0.034, 0.011), EYE, turn=tilt, sides=24, rings=12)
-    d.blob(p + n * 0.011 + up * -0.003, (0.025, 0.03, 0.008), IRIS, turn=tilt, sides=24, rings=10)
-    d.blob(p + n * 0.015 + up * -0.005, (0.013, 0.017, 0.005), PUPIL, turn=tilt, sides=16, rings=8)
-    d.blob(p + n * 0.019 + right * (-0.008) + up * 0.01, (0.006, 0.007, 0.002), SHINE, turn=frame, sides=10, rings=6)
+    tilt = frame @ Matrix.Rotation(s * 0.08, 3, 'Z')
+    d.blob(p + n * 0.006, (0.05, 0.064, 0.02), EYE, turn=tilt, sides=28, rings=14)
+    d.blob(p + n * 0.018 + up * -0.005, (0.045, 0.056, 0.014), IRIS, turn=tilt, sides=28, rings=12)
+    d.blob(p + n * 0.026 + up * -0.01, (0.024, 0.031, 0.008), PUPIL, turn=tilt, sides=20, rings=10)
+    d.blob(p + n * 0.033 + right * (-0.015) + up * 0.02, (0.011, 0.013, 0.003), SHINE, turn=frame, sides=12, rings=6)
+    d.blob(p + n * 0.032 + right * 0.014 + up * -0.026, (0.005, 0.005, 0.002), SHINE, turn=frame, sides=8, rings=4)
     lash = []
-    for i in range(8):                                             # a bold upper lash line, flicked out
-        th = math.radians(155 - 120 * i / 7)
-        lash.append(p + n * 0.016 + right * (math.cos(th) * 0.031 * s) + up * (math.sin(th) * 0.034 + 0.002))
-    lash.append(lash[-1] + right * (s * 0.012) + up * 0.008)
-    d.tube(lash, [0.0015, 0.003, 0.004, 0.0045, 0.0045, 0.004, 0.0035, 0.003, 0.0012], LASH, sides=6)
+    for i in range(8):
+        th = math.radians(160 - 125 * i / 7)
+        lash.append(p + n * 0.025 + right * (math.cos(th) * 0.054 * s) + up * (math.sin(th) * 0.064 + 0.002))
+    lash.append(lash[-1] + right * (s * 0.02) + up * 0.012)
+    d.tube(lash, [0.002, 0.004, 0.006, 0.007, 0.007, 0.006, 0.005, 0.004, 0.0015], LASH, sides=6)
     brow = []
-    for i in range(6):                                             # straight brows, lifted at the outer end
+    for i in range(6):
         t = i / 5
-        brow.append(p + n * 0.012 + right * (s * (-0.022 + 0.048 * t)) + up * (0.05 + 0.012 * t))
-    d.tube(brow, [0.002, 0.0045, 0.005, 0.0045, 0.0035, 0.0015], BROW, sides=6)
+        q, m = surf.hit((s * (0.06 + 0.09 * t), 1.0, EYE_Z + 0.1 + 0.02 * t), (s * (0.04 + 0.07 * t), 0, EYE_Z + 0.1))
+        brow.append(q + m * 0.006)
+    d.tube(brow, [0.003, 0.007, 0.008, 0.008, 0.006, 0.003], BROW, sides=6)
 mouth = []
-for i in range(7):                                                 # a lopsided grin
-    t = i / 6
-    x = -0.022 + 0.044 * t
-    z = HEAD_C.z - 0.068 + 0.012 * (2 * t - 1) ** 2 + 0.004 * t
-    q, m = surf.hit((x, 0.6, z), (x * 0.5, 0, z))
-    mouth.append(q + m * 0.002)
-d.tube(mouth, [0.0015, 0.003, 0.0035, 0.0035, 0.0035, 0.003, 0.0015], MOUTH, sides=6)
+for i in range(9):                                                # a wide, cheeky grin
+    t = i / 8
+    x = -0.05 + 0.1 * t
+    z = CROWN_C.z - 0.17 - 0.025 * math.sin(math.pi * t) + 0.012 * t
+    q, m = surf.hit((x, 1.0, z), (x * 0.5, 0, z))
+    mouth.append(q + m * 0.003)
+d.tube(mouth, [0.002, 0.004, 0.005, 0.0055, 0.0055, 0.0055, 0.005, 0.004, 0.002], MOUTH, sides=6)
 
 # ---------------------------------------------------------------- golden trumpet flowers
-GOLD, GOLD_LIGHT, GOLD_DEEP = lin("F7BE12"), lin("FFE15C"), lin("E08A0E")
 THROAT, STREAK = lin("D9731A"), lin("B0400E")
 TUBE, LOBE = paint("TrumpetTube"), paint("TrumpetLobe")
-STALK = paint("FlowerStalk")
-STALK_C = lin("7A5A3A")
+LOBE_COLS = [-1, -0.6, -0.2, 0.2, 0.6, 1]   # a light game asset: there are about two hundred flowers
 
 
 def lobe_tint(t, k):
@@ -167,138 +151,84 @@ def lobe_tint(t, k):
 
 
 def trumpet(base, axis, length, mouth, roll=0.0):
-    """One ipe flower: a curved golden tube opening into five ruffled lobes. Returns the mouth centre."""
+    """One ipe flower: a golden tube opening into five ruffled lobes."""
     axis = Vector(axis).normalized()
     turn = frame_for(axis)
-    d.lathe([(0.0, length * 0.1), (length * 0.35, length * 0.13), (length * 0.7, mouth * 0.45), (length, mouth * 0.62)], TUBE, center=base, turn=turn, sides=14,
-            color=GOLD_DEEP.lerp(GOLD, 0.6))
+    d.lathe([(0.0, length * 0.12), (length * 0.4, length * 0.15), (length * 0.75, mouth * 0.45), (length, mouth * 0.62)],
+            TUBE, center=base, turn=turn, sides=8, color=GOLD_DEEP.lerp(GOLD, 0.6))
     mouth_c = Vector(base) + axis * length
     side = turn @ Vector((1, 0, 0))
     for k in range(5):
         lobe = Matrix.Rotation(math.tau * k / 5 + roll, 3, axis) @ side
-        d.petal(mouth_c + lobe * mouth * 0.35 - axis * 0.004, lobe * 0.85 + axis * 0.55, mouth * 0.95, mouth * 1.0, LOBE,
-                curl=-0.35, face=axis, thick=0.006, steps=8, ruffle=mouth * 0.06, waves=3, tint=lobe_tint)
-    return mouth_c
+        d.petal(mouth_c + lobe * mouth * 0.35 - axis * 0.004, lobe * 0.85 + axis * 0.55, mouth * 0.95, mouth, LOBE,
+                curl=-0.35, face=axis, thick=0.007, steps=6, ruffle=mouth * 0.06, waves=3, tint=lobe_tint, cols=LOBE_COLS)
 
 
-# ---------------------------------------------------------------- hair: a bob of golden petals
-HAIR = paint("HairPetal")
-CROWN = HEAD_C + Vector((0, -0.01, HEAD_R[2] * 0.95))
+# the crown: flowers all over the bloom except where her face is
+count = 135
+for i in range(count):
+    z = 1 - 2 * (i + 0.5) / count
+    r = math.sqrt(1 - z * z)
+    a = i * math.pi * (3 - math.sqrt(5))
+    out = Vector((math.cos(a) * r, math.sin(a) * r, z))
+    p = CROWN_C + Vector((out.x * CROWN_R, out.y * CROWN_R * 0.92, out.z * CROWN_R * 0.95))
+    if z < -0.82 or in_face(p) or in_face(p + out * 0.06):
+        continue
+    if out.y > 0.6 and z < 0.0:
+        continue                                                   # keep the cheeks clear
+    jitter = Vector((random.uniform(-0.25, 0.25), random.uniform(-0.25, 0.25), random.uniform(-0.1, 0.3)))
+    size = random.uniform(0.85, 1.15)
+    trumpet(p - out * 0.03, out + jitter, 0.11 * size, 0.075 * size, roll=random.uniform(0, math.tau))
 
+# the side tufts: two bunches of trumpets that stream back as she runs
+TUFT = {}
+for s, sd in ((1, "R"), (-1, "L")):
+    root = CROWN_C + Vector((s * 0.33, -0.08, 0.1))
+    TUFT[sd] = root
+    out = Vector((s * 0.85, -0.4, 0.35)).normalized()
+    side = out.cross(UP).normalized()
+    d.tube([root - out * 0.05, root + out * 0.12], [0.03, 0.02], paint("Twig"), sides=8, colors=[lin("6B5A4A")] * 2)
+    for ring, (n_, off, spread, length) in enumerate(((10, 0.06, 0.75, 0.17), (7, 0.13, 0.45, 0.19), (3, 0.17, 0.15, 0.2))):
+        for k in range(n_):
+            a = math.tau * k / n_ + ring
+            wob = (Matrix.Rotation(a, 3, out) @ side) * spread
+            trumpet(root + out * off + wob * 0.04, out + wob, length, 0.09, roll=a)
 
-def hair_tint(t, k):
-    c = GOLD_DEEP.lerp(GOLD, smoothstep(0.0, 0.45, t)).lerp(GOLD_LIGHT, smoothstep(0.65, 1.0, t) * 0.6)
-    return c.lerp(lin("C4600E"), abs(math.sin(k * 4.0)) ** 20 * 0.5 * (1 - t))   # a few strand lines
-
-
-for ring, (count, lat, length, width) in enumerate(((13, 1.1, 0.2, 0.14), (12, 0.7, 0.21, 0.15), (11, 0.3, 0.17, 0.14))):
-    for i in range(count):
-        a = math.tau * (i + 0.5 * ring) / count + math.pi / 2       # starts at the back (-Y)
-        out = Vector((math.cos(a), math.sin(a), 0))
-        front = math.sin(a)                                          # +1 facing forward (over her face)
-        if front > (0.45 if ring < 2 else 0.2):
-            continue                                                 # leave the face open
-        base = HEAD_C + Vector((out.x * HEAD_R[0] * math.cos(lat), out.y * HEAD_R[1] * math.cos(lat), HEAD_R[2] * math.sin(lat))) * 1.02
-        tang = (out * math.sin(lat) - UP * math.cos(lat)).normalized()
-        flick = 0.25 * smoothstep(0.0, 0.45, front + 0.3)             # side locks flick out toward the cheeks
-        d.petal(base, tang + out * (0.35 + flick), length * (1.1 if ring else 1.0), width, HAIR, curl=-0.35,
-                face=out, thick=0.008, steps=10, ruffle=0.004, waves=3, tint=hair_tint)
-# side-swept bangs: three petals over the forehead, swept to her left
-for x, length, lean in ((0.055, 0.12, -0.55), (0.0, 0.14, -0.4), (-0.06, 0.1, -0.25)):
-    d.petal(HEAD_C + Vector((x, 0.03, 0.13)), (lean, 0.8, -0.5), length, 0.09, HAIR, curl=-0.6,
-            face=(lean * 0.4, 0.3, 1), thick=0.007, steps=10, ruffle=0.004, tint=hair_tint)
-
-# a crown of trumpets on top, mouths up and out like a burst of bloom
-for i in range(6):
-    a = math.tau * i / 6 + 0.3
-    out = Vector((math.cos(a), math.sin(a) * 0.8, 0))
-    tip = trumpet(CROWN + out * 0.05, out * 0.75 + UP * 0.9 - Vector((0, 0.25, 0)), 0.09, 0.05, roll=a)
-d.blob(CROWN + Vector((0, 0, 0.005)), (0.045, 0.045, 0.025), STALK, color=STALK_C)
-
-# the ponytail: a bark stalk streaming back, clusters of trumpets along it
-HAIR_PTS = [Vector(p) for p in ((0, -0.1, 1.62), (0, -0.28, 1.62), (0, -0.45, 1.53), (0, -0.58, 1.38))]
-stalk, srad = curve(HAIR_PTS, [0.02, 0.016, 0.012, 0.008], n=20)
-d.tube(stalk, srad, STALK, sides=8, colors=[STALK_C] * len(stalk))
-for j, (u, count, size) in enumerate(((0.1, 6, 1.25), (0.32, 6, 1.2), (0.55, 5, 1.1), (0.76, 5, 0.95), (0.93, 4, 0.8), (1.0, 3, 0.65))):
-    i = min(int(u * (len(stalk) - 1)), len(stalk) - 2)
-    c = stalk[i]
-    ahead = (stalk[i + 1] - stalk[i]).normalized()
-    side = ahead.cross(UP).normalized()
-    for k in range(count):
-        a = math.tau * k / count + j * 0.7
-        out = (Matrix.Rotation(a, 3, ahead) @ side).normalized()
-        trumpet(c + out * 0.012, out * 0.8 + ahead * 0.55, 0.085 * size, 0.048 * size, roll=a)
-
-# ---------------------------------------------------------------- skirt: inverted trumpets, a runner's short flare
-for ring, (count, z, length, mouth, lift) in enumerate(((9, 0.86, 0.17, 0.075, -1.15), (8, 0.92, 0.12, 0.06, -0.85))):
-    for i in range(count):
-        a = math.tau * (i + 0.5 * ring) / count + 0.2
-        out = Vector((math.cos(a), math.sin(a) * 0.85, 0))
-        direction = out * math.cos(lift) + UP * math.sin(lift)
-        trumpet(out * 0.075 + UP * z, direction, length * (1 + 0.08 * math.sin(i * 2.1)), mouth, roll=a)
-# a collar of golden petals over her shoulders
-for i in range(10):
-    a = math.tau * i / 10 + 0.3
-    out = Vector((math.cos(a), math.sin(a) * 0.8, 0))
-    d.petal(out * 0.04 + UP * 1.3, out * 0.85 - UP * 0.5, 0.11, 0.08, HAIR, curl=-0.3, face=out + UP * 0.6, thick=0.007,
-            steps=8, ruffle=0.004, tint=hair_tint)
-# a twisted bark belt at the waist with the glowing seed pendant
-BELT = paint("BarkBelt")
-belt = [Vector((math.cos(a) * 0.094, math.sin(a) * 0.076, 0.93 + 0.006 * math.sin(a * 3)))
-        for a in [math.tau * i / 40 for i in range(41)]]
-d.tube(belt, [0.012] * len(belt), BELT, sides=8, colors=[lin("6B4530")] * len(belt))
-SEED_GLOW = paint("SeedGlow", "FFD36B")
-d.blob(Vector((0.03, 0.085, 0.91)), (0.016, 0.012, 0.026), SEED_GLOW, sides=12, rings=8)
-
-# ---------------------------------------------------------------- a palm leaf (five leaflets) on her left shoulder
+# a fresh palm leaf sprouting from the top of the crown, like Jaru's flower
 LEAF = paint("PalmLeaf")
-LEAF_C, LEAF_EDGE = lin("5E9440"), lin("3A6A2C")
-shoulder = ARM[0] * Vector((-1, 1, 1)) + Vector((-0.01, 0, 0.03))
+LEAF_C, LEAF_EDGE = lin("6FA34E"), lin("3E6A33")
+top = CROWN_C + Vector((0.05, -0.05, CROWN_R * 0.95 + 0.04))
+d.tube([top - Vector((0, 0, 0.06)), top, top + Vector((0.02, 0, 0.04))], [0.014, 0.012, 0.01], paint("Twig"), sides=8,
+       colors=[lin("6B5A4A")] * 3)
 for k in range(5):
-    a = -0.9 + 0.45 * k
-    direction = Vector((-math.cos(a) * 0.9, math.sin(a), -0.35)).normalized()
-    d.petal(shoulder, direction, 0.11 + 0.02 * (2 - abs(k - 2)), 0.045, LEAF, curl=-0.25, face=(-0.3, 0, 1),
-            thick=0.006, steps=8, tint=lambda t, kk: LEAF_C.lerp(LEAF_EDGE, abs(kk) ** 3 * 0.8 + (0.4 if abs(kk) < 0.1 else 0)))
-# a trumpet cuff at the right wrist, and leaf cuffs at the ankles
-cuff = ARM[2] + Vector((0, 0, 0.03))
-for k in range(3):
-    a = math.tau * k / 3
-    out = Vector((math.cos(a), math.sin(a), 0))
-    trumpet(cuff + out * 0.02, out * 0.6 + UP * 0.6, 0.05, 0.032, roll=a)
+    a = -1.1 + 0.55 * k
+    direction = Vector((math.sin(a) * 0.9, -0.3 + 0.2 * math.cos(a), 0.6)).normalized()
+    d.petal(top + Vector((0.02, 0, 0.04)), direction, 0.13 + 0.03 * (2 - abs(k - 2)), 0.05, LEAF, curl=0.3, face=(0, 0, 1),
+            thick=0.008, steps=8, tint=lambda t, kk: LEAF_C.lerp(LEAF_EDGE, abs(kk) ** 3 * 0.8 + (0.4 if abs(kk) < 0.1 else 0)))
+
+# a trumpet tucked at each elbow
 for s in (1, -1):
-    ankle = (LEG_R if s > 0 else LEG_L)[-1] + Vector((0, 0, 0.05))
-    for k in range(4):
-        a = math.tau * k / 4 + 0.4
-        out = Vector((math.cos(a), math.sin(a), 0))
-        d.petal(ankle + out * 0.022, out * 0.5 + UP * 0.8, 0.07, 0.04, LEAF, curl=-0.4, face=out, thick=0.006, steps=6,
-                tint=lambda t, kk: LEAF_C.lerp(LEAF_EDGE, smoothstep(0.5, 1.0, t) * 0.6))
+    cuff = ARM[1] * Vector((s, 1, 1))
+    trumpet(cuff + Vector((0, 0.02, 0.03)), Vector((s * 0.3, 0.5, 0.8)), 0.08, 0.055)
 
-# ---------------------------------------------------------------- winged ipe seeds as hair clips
-SEED_WING = paint("SeedWing")
-for s, z in ((1, 1.52), (-1, 1.5)):
-    c = HEAD_C + Vector((s * HEAD_R[0] * 0.95, -0.04, z - HEAD_C.z))
-    d.blob(c, (0.012, 0.01, 0.018), BELT, color=lin("8A6A55"))
-    for w in (1, -1):
-        d.petal(c, (s * 0.3, -0.2 * w, w), 0.05, 0.045, SEED_WING, curl=0.1, face=(s, 0, 0), thick=0.004, steps=6,
-                tint=lambda t, k: lin("F4EEDC").lerp(lin("C9B48C"), smoothstep(0.6, 1.0, t)))
-
-# ---------------------------------------------------------------- long sickle wings, like a swift's
-WING = paint("WingGold")
+# ---------------------------------------------------------------- wings: two winged ipe seeds
+WING, SEED = paint("SeedWing"), paint("Seed")
 
 
-def wing_tint(t, k):
-    c = lin("FFF6D0").lerp(lin("FFE08A"), t)
-    c = c.lerp(lin("D99A1E"), abs(math.sin(k * (2.5 + 3 * t) * 2.0)) ** 18 * 0.75)
-    return c.lerp(lin("C47A12"), smoothstep(0.88, 1.0, max(t, abs(k))) * 0.8)
+def seed_tint(t, k):
+    c = lin("FBF4E2").lerp(lin("EADBB8"), t)
+    c = c.lerp(lin("C9A870"), abs(math.sin(k * (3 + 4 * t) * 2.0)) ** 18 * 0.6)
+    return c.lerp(lin("A8865A"), smoothstep(0.85, 1.0, max(t, abs(k))) * 0.7)
 
 
-WING_ROOT = Vector((0.04, -0.09, 1.17))
+WING_ROOT = Vector((0.08, -0.18, 0.55))
 for s in (1, -1):
     root = WING_ROOT * Vector((s, 1, 1))
-    d.petal(root, (s * 0.9, -0.55, 0.35), 0.62, 0.12, WING, curl=0.12, face=(0, -1, 0.3), thick=0.004, steps=15,
-            ruffle=0.003, waves=6, tint=wing_tint)                                      # the long primary, swept back
-    d.petal(root + Vector((0, 0, -0.03)), (s * 0.85, -0.6, -0.25), 0.34, 0.09, WING, curl=0.1, face=(0, -1, 0.2),
-            thick=0.004, steps=12, ruffle=0.003, waves=5, tint=wing_tint)
+    d.blob(root + Vector((s * 0.03, -0.03, 0.0)), (0.05, 0.03, 0.035), SEED, color=lin("8A6A45"))        # the seed body
+    d.petal(root, (s * 0.85, -0.45, 0.45), 0.5, 0.26, WING, curl=0.08, face=(0, -1, 0.3), thick=0.004, steps=14,
+            ruffle=0.004, waves=6, tint=seed_tint)
+    d.petal(root + Vector((0, 0, -0.04)), (s * 0.85, -0.5, -0.2), 0.3, 0.17, WING, curl=0.08, face=(0, -1, 0.2),
+            thick=0.004, steps=11, ruffle=0.004, waves=5, tint=seed_tint)
 
 dobj = d.build()
 
@@ -310,105 +240,61 @@ def side_of(x):
 
 
 def arm_weights(p):
-    """Upper arm, forearm or hand for a point near an arm, else None."""
     s = 1 if p.x > 0 else -1
     arm = [q * Vector((s, 1, 1)) for q in ARM]
-    best, run = (1e9, 0.0), 0.0
-    total = sum((arm[i + 1] - arm[i]).length for i in range(2))
+    sd = side_of(p.x)
+    if (p - HAND * Vector((s, 1, 1))).length < 0.095:
+        return {f"Hand_{sd}": 1.0}
+    best, u = 1e9, 0.0
     for i in range(2):
         ab = arm[i + 1] - arm[i]
         t = max(0.0, min(1.0, (p - arm[i]).dot(ab) / ab.length_squared))
         dist = (p - (arm[i] + ab * t)).length
-        if dist < best[0]:
-            best = (dist, (run + ab.length * t) / total)
-        run += ab.length
-    sd = side_of(p.x)
-    if (p - (arm[2] + HAND_OFF * Vector((s, 1, 1)))).length < 0.06 and p.z < arm[2].z + 0.005:
-        return {f"Hand_{sd}": 1.0}
-    if best[0] > 0.05 or abs(p.x) < 0.07:
+        if dist < best:
+            best, u = dist, i + t
+    if best > 0.085 or abs(p.x) < 0.19:
         return None
-    u = best[1]
-    fore = smoothstep(0.4, 0.6, u)
-    body_w = 1 - smoothstep(0.0, 0.22, u)
-    w = {f"UpperArm_{sd}": (1 - fore) * (1 - body_w), f"ForeArm_{sd}": fore * (1 - body_w), "Body": body_w}
+    fore = smoothstep(0.8, 1.2, u)
+    w = {f"UpperArm_{sd}": 1 - fore, f"ForeArm_{sd}": fore}
     return {k: v for k, v in w.items() if v > 0.01}
 
 
 def body_weights(p):
-    if p.z > NECK - 0.02:
-        h = smoothstep(NECK - 0.02, NECK + 0.04, p.z)
+    if p.z > NECK - 0.06:
+        h = smoothstep(NECK - 0.06, NECK + 0.02, p.z)
         return {"Head": h, "Body": 1 - h} if h < 1 else {"Head": 1.0}
     a = arm_weights(p)
     if a:
         return a
-    if p.z < 0.86 and abs(p.x) > 0.008:
-        sd = side_of(p.x)
-        shin = 1 - smoothstep(0.38, 0.47, p.z)
-        hip = smoothstep(0.76, 0.86, p.z)
-        w = {f"Shin_{sd}": shin * (1 - hip), f"Leg_{sd}": (1 - shin) * (1 - hip), "Body": hip}
-        return {k: v for k, v in w.items() if v > 0.01}
+    if p.z < 0.2:
+        f = 1 - smoothstep(0.13, 0.2, p.z)
+        return {f"Foot_{side_of(p.x)}": f, "Body": 1 - f} if f < 1 else {f"Foot_{side_of(p.x)}": 1.0}
     return {"Body": 1.0}
 
 
-def hair_weights(p):
-    """Along the ponytail: Hair_1..3 blend over the stalk's three segments."""
-    best, u = 1e9, 0.0
-    for i in range(3):
-        ab = HAIR_PTS[i + 1] - HAIR_PTS[i]
-        t = max(0.0, min(1.0, (p - HAIR_PTS[i]).dot(ab) / ab.length_squared))
-        dist = (p - (HAIR_PTS[i] + ab * t)).length
-        if dist < best:
-            best, u = dist, i + t
-    w = {}
-    for i in range(3):
-        w[f"Hair_{i + 1}"] = max(0.0, 1 - abs(u - (i + 0.5)) / 0.9)
-    w["Head"] = max(0.0, 1 - u / 0.35)
-    total = sum(w.values())
-    return {k: v / total for k, v in w.items() if v / total > 0.01}
-
-
-def skirt_weights(c):
-    a = math.atan2(c.y, c.x)
-    w = {"Skirt_F": max(0.0, math.sin(a)), "Skirt_B": max(0.0, -math.sin(a)),
-         "Skirt_R": max(0.0, math.cos(a)), "Skirt_L": max(0.0, -math.cos(a))}
-    total = sum(w.values())
-    return {k: v / total for k, v in w.items() if v / total > 0.01}
-
-
-HEAD_MATS = {"Eye", "Iris", "Pupil", "Shine", "Lash", "Brow", "Mouth", "HairPetal", "SeedWing"}
+HEAD_MATS = {"Eye", "Iris", "Pupil", "Shine", "Lash", "Brow", "Mouth", "PalmLeaf", "Twig"}
 
 
 def piece_weights(c, m):
-    """Weights for one connected piece of the details mesh, from its centre and material."""
-    if m == "HairPetal" and c.z < NECK + 0.02:
-        return {"Body": 1.0}                                          # the collar
     if m in HEAD_MATS:
         return {"Head": 1.0}
-    if m == "WingGold":
+    if m in ("SeedWing", "Seed"):
         return {f"Wing_{side_of(c.x)}": 1.0}
-    if m == "PalmLeaf":
-        if c.z > 1.0:
-            return {"UpperArm_L": 1.0}
-        return {f"Shin_{side_of(c.x)}": 1.0}
-    if m in ("TrumpetTube", "TrumpetLobe", "FlowerStalk", "BarkBelt"):
-        if c.y < -0.1 and c.z > 1.25:
-            return None                                               # the ponytail: per vertex
-        if c.z > 1.45:
-            return {"Head": 1.0}
-        if c.z > 1.4 and c.y < -0.05:
-            return {"Head": 1.0}                                      # a hair clip's seed
-        if abs(c.x) > 0.15 and c.z > 0.85:
-            return {f"ForeArm_{side_of(c.x)}": 1.0}                    # the wrist cuff
-        if m == "BarkBelt":
-            return {"Body": 1.0}
-        return skirt_weights(c)
+    if m == "Twig" and abs(c.x) > 0.3:
+        return {f"Tuft_{side_of(c.x)}": 1.0}
+    if m in ("TrumpetTube", "TrumpetLobe"):
+        if c.z < NECK - 0.05:
+            return {f"UpperArm_{side_of(c.x)}": 1.0}                   # elbow flowers
+        for sd, root in TUFT.items():
+            if (c - root).length < 0.3 and abs(c.x) > 0.33:
+                return {f"Tuft_{sd}": 1.0}
+        return {"Head": 1.0}
     return {"Body": 1.0}
 
 
 def assign_weights(o, per_vertex, per_piece=None):
-    names = ["Root", "Body", "Head", "Hair_1", "Hair_2", "Hair_3", "Wing_L", "Wing_R",
-             "Skirt_F", "Skirt_B", "Skirt_L", "Skirt_R"]
-    names += [f"{b}_{sd}" for b in ("UpperArm", "ForeArm", "Hand", "Leg", "Shin") for sd in ("L", "R")]
+    names = ["Body", "Head", "Tuft_L", "Tuft_R", "Wing_L", "Wing_R", "Foot_L", "Foot_R"]
+    names += [f"{b}_{sd}" for b in ("UpperArm", "ForeArm", "Hand") for sd in ("L", "R")]
     groups = {n: o.vertex_groups.new(name=n) for n in names}
     mesh = o.data
     mats = [mm.name for mm in mesh.materials]
@@ -430,35 +316,26 @@ def assign_weights(o, per_vertex, per_piece=None):
         pieces.setdefault(find(v.index), []).append(v.co.copy())
     centre = {k: sum(vs, Vector()) / len(vs) for k, vs in pieces.items()}
     for v in mesh.vertices:
-        if per_piece:
-            ws = per_piece(centre[find(v.index)], vmat.get(v.index, "")) or per_vertex(v.co)
-        else:
-            ws = per_vertex(v.co)
+        ws = per_piece(centre[find(v.index)], vmat.get(v.index, "")) if per_piece else per_vertex(v.co)
         for n_, w in ws.items():
             groups[n_].add([v.index], w, 'REPLACE')
 
 
 assign_weights(obj, body_weights)
-assign_weights(dobj, hair_weights, piece_weights)
+assign_weights(dobj, None, piece_weights)
 
 BONES = {"Root": ((0, 0, 0), (0, 0.1, 0), None),
-         "Body": ((0, 0, 0.84), (0, 0, NECK), "Root"),
-         "Head": ((0, 0, NECK), (0, 0, 1.68), "Body"),
-         "Hair_1": (HAIR_PTS[0], HAIR_PTS[1], "Head"),
-         "Hair_2": (HAIR_PTS[1], HAIR_PTS[2], "Hair_1"),
-         "Hair_3": (HAIR_PTS[2], HAIR_PTS[3], "Hair_2")}
+         "Body": ((0, 0, 0.2), (0, 0, NECK), "Root"),
+         "Head": ((0, 0, NECK), (0, 0, 1.4), "Body")}
 for s_, sd in ((1, "R"), (-1, "L")):
     m = Vector((s_, 1, 1))
+    BONES[f"Tuft_{sd}"] = (TUFT[sd], TUFT[sd] + Vector((s_ * 0.3, -0.14, 0.12)), "Head")
     BONES[f"UpperArm_{sd}"] = (ARM[0] * m, ARM[1] * m, "Body")
     BONES[f"ForeArm_{sd}"] = (ARM[1] * m, ARM[2] * m, f"UpperArm_{sd}")
-    BONES[f"Hand_{sd}"] = (ARM[2] * m, ARM[2] * m + Vector((s_ * 0.012, 0.012, -0.08)), f"ForeArm_{sd}")
-    leg = LEG_R if s_ > 0 else LEG_L
-    BONES[f"Leg_{sd}"] = (leg[0], leg[2], "Body")
-    BONES[f"Shin_{sd}"] = (leg[2], leg[4], f"Leg_{sd}")
-    BONES[f"Wing_{sd}"] = (WING_ROOT * m, WING_ROOT * m + Vector((s_ * 0.4, -0.25, 0.13)), "Body")
-for name, direction in (("Skirt_F", (0, 1, 0)), ("Skirt_B", (0, -1, 0)), ("Skirt_R", (1, 0, 0)), ("Skirt_L", (-1, 0, 0))):
-    out = Vector(direction)
-    BONES[name] = (Vector((0, 0, 0.93)) + out * 0.07, Vector((0, 0, 0.72)) + out * 0.2, "Body")
+    BONES[f"Hand_{sd}"] = (ARM[2] * m, HAND * m + Vector((s_ * 0.01, 0.02, -0.05)), f"ForeArm_{sd}")
+    foot = FEET[0] if s_ > 0 else FEET[1]
+    BONES[f"Foot_{sd}"] = (foot + Vector((0, -0.03, 0.12)), foot + Vector((0, 0.15, 0.0)), "Root")
+    BONES[f"Wing_{sd}"] = (WING_ROOT * m, WING_ROOT * m + Vector((s_ * 0.35, -0.2, 0.2)), "Body")
 
 arm_data = bpy.data.armatures.new("IpeRig")
 rig = bpy.data.objects.new("IpeRig", arm_data)
