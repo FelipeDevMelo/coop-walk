@@ -9,15 +9,19 @@ Design decisions and open questions live in the [Game Design Document](GDD.md).
 
 ## Current focus
 
-**Milestone 5: Online and voice** (pulled ahead of finishing the vertical slice).
+**Milestone 4: Vertical slice — level design and feel.** The look is in place (all four fairies and every
+asset cel-shaded, the hub green and joined to Level 1); next session starts on how it plays:
 
-1. ~~Proximity voice chat with fairy voices~~ ✅
-2. ~~Steam online play: lobbies, invites and a Steam network transport (Steamworks.NET)~~ ✅ (first version, tested between three Steam accounts)
-3. ~~Retest Steam online and try the flower circle~~ ✅ (2026-12-03)
-4. Playtest the Caatinga online.
+1. **Level design of Level 1 (Mandacaru):** playtest the valley as it is, then design together the cliff,
+   the palisade and the climb up the colossus (existing mechanics only), and a way home from the colossus to
+   the hub now that the old gully shortcut is gone.
+2. **Physics and feel:** tune jump heights and arcs, flight energy and limits per fairy, throw strength and
+   charge, the air dash, landing and coyote time, so each fairy feels distinct and every gap reads as fair.
+3. **Mechanics refinement:** Ipe's growing magic (energy to hold a plant while the group crosses), Sumare's
+   riding and the frog's tongue, Irupe's light and the moth, Jaru's lift, cling and rope; what bots do in each.
+4. Then: playtest Level 1 online (Steam) with friends.
 
-Still open from Milestone 4: playtest and tune the Caatinga, and design the first real level together
-before building it (existing mechanics only).
+Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, transport), retested 2026-12-03.
 
 ---
 
@@ -28,7 +32,7 @@ before building it (existing mechanics only).
 | 1 | Prototype | ✅ | Walk, LAN co-op, one two-player puzzle |
 | 2 | Fairies and magic | ✅ | Third-person camera, four fairies, bots and swapping, first version of all flower magic |
 | 3 | Bots and design lock | ✅ | Bots follow the group; main design questions closed (story parked for later) |
-| 4 | Vertical slice | 🟡 | ~~Caatinga greybox~~ ✅, ~~placeholder fairy models~~ ✅; ~~hub greybox~~ ✅; playtests, first real art |
+| 4 | Vertical slice | 🟡 | ~~hub greybox~~ ✅, ~~Level 1 joined to the hub~~ ✅, ~~cel-shaded fairies and assets~~ ✅; level design, physics and mechanics tuning, playtests |
 | 5 | Online and voice | 🟡 | ~~Proximity voice chat~~ ✅; play over the internet with Steam |
 | 6 | Content | ⬜ | Remaining biome areas, final area, secret area |
 | 7 | Polish and release | 🧊 | Menus, settings, language option, performance, builds, trailer |
@@ -94,19 +98,20 @@ before building it (existing mechanics only).
 - ✅ Caatinga second version: five beats around Jaru, with an automatic test of her throws, creeping and rope
 - 🟡 Level 1 (Mandacaru), first pass: layout and art walkable from the overlook to the sprout in the colossal cactus; its puzzles are not built yet
 - 🟡 Level 1 valley, a tutorial in disguise: a coin chest reached on Ipe's lift, a pond with a sleeping saddled frog woken by Irupe's light, a gourd the frog's tongue tips over, and the canyon bridge (tongue hauls it up, Jaru's stone locks it)
-- ⬜ **Next:** playtest the valley, then design the cliff, the palisade and the climb
+- ⬜ **Next (next session):** playtest the valley, then design the cliff, the palisade and the climb; tune physics and mechanics
 - ⬜ Puzzles that scale from 2 to 4 players
 - ⬜ Puzzle design document per area
 
 ### 6. World, hub and biomes 🟡
-- ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected
+- ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected (retired 2026-12-17)
 - ✅ Level loading over the network, checkpoints and per-fairy respawn
 - ✅ Greybox of the central hub (Mother Tree clearing), connected to the Caatinga
 - ✅ Hub as the lobby, first part: flower circle and root gate
 - ✅ Hub lobby, second part: player names over the fairies, fairy pickers removed from the menus
 - ✅ Caatinga reworked around the new mechanics, with Jaru as its lead; hub warm-up
-- ✅ Shortcut home from the end of the Caatinga, greybox, opened by the sprout
-- ⬜ **Next:** playtest it
+- ✅ Level 1 (Mandacaru) is the official first level, joined to the hub through the root gate in one continuous world
+- ✅ The hub is green (the blight has not reached it): its own palette, a lawn with a worn trail
+- ⬜ **Next:** a way home from the colossus to the hub (the old gully shortcut went with the Caatinga)
 - 🟡 Sprout planting and the hub blooming as progress (first version, one sprout)
 - ⬜ Shortcuts and doors that open from the inside
 - 🧊 Remaining biomes, final and secret areas
@@ -135,13 +140,13 @@ before building it (existing mechanics only).
 - ⬜ **Next:** test with real microphones online
 - 🧊 Opus compression, per-player volume and mute, noise gate tuning
 
-### 9. Art and visuals ⬜
+### 9. Art and visuals 🟡
 - ✅ Fairy character style chosen: humanoid flower creatures (bloom head, petal dress, leaf arms, wings)
 - ✅ Placeholder fairy models built from primitives
 - ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
-- 🟡 Real fairy character models: first Blender versions of the four flowers with simple animation
-- 🟡 Cel-shaded characters, one fairy at a time: all four fairies done (rigged models, toon shader with outlines, animations for each one's states); the environment next, then the environment
-- 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
+- ✅ Cel-shaded characters: all four fairies (rigged models, toon shader with outlines, animations for each one's states)
+- ✅ Cel-shaded world: every kit asset rebuilt (`tools/art/make_kit.py`), game objects outlined, code-built scenery converted at load (`ToonWorld`)
+- ⬜ Polish: the hub's root gate, the painted wooden signs and the test labs are still simple shapes
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
 
