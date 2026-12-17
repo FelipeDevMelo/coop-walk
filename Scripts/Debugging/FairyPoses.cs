@@ -8,13 +8,13 @@ namespace CoopWalk.Debugging;
 /// <summary>
 /// Photo booth for the cel-shaded fairies' poses: shows a model in each animation state, close up,
 /// saves one picture per pose to user://fairy-poses/&lt;fairy&gt;/ and quits. Run the scene directly:
-///   godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small [--animation]
+///   godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small|swift [--animation] [--side]
 /// With --animation it plays the states one after another (with simple props) and saves every frame
-/// to user://fairy-anim/&lt;fairy&gt;/ instead, for a GIF.
+/// to user://fairy-anim/&lt;fairy&gt;/ instead, for a GIF. --side films her from her left.
 /// </summary>
 public partial class FairyPoses : Node3D
 {
-    private enum Prop { None, Stone, Small, Frog }
+    private enum Prop { None, Stone, Small, Frog, Plant }
 
     /// <summary>One state to show: how to pose the model each step, for how long, with what around it.</summary>
     private sealed record Shot(string Name, float Seconds, Action<ToonFairyModel, float> Pose,
@@ -58,21 +58,40 @@ public partial class FairyPoses : Node3D
         S("thrown: a bud", 1.6f, new(true, 0, false, true, false, false, false), lift: 0.6f),
     };
 
+    // ---------------------------------------------------------------- Ipe
+
+    private static Shot I(string name, float seconds, IpeModel.State s, Prop prop = Prop.None, float lift = 0) =>
+        new(name, seconds, (m, dt) => ((IpeModel)m).Pose(dt, s), Prop: prop, Lift: lift);
+
+    private static readonly Shot[] Ipe =
+    {
+        I("idle", 2.0f, new(false, 0, false, false)),
+        I("run", 2.4f, new(false, 9f, false, false)),
+        I("fly", 2.0f, new(true, 4f, false, false), lift: 0.4f),
+        I("air dash", 1.2f, new(true, 22f, true, false), lift: 0.5f),
+        I("grow a plant", 2.4f, new(false, 0, false, true), Prop.Plant),
+    };
+
     public override async void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
-        bool small = Array.IndexOf(args, "--fairy=small") >= 0;
-        string fairy = small ? "small" : "heavy";
-        var shots = small ? Sumare : Jaru;
-        Func<ToonFairyModel> create = small ? () => new SumareModel() : () => new JaruModel();
+        string fairy = Array.IndexOf(args, "--fairy=small") >= 0 ? "small"
+            : Array.IndexOf(args, "--fairy=swift") >= 0 ? "swift" : "heavy";
+        var shots = fairy switch { "small" => Sumare, "swift" => Ipe, _ => Jaru };
+        Func<ToonFairyModel> create = fairy switch
+        {
+            "small" => () => new SumareModel(),
+            "swift" => () => new IpeModel(),
+            _ => () => new JaruModel(),
+        };
 
-        SetUpStage();
+        SetUpStage(Array.IndexOf(args, "--side") >= 0);
         if (Array.IndexOf(args, "--animation") >= 0) await Animation(fairy, shots, create);
         else await Stills(fairy, shots, create);
         GetTree().Quit();
     }
 
-    private void SetUpStage()
+    private void SetUpStage(bool side)
     {
         var env = new Godot.Environment
         {
@@ -93,7 +112,7 @@ public partial class FairyPoses : Node3D
         });
         var cam = new Camera3D { Fov = 36 };
         AddChild(cam);
-        cam.Position = new Vector3(-3.3f, 2.0f, -4.6f);
+        cam.Position = side ? new Vector3(-5.6f, 1.6f, 0) : new Vector3(-3.3f, 2.0f, -4.6f);
         cam.LookAt(new Vector3(0, 1.2f, 0));
     }
 
@@ -161,16 +180,22 @@ public partial class FairyPoses : Node3D
         GD.Print($"Animation: {n} frames saved to ", ProjectSettings.GlobalizePath(dir));
     }
 
-    /// <summary>Stand-ins for what the poses act on: a stone, Small, the frog.</summary>
+    /// <summary>Stand-ins for what the poses act on: a stone, Small, the frog, a plant Ipe grows.</summary>
     private sealed class Props
     {
-        private readonly MeshInstance3D _stone, _frog;
+        private readonly MeshInstance3D _stone, _frog, _plant;
         private readonly Node3D _small;
 
         public Props(Node parent)
         {
             _stone = Ball(parent, 0.4f, 0.7f, "a08a72");
             _frog = Ball(parent, 0.55f, 0.6f, "5f9c4a");
+            _plant = new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.08f, Height = 1 },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("6aa84f") },
+            };
+            parent.AddChild(_plant);
             _small = GD.Load<PackedScene>("res://Assets/Models/sumare.glb").Instantiate<Node3D>();
             _small.Scale = Vector3.One * 0.8f;
             parent.AddChild(_small);
@@ -201,6 +226,10 @@ public partial class FairyPoses : Node3D
                 : new Vector3(0, 1.95f + 0.05f * up, 0.15f * up);
             _frog.Visible = shot.Prop == Prop.Frog;
             _frog.Position = new Vector3(0, 0.25f, 0);
+            _plant.Visible = shot.Prop == Prop.Plant;
+            float grown = Mathf.Clamp(0.3f + t, 0.3f, 1.3f);
+            _plant.Scale = new Vector3(1, grown, 1);
+            _plant.Position = new Vector3(0, grown / 2, -1.6f);
         }
     }
 }

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b7bmwuvawqvog"
-path="res://.godot/imported/fairy_swift.glb-cbff418d1df4a298279541355e7a03fa.scn"
+uid="uid://cxea0jgv6omp5"
+path="res://.godot/imported/ipe.glb-d8368f28023565f93a1f15ce59102e72.scn"
 
 [deps]
 
-source_file="res://Assets/Models/fairy_swift.glb"
-dest_files=["res://.godot/imported/fairy_swift.glb-cbff418d1df4a298279541355e7a03fa.scn"]
+source_file="res://Assets/Models/ipe.glb"
+dest_files=["res://.godot/imported/ipe.glb-d8368f28023565f93a1f15ce59102e72.scn"]
 
 [params]
 

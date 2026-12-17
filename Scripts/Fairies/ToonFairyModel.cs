@@ -31,6 +31,15 @@ public abstract partial class ToonFairyModel : Node3D
         AddChild(model);
         Skeleton = FindSkeleton(model);
         for (int i = 0; i < Skeleton.GetBoneCount(); i++) _bones[Skeleton.GetBoneName(i)] = i;
+        // The glTF importer renames a bone that shares its name with a mesh ("Body" becomes "Body_2"):
+        // answer to the original name too, or the pose would silently skip that bone
+        for (int i = 0; i < Skeleton.GetBoneCount(); i++)
+        {
+            string name = Skeleton.GetBoneName(i);
+            int cut = name.LastIndexOf('_');
+            if (cut > 0 && int.TryParse(name[(cut + 1)..], out _) && !_bones.ContainsKey(name[..cut]))
+                _bones[name[..cut]] = i;
+        }
         Dress(model);
         for (Node n = GetParent(); n != null; n = n.GetParent())
         {
@@ -123,6 +132,8 @@ public abstract partial class ToonFairyModel : Node3D
         ["Iris"] = (0f, 0f, 0f, false), ["Pupil"] = (0f, 0f, 0f, false), ["Lash"] = (0f, 0f, 0f, false),
         ["Jequiriti"] = (0.8f, 0.3f, 0f, true), ["JequiritiEye"] = (0.5f, 0f, 0f, false),
         ["WingPetal"] = (0f, 0.5f, 0.25f, true),
+        // Ipe
+        ["SeedGlow"] = (0.4f, 0.3f, 0.7f, false), ["WingGold"] = (0f, 0.5f, 0.3f, true), ["SeedWing"] = (0f, 0.3f, 0.1f, true),
     };
 
     // Outline colors for surfaces whose material color is white (painted with vertex colors)
@@ -133,9 +144,12 @@ public abstract partial class ToonFairyModel : Node3D
         ["OrchidLip"] = new Color("5a1240"), ["AerialRoot"] = new Color("3e5a45"), ["OrchidLeaf"] = new Color("27421f"),
         ["LeafSheath"] = new Color("2f4a24"), ["WingPetal"] = new Color("8a6aa8"), ["Antenna"] = new Color("4a1040"),
         ["Bow"] = new Color("4a1040"),
+        ["IpeBody"] = new Color("3a2a1e"), ["HairPetal"] = new Color("8a4a08"), ["TrumpetTube"] = new Color("8a4a08"),
+        ["TrumpetLobe"] = new Color("8a4a08"), ["FlowerStalk"] = new Color("3a2a1e"), ["BarkBelt"] = new Color("2e1e14"),
+        ["PalmLeaf"] = new Color("27421f"), ["WingGold"] = new Color("b08a30"), ["SeedWing"] = new Color("8a7a5a"),
     };
 
-    private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal" };
+    private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal", "WingGold" };
     private static readonly HashSet<string> StayWhite = new() { "NightPetal", "Stamen", "Stigma" };
 
     private static readonly Shader Toon = GD.Load<Shader>("res://Assets/Shaders/toon.gdshader");

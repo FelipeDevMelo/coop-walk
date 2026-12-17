@@ -27,6 +27,7 @@ public partial class FairyModel : Node3D
         {
             FairyType.Heavy => new JaruModel(),
             FairyType.Small => new SumareModel(),
+            FairyType.Swift => new IpeModel(),
             _ => null,
         };
         if (_toon != null)

@@ -260,7 +260,7 @@ def lantern():
 
 
 if __name__ == "__main__":
-    for build in (swift, lantern):  # Heavy and Small are built by make_jaru.py and make_sumare.py
+    for build in (lantern,):  # Heavy, Small and Swift are built by make_jaru.py, make_sumare.py and make_ipe.py
         bpy.ops.wm.read_factory_settings(use_empty=True)
         build()
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"fairy_{build.__name__}.glb"), export_format="GLB")

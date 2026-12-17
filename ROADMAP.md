@@ -140,7 +140,7 @@ before building it (existing mechanics only).
 - ✅ Placeholder fairy models built from primitives
 - ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
 - 🟡 Real fairy character models: first Blender versions of the four flowers with simple animation
-- 🟡 Cel-shaded characters, one fairy at a time: Jaru and Sumare done (rigged models, toon shader with outlines, animations for each one's states); Ipe and Irupe next, then the environment
+- 🟡 Cel-shaded characters, one fairy at a time: Jaru, Sumare and Ipe done (rigged models, toon shader with outlines, animations for each one's states); Irupe next, then the environment
 - 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
@@ -191,6 +191,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-17:** Ipe joins the cel-shaded style: a golden trumpet tree runner in fissured bark, with a bob of golden petals, a crown and a long ponytail of trumpet flowers that streams back as she speeds up, a skirt of inverted trumpets and long sickle wings like a swift's. Animated for idle (a hand on her hip), running, flying, the air dash (seen on every peer from her speed) and growing a plant, when the trumpets of her skirt open. Fix: the body bone of every cel-shaded fairy was silently skipped (the importer had renamed it), so Jaru's and Sumare's lean, bounce and sway now show as designed.
 - **2026-12-16:** Sumare joins Jaru in the cel-shaded style: a small moth orchid whose petal ears perk up when she talks to animals, with moth antennae and wings, and a skirt that closes into a bud when Jaru throws her; animated for walking, flying, riding the frog, pulling its tongue, sitting on Jaru's head and being thrown. The pose booth now serves both fairies (`Scripts/Debugging/FairyPoses.tscn`).
 - **2026-12-16:** Jaru is the first fairy in the new cel-shaded style: a cartoon mandacaru with big hands and a leather backpack, rigged and animated for walking, flying, lifting and throwing stones, holding and throwing Sumare, hanging on ropes and clinging to walls. A photo booth scene (now `Scripts/Debugging/FairyPoses.tscn`) saves a picture of each pose, or with `-- --animation` every frame of a run through all of them, for GIFs.
 - **2026-12-15:** Bots now know Level 1: Irupe wakes the sleeping frog, a friend rides Ipe's seed up to the coin chest (Ipe waits for her to step on), Sumare hauls the bridge up with the frog's tongue and holds it, and Jaru brings a stone to lock it.

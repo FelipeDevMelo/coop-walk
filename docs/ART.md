@@ -49,9 +49,13 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
   vertex colors the models are painted with; `toon_outline.gdshader` draws a constant-width outline (inverted hull).
   Shared Blender building blocks are in `tools/art/toon_kit.py`. Jaru comes from `tools/art/make_jaru.py`: overlapping volumes fused by a voxel remesh, ribs carved per limb,
   colors painted into vertices, and a rig with weights from each bone's axis. Her poses are checked with
-  `godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small` (one picture per pose in
+  `godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small|swift` (`--side` films her from the side) (one picture per pose in
   `user://fairy-poses/`, or every frame for a GIF with `--animation`). Sumare comes from `tools/art/make_sumare.py`
   (built as volumes and petals, then everything under the chin squashed so she stays small and compact).
+  Ipe comes from `tools/art/make_ipe.py`: a lean runner in fissured bark with a bob of golden petals painted
+  onto the skull and built up with petals, a crown and a ponytail of trumpet flowers on a three-bone chain that
+  streams back with speed, a skirt of inverted trumpets and long sickle wings. Name no mesh after a bone (the
+  glTF importer renames the bone, e.g. "Body" to "Body_2"; ToonFairyModel answers to both names).
   Fairy arms, legs and wings are separate pieces that the game animates.
 
 ## Information in the world
