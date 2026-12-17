@@ -8,7 +8,7 @@ namespace CoopWalk.Debugging;
 /// <summary>
 /// Photo booth for the cel-shaded fairies' poses: shows a model in each animation state, close up,
 /// saves one picture per pose to user://fairy-poses/&lt;fairy&gt;/ and quits. Run the scene directly:
-///   godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small|swift [--animation] [--side]
+///   godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small|swift|lantern [--animation] [--side]
 /// With --animation it plays the states one after another (with simple props) and saves every frame
 /// to user://fairy-anim/&lt;fairy&gt;/ instead, for a GIF. --side films her from her left.
 /// </summary>
@@ -72,16 +72,31 @@ public partial class FairyPoses : Node3D
         I("grow a plant", 2.4f, new(false, 0, false, true), Prop.Plant),
     };
 
+    // ---------------------------------------------------------------- Irupe
+
+    private static Shot L(string name, float seconds, IrupeModel.State s, float lift = 0) =>
+        new(name, seconds, (m, dt) => ((IrupeModel)m).Pose(dt, s), Lift: lift);
+
+    private static readonly Shot[] Irupe =
+    {
+        L("idle", 2.4f, new(false, 0, false)),
+        L("glide", 2.4f, new(false, 5f, false)),
+        L("fly", 2.4f, new(true, 3f, false), 0.4f),
+        L("shine", 3.0f, new(false, 0, true)),
+    };
+
     public override async void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
         string fairy = Array.IndexOf(args, "--fairy=small") >= 0 ? "small"
-            : Array.IndexOf(args, "--fairy=swift") >= 0 ? "swift" : "heavy";
-        var shots = fairy switch { "small" => Sumare, "swift" => Ipe, _ => Jaru };
+            : Array.IndexOf(args, "--fairy=swift") >= 0 ? "swift"
+            : Array.IndexOf(args, "--fairy=lantern") >= 0 ? "lantern" : "heavy";
+        var shots = fairy switch { "small" => Sumare, "swift" => Ipe, "lantern" => Irupe, _ => Jaru };
         Func<ToonFairyModel> create = fairy switch
         {
             "small" => () => new SumareModel(),
             "swift" => () => new IpeModel(),
+            "lantern" => () => new IrupeModel(),
             _ => () => new JaruModel(),
         };
 

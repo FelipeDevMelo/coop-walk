@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b1n6rvq21y16w"
-path="res://.godot/imported/fairy_lantern.glb-6d535b5c7ce4280d2cf2920b821cde1b.scn"
+uid="uid://bm58dlugkf3nh"
+path="res://.godot/imported/irupe.glb-21e0f3c50d53da04a6e8e3c0fd11b6b4.scn"
 
 [deps]
 
-source_file="res://Assets/Models/fairy_lantern.glb"
-dest_files=["res://.godot/imported/fairy_lantern.glb-6d535b5c7ce4280d2cf2920b821cde1b.scn"]
+source_file="res://Assets/Models/irupe.glb"
+dest_files=["res://.godot/imported/irupe.glb-21e0f3c50d53da04a6e8e3c0fd11b6b4.scn"]
 
 [params]
 

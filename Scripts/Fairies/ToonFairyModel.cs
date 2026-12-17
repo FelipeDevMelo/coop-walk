@@ -134,6 +134,9 @@ public abstract partial class ToonFairyModel : Node3D
         ["WingPetal"] = (0f, 0.5f, 0.25f, true),
         // Ipe
         ["SeedWing"] = (0f, 0.5f, 0.25f, true),
+        // Irupe
+        ["MoonGlow"] = (0f, 0.3f, 0.9f, false), ["MoonIris"] = (0.3f, 0f, 0.35f, false), ["MoonWing"] = (0f, 0.5f, 0.35f, true),
+        ["LilyPetal"] = (0f, 0.4f, 0.08f, true), ["MoonFace"] = (0f, 0.2f, 0.35f, true), ["LilyHair"] = (0f, 0.4f, 0.08f, true), ["PadRim"] = (0f, 0.3f, 0f, true),
     };
 
     // Outline colors for surfaces whose material color is white (painted with vertex colors)
@@ -147,17 +150,31 @@ public abstract partial class ToonFairyModel : Node3D
         ["IpeSkin"] = new Color("4a2e10"), ["TrumpetTube"] = new Color("8a4a08"), ["TrumpetLobe"] = new Color("8a4a08"),
         ["PalmLeaf"] = new Color("27421f"), ["Twig"] = new Color("2e1e14"), ["SeedWing"] = new Color("8a7a5a"),
         ["Seed"] = new Color("3a2a1a"), ["Bud"] = new Color("8a4a08"),
+        ["IrupeSkin"] = new Color("6a5a8a"), ["LilyPetal"] = new Color("9a8aa8"), ["LilyHair"] = new Color("8a7aa0"),
+        ["LilyInner"] = new Color("8a2a5a"), ["LilySepal"] = new Color("3a0818"), ["MoonFace"] = new Color("6a6a8a"),
+        ["PadRim"] = new Color("3a0818"), ["MoonWing"] = new Color("7a8aa8"),
     };
 
-    private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal", "SeedWing" };
-    private static readonly HashSet<string> StayWhite = new() { "NightPetal", "Stamen", "Stigma" };
+    private static readonly HashSet<string> TranslucentSurfaces = new() { "WingDry", "WingPetal", "SeedWing", "MoonWing" };
+    private static readonly HashSet<string> StayWhite = new() { "NightPetal", "Stamen", "Stigma", "IrupeSkin" };
+    // Self-lit surfaces: no light bands and no shadows cast on them (a moon is its own light)
+    private static readonly HashSet<string> SelfLit = new() { "MoonFace" };
     private static readonly HashSet<string> WarmShadow = new() { "IpeSkin" };   // her face would go grey in shade
 
     private static readonly Shader Toon = GD.Load<Shader>("res://Assets/Shaders/toon.gdshader");
     private static readonly Shader Translucent = GD.Load<Shader>("res://Assets/Shaders/toon_translucent.gdshader");
     private static readonly Shader Outline = GD.Load<Shader>("res://Assets/Shaders/toon_outline.gdshader");
 
-    private static void Dress(Node n)
+    private readonly Dictionary<string, List<ShaderMaterial>> _materials = new();
+
+    /// <summary>Sets the glow of every surface made of the named material (e.g. a light that brightens).</summary>
+    protected void SetGlow(string material, float emission)
+    {
+        if (_materials.TryGetValue(material, out var list))
+            foreach (var m in list) m.SetShaderParameter("emission", emission);
+    }
+
+    private void Dress(Node n)
     {
         if (n is MeshInstance3D mesh)
         {
@@ -165,7 +182,20 @@ public abstract partial class ToonFairyModel : Node3D
             {
                 var source = mesh.Mesh.SurfaceGetMaterial(i);
                 var color = source is BaseMaterial3D b ? b.AlbedoColor : Colors.White;
-                mesh.SetSurfaceOverrideMaterial(i, ToonMaterial(color, source?.ResourceName ?? ""));
+                string name = source?.ResourceName ?? "";
+                if (SelfLit.Contains(name))
+                {
+                    mesh.SetSurfaceOverrideMaterial(i, new StandardMaterial3D
+                    {
+                        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true,
+                        AlbedoColor = color, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                    });
+                    continue;
+                }
+                var material = ToonMaterial(color, name);
+                mesh.SetSurfaceOverrideMaterial(i, material);
+                if (!_materials.TryGetValue(name, out var list)) _materials[name] = list = new();
+                list.Add(material);
             }
         }
         foreach (var c in n.GetChildren()) Dress(c);

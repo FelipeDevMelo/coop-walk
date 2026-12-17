@@ -140,7 +140,7 @@ before building it (existing mechanics only).
 - ✅ Placeholder fairy models built from primitives
 - ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
 - 🟡 Real fairy character models: first Blender versions of the four flowers with simple animation
-- 🟡 Cel-shaded characters, one fairy at a time: Jaru, Sumare and Ipe done (rigged models, toon shader with outlines, animations for each one's states); Irupe next, then the environment
+- 🟡 Cel-shaded characters, one fairy at a time: all four fairies done (rigged models, toon shader with outlines, animations for each one's states); the environment next, then the environment
 - 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
@@ -191,6 +191,7 @@ before building it (existing mechanics only).
 
 ## Changelog
 
+- **2026-12-17:** Irupe joins the cel-shaded style, completing the four: the Victoria water lily by moonlight, tall and serene, floating in a gown of lily petals (white, blushing pink at the hem) with wine sepals at the waist, long petal hair, a glowing crescent on her brow, a full moon in a lily pad rim as a halo that always faces the viewer, an orb of moonlight in her hands and luna moth wings. When she shines she raises the orb over her head, the moon and orb brighten and her gown opens like the lily blooming at night. The old placeholder fairy models and `make_fairies.py` are gone.
 - **2026-12-17:** Ipe reshaped to read as the fastest fairy: her crown swept back like a comet with two pointed quills of flowers that whip behind her, an inverted-pear trunk on springy tiptoe legs, long pointed seed wings, a determined face and a sprinter's ready stance (tapping a foot). Her air dash starts with a quick crouch, and golden petals trail her when she runs fast and burst out when she dashes.
 - **2026-12-17:** Ipe joins the cel-shaded style as a little ipe-amarelo in bloom: a chubby trunk of grey bark on root feet under a big round crown of golden trumpet flowers with her face in it, side tufts that stream back as she speeds up, and wings that are the tree's winged seeds. Animated for idle, running, flying, the air dash (seen on every peer from her speed) and growing a plant, arms raised and crown swaying. Fix: the body bone of every cel-shaded fairy was silently skipped (the importer had renamed it), so Jaru's and Sumare's lean, bounce and sway now show as designed.
 - **2026-12-16:** Sumare joins Jaru in the cel-shaded style: a small moth orchid whose petal ears perk up when she talks to animals, with moth antennae and wings, and a skirt that closes into a bud when Jaru throws her; animated for walking, flying, riding the frog, pulling its tongue, sitting on Jaru's head and being thrown. The pose booth now serves both fairies (`Scripts/Debugging/FairyPoses.tscn`).
