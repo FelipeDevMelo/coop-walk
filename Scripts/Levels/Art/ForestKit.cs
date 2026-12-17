@@ -21,6 +21,8 @@ public class ForestKit
         ["Cap"] = ("8A4B34", "D2553C"),
         ["Gills"] = ("8F7A5C", "EED8B4"),
         ["Path"] = ("7A5C40", "8A6A48"),
+        ["Heart"] = ("C99A3E", "FFD36B"),
+        ["Leaf"] = ("8F6A34", "B98A3E"),
         ["Seedhead"] = ("A8915E", "E8D7A0"),
         ["Stem"] = ("BCAE92", "F0E2C0"),
         ["Moss"] = ("6B6334", "5E9A3E"),
@@ -37,7 +39,7 @@ public class ForestKit
     private readonly Dictionary<string, PackedScene> _models = new();
 
     /// <summary>Models rebuilt for the cel-shaded style (smooth, painted, outlined); the rest are the first low-poly pass.</summary>
-    private static readonly HashSet<string> Redone = new() { "mushroom", "grass_tuft", "blade_clump", "ground_square" };
+    private static readonly HashSet<string> Redone = new() { "mushroom", "grass_tuft", "blade_clump", "ground_square", "flower", "fallen_leaf", "moss", "dewdrop", "rock" };
 
     private static readonly Shader Toon = GD.Load<Shader>("res://Assets/Shaders/toon.gdshader");
     private static readonly Shader ToonDouble = GD.Load<Shader>("res://Assets/Shaders/toon_double.gdshader");

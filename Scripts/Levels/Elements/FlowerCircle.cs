@@ -29,12 +29,13 @@ public partial class FlowerCircle : Area3D, ITrigger
             Shape = new CylinderShape3D { Radius = Radius, Height = 2f },
             Position = new Vector3(0, 1, 0),
         });
-        // A ring of real flowers marks the circle
+        // A ring of real flowers marks the circle, cel-shaded like the rest of the forest kit
+        var kit = new ForestKit();
         for (int i = 0; i < 26; i++)
         {
             float angle = Mathf.Tau * i / 26;
-            Props.Place(this, "flower", new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * Radius,
-                Vector3.One * (i % 2 == 0 ? 1f : 0.75f), angle * 3);
+            kit.Place(this, "flower", new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * Radius, angle * 3,
+                i % 2 == 0 ? 1f : 0.75f);
         }
 
         for (int i = 0; i < _petals.Length; i++)

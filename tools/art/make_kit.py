@@ -256,7 +256,133 @@ def ground_square():
     return [p_.build()]
 
 
-ASSETS = {"mushroom": mushroom, "grass_tuft": grass_tuft, "blade_clump": blade_clump, "ground_square": ground_square}
+# ---------------------------------------------------------------- flower
+def flower():
+    """A wildflower: six round, cupped petals with fine veins, a domed heart of stamens, a short stem
+    and two leaves. Tiny in the hub's gathering ring, a blossom over the fairies' heads when scaled up.
+    About 0.27 tall and 0.62 wide, like the one it replaces."""
+    random.seed(41)
+    petal_mat, heart_mat, leaf_mat = paint("Blossom"), paint("Heart"), paint("Moss")
+    p = Part("Flower")
+    centre = Vector((0, 0, 0.2))
+
+    def petal_tint(t, k):
+        vein = abs(math.sin(k * 9.0)) ** 30 * (1 - t) * 0.25
+        return grey(0.78 + 0.32 * smoothstep(0.0, 0.7, t) - vein)
+
+    for ring, (count, length, width, lift, offset) in enumerate(((6, 0.3, 0.2, 0.18, 0.0), (6, 0.22, 0.15, 0.42, 0.5))):
+        for i in range(count):
+            a = math.tau * (i + offset) / count + random.uniform(-0.08, 0.08)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            direction = out * math.cos(lift) + UP * math.sin(lift)
+            p.petal(centre + out * 0.03, direction, length * random.uniform(0.94, 1.06), width, petal_mat, curl=0.35,
+                    face=UP, thick=0.012, steps=10, ruffle=0.006, waves=3, tint=petal_tint,
+                    cols=[i_ / 7 - 1 for i_ in range(15)])
+    # the heart: a soft dome studded with stamen knobs
+    p.blob(centre + Vector((0, 0, 0.02)), (0.07, 0.07, 0.045), heart_mat, sides=24, rings=12, color=grey(0.85))
+    for k in range(18):
+        a = k * 2.4
+        r = 0.022 + 0.045 * math.sqrt((k + 0.5) / 18)
+        q = centre + Vector((math.cos(a) * r, math.sin(a) * r, 0.05 - r * 0.35))
+        p.blob(q, (0.011, 0.011, 0.011), heart_mat, sides=8, rings=6, color=grey(1.1))
+    # a short stem and two leaves
+    p.tube([Vector((0, 0, 0)), Vector((0.01, 0, 0.1)), Vector((0, 0, 0.19))], [0.022, 0.018, 0.02], leaf_mat, sides=10,
+           colors=[grey(0.7), grey(0.85), grey(0.95)])
+    for side in (1, -1):
+        p.petal(Vector((0, 0, 0.03)), (side * 0.9, side * 0.3, 0.35), 0.18, 0.08, leaf_mat, curl=0.3, face=UP, thick=0.01,
+                steps=8, tint=lambda t, k: grey(0.75 + 0.3 * t - 0.15 * (abs(k) < 0.15)))
+    return [p.build()]
+
+
+# ---------------------------------------------------------------- small things on the ground
+def fallen_leaf():
+    """A dry leaf lying on the ground, 1 unit long: a serrated edge, a midrib and side veins, the edges
+    curling up, a short stalk. Fallen leaves are dry even in the green hub."""
+    random.seed(51)
+    leaf, rib = paint("Leaf"), paint("Bark")
+    p = Part("Leaf")
+    rows, cols, k_cols = [], [], [i / 6 - 1 for i in range(13)]
+    for i in range(17):
+        t = i / 16
+        half = math.sin(math.pi * min(0.985, t * 0.92 + 0.04)) ** 0.9 * 0.3
+        row, col = [], []
+        for k in k_cols:
+            tooth = 0.018 * (1 if (i % 2) else -0.4) * abs(k) ** 4                 # serrated edge
+            x = k * (half + tooth)
+            z = 0.012 + (k * k) * 0.1 * (0.6 + 0.4 * math.sin(t * math.pi)) + math.sin(t * math.pi) * 0.03
+            row.append(Vector((x, t - 0.5, z)))
+            vein = abs(math.sin((abs(k) * 1.4 - t * 1.2) * 7.0)) ** 18 * (1 - abs(k)) * 0.25
+            col.append(grey(0.95 - 0.25 * abs(k) ** 3 - vein + 0.08 * noise.noise(Vector((x * 9, t * 9, 0))) - 0.15 * (abs(k) < 0.1)))
+        rows.append(row)
+        cols.append(col)
+    p.grid(rows, leaf, cap=False, colors=cols)
+    p.tube([Vector((0, -0.66, 0.01)), Vector((0, -0.5, 0.025)), Vector((0, -0.2, 0.05)), Vector((0, 0.42, 0.03))],
+           [0.016, 0.014, 0.01, 0.003], rib, sides=6, colors=[grey(0.8)] * 4)
+    return [p.build()]
+
+
+def moss():
+    """A soft cushion of moss: fused mounds, light on top and dark in the folds, with a few spore stalks."""
+    random.seed(52)
+    mat = paint("Moss")
+    p = Part("Cushion")
+    p.blob(Vector((0, 0, 0)), (0.42, 0.38, 0.12), mat, sides=24, rings=12)           # the cushion
+    for i in range(26):                                                               # soft mounds on it
+        a, r = random.uniform(0, math.tau), math.sqrt(random.uniform(0, 1)) * 0.36
+        h = 0.07 + random.uniform(0, 0.08) * (1 - r)
+        p.blob(Vector((math.cos(a) * r, math.sin(a) * r, 0.06 * (1 - r))), (0.13, 0.13, h), mat, sides=16, rings=10)
+    obj = p.build()
+    fuse(obj, voxel=0.012, smooth=6, factor=0.6)
+    paint_vertices(obj, lambda q, n: grey(0.6 + 0.5 * smoothstep(-0.3, 0.9, n.z) + 0.08 * noise.noise(q * 25)))
+    apply_modifier(obj, 'DECIMATE', decimate_type='COLLAPSE', ratio=0.12)
+    for poly in obj.data.polygons:
+        poly.use_smooth = True
+    stalks = Part("Spores")
+    for i in range(7):
+        a, r = random.uniform(0, math.tau), random.uniform(0.05, 0.3)
+        base = Vector((math.cos(a) * r, math.sin(a) * r, 0.12))
+        tip = base + Vector((random.uniform(-0.04, 0.04), random.uniform(-0.04, 0.04), random.uniform(0.12, 0.2)))
+        stalks.tube([base, base.lerp(tip, 0.5) + Vector((0.01, 0, 0)), tip], [0.006, 0.005, 0.004], mat, sides=5,
+                    colors=[grey(1.0), grey(1.15), grey(1.25)])
+        stalks.blob(tip + Vector((0, 0, 0.012)), (0.012, 0.012, 0.022), paint("Heart"), sides=8, rings=6, color=grey(0.8))
+    return [obj, stalks.build()]
+
+
+def dewdrop():
+    """A drop of dew, flattened where it sits, about 1 wide and 0.85 tall."""
+    p = Part("Drop")
+    profile = [(0.0, 0.0), (0.3, 0.005), (0.45, 0.06), (0.5, 0.25), (0.46, 0.48), (0.36, 0.68), (0.2, 0.81), (0.0, 0.85)]
+    p.lathe(profile[1:-1], paint("Dew"), sides=32)
+    return [p.build()]
+
+
+def rock():
+    """A rounded boulder with a pebble beside it: chunky planes softened at the edges, lighter on top,
+    darker at the foot, a few cracks. About 2 x 1.7 x 1 like the one it replaces."""
+    random.seed(53)
+    mat = paint("Rock")
+    p = Part("Boulder")
+    p.superblob(Vector((0, 0, 0.36)), (1.0, 0.85, 0.66), mat, e=0.55, sides=40, rings=24)
+    p.superblob(Vector((0.95, 0.3, 0.1)), (0.34, 0.3, 0.22), mat, e=0.6, sides=20, rings=12)
+    obj = p.build()
+    for v in obj.data.vertices:                                              # big, flat-ish facets
+        q = v.co
+        v.co = q + q.normalized() * 0.08 * noise.noise(q * 1.6) + Vector((0, 0, 0.03 * noise.noise(q * 4)))
+    obj.data.update()
+    fuse(obj, voxel=0.03, smooth=3, factor=0.5)
+
+    def color(q, n):
+        crack = abs(noise.noise(q * 2.2 + Vector((5, 1, 2)))) < 0.03
+        return grey(0.62 + 0.42 * smoothstep(-0.4, 0.9, n.z) - 0.18 * smoothstep(0.25, 0.0, q.z) - 0.3 * crack
+                    + 0.06 * noise.noise(q * 6))
+    paint_vertices(obj, color)
+    apply_modifier(obj, 'DECIMATE', decimate_type='COLLAPSE', ratio=0.15)
+    for poly in obj.data.polygons:
+        poly.use_smooth = True
+    return [obj]
+
+
+ASSETS = {"mushroom": mushroom, "flower": flower, "fallen_leaf": fallen_leaf, "moss": moss, "dewdrop": dewdrop, "rock": rock, "grass_tuft": grass_tuft, "blade_clump": blade_clump, "ground_square": ground_square}
 
 
 def export(name, build):
