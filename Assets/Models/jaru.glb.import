@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://eo7or0jcevll"
-path="res://.godot/imported/fairy_heavy.glb-2eebb3a0aa392008c33737c3786714c0.scn"
+uid="uid://c1fhl0tl1rcp2"
+path="res://.godot/imported/jaru.glb-984049d1f4d87987aeb08e7b342b0cdd.scn"
 
 [deps]
 
-source_file="res://Assets/Models/fairy_heavy.glb"
-dest_files=["res://.godot/imported/fairy_heavy.glb-2eebb3a0aa392008c33737c3786714c0.scn"]
+source_file="res://Assets/Models/jaru.glb"
+dest_files=["res://.godot/imported/jaru.glb-984049d1f4d87987aeb08e7b342b0cdd.scn"]
 
 [params]
 

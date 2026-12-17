@@ -149,8 +149,10 @@ No combat or enemies that defeat players. Hazards (falls, traps, creatures that 
 
 **Respawn (decided):** only the fairy who fell goes back, to the group's last checkpoint; the others carry on. A bot fairy follows the same rule.
 
-### 3.7 Visual style (decided: stylized low-poly)
+### 3.7 Visual style (changing: 3D cel shading)
 Simple shapes with strong lighting and color to build the mysterious mood. Low art cost, which suits a small team.
+
+**Cel shading (decided 2026-12-15, in progress):** the art moves to cartoon 3D with real cel shading: hard light bands, colored shadows, drawn outlines and colors painted into the models (Arcane is only a reference for the shading, not for the design). Characters are very cartoony and extravagant (big hands and feet, chunky shapes). The fairies are redone one at a time, each approved before the next, then the environment. Jaru is first: a mandacaru with big hands, a vaqueiro leather backpack with a rolled chita blanket on top (where Sumare rides), a caroa rope belt and a bandolier, small dry seed wings, and a calm, neutral idle face (expressions come later as variants). The stones she lifts carry her carved mandacaru emblem.
 
 **Fairy character style (decided):** humanoid flower creatures, in the spirit of the flower species in *Pokémon* (Bellossom, Lilligant, Roserade, Florges). The bloom is the head and hair, the body is a stem, the dress is made of petals or leaves, the arms are leaves, and the face is simple with big eyes. Our fairies add translucent wings.
 - Heavy: a round ribbed cactus body with spines and cactus arms, a big white mandacaru bloom on top.
@@ -158,7 +160,7 @@ Simple shapes with strong lighting and color to build the mysterious mood. Low a
 - Swift: slim bark-brown body, yellow petal dress, a crown of golden trumpet flowers.
 - Lantern: a lily-pad hem, white petal dress, a glowing white-and-pink water lily bloom.
 
-Current models are first Blender versions (`tools/art/make_fairies.py`, in `Assets/Models/`), with simple walk, jump and flight animation driven by `Scripts/Fairies/FairyModel.cs`.
+Current models are first Blender versions (`tools/art/make_fairies.py`, in `Assets/Models/`), with simple walk, jump and flight animation driven by `Scripts/Fairies/FairyModel.cs`. Jaru already uses the cel-shaded model (`tools/art/make_jaru.py`): a rigged mesh posed in code by `Scripts/Fairies/JaruModel.cs` (idle, walk, flight, lifting and throwing a stone, holding and throwing Sumare, hanging, clinging, a wind-up while a throw charges), shaded by `Assets/Shaders/toon.gdshaderinc`. She looks different from the other three until they are redone.
 
 **2D art (decided):** flat vector art drawn as SVG, in the same palette as the menus (forest greens, ipe gold). Each fairy has a flower emblem (mandacaru, orchid, ipe flowers, Victoria water lily) used in the HUD card; the game icon puts four petal-wings, one per fairy, around a fairy light. HUD elements take the current fairy's color. World information is diegetic (decided): painted wooden boards instead of floating hints, fairy emblems on the objects meant for her, glow for state. Only name tags, button prompts and the HUD stay on screen. See [docs/ART.md](docs/ART.md).
 

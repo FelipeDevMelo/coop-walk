@@ -26,6 +26,9 @@ public partial class StrengthSystem : Node
     private readonly List<Jar> _jars = new();
     private bool _holdingSmall;
     private float _charge; // local player's throw charge, 0 = not charging
+
+    /// <summary>The local Heavy player's throw charge, 0..1 (0 when not charging). Drives her wind-up pose.</summary>
+    public float Charge => _charge;
     private bool _wasGrabHeld;
 
     private FairyCharacter Heavy => Game.Roster[FairyType.Heavy];
