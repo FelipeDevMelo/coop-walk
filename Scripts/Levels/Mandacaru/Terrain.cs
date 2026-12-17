@@ -17,6 +17,8 @@ public static class Terrain
     /// <summary>Where the trail meets the hub's root gate when the level is part of the forest.</summary>
     public static readonly Vector2 HubGate = new(0, 11.5f);
     public static readonly Vector2 Pond = new(4.6f, -80f);
+    /// <summary>Where the colossus stands on the trail; the ground is flat under its thorn steps.</summary>
+    public static readonly Vector2 ColossusFoot = new(PathX(-255f), -255f);
     private const float PondRadius = 7f;
     private const float CanyonDepth = 45f;
 
@@ -33,6 +35,7 @@ public static class Terrain
         float pond = new Vector2(x, z).DistanceTo(Pond);
         rough *= Mathf.SmoothStep(PondRadius, PondRadius + 5f, pond);
         rough *= Mathf.SmoothStep(6f, 14f, new Vector2(x, z).DistanceTo(HubGate)); // level with the hub's floor
+        rough *= Mathf.SmoothStep(14f, 22f, new Vector2(x, z).DistanceTo(ColossusFoot)); // the first thorn step is one jump up
         h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));
     }

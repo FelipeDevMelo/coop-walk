@@ -5,6 +5,7 @@
 #   2. Local split-screen with 4 players on Level 1 (Mandacaru), which also builds a problem report (zip of the logs).
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
 #   Also: bot companions solving Level 1 alone, and answering help requests in the Heavy lab.
+#   Also: every fairy climbing Level 1's cliff ledges and the colossus with plain jumps.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -12,22 +13,26 @@
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$env:Path = $env:Path + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+if (-not ($IsLinux -or $IsMacOS)) {
+    $env:Path = $env:Path + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+}
 
 $godot = $env:GODOT
-if (-not $godot) {
+if (-not $godot -and $env:LOCALAPPDATA) {
     $godot = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter "Godot_v*_mono_win64_console.exe" -ErrorAction SilentlyContinue |
         Select-Object -First 1 -ExpandProperty FullName
 }
-if (-not $godot) { throw "Godot .NET not found. Set `$env:GODOT to Godot_v4.x_mono_win64_console.exe." }
+if (-not $godot) { throw "Godot .NET not found. Set `$env:GODOT to the Godot .NET binary (Godot_v4.x_mono_win64_console.exe on Windows)." }
 
-$logs = Join-Path $env:TEMP "coopwalk-smoke"
+$logs = Join-Path ([IO.Path]::GetTempPath()) "coopwalk-smoke"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $failures = @()
 
 function Run-Game([string]$name, [string[]]$gameArgs, [int]$frames, [string[]]$engineArgs = @()) {
     $all = @("--headless", "--path", $root, "--quit-after", "$frames") + $engineArgs + @("--") + $gameArgs
-    Start-Process $godot -ArgumentList $all -PassThru -WindowStyle Hidden `
+    # -WindowStyle exists only on Windows; elsewhere the headless instances have no window anyway
+    $window = if ($IsLinux -or $IsMacOS) { @{} } else { @{ WindowStyle = "Hidden" } }
+    Start-Process $godot -ArgumentList $all -PassThru @window `
         -RedirectStandardOutput (Join-Path $logs "$name.log") -RedirectStandardError (Join-Path $logs "$name.err")
 }
 
@@ -154,7 +159,12 @@ Expect "botmanda" @("Bots test: a friend rides the seed to the chest .* ok", "Bo
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
-Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+
+Write-Host "Level 1 climbs (every fairy, real input)..."
+$climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")
+$climb | Wait-Process -Timeout 300
+Expect "climb" @(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Climb test: $_ climbs the cliff ledges ok"; "Climb test: $_ climbs the colossus' thorn steps ok" })
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000

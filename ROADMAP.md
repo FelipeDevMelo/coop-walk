@@ -98,6 +98,8 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Caatinga second version: five beats around Jaru, with an automatic test of her throws, creeping and rope
 - 🟡 Level 1 (Mandacaru), first pass: layout and art walkable from the overlook to the sprout in the colossal cactus; its puzzles are not built yet
 - 🟡 Level 1 valley, a tutorial in disguise: a coin chest reached on Ipe's lift, a pond with a sleeping saddled frog woken by Irupe's light, a gourd the frog's tongue tips over, and the canyon bridge (tongue hauls it up, Jaru's stone locks it)
+- ✅ Every fairy climbs the cliff ledges and the colossus with plain jumps (`--climb-test`); Level 1's checkpoints wait for the bridge to be locked
+- ⬜ Decide: may Jaru jump and fly while holding Sumare? It lets her throw Sumare over the canyon, and onto the chest pillar (also reachable with a full throw from the overlook slope beside it)
 - ⬜ **Next (next session):** playtest the valley, then design the cliff, the palisade and the climb; tune physics and mechanics
 - ⬜ Puzzles that scale from 2 to 4 players
 - ⬜ Puzzle design document per area
@@ -185,6 +187,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Report destination: a Discord channel (`REPORT_WEBHOOK_URL` secret)
 - ⬜ Check a report with description and screenshot arriving in Discord from a release build
 - ✅ CI: GitHub Actions runs the smoke test on Windows and releases only if it passes
+- ✅ The smoke test also runs on Linux and macOS (PowerShell 7 and the Godot .NET binary in `$env:GODOT`)
 
 ### 14. Portfolio 🟡
 - ✅ README
@@ -196,6 +199,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-17:** Level 1 checked by automatic tests instead of a playtest. Sumare and Jaru could not start up the colossus: its first thorn step stood 1.5 m over the rough ground under it (only Ipe and Irupe could make it); the ground round its foot is now flat, so every step is one 0.75 m jump. Jaru throwing Sumare while jumping or flying lands her across the canyon, and her reaching the canyon checkpoint made the respawn carry everyone over the bridge puzzle; checkpoints can now wait for triggers, and both of Level 1's count only once the bridge is locked. New `--climb-test`: each fairy, with real input and plain jumps, climbs the cliff ledges and the colossus. The smoke test also runs on Linux and macOS (PowerShell 7).
 - **2026-12-17:** Every asset is cel-shaded now. Rebuilt in `tools/art/make_kit.py`: flower, fallen leaf, moss, dew drop, rock, dead tree, the hub's Mother Tree, the style lab's tree, the small mandacaru, the cliff, the floors and the game objects (stone, seed pod jar, rope, handle, pressure plate, now outlined by Props). The code-built scenery (terrain, ledges, palisade, doors, puzzle pieces) is converted at load by `ToonWorld`, which keeps a live link so blooming and lit plates still work. Level 1's colossus has ribs like the small mandacaru.
 - **2026-12-17:** The hub is green: the blight has not reached the Mother Tree's clearing yet, so it is the last refuge (its own palette: a lawn, living grass and moss, lusher when restored). Its floor is rebuilt as a finer lawn with light and dark patches and a worn earth trail from the arrival point round the Mother Tree to the root gate. The grass is redone for the cel-shaded style: tufts of soft curling blades and giant arching clumps with a seed head, dark at the foot and light at the tip (the same models are dry and dark in Level 1, by its palette).
 - **2026-12-17:** The world starts its cel-shaded remake, smallest asset first: the mushroom is rebuilt (`tools/art/make_kit.py`: a soft dome cap with raised warts and gills, a bulbous stalk with a torn ring, two babies at its foot). ForestKit now paints every kit model with the toon shader, tuned for the world (half-lit band under the low sun, soft shadow edges, palette colors converted to linear), and outlines the redone ones. A kit photo booth (`Scripts/Debugging/KitBooth.tscn`) shows an asset dying and restored next to Jaru.

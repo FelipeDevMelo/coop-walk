@@ -11,6 +11,20 @@ public partial class Colossus : Node3D
     public const float CrownHeight = 31.5f;
     private const float TrunkRadius = 8.5f;
     private const float StepRise = 0.75f;
+    private const float StepRadius = TrunkRadius + 2.3f;
+    private const float StepSpacing = 1.75f / StepRadius; // radians between steps
+
+    /// <summary>The thorn steps up the trunk; the last one is level with the crown.</summary>
+    public static readonly int StepCount = Mathf.RoundToInt(CrownHeight / StepRise);
+
+    /// <summary>Step i's middle (its top face), from the colossus' origin.</summary>
+    public static Vector3 StepTop(int i)
+    {
+        float angle = StepAngle(i);
+        return new Vector3(Mathf.Cos(angle) * StepRadius, (i + 1) * StepRise, Mathf.Sin(angle) * StepRadius);
+    }
+
+    private static float StepAngle(int i) => Mathf.Pi / 2 - (StepCount - 1 - i) * StepSpacing;
 
     private readonly StandardMaterial3D _skin = new() { AlbedoColor = new Color("2A2620"), Roughness = 0.95f, VertexColorUseAsAlbedo = true };
     private readonly StandardMaterial3D _thorn = new() { AlbedoColor = new Color("8D7350"), Roughness = 0.95f };
@@ -46,13 +60,10 @@ public partial class Colossus : Node3D
         }
 
         // Thorn steps: each one a jump any fairy can make, the last one level with the crown
-        int steps = Mathf.RoundToInt(CrownHeight / StepRise);
-        float step = 1.75f / (TrunkRadius + 2.3f);
-        for (int i = 0; i < steps; i++)
+        for (int i = 0; i < StepCount; i++)
         {
-            float angle = Mathf.Pi / 2 - (steps - 1 - i) * step;
-            var basis = new Basis(Vector3.Up, -angle);
-            var at = basis * new Vector3(TrunkRadius + 2.3f, (i + 1) * StepRise - 0.3f, 0);
+            var basis = new Basis(Vector3.Up, -StepAngle(i));
+            var at = StepTop(i) + Vector3.Down * 0.3f;
             var size = new Vector3(5.4f, 0.6f, 2.5f);
             var place = new Transform3D(basis, at);
             AddChild(new MeshInstance3D { Transform = place, Mesh = new PrismMesh { Size = size }, MaterialOverride = _thorn });

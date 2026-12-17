@@ -118,7 +118,7 @@ public partial class LevelManager : Node
     {
         foreach (var checkpoint in _checkpoints)
         {
-            if (checkpoint.Order <= _respawnOrder || !checkpoint.HasFairyInside) continue;
+            if (checkpoint.Order <= _respawnOrder || !checkpoint.Unlocked || !checkpoint.HasFairyInside) continue;
             Reach(checkpoint);
             Game.Menu.ShowBanner("Checkpoint reached");
         }

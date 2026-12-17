@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CoopWalk.Levels.Elements;
@@ -7,20 +8,33 @@ namespace CoopWalk.Levels.Elements;
 /// A group checkpoint (placed at the hub and at opened shortcuts). When any fairy reaches it,
 /// it becomes the respawn point for everyone, if its <see cref="Order"/> is higher than the
 /// current one. Every peer detects it from replicated positions. Origin at floor level.
+/// With <see cref="Triggers"/> it only counts once they are all active (the shortcut it marks is open):
+/// otherwise one fairy thrown or flown past a puzzle would make the respawn carry the others across.
 /// </summary>
 public partial class Checkpoint : Area3D
 {
     [Export] public int Order { get; set; } = 1;
+    [Export] public Godot.Collections.Array<NodePath> Triggers { get; set; } = new();
 
     public bool Activated { get; private set; }
 
     private StandardMaterial3D _flame;
     private OmniLight3D _light;
 
+    private readonly List<ITrigger> _triggers = new();
+
     public bool HasFairyInside => GetOverlappingBodies().Any(b => b is FairyCharacter);
+
+    /// <summary>The shortcut it marks is open (always, without triggers).</summary>
+    public bool Unlocked => _triggers.All(t => t.IsActive);
 
     public override void _Ready()
     {
+        foreach (var path in Triggers)
+        {
+            if (GetNodeOrNull(path) is ITrigger trigger) _triggers.Add(trigger);
+            else GD.PushWarning($"{Name}: trigger '{path}' not found or not a trigger");
+        }
         AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(4, 3, 4) }, Position = new Vector3(0, 1.5f, 0) });
 
         // A small lantern post
