@@ -29,8 +29,16 @@ public partial class KitBooth : Node3D
         var dying = new ForestKit();
         var restored = new ForestKit();
         float gap = Mathf.Max(3.5f, scale * 0.9f);
-        dying.Place(this, asset, new Vector3(-gap, 0, 0), 0.4f, scale);
-        restored.Place(this, asset, new Vector3(gap, 0, 0), 0.4f, scale);
+        bool prop = asset is "stone" or "jar" or "rope" or "handle" or "slab";
+        if (prop) // game objects keep their own colors: the same on both sides
+            foreach (float x in new[] { -gap, gap })
+                Props.Place(this, asset, new Vector3(x, asset is "stone" ? scale / 2 : asset is "rope" or "handle" ? 1.2f : 0, 0),
+                    Vector3.One * scale, 0.4f);
+        else
+        {
+            dying.Place(this, asset, new Vector3(-gap, 0, 0), 0.4f, scale);
+            restored.Place(this, asset, new Vector3(gap, 0, 0), 0.4f, scale);
+        }
         restored.Bloom(this, 0.01);
         foreach (float x in new[] { -gap, gap })
         {

@@ -23,6 +23,7 @@ public class ForestKit
         ["Path"] = ("7A5C40", "8A6A48"),
         ["Heart"] = ("C99A3E", "FFD36B"),
         ["Leaf"] = ("8F6A34", "B98A3E"),
+        ["Spine"] = ("BCAE92", "F4ECD8"),
         ["Seedhead"] = ("A8915E", "E8D7A0"),
         ["Stem"] = ("BCAE92", "F0E2C0"),
         ["Moss"] = ("6B6334", "5E9A3E"),
@@ -39,7 +40,11 @@ public class ForestKit
     private readonly Dictionary<string, PackedScene> _models = new();
 
     /// <summary>Models rebuilt for the cel-shaded style (smooth, painted, outlined); the rest are the first low-poly pass.</summary>
-    private static readonly HashSet<string> Redone = new() { "mushroom", "grass_tuft", "blade_clump", "ground_square", "flower", "fallen_leaf", "moss", "dewdrop", "rock" };
+    private static readonly HashSet<string> Redone = new()
+    {
+        "mushroom", "grass_tuft", "blade_clump", "ground_square", "flower", "fallen_leaf", "moss", "dewdrop", "rock",
+        "dead_tree", "colossus", "mother_tree", "mandacaru", "cliff", "ground",
+    };
 
     private static readonly Shader Toon = GD.Load<Shader>("res://Assets/Shaders/toon.gdshader");
     private static readonly Shader ToonDouble = GD.Load<Shader>("res://Assets/Shaders/toon_double.gdshader");
@@ -89,7 +94,7 @@ public class ForestKit
         m.SetShaderParameter("soft_shadows", 1.0f);
         m.SetShaderParameter("shadow_fill", 0.18f);
         // Grass and the floor get no outline: lines on every blade and along the ground would be noise
-        if (outlined && !thin && name is not ("Ground" or "Path" or "Seedhead"))
+        if (outlined && !thin && name is not ("Ground" or "Path" or "Seedhead" or "Spine"))
         {
             var line = new ShaderMaterial { Shader = Outline };
             line.SetShaderParameter("width", 2.0f);
