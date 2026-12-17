@@ -7,6 +7,8 @@ namespace CoopWalk.Debugging;
 /// Photo booth for Jaru's poses: shows the cel-shaded model in each animation state, close up, and
 /// saves one picture per pose to user://jaru-poses/, then quits. Run the scene directly:
 ///   godot --path . res://Scripts/Debugging/JaruPoses.tscn
+/// With "-- --animation" it plays the states one after another (with a stone and Small as props)
+/// and saves every frame to user://jaru-anim/ instead, for a GIF.
 /// </summary>
 public partial class JaruPoses : Node3D
 {
@@ -50,6 +52,12 @@ public partial class JaruPoses : Node3D
         cam.Position = new Vector3(-2.6f, 1.6f, -3.6f);
         cam.LookAt(new Vector3(0, 1.0f, 0));
 
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--animation") >= 0)
+        {
+            await Animation();
+            GetTree().Quit();
+            return;
+        }
         DirAccess.MakeDirRecursiveAbsolute("user://jaru-poses");
         foreach (var shot in Shots)
         {
@@ -73,5 +81,78 @@ public partial class JaruPoses : Node3D
         }
         GD.Print("Jaru poses saved to ", ProjectSettings.GlobalizePath("user://jaru-poses"));
         GetTree().Quit();
+    }
+
+    // ---------------------------------------------------------------- animation strip for a GIF
+
+    private enum Prop { None, Stone, Small }
+
+    private static readonly (string Label, JaruModel.State State, float Seconds, Prop Prop, int Throw)[] Timeline =
+    {
+        ("idle", new(false, 0, false, false, false, false, 0), 2.0f, Prop.None, 0),
+        ("walk", new(false, 4.5f, false, false, false, false, 0), 2.4f, Prop.None, 0),
+        ("fly", new(true, 0, false, false, false, false, 0), 2.0f, Prop.None, 0),
+        ("lift a stone", new(false, 0, true, false, false, false, 0), 1.4f, Prop.Stone, 0),
+        ("charge", new(false, 0, true, false, false, false, 1), 1.0f, Prop.Stone, 0),
+        ("throw", new(false, 0, false, false, false, false, 0), 1.0f, Prop.Stone, 1),
+        ("hold Sumare", new(false, 0, false, true, false, false, 0), 1.4f, Prop.Small, 0),
+        ("charge", new(false, 0, false, true, false, false, 1), 1.0f, Prop.Small, 0),
+        ("throw", new(false, 0, false, false, false, false, 0), 1.0f, Prop.Small, 2),
+        ("hang on a rope", new(false, 0, false, false, true, false, 0), 1.6f, Prop.None, 0),
+        ("cling to a wall", new(false, 0, false, false, false, true, 0), 1.6f, Prop.None, 0),
+    };
+
+    private async System.Threading.Tasks.Task Animation()
+    {
+        DirAccess.MakeDirRecursiveAbsolute("user://jaru-anim");
+        var jaru = new JaruModel();
+        AddChild(jaru);
+        var stone = new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = 0.4f, Height = 0.7f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("a08a72") },
+            Visible = false,
+        };
+        AddChild(stone);
+        var small = GD.Load<PackedScene>("res://Assets/Models/fairy_small.glb").Instantiate<Node3D>();
+        small.Scale = Vector3.One * 0.55f;
+        small.Visible = false;
+        AddChild(small);
+        var label = new Label { Position = new Vector2(30, 24) };
+        label.AddThemeFontSizeOverride("font_size", 40);
+        label.AddThemeColorOverride("font_color", new Color("1d3a30"));
+        var layer = new CanvasLayer();
+        layer.AddChild(label);
+        AddChild(layer);
+        var cam = GetViewport().GetCamera3D();
+        cam.Fov = 36;
+        cam.Position = new Vector3(-3.3f, 2.0f, -4.6f);
+        cam.LookAt(new Vector3(0, 1.3f, 0));
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+        const float frame = 1f / 20, dt = frame / 3;
+        int n = 0;
+        foreach (var step in Timeline)
+        {
+            label.Text = step.Label;
+            if (step.Throw > 0) jaru.StartThrow(step.Throw == 2);
+            for (float t = 0; t < step.Seconds; t += frame)
+            {
+                for (int k = 0; k < 3; k++) jaru.Pose(dt, step.State);
+                // Props: the stone floats in front while lifted, goes up with the wind-up, flies off when thrown
+                stone.Visible = step.Prop == Prop.Stone;
+                float up = step.State.Charge > 0 ? Mathf.Min(1, t * 3) : 0;
+                stone.Position = step.Throw == 1
+                    ? new Vector3(0, 2.2f + 3f * t - 6f * t * t, -0.9f - 7f * t)
+                    : new Vector3(0, 0.75f + 1.5f * up, -0.85f + 0.5f * up);
+                small.Visible = step.Prop == Prop.Small;
+                small.Position = step.Throw == 2
+                    ? new Vector3(0, 2.3f + 3f * t - 6f * t * t, -0.4f - 7f * t)
+                    : new Vector3(0, 1.88f + 0.05f * up, 0.15f * up);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                GetViewport().GetTexture().GetImage().SavePng($"user://jaru-anim/f{n++:0000}.png");
+            }
+        }
+        GD.Print($"Jaru animation: {n} frames saved to ", ProjectSettings.GlobalizePath("user://jaru-anim"));
     }
 }
