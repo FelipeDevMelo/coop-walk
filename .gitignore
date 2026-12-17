@@ -23,3 +23,4 @@ references/*
 # Local-only documents (kept out of the portfolio repo)
 docs/GDD-Resumo.*
 CLAUDE.md
+__pycache__/

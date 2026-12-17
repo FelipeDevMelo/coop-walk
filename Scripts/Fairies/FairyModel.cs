@@ -19,14 +19,19 @@ public partial class FairyModel : Node3D
     private float _walk;  // 0 standing .. 1 running, eased
     private float _air;   // 0 on the ground .. 1 airborne, eased
 
-    private JaruModel _jaru; // Heavy uses the rigged, cel-shaded model
+    private ToonFairyModel _toon; // the fairies already redone in the cel-shaded style
 
     public override void _Ready()
     {
-        if (Fairy == FairyType.Heavy)
+        _toon = Fairy switch
         {
-            _jaru = new JaruModel();
-            AddChild(_jaru);
+            FairyType.Heavy => new JaruModel(),
+            FairyType.Small => new SumareModel(),
+            _ => null,
+        };
+        if (_toon != null)
+        {
+            AddChild(_toon);
             return;
         }
         _model = GD.Load<PackedScene>($"res://Assets/Models/fairy_{Fairy.ToString().ToLowerInvariant()}.glb")
@@ -63,7 +68,7 @@ public partial class FairyModel : Node3D
     /// <summary>Called every frame with what the fairy is doing, as observed from her motion.</summary>
     public void Animate(float delta, bool airborne, float horizontalSpeed)
     {
-        _jaru?.Animate(delta, airborne, horizontalSpeed);
+        _toon?.Animate(delta, airborne, horizontalSpeed);
         if (_model == null) return;
         _air = Mathf.MoveToward(_air, airborne ? 1f : 0f, delta * 6f);
         _walk = Mathf.MoveToward(_walk, airborne ? 0f : Mathf.Clamp(horizontalSpeed / 5f, 0f, 1f), delta * 5f);

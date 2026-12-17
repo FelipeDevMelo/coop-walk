@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bf3b8k1rtrajr"
-path="res://.godot/imported/fairy_small.glb-1be08d8f161d409eb86e00a09dc3a131.scn"
+uid="uid://cloq7iq3cawwj"
+path="res://.godot/imported/sumare.glb-fa03eb4b38ac694919991dcb34dfd7a5.scn"
 
 [deps]
 
-source_file="res://Assets/Models/fairy_small.glb"
-dest_files=["res://.godot/imported/fairy_small.glb-1be08d8f161d409eb86e00a09dc3a131.scn"]
+source_file="res://Assets/Models/sumare.glb"
+dest_files=["res://.godot/imported/sumare.glb-fa03eb4b38ac694919991dcb34dfd7a5.scn"]
 
 [params]
 

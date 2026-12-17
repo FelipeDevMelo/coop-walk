@@ -47,9 +47,11 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
 - Cel shading (replacing the flat style, one character at a time): `Assets/Shaders/toon.gdshaderinc` gives two hard
   light bands, a cool tinted shadow, a rim and an optional small highlight, multiplying the material color by the
   vertex colors the models are painted with; `toon_outline.gdshader` draws a constant-width outline (inverted hull).
-  Jaru comes from `tools/art/make_jaru.py`: overlapping volumes fused by a voxel remesh, ribs carved per limb,
+  Shared Blender building blocks are in `tools/art/toon_kit.py`. Jaru comes from `tools/art/make_jaru.py`: overlapping volumes fused by a voxel remesh, ribs carved per limb,
   colors painted into vertices, and a rig with weights from each bone's axis. Her poses are checked with
-  `godot --path . res://Scripts/Debugging/JaruPoses.tscn`, which saves one picture per pose to `user://jaru-poses/`.
+  `godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small` (one picture per pose in
+  `user://fairy-poses/`, or every frame for a GIF with `--animation`). Sumare comes from `tools/art/make_sumare.py`
+  (built as volumes and petals, then everything under the chin squashed so she stays small and compact).
   Fairy arms, legs and wings are separate pieces that the game animates.
 
 ## Information in the world

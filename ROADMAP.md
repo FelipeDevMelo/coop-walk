@@ -140,7 +140,7 @@ before building it (existing mechanics only).
 - ✅ Placeholder fairy models built from primitives
 - ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
 - 🟡 Real fairy character models: first Blender versions of the four flowers with simple animation
-- 🟡 Cel-shaded characters, one fairy at a time: Jaru done (rigged model, toon shader with outlines, animations for walk, flight, stone and Sumare throws, rope and wall); Sumare, Ipe and Irupe next, then the environment
+- 🟡 Cel-shaded characters, one fairy at a time: Jaru and Sumare done (rigged models, toon shader with outlines, animations for each one's states); Ipe and Irupe next, then the environment
 - 🟡 Environment kit per biome: first hub pieces generated with Blender (`tools/art/make_models.py`)
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming
@@ -191,7 +191,8 @@ before building it (existing mechanics only).
 
 ## Changelog
 
-- **2026-12-16:** Jaru is the first fairy in the new cel-shaded style: a cartoon mandacaru with big hands and a leather backpack, rigged and animated for walking, flying, lifting and throwing stones, holding and throwing Sumare, hanging on ropes and clinging to walls. A photo booth scene (`Scripts/Debugging/JaruPoses.tscn`) saves a picture of each pose, or with `-- --animation` every frame of a run through all of them, for GIFs.
+- **2026-12-16:** Sumare joins Jaru in the cel-shaded style: a small moth orchid whose petal ears perk up when she talks to animals, with moth antennae and wings, and a skirt that closes into a bud when Jaru throws her; animated for walking, flying, riding the frog, pulling its tongue, sitting on Jaru's head and being thrown. The pose booth now serves both fairies (`Scripts/Debugging/FairyPoses.tscn`).
+- **2026-12-16:** Jaru is the first fairy in the new cel-shaded style: a cartoon mandacaru with big hands and a leather backpack, rigged and animated for walking, flying, lifting and throwing stones, holding and throwing Sumare, hanging on ropes and clinging to walls. A photo booth scene (now `Scripts/Debugging/FairyPoses.tscn`) saves a picture of each pose, or with `-- --animation` every frame of a run through all of them, for GIFs.
 - **2026-12-15:** Bots now know Level 1: Irupe wakes the sleeping frog, a friend rides Ipe's seed up to the coin chest (Ipe waits for her to step on), Sumare hauls the bridge up with the frog's tongue and holds it, and Jaru brings a stone to lock it.
 - **2026-12-15:** Level 1 valley: a chest with a collectible coin, a sleeping frog Irupe's light wakes, the frog's tongue (aimed and shot with Throw, reeled in with Grab) tipping a gourd of water and hauling up a swaying rope bridge that Jaru locks with a stone; Ipe's seeds and the sleeping frog react when their fairy comes close.
 - **2026-12-15:** Bot companions: one player and three bots can get through the Caatinga. Bots know what they can do but not the solution, so they look around, try things (sometimes the wrong jar) and get more direct the longer the group is stuck; a new "help here" button (`G` / D-pad right) asks a bot to deal with what you aim at, or calls the aimed bot over. A thought bubble shows what each bot is thinking.
