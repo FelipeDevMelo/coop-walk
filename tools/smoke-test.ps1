@@ -5,6 +5,7 @@
 #   2. Local split-screen with 4 players on Level 1 (Mandacaru), which also builds a problem report (zip of the logs).
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
 #   Also: bot companions solving Level 1 alone, and answering help requests in the Heavy lab.
+#   Also: the feel of every fairy's jump, landing and flight (dust, squash, sounds, camera).
 #   Also: every fairy climbing Level 1's cliff ledges and the colossus with plain jumps.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
@@ -165,6 +166,12 @@ Write-Host "Level 1 climbs (every fairy, real input)..."
 $climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")
 $climb | Wait-Process -Timeout 300
 Expect "climb" @(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Climb test: $_ climbs the cliff ledges ok"; "Climb test: $_ climbs the colossus' thorn steps ok" })
+
+Write-Host "Jump feel (dust, squash, sounds, camera)..."
+$juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")
+$juice | Wait-Process -Timeout 300
+$feel = @("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Juice test: $_ takes off and lands with dust ok"; "Juice test: $_'s model squashes and settles ok"; "Juice test: $_'s flight starts with a puff ok"; "Sfx: jump_$($_.ToLower())"; "Sfx: land_$($_.ToLower())"; "Sfx: fly_$($_.ToLower())" }
+Expect "juice" ($feel + @("Juice test: Heavy's landing shakes the camera, which settles ok", "Juice test: Swift's dash widens the view, which eases back ok"))
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000

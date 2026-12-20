@@ -148,9 +148,10 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Art direction ([docs/ART.md](docs/ART.md)), approved on a style test level (`--level=stylelab`)
 - ✅ Cel-shaded characters: all four fairies (rigged models, toon shader with outlines, animations for each one's states)
 - ✅ Cel-shaded world: every kit asset rebuilt (`tools/art/make_kit.py`), game objects outlined, code-built scenery converted at load (`ToonWorld`)
+- ✅ Jump juice: dust, squash and stretch, per-fairy movement sounds, camera shake and dash FOV
 - ⬜ Polish: the hub's root gate, the painted wooden signs and the test labs are still simple shapes
 - ⬜ Lighting and post-processing for the mysterious mood
-- ⬜ VFX: swarm, growth, light reveal, blooming
+- ⬜ VFX: swarm, growth, light reveal, blooming (jump dust done)
 
 ### 10. Audio 🟡
 - 🟡 Ambience per biome: first Caatinga loop (wind, cicadas, birds); other areas to come
@@ -199,6 +200,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-20:** Jump juice (third step of the feel work; nothing here changes what a fairy can do). `FairyJuice` runs on every peer and reads what is observable, like her animations: a puff of dust in her colour when she leaves the ground, lands (bigger the harder the fall) or starts to fly; a squash and stretch of the model on a damped spring (Sumare bounces, Irupe floats, Jaru barely gives); and a sound with each fairy's own timbre for the jump, the landing and the start of a flight (12 new sounds from `tools/make_sfx.py`). For the player's own fairy the camera shakes on Jaru's hard landings and the view widens on Ipe's dash (`CameraRig.Shake` and `Kick`). New `--juice-test` checks all of it for the four fairies, and the smoke test looks for the sounds.
 - **2026-12-20:** The jump arc is reworked, with no change in reach. Near the top of a jump gravity eases (a moment of float), the way down is a little heavier, and letting go of the button early cuts the rise (players only: bots tap once and always jump in full). The launch speed is recomputed so a full jump peaks where it always did (heights within 1 %), and the jump's air time grows 5 to 7 %. The movement table now also guards the jump's air time (8 %) and that a quick tap hops lower than a full jump but never to nothing. The climb test holds the button like a player (letting go on landing, one frame before the next press). New `--jump-reel` records every fairy's tap, full jump and flight beside a ruler (Godot's `--write-movie` under Xvfb with software rendering works in the cloud container), to compare two builds by eye.
 - **2026-12-20:** First step of the movement-feel work (ranges stay as they are). Jaru can no longer jump or fly while she holds Sumare, so a throw cannot start from the air and clear the canyon. The new movement table (`--mechanics-test`) measures every fairy's jump height, flight height, air time and flight reach, and fails if any moves more than 5 % from what the levels were built around: the safety net for retuning the jump arc, variable jump and juice that follow.
 - **2026-12-17:** Level 1 checked by automatic tests instead of a playtest. Sumare and Jaru could not start up the colossus: its first thorn step stood 1.5 m over the rough ground under it (only Ipe and Irupe could make it); the ground round its foot is now flat, so every step is one 0.75 m jump. Jaru throwing Sumare while jumping or flying lands her across the canyon, and her reaching the canyon checkpoint made the respawn carry everyone over the bridge puzzle; checkpoints can now wait for triggers, and both of Level 1's count only once the bridge is locked. New `--climb-test`: each fairy, with real input and plain jumps, climbs the cliff ledges and the colossus. The smoke test also runs on Linux and macOS (PowerShell 7).

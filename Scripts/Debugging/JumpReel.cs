@@ -26,6 +26,8 @@ public partial class JumpReel : TestScenario
         var layer = new CanvasLayer { Layer = 100 };
         layer.AddChild(_caption);
         AddChild(layer);
+        foreach (var child in slot.Rig.GetChildren())
+            if (child is CanvasLayer hud) hud.Visible = false; // the hint chips cover her feet
         var spot = level.SpawnPoint + new Vector3(0, 0.2f, 3);
         BuildRuler(level, spot + new Vector3(1.6f, -0.2f, 0));
         await Wait(1);
@@ -35,7 +37,7 @@ public partial class JumpReel : TestScenario
             var me = slot.Rig.Target;
             string name = me.Stats.DisplayName;
             Place(me, spot);
-            slot.Rig.SetLook(0, -0.12f);
+            slot.Rig.SetLook(0, -0.4f); // looking down enough to see her feet
             await Wait(0.6);
 
             _caption.Text = $"{name}: quick tap";

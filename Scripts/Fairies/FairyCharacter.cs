@@ -139,6 +139,7 @@ public partial class FairyCharacter : CharacterBody3D
     private Label3D _tag;
     private OmniLight3D _light;
     private FairyModel _model;
+    private float _modelScale = 1f;
     private Vector3 _lastPosition;
     private ulong _talkingUntil;
     private Sprite3D _voiceIcon;
@@ -235,6 +236,7 @@ public partial class FairyCharacter : CharacterBody3D
             AddChild(_saddle);
         }
 
+        _modelScale = s;
         _model = new FairyModel { Fairy = Fairy, Scale = Vector3.One * s };
         AddChild(_model);
         _lastPosition = Position;
@@ -349,6 +351,12 @@ public partial class FairyCharacter : CharacterBody3D
         GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
         Velocity = Vector3.Zero;
         Launched = false;
+    }
+
+    /// <summary>Deforms the model around her feet (squash and stretch); one means no change.</summary>
+    public void SetSquash(Vector3 factor)
+    {
+        if (_model != null) _model.Scale = factor * _modelScale;
     }
 
     public override void _Process(double delta)

@@ -18,6 +18,23 @@ public partial class CameraRig : Node3D
     // The camera frames from above the fairy, so the screen centre is clear of her head
     private const float FramingHeight = 1.3f;
 
+    private const float ShakeSeconds = 0.3f;
+    private const float KickReturnPerSecond = 40f; // degrees of field of view
+
+    private float _shake, _kick, _baseFov;
+
+    /// <summary>The camera's shake now, in metres (zero at rest).</summary>
+    public float ShakeNow => _shake;
+
+    /// <summary>The field of view added now, in degrees (zero at rest).</summary>
+    public float FovKickNow => _kick;
+
+    /// <summary>A short jolt, fading in a third of a second.</summary>
+    public void Shake(float metres) => _shake = Mathf.Max(_shake, metres);
+
+    /// <summary>Widens the view by <paramref name="degrees"/>, which then eases back (a sense of speed).</summary>
+    public void Kick(float degrees) => _kick = Mathf.Max(_kick, degrees);
+
     public float Yaw { get; private set; }
     public float Pitch => _pitch;
 
@@ -89,6 +106,7 @@ public partial class CameraRig : Node3D
         AddToGroup(Group);
         _camera = new Camera3D { Current = true };
         _arm.AddChild(_camera);
+        _baseFov = _camera.Fov;
 
         // We hear the world from the fairy's head, not from the camera behind her,
         // so proximity voice depends on where the fairies actually stand.
@@ -135,7 +153,11 @@ public partial class CameraRig : Node3D
             Turn(look * StickSpeed * GameSettings.StickSensitivity * dt);
 
             GlobalPosition = Target.GlobalPosition + new Vector3(0, 1.4f * Target.Stats.Scale, 0);
-            _camera.VOffset = FramingHeight * Target.Stats.Scale;
+            _shake = Mathf.MoveToward(_shake, 0f, _shake * (float)delta / ShakeSeconds * 3f + 0.0005f);
+            _kick = Mathf.MoveToward(_kick, 0f, KickReturnPerSecond * (float)delta);
+            _camera.Fov = _baseFov + _kick;
+            _camera.HOffset = (float)GD.RandRange(-1.0, 1.0) * _shake;
+            _camera.VOffset = FramingHeight * Target.Stats.Scale + (float)GD.RandRange(-1.0, 1.0) * _shake;
             // Listener faces where the camera looks, so left/right voices pan correctly
             _listener.GlobalRotation = new Vector3(0, Yaw, 0);
             UpdateHud();
