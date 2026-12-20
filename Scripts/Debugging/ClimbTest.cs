@@ -68,11 +68,19 @@ public partial class ClimbTest : TestScenario
                 var d = heading(me.GlobalPosition);
                 rig.SetLook(Mathf.Atan2(-d.X, -d.Z), rig.Pitch);
                 grounded = me.IsOnFloor() ? grounded + FrameSeconds : 0;
-                if (jumpHeld > 0 && (jumpHeld -= FrameSeconds) <= 0) Input.ActionRelease(InputSetup.Jump);
-                if (grounded > 0.05 && jumpHeld <= 0)
+                // Hold the button for a full jump (letting go early cuts it), but let go on landing too, and
+                // never in the frame of the next press: the game needs to see the button go up and down
+                bool release = jumpHeld > 0 && ((jumpHeld -= FrameSeconds) <= 0 || grounded > 0.05);
+                if (release)
+                {
+                    Input.ActionRelease(InputSetup.Jump);
+                    jumpHeld = -FrameSeconds * 2;
+                }
+                else if (grounded > 0.05 && jumpHeld < 0 && (jumpHeld += FrameSeconds) >= 0) jumpHeld = 0;
+                else if (grounded > 0.05 && jumpHeld == 0)
                 {
                     Input.ActionPress(InputSetup.Jump);
-                    jumpHeld = 0.15;
+                    jumpHeld = 0.5;
                 }
                 await Wait(FrameSeconds);
             }
