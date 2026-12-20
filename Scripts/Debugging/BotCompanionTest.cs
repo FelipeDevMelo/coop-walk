@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 namespace CoopWalk.Debugging;
 
 /// <summary>
-/// "--bots-test" (hosting as Swift, three bots): one player and three bot companions.
+/// "--bots-test" (hosting as Swift, three bots): one player and three bot companions, in the Heavy lab or in
+/// Level 1 (alone or inside the forest).
 /// In the Heavy lab the player asks for help with ropes, jars and a bot, and pulls at the boulder.
 /// </summary>
 public partial class BotCompanionTest : TestScenario
@@ -15,17 +16,21 @@ public partial class BotCompanionTest : TestScenario
     protected override bool CanStart => Game.Levels.CurrentId switch
     {
         "heavylab" => Game.Locals.Primary.Target?.Fairy == FairyType.Swift,
-        "mandacaru" => Game.Locals.Primary.Target?.Fairy == FairyType.Lantern,
+        "mandacaru" or "forest" => Game.Locals.Primary.Target?.Fairy == FairyType.Lantern,
         _ => false,
     };
 
     private long Me => Game.Locals.Slots[0].Id;
     private Node Level => Game.Levels.Current;
 
+    /// <summary>Level 1 hosted alone, or inside the forest where it hangs 26 m under the hub (the world as played).</summary>
+    private Node LevelOne => Game.Levels.CurrentId == "forest" ? Level.GetNode("Mandacaru") : Level;
+    private Vector3 LevelOneOffset => Game.Levels.CurrentId == "forest" ? Vector3.Down * Levels.Mandacaru.MandacaruLevel.HubDrop : Vector3.Zero;
+
     protected override async Task Run()
     {
         await Wait(1.5);
-        if (Game.Levels.CurrentId == "mandacaru") await Mandacaru();
+        if (Game.Levels.CurrentId is "mandacaru" or "forest") await Mandacaru();
         else await HeavyLab();
         GetTree().Quit();
     }
@@ -82,11 +87,11 @@ public partial class BotCompanionTest : TestScenario
     private async Task Mandacaru()
     {
         var me = Game.Locals.Primary.Target;
-        var chest = Level.GetNode<TreasureChest>("Chest");
-        var seed = Level.GetNode<GrowPlant>("ChestSeed");
+        var chest = LevelOne.GetNode<TreasureChest>("Chest");
+        var seed = LevelOne.GetNode<GrowPlant>("ChestSeed");
         Place(me, seed.GlobalPosition + new Vector3(-5, 0.5f, 3));
         foreach (var fairy in Game.Roster.All.Where(f => f.IsBot))
-            Place(fairy, Levels.Mandacaru.Terrain.OnPath(-42 + (int)fairy.Fairy * 1.5f) + Vector3.Up * 0.5f);
+            Place(fairy, Levels.Mandacaru.Terrain.OnPath(-42 + (int)fairy.Fairy * 1.5f) + LevelOneOffset + Vector3.Up * 0.5f);
         await Wait(1);
         Game.Bots.Ask(Me, -1, chest.GlobalPosition);
         await Wait(1);
@@ -94,7 +99,7 @@ public partial class BotCompanionTest : TestScenario
         double took = await Until(() => chest.Opened, 70);
         Report($"a friend rides the seed to the chest ({took:0}s)", chest.Opened);
 
-        var frog = Level.GetNode<AnimalMount>("SleepyFrog");
+        var frog = LevelOne.GetNode<AnimalMount>("SleepyFrog");
         Place(me, frog.GlobalPosition + new Vector3(-4, 0.5f, 0));
         await Wait(0.5);
         Input.ActionPress(InputSetup.Magic);
@@ -102,7 +107,7 @@ public partial class BotCompanionTest : TestScenario
         Input.ActionRelease(InputSetup.Magic);
         Report("the player's light wakes the frog", !frog.Asleep);
 
-        var bridge = Level.GetNode<SwingBridge>("Bridge");
+        var bridge = LevelOne.GetNode<SwingBridge>("Bridge");
         Place(me, bridge.TongueSpot + new Vector3(3, 0.5f, 2));
         await Wait(0.5);
         Game.Bots.Ask(Me, -1, bridge.GrabPoint);

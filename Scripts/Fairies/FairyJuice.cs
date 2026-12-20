@@ -37,6 +37,7 @@ public partial class FairyJuice : Node
 
     private FairyCharacter _fairy;
     private CpuParticles3D _dust;
+    private PhysicsRayQueryParameters3D _ray;
     private Vector3 _last;
     private bool _air, _flying;
     private float _airTime, _fall, _cool, _notFlying, _lastEnergy;
@@ -106,7 +107,9 @@ public partial class FairyJuice : Node
         }
 
         bool remote = _fairy.Role == ControlRole.Remote;
-        bool airborne = remote ? Mathf.Abs(motion.Y) > 1.5f : !_fairy.IsOnFloor();
+        // A remote fairy only shows where she is: running up or down a slope moves her vertically too, so her
+        // ground is found with a short ray under her feet (a local one knows from her own physics)
+        bool airborne = remote ? !GroundBelow() : !_fairy.IsOnFloor();
         float vy = remote ? motion.Y : _fairy.Velocity.Y;
 
         if (airborne && !_air && vy > (remote ? TakeoffRemote : TakeoffLocal) && _cool <= 0) Takeoff();
@@ -126,6 +129,15 @@ public partial class FairyJuice : Node
         _notFlying = draining ? 0 : _notFlying + dt;
         if (draining && !_flying) { _flying = true; if (_cool <= 0) StartFlying(); }
         else if (_flying && _notFlying > 0.2f) _flying = false;
+    }
+
+    private bool GroundBelow()
+    {
+        // One query object, reused: a new one every frame is garbage the engine only finds at exit
+        _ray ??= new PhysicsRayQueryParameters3D { Exclude = new Godot.Collections.Array<Rid> { _fairy.GetRid() } };
+        _ray.From = _fairy.GlobalPosition + Vector3.Up * 0.1f;
+        _ray.To = _ray.From + Vector3.Down * 0.45f;
+        return _fairy.GetWorld3D().DirectSpaceState.IntersectRay(_ray).Count > 0;
     }
 
     private void Takeoff()

@@ -6,6 +6,7 @@
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
 #   Also: bot companions solving Level 1 alone, and answering help requests in the Heavy lab.
 #   Also: the feel of every fairy's jump, landing and flight (dust, squash, sounds, camera).
+#   Also: Level 1 inside the forest, where the fall limit and the stones must hold along the whole trail.
 #   Also: every fairy climbing Level 1's cliff ledges and the colossus with plain jumps.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
@@ -118,7 +119,7 @@ Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling 
 Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
-Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
+Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
@@ -157,10 +158,20 @@ $botmanda = Run-Game "botmanda" @("--level=mandacaru", "--fairy=lantern", "--bot
 $botmanda | Wait-Process -Timeout 400
 Expect "botmanda" @("Bots test: a friend rides the seed to the chest .* ok", "Bots test: the player's light wakes the frog ok", "Bots test: Sumare hauls the bridge up with the tongue .* ok", "Bots test: Jaru locks the bridge with a stone .* ok")
 
+Write-Host "Bot companions in Level 1 inside the forest..."
+$botforest = Run-Game "botforest" @("--level=forest", "--fairy=lantern", "--bots-test", "--host") 24000 @("--fixed-fps", "60")
+$botforest | Wait-Process -Timeout 400
+Expect "botforest" @("Bots test: a friend rides the seed to the chest .* ok", "Bots test: the player's light wakes the frog ok", "Bots test: Sumare hauls the bridge up with the tongue .* ok", "Bots test: Jaru locks the bridge with a stone .* ok")
+
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
 Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+
+Write-Host "Level 1 inside the forest (the world players actually play)..."
+$walk = Run-Game "forestwalk" @("--level=forest", "--fairy=heavy", "--forest-walk-test", "--host") 1800 @("--fixed-fps", "60")
+$walk | Wait-Process -Timeout 200
+Expect "forestwalk" (@(-10, -30, -60, -90, -140, -180, -225 | ForEach-Object { "Forest walk test: a fairy stands on the trail at z $_ ok" }) + @("Forest walk test: a fall into the canyon sends her back to the hub ok", "Forest walk test: the stone StonePond rests on the ground ok", "Forest walk test: the stone StoneBridge rests on the ground ok"))
 
 Write-Host "Level 1 climbs (every fairy, real input)..."
 $climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")

@@ -22,6 +22,9 @@ public static class GameSettings
     public static bool InvertX { get; set; }
     public static bool InvertY { get; set; }
 
+    /// <summary>Camera shake on hard landings and the wider view while dashing; off for those who find them uncomfortable.</summary>
+    public static bool CameraEffects { get; set; } = true;
+
     /// <summary>Linear volume of everything the game plays, 0..1.</summary>
     public static float Volume { get; set; } = 1f;
 
@@ -43,6 +46,7 @@ public static class GameSettings
         StickSensitivity = file.GetValue(Section, "stick_sensitivity", StickSensitivity).AsSingle();
         InvertX = file.GetValue(Section, "invert_x", InvertX).AsBool();
         InvertY = file.GetValue(Section, "invert_y", InvertY).AsBool();
+        CameraEffects = file.GetValue(Section, "camera_effects", CameraEffects).AsBool();
         Volume = file.GetValue(Section, "volume", Volume).AsSingle();
         Language = file.GetValue(Section, "language", Language).AsString();
     }
@@ -54,6 +58,7 @@ public static class GameSettings
         file.SetValue(Section, "stick_sensitivity", StickSensitivity);
         file.SetValue(Section, "invert_x", InvertX);
         file.SetValue(Section, "invert_y", InvertY);
+        file.SetValue(Section, "camera_effects", CameraEffects);
         file.SetValue(Section, "volume", Volume);
         file.SetValue(Section, "language", Language);
         var error = file.Save(Path);

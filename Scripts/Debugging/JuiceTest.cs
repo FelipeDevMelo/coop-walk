@@ -1,10 +1,11 @@
 using Godot;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace CoopWalk.Debugging;
 
 /// <summary>
-/// "--juice-test" (test course, hosting): every fairy jumps, lands and flies on flat ground, and the feel around it
+/// "--juice-test" (test course, hosting; with --wait-client it starts once a client has joined): every fairy jumps, lands and flies on flat ground, and the feel around it
 /// has to happen: dust, a squash that settles, her own sounds (logged as "Sfx: jump_swift" and so on, which the smoke
 /// test looks for), Jaru's landing shaking the camera and Ipe's dash widening the view, both fading away again.
 /// </summary>
@@ -16,6 +17,12 @@ public partial class JuiceTest : TestScenario
     protected override async Task Run()
     {
         var slot = Game.Locals.Slots[0];
+        // With --wait-client the test starts once a client has joined, so it sees the fairies as remote ones
+        if (OS.GetCmdlineUserArgs().Contains("--wait-client"))
+        {
+            while (Multiplayer.GetPeers().Length == 0) await Wait(0.2);
+            await Wait(3);
+        }
         var spot = Game.Levels.Current.SpawnPoint + new Vector3(0, 0.2f, 3);
         await Wait(1);
 

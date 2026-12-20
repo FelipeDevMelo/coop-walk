@@ -2,7 +2,7 @@ using Godot;
 
 namespace CoopWalk.UI;
 
-/// <summary>Camera options: sensitivity and inverted axes.</summary>
+/// <summary>Camera options: sensitivity, inverted axes and the shake and speed effects.</summary>
 public partial class CameraSettingsPanel : VBoxContainer
 {
     public override void _Ready()
@@ -13,6 +13,7 @@ public partial class CameraSettingsPanel : VBoxContainer
         AddSlider("Stick sensitivity", () => GameSettings.StickSensitivity, v => GameSettings.StickSensitivity = v);
         AddToggle("Invert camera X", () => GameSettings.InvertX, on => GameSettings.InvertX = on);
         AddToggle("Invert camera Y", () => GameSettings.InvertY, on => GameSettings.InvertY = on);
+        AddToggle("Camera shake and speed effect", () => GameSettings.CameraEffects, on => GameSettings.CameraEffects = on);
     }
 
     private void AddSlider(string label, System.Func<float> read, System.Action<float> apply) =>

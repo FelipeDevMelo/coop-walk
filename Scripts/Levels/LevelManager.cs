@@ -44,6 +44,7 @@ public partial class LevelManager : Node
         CurrentId = id;
         Current = LevelCatalog.Create(id);
         Current.Name = "Level";
+        Level.ActiveFallLimit = Current.FallLimit;
         Game.AddChild(Current);
         Art.ToonWorld.Apply(Current); // the code-built scenery gets the world's cel shading
 

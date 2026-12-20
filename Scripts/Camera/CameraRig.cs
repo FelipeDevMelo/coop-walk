@@ -30,10 +30,16 @@ public partial class CameraRig : Node3D
     public float FovKickNow => _kick;
 
     /// <summary>A short jolt, fading in a third of a second.</summary>
-    public void Shake(float metres) => _shake = Mathf.Max(_shake, metres);
+    public void Shake(float metres)
+    {
+        if (GameSettings.CameraEffects) _shake = Mathf.Max(_shake, metres);
+    }
 
     /// <summary>Widens the view by <paramref name="degrees"/>, which then eases back (a sense of speed).</summary>
-    public void Kick(float degrees) => _kick = Mathf.Max(_kick, degrees);
+    public void Kick(float degrees)
+    {
+        if (GameSettings.CameraEffects) _kick = Mathf.Max(_kick, degrees);
+    }
 
     public float Yaw { get; private set; }
     public float Pitch => _pitch;

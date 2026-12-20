@@ -26,6 +26,7 @@ namespace CoopWalk.Debugging;
 ///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
 ///   --climb-test        (mandacaru, hosting) every fairy climbs the cliff ledges and the colossus' thorn steps
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
+///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
 ///   --jump-reel         (test course, hosting, windowed; with --write-movie) every fairy taps, jumps and flies by a ruler
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
@@ -64,6 +65,7 @@ public partial class DebugShortcuts : Node
         ["--climb-test"] = () => new ClimbTest(),
         ["--jump-reel"] = () => new JumpReel(),
         ["--juice-test"] = () => new JuiceTest(),
+        ["--forest-walk-test"] = () => new ForestWalkTest(),
     };
 
     private bool _autoSwap;

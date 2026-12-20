@@ -24,6 +24,16 @@ public partial class Level : Node3D
     [Export] public Color RestoredGround { get; set; } = new(0.38f, 0.62f, 0.3f);
     [Export] public Color RestoredSky { get; set; } = new(0.6f, 0.85f, 0.75f);
 
+    /// <summary>
+    /// The height, in world space, under which a fairy or a stone has fallen out of the level: she goes back to
+    /// the checkpoint, it to its place. It must lie under every floor that can be walked on and over the pits
+    /// (a level that is placed lower in the world, like Level 1 under the hub, moves it with it).
+    /// </summary>
+    public virtual float FallLimit => -12f;
+
+    /// <summary>The loaded level's <see cref="FallLimit"/>, for the fairies and objects that live outside it.</summary>
+    public static float ActiveFallLimit { get; set; } = -12f;
+
     public Vector3 SpawnPoint => GetNodeOrNull<Node3D>("Spawn")?.GlobalPosition ?? new Vector3(0, 1, 8);
 
     /// <summary>Whether a position is in the hub, the safe home area with its own music.</summary>

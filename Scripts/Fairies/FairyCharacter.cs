@@ -341,7 +341,7 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Falling out of the world: only this fairy respawns.</summary>
     private void RespawnIfFallen()
     {
-        if (GlobalPosition.Y < -12) Respawn();
+        if (GlobalPosition.Y < Level.ActiveFallLimit) Respawn();
     }
 
     /// <summary>Back to the group's last checkpoint. Call only where this fairy is simulated.</summary>

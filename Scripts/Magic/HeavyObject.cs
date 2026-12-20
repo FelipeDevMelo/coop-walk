@@ -181,7 +181,7 @@ public partial class HeavyObject : CharacterBody3D, IHostSimulated
         MoveAndSlide();
 
         // A strong throw can send it into a pit or off the map: put it back where it started
-        if (GlobalPosition.Y < -12)
+        if (GlobalPosition.Y < Level.ActiveFallLimit)
         {
             Position = _home;
             Velocity = Vector3.Zero;
