@@ -108,7 +108,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--photo-at=")) _photoAt = double.Parse(arg[11..], CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
-            else if (arg == "--mechanics-test") MechanicsTest.Run();
+            else if (arg == "--mechanics-test") { MechanicsTest.Run(); MovementTable.Run(); }
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;

@@ -246,6 +246,7 @@ public partial class StrengthSystem : Node
         if (_holdingSmall == hold) return;
         _holdingSmall = hold;
         Small.HeldBy = hold ? Heavy : null;
+        Heavy.Holding = hold ? Small : null;
         if (hold) Small.AddCollisionExceptionWith(Heavy);
         else Small.RemoveCollisionExceptionWith(Heavy);
     }

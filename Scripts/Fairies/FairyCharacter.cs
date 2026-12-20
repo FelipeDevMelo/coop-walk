@@ -60,6 +60,9 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Heavy object this fairy is holding, if any. Set on every peer by Main.</summary>
     public HeavyObject Carrying { get; set; }
 
+    /// <summary>The fairy Heavy holds in her arms (Small), if any. Like a carried stone, it keeps Heavy on the ground.</summary>
+    public FairyCharacter Holding { get; set; }
+
     /// <summary>Heavy is stuck to a marked wall. Replicated; others can land on her.</summary>
     [Export] public bool Clinging { get; set; }
 
@@ -318,7 +321,7 @@ public partial class FairyCharacter : CharacterBody3D
         vel.X = dir.X * speed;
         vel.Z = dir.Z * speed;
         vel.Y = _flight.Step(stats, IsOnFloor(), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
-            canJump: !carrying, canRecharge: !MagicActive, ref _energy, dt);
+            canJump: !carrying && Holding == null, canRecharge: !MagicActive, ref _energy, dt);
         Velocity = vel;
         MoveAndSlide();
 

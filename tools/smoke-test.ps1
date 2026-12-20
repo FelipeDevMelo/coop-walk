@@ -80,7 +80,7 @@ $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions"
 Start-Sleep 5
 $client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
 $hostProc, $client | Wait-Process -Timeout 240
-Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: closed door blocks the route", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok")
+Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: closed door blocks the route", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok", "Movement table: Heavy stays within 5 % of the level figures ok", "Movement table: Small stays within 5 % of the level figures ok", "Movement table: Swift stays within 5 % of the level figures ok", "Movement table: Lantern stays within 5 % of the level figures ok")
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy shows Player 1", "Tag: Swift shows Player 2", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/5 Local split-screen (4 players)..."
@@ -112,7 +112,7 @@ Expect "qclient" @("Loaded level Test course", "Lost the connection to 127\.0\.0
 Write-Host "4/5 Heavy fairy mechanics..."
 $heavy = Run-Game "heavy" @("--level=test", "--fairy=heavy", "--heavy-test", "--host") 6000
 $heavy | Wait-Process -Timeout 180
-Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok")
+Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok", "holding Small keeps Heavy on the ground ok")
 
 Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
