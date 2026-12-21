@@ -51,6 +51,12 @@ public partial class MandacaruTest : TestScenario
         Report("tongue catches the knots and nothing else",
             TongueTarget.Catching(this, bridge.GrabPoint) == bridge && TongueTarget.Catching(this, gourd.GrabPoint) == gourd &&
             TongueTarget.Catching(this, bridge.GlobalPosition + Vector3.Down * 3) == null && TongueTarget.Catching(this, frog.GlobalPosition) == null);
+        // A fairy past the canyon before the bridge is locked (thrown over it) must not move the respawn
+        var canyonCheckpoint = level.GetNode<Checkpoint>("CheckpointCanyon");
+        Place(lantern, canyonCheckpoint.GlobalPosition + Vector3.Up * 0.3f);
+        await Wait(0.5);
+        Report("canyon checkpoint waits for the bridge", !canyonCheckpoint.Activated);
+
         var edge = Terrain.OnPath(Terrain.CanyonSouth + 3.5f) + Vector3.Up * 0.3f;
         Place(small, edge);
         await Wait(0.3);
@@ -76,6 +82,8 @@ public partial class MandacaruTest : TestScenario
         small.Riding = -1;
         await Wait(2);
         Report("stone locks the bridge", bridge.Locked && bridge.Drop < 0.01f);
+        await Wait(0.5); // the lantern still stands in it
+        Report("canyon checkpoint counts once the bridge is locked", canyonCheckpoint.Activated);
 
         var middle = (bridge.GlobalPosition + bridge.GrabPoint) / 2;
         var space = me.GetWorld3D().DirectSpaceState;

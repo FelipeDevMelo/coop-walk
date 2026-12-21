@@ -75,5 +75,21 @@ public partial class HeavyTest : TestScenario
         await Wait(1.5);
         Report("thrown Small breaks a jar",
             held && small.HeldBy == null && !small.Launched && Game.Levels.Current.GetNode<Jar>("JarB").Broken);
+
+        // Holding Small keeps Heavy on the ground, like a carried stone: no jump, no flight
+        Place(heavy, new Vector3(16, 0.1f, 15.5f));
+        Place(small, new Vector3(16, 0.1f, 14.4f));
+        await Wait(0.5);
+        Input.ActionPress(InputSetup.Grab);
+        await Wait(0.5);
+        bool holding = small.HeldBy == heavy && heavy.Holding == small;
+        float floor = heavy.GlobalPosition.Y;
+        Input.ActionPress(InputSetup.Jump);
+        await Wait(0.8);
+        Input.ActionRelease(InputSetup.Jump);
+        bool stayed = heavy.GlobalPosition.Y < floor + 0.1f;
+        Input.ActionRelease(InputSetup.Grab);
+        await Wait(0.5);
+        Report("holding Small keeps Heavy on the ground", holding && stayed && heavy.Holding == null);
     }
 }

@@ -36,6 +36,7 @@ public partial class Game : Node3D
     public LocalPlayers Locals { get; private set; }
     public MainMenu Menu { get; private set; }
     public Music Music { get; private set; }
+    public Sfx Sfx { get; private set; }
     public PauseMenu Pause { get; private set; }
     public ReportService Reports { get; private set; }
     public ReportDialog ReportForm { get; private set; }
@@ -80,7 +81,7 @@ public partial class Game : Node3D
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
         Pause = Add(new PauseMenu { Name = "Pause", Game = this });
         Music = Add(new Music { Name = "Music", Game = this });
-        Add(new Sfx { Name = "Sfx", Game = this });
+        Sfx = Add(new Sfx { Name = "Sfx", Game = this });
         Reports = Add(new ReportService { Name = "Reports", Game = this });
         ReportForm = Add(new ReportDialog { Name = "ReportForm", Game = this });
         Add(new WindowLog { Name = "WindowLog" });

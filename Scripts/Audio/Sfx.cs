@@ -117,8 +117,11 @@ public partial class Sfx : Node
     private void Add(Func<bool> state, Action onRise) =>
         _watches.Add(new Watch { State = state, Last = state(), OnRise = onRise });
 
+    /// <summary>A sound from something in the world (a fairy's jump), <paramref name="volumeDb"/> below or above its file.</summary>
+    public void PlayAt(string name, Node3D source, float volumeDb = 0f) => Play(name, source, volumeDb);
+
     /// <summary>Plays once, from <paramref name="source"/> in the world or flat when it is null.</summary>
-    private void Play(string name, Node3D source)
+    private void Play(string name, Node3D source, float volumeDb = 0f)
     {
         GD.Print($"Sfx: {name}");
         if (_silent) return;
@@ -127,13 +130,13 @@ public partial class Sfx : Node
         float pitch = (float)GD.RandRange(0.95, 1.05);
         if (source == null)
         {
-            var flat = new AudioStreamPlayer { Stream = stream };
+            var flat = new AudioStreamPlayer { Stream = stream, VolumeDb = volumeDb };
             AddChild(flat);
             flat.Finished += flat.QueueFree;
             flat.Play();
             return;
         }
-        var player = new AudioStreamPlayer3D { Stream = stream, PitchScale = pitch, UnitSize = 8f, MaxDistance = 45f };
+        var player = new AudioStreamPlayer3D { Stream = stream, PitchScale = pitch, VolumeDb = volumeDb, UnitSize = 8f, MaxDistance = 45f };
         AddChild(player);
         player.GlobalPosition = source.GlobalPosition;
         player.Finished += player.QueueFree;

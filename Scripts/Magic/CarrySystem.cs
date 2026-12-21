@@ -116,7 +116,7 @@ public partial class CarrySystem : Node
     private void HandleGrab(long sender, int fairy, int obj)
     {
         if (!Game.IsServer || fairy < 0 || fairy >= FairyCatalog.Count || !Game.Roster.IsControlledBy(fairy, sender)) return;
-        if (obj >= _objects.Count) return;
+        if (obj < -1 || obj >= _objects.Count) return; // -1 is "let go"
         if (obj >= 0)
         {
             var f = Game.Roster.Get(fairy);

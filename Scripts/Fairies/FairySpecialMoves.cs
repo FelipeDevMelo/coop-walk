@@ -64,6 +64,7 @@ public sealed class FairySpecialMoves
             _dashed = true;
             _dashTime = DashSeconds;
             GD.Print($"{f.Stats.DisplayName} dashes");
+            f.Rig?.Kick(9f);
         }
         if (_dashTime <= 0) return false;
         _dashTime -= dt;

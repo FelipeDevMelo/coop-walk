@@ -42,7 +42,7 @@ public static class MechanicsTest
         float energy = 0, vel = flight.Step(stats, true, 0, 0, false, false, true, false, ref energy, Dt);
         for (int i = 1; i < framesLate; i++)
             vel = flight.Step(stats, false, 0, vel, false, false, true, false, ref energy, Dt);
-        return flight.Step(stats, false, 0, vel, true, true, true, false, ref energy, Dt) == stats.JumpVelocity;
+        return flight.Step(stats, false, 0, vel, true, true, true, false, ref energy, Dt) == FairyFlight.LaunchSpeed(stats);
     }
 
     /// <summary>Presses jump while falling, some frames before touching the ground.</summary>
@@ -55,6 +55,6 @@ public static class MechanicsTest
             vel = flight.Step(stats, false, 1, vel, false, false, true, false, ref energy, Dt);
         for (int i = 0; i < framesEarly; i++)
             vel = flight.Step(stats, false, 1, vel, false, i == 0, true, false, ref energy, Dt);
-        return flight.Step(stats, true, 0, vel, false, false, true, false, ref energy, Dt) == stats.JumpVelocity;
+        return flight.Step(stats, true, 0, vel, false, false, true, false, ref energy, Dt) == FairyFlight.LaunchSpeed(stats);
     }
 }

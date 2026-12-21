@@ -5,6 +5,9 @@
 #   2. Local split-screen with 4 players on Level 1 (Mandacaru), which also builds a problem report (zip of the logs).
 #   4. The Heavy fairy acting out her mechanics (cling, rope, throws) on the test course.
 #   Also: bot companions solving Level 1 alone, and answering help requests in the Heavy lab.
+#   Also: the feel of every fairy's jump, landing and flight (dust, squash, sounds, camera).
+#   Also: Level 1 inside the forest, where the fall limit and the stones must hold along the whole trail.
+#   Also: every fairy climbing Level 1's cliff ledges and the colossus with plain jumps.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -12,22 +15,26 @@
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$env:Path = $env:Path + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+if (-not ($IsLinux -or $IsMacOS)) {
+    $env:Path = $env:Path + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+}
 
 $godot = $env:GODOT
-if (-not $godot) {
+if (-not $godot -and $env:LOCALAPPDATA) {
     $godot = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter "Godot_v*_mono_win64_console.exe" -ErrorAction SilentlyContinue |
         Select-Object -First 1 -ExpandProperty FullName
 }
-if (-not $godot) { throw "Godot .NET not found. Set `$env:GODOT to Godot_v4.x_mono_win64_console.exe." }
+if (-not $godot) { throw "Godot .NET not found. Set `$env:GODOT to the Godot .NET binary (Godot_v4.x_mono_win64_console.exe on Windows)." }
 
-$logs = Join-Path $env:TEMP "coopwalk-smoke"
+$logs = Join-Path ([IO.Path]::GetTempPath()) "coopwalk-smoke"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $failures = @()
 
 function Run-Game([string]$name, [string[]]$gameArgs, [int]$frames, [string[]]$engineArgs = @()) {
     $all = @("--headless", "--path", $root, "--quit-after", "$frames") + $engineArgs + @("--") + $gameArgs
-    Start-Process $godot -ArgumentList $all -PassThru -WindowStyle Hidden `
+    # -WindowStyle exists only on Windows; elsewhere the headless instances have no window anyway
+    $window = if ($IsLinux -or $IsMacOS) { @{} } else { @{ WindowStyle = "Hidden" } }
+    Start-Process $godot -ArgumentList $all -PassThru @window `
         -RedirectStandardOutput (Join-Path $logs "$name.log") -RedirectStandardError (Join-Path $logs "$name.err")
 }
 
@@ -75,7 +82,7 @@ $hostProc = Run-Game "host" @("--level=test", "--fairy=heavy", "--log-positions"
 Start-Sleep 5
 $client = Run-Game "client" @("--fairy=swift", "--press=bots_follow_all,move_forward", "--auto-swap=3", "--voice-tone", "--join=127.0.0.1") 1500
 $hostProc, $client | Wait-Process -Timeout 240
-Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: closed door blocks the route", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok")
+Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d+", "Small follows peer", "Voice: 1 packets", "Lantern -> peer \d+", "Nav test: closed door blocks the route", "Nav test: .* detours around the wall", "Mechanics test: coyote jump ok", "Mechanics test: buffered jump ok", "Mechanics test: lingering platform ok", "Movement table: Heavy stays within 5 % of the level figures ok", "Movement table: Small stays within 5 % of the level figures ok", "Movement table: Swift stays within 5 % of the level figures ok", "Movement table: Lantern stays within 5 % of the level figures ok", "Movement table: (Heavy|Small|Swift|Lantern) tap hops lower than a full jump, never to nothing ok")
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy shows Player 1", "Tag: Swift shows Player 2", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/5 Local split-screen (4 players)..."
@@ -107,12 +114,12 @@ Expect "qclient" @("Loaded level Test course", "Lost the connection to 127\.0\.0
 Write-Host "4/5 Heavy fairy mechanics..."
 $heavy = Run-Game "heavy" @("--level=test", "--fairy=heavy", "--heavy-test", "--host") 6000
 $heavy | Wait-Process -Timeout 180
-Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok")
+Expect "heavy" @("cling and climb ok", "landing on a clinging Heavy ok", "cling release ok", "rope opens the gate ok", "rope rises slowly ok", "thrown stone breaks a jar ok", "thrown Small breaks a jar ok", "holding Small keeps Heavy on the ground ok")
 
 Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
-Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
+Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
 Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
@@ -151,10 +158,31 @@ $botmanda = Run-Game "botmanda" @("--level=mandacaru", "--fairy=lantern", "--bot
 $botmanda | Wait-Process -Timeout 400
 Expect "botmanda" @("Bots test: a friend rides the seed to the chest .* ok", "Bots test: the player's light wakes the frog ok", "Bots test: Sumare hauls the bridge up with the tongue .* ok", "Bots test: Jaru locks the bridge with a stone .* ok")
 
+Write-Host "Bot companions in Level 1 inside the forest..."
+$botforest = Run-Game "botforest" @("--level=forest", "--fairy=lantern", "--bots-test", "--host") 24000 @("--fixed-fps", "60")
+$botforest | Wait-Process -Timeout 400
+Expect "botforest" @("Bots test: a friend rides the seed to the chest .* ok", "Bots test: the player's light wakes the frog ok", "Bots test: Sumare hauls the bridge up with the tongue .* ok", "Bots test: Jaru locks the bridge with a stone .* ok")
+
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
-Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+
+Write-Host "Level 1 inside the forest (the world players actually play)..."
+$walk = Run-Game "forestwalk" @("--level=forest", "--fairy=heavy", "--forest-walk-test", "--host") 1800 @("--fixed-fps", "60")
+$walk | Wait-Process -Timeout 200
+Expect "forestwalk" (@(-10, -30, -60, -90, -140, -180, -225 | ForEach-Object { "Forest walk test: a fairy stands on the trail at z $_ ok" }) + @("Forest walk test: a fall into the canyon sends her back to the hub ok", "Forest walk test: the stone StonePond rests on the ground ok", "Forest walk test: the stone StoneBridge rests on the ground ok"))
+
+Write-Host "Level 1 climbs (every fairy, real input)..."
+$climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")
+$climb | Wait-Process -Timeout 300
+Expect "climb" @(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Climb test: $_ climbs the cliff ledges ok"; "Climb test: $_ climbs the colossus' thorn steps ok" })
+
+Write-Host "Jump feel (dust, squash, sounds, camera)..."
+$juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")
+$juice | Wait-Process -Timeout 300
+$feel = @("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Juice test: $_ takes off and lands with dust ok"; "Juice test: $_'s model squashes and settles ok"; "Juice test: $_'s flight starts with a puff ok"; "Sfx: jump_$($_.ToLower())"; "Sfx: land_$($_.ToLower())"; "Sfx: fly_$($_.ToLower())" }
+Expect "juice" ($feel + @("Juice test: Heavy's landing shakes the camera, which settles ok", "Juice test: Swift's dash widens the view, which eases back ok"))
 
 Write-Host "Reported bug regressions..."
 $fix = Run-Game "fix" @("--level=test", "--fairy=heavy", "--fix-test", "--host") 3000

@@ -318,6 +318,9 @@ msgstr "Inverter câmera X"
 msgid "Invert camera Y"
 msgstr "Inverter câmera Y"
 
+msgid "Camera shake and speed effect"
+msgstr "Tremor e efeito de velocidade da câmera"
+
 msgid "Action"
 msgstr "Ação"
 

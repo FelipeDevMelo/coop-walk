@@ -44,6 +44,7 @@ public partial class LevelManager : Node
         CurrentId = id;
         Current = LevelCatalog.Create(id);
         Current.Name = "Level";
+        Level.ActiveFallLimit = Current.FallLimit;
         Game.AddChild(Current);
         Art.ToonWorld.Apply(Current); // the code-built scenery gets the world's cel shading
 
@@ -118,7 +119,7 @@ public partial class LevelManager : Node
     {
         foreach (var checkpoint in _checkpoints)
         {
-            if (checkpoint.Order <= _respawnOrder || !checkpoint.HasFairyInside) continue;
+            if (checkpoint.Order <= _respawnOrder || !checkpoint.Unlocked || !checkpoint.HasFairyInside) continue;
             Reach(checkpoint);
             Game.Menu.ShowBanner("Checkpoint reached");
         }

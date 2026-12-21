@@ -191,6 +191,100 @@ def save(name, x, peak):
     print(f"{name}: {len(x) / SR:.1f}s")
 
 
+def sweep(f0, f1, seconds, decay):
+    """A pitch glide, for hops and whooshes."""
+    t = t_axis(seconds)
+    return fade(np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f1, len(t))) / SR) * np.exp(-t * decay), 0.004)
+
+
+def flutter(seconds, low, high, rate):
+    """Noise chopped at <rate> Hz: wings."""
+    t = t_axis(seconds)
+    chop = 0.55 + 0.45 * np.sin(2 * np.pi * rate * t)
+    return fade(noise(seconds, low, high) * chop * np.sin(np.pi * t / seconds) ** 0.6)
+
+
+# Movement sounds, one timbre per fairy: Jaru dull and heavy, Sumare tiny and bright, Ipe airy and quick,
+# Irupe soft chimes. Each fairy has a jump, a landing and the start of a flight. They are appended after the
+# older sounds so the random draws of those (and so their files) stay the same.
+def jump_heavy():
+    x = np.zeros(int(0.35 * SR))
+    place(x, thump(95, 0.3, 18), 0, 0.8)
+    place(x, 0.4 * noise(0.2, 300, 2200) * np.exp(-t_axis(0.2) * 18), 0)
+    return fade(x)
+
+
+def land_heavy():
+    x = np.zeros(int(0.6 * SR))
+    place(x, thump(52, 0.55, 10), 0)
+    place(x, 0.5 * noise(0.35, 150, 1800) * np.exp(-t_axis(0.35) * 13), 0.01)
+    for _ in range(7):  # seeds and spines rattling
+        place(x, bell(rng.uniform(2200, 4200), 0.05, 80), rng.uniform(0.02, 0.25), rng.uniform(0.1, 0.3))
+    return fade(x)
+
+
+def fly_heavy():
+    return flutter(0.45, 200, 900, 9)
+
+
+def jump_small():
+    x = np.zeros(int(0.3 * SR))
+    place(x, bell(1568, 0.18, 26), 0, 0.6)
+    place(x, sweep(900, 1700, 0.12, 14), 0, 0.5)
+    return fade(x)
+
+
+def land_small():
+    x = np.zeros(int(0.2 * SR))
+    place(x, bell(1320, 0.1, 55), 0, 0.5)
+    place(x, 0.3 * noise(0.05, 2000, 7000) * np.exp(-t_axis(0.05) * 60), 0)
+    return fade(x)
+
+
+def fly_small():
+    return flutter(0.35, 2500, 9000, 36)
+
+
+def jump_swift():
+    x = np.zeros(int(0.4 * SR))
+    place(x, 0.7 * noise(0.3, 800, 6000) * np.sin(np.pi * t_axis(0.3) / 0.3) ** 1.5, 0)
+    place(x, sweep(600, 2300, 0.25, 9), 0, 0.5)
+    return fade(x)
+
+
+def land_swift():
+    x = np.zeros(int(0.25 * SR))
+    place(x, thump(180, 0.16, 40), 0, 0.6)
+    place(x, 0.4 * noise(0.1, 1500, 6000) * np.exp(-t_axis(0.1) * 40), 0)
+    return fade(x)
+
+
+def fly_swift():
+    x = np.zeros(int(0.6 * SR))
+    place(x, 0.8 * noise(0.5, 1000, 8000) * np.sin(np.pi * t_axis(0.5) / 0.5) ** 2, 0)
+    place(x, sweep(500, 1800, 0.45, 5), 0, 0.4)
+    return fade(x)
+
+
+def jump_lantern():
+    x = np.zeros(int(0.6 * SR))
+    place(x, bell(659, 0.5, 5), 0, 0.5)
+    place(x, bell(988, 0.5, 6), 0.04, 0.3)
+    place(x, sweep(500, 900, 0.3, 8), 0, 0.25)
+    return fade(x)
+
+
+def land_lantern():
+    x = np.zeros(int(0.5 * SR))
+    place(x, bell(392, 0.4, 9), 0, 0.5)
+    place(x, 0.25 * noise(0.08, 300, 2500) * np.exp(-t_axis(0.08) * 40), 0)
+    return fade(x)
+
+
+def fly_lantern():
+    return fade(notes((784, 988, 1319), 0.07, 0.6, 7) * 0.6)
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 save("door", door(), 0.7)
 save("plate", plate(), 0.6)
@@ -209,3 +303,7 @@ save("croak", croak(), 0.55)
 save("splash", splash(), 0.6)
 save("tongue", tongue(), 0.45)
 save("ambience_caatinga", ambience(), 0.3)
+for fairy, peak in (("heavy", 0.65), ("small", 0.5), ("swift", 0.5), ("lantern", 0.45)):
+    save(f"jump_{fairy}", globals()[f"jump_{fairy}"](), peak * 0.8)
+    save(f"land_{fairy}", globals()[f"land_{fairy}"](), peak)
+    save(f"fly_{fairy}", globals()[f"fly_{fairy}"](), peak * 0.7)

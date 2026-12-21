@@ -56,7 +56,7 @@ public partial class MandacaruLevel : CodeLevel
         BuildStairs();
         BuildPalisade();
 
-        var foot = Terrain.OnPath(-255);
+        var foot = Terrain.On(Terrain.ColossusFoot.X, Terrain.ColossusFoot.Y);
         _colossus = new Colossus { Name = "Colossus", Position = foot };
         AddChild(_colossus);
         var crown = foot + Vector3.Up * Colossus.CrownHeight;
@@ -79,8 +79,14 @@ public partial class MandacaruLevel : CodeLevel
             },
         });
 
-        AddChild(new Checkpoint { Name = "CheckpointCanyon", Order = 1, Position = Terrain.On(21, -128) });
-        AddChild(new Checkpoint { Name = "CheckpointGate", Order = 2, Position = Terrain.OnPath(-215) });
+        // Both only once the bridge is locked: Jaru can throw Sumare over the canyon, and the respawn must
+        // not then carry the rest of the group across. The gate's palisade puzzle joins its list later.
+        foreach (var (name, order, at) in new[] { ("CheckpointCanyon", 1, Terrain.On(21, -128)), ("CheckpointGate", 2, Terrain.OnPath(-215)) })
+            AddChild(new Checkpoint
+            {
+                Name = name, Order = order, Position = at,
+                Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../Bridge") },
+            });
         BuildBounds();
         base._Ready();
     }

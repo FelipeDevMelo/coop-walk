@@ -24,6 +24,11 @@ namespace CoopWalk.Debugging;
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
+///   --climb-test        (mandacaru, hosting) every fairy climbs the cliff ledges and the colossus' thorn steps
+///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
+///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
+///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
+///   --jump-reel         (test course, hosting, windowed; with --write-movie) every fairy taps, jumps and flies by a ruler
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
 ///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
@@ -58,6 +63,10 @@ public partial class DebugShortcuts : Node
         ["--fix-test"] = () => new RegressionTest(),
         ["--device-test"] = () => new DeviceTest(),
         ["--rejoin-test"] = () => new RejoinTest(),
+        ["--climb-test"] = () => new ClimbTest(),
+        ["--jump-reel"] = () => new JumpReel(),
+        ["--juice-test"] = () => new JuiceTest(),
+        ["--forest-walk-test"] = () => new ForestWalkTest(),
     };
 
     private bool _autoSwap;
@@ -106,7 +115,7 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--photo-at=")) _photoAt = double.Parse(arg[11..], CultureInfo.InvariantCulture);
             else if (arg.StartsWith("--fake-build=")) BuildInfo.Override(arg[13..]);
             else if (arg == "--nav-test") _navTest = true;
-            else if (arg == "--mechanics-test") MechanicsTest.Run();
+            else if (arg == "--mechanics-test") { MechanicsTest.Run(); MovementTable.Run(); }
             else if (arg == "--invite-test") _inviteTest = true;
             else if (arg == "--report") _sendReport = true;
             else if (arg == "--pause") _openPause = true;
@@ -116,6 +125,8 @@ public partial class DebugShortcuts : Node
             else if (arg.StartsWith("--view="))
                 _view = arg[7..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
+            else if (arg.StartsWith("--forest-tour="))
+                AddChild(new ForestTour(arg[14..]) { Game = Game });
             else if (Scenarios.TryGetValue(arg, out var create))
             {
                 var scenario = create();

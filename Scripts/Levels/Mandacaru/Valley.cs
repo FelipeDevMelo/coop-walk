@@ -19,7 +19,9 @@ public static class Valley
     public static readonly Vector2 Pillar = new(-10.6f, -50f);
     private static readonly Vector2 Hollow = Terrain.Pond + new Vector2(6.5f, -1.5f);
     private static readonly Vector2 GourdAt = new(Terrain.PathX(-66f), -66f);
-    private const float PillarHeight = 15f; // higher than any jump, flight or throw
+    // Higher than any jump or flight. Not than every throw: from the overlook slope beside it (up to 5 m
+    // higher), or with Jaru in the air, a full throw can land Sumare on top
+    private const float PillarHeight = 15f;
 
     /// <summary>Whether the dressing must leave a spot free for these pieces.</summary>
     public static bool Occupies(float x, float z)

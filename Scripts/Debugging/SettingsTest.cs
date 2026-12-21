@@ -26,6 +26,14 @@ public partial class SettingsTest : TestScenario
         rig.Turn(new Vector2(0.1f, 0.1f));
         Report("inverted camera", normal && rig.Yaw > 0 && rig.Pitch > -0.3f);
 
+        GameSettings.CameraEffects = false;
+        rig.Shake(1f);
+        rig.Kick(9f);
+        bool still = rig.ShakeNow == 0 && rig.FovKickNow == 0;
+        GameSettings.CameraEffects = true;
+        rig.Shake(0.01f);
+        Report("camera effects can be turned off", still && rig.ShakeNow > 0);
+
         GameSettings.Volume = 0.5f;
         GameSettings.ApplyVolume();
         Report("volume", Mathf.IsEqualApprox(AudioServer.GetBusVolumeDb(0), Mathf.LinearToDb(0.5f)));
@@ -36,6 +44,12 @@ public partial class SettingsTest : TestScenario
         GameSettings.InvertY = false;
         GameSettings.Load();
         Report("save and load", GameSettings.MouseSensitivity == 2f && GameSettings.InvertY);
+        GameSettings.CameraEffects = false;
+        GameSettings.Save();
+        GameSettings.CameraEffects = true;
+        GameSettings.Load();
+        Report("camera effects choice is saved", !GameSettings.CameraEffects);
+        GameSettings.CameraEffects = true;
         DirAccess.RemoveAbsolute(GameSettings.Path);
         TestVideo();
         TestBindings();

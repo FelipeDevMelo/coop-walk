@@ -60,6 +60,9 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Heavy object this fairy is holding, if any. Set on every peer by Main.</summary>
     public HeavyObject Carrying { get; set; }
 
+    /// <summary>The fairy Heavy holds in her arms (Small), if any. Like a carried stone, it keeps Heavy on the ground.</summary>
+    public FairyCharacter Holding { get; set; }
+
     /// <summary>Heavy is stuck to a marked wall. Replicated; others can land on her.</summary>
     [Export] public bool Clinging { get; set; }
 
@@ -136,6 +139,7 @@ public partial class FairyCharacter : CharacterBody3D
     private Label3D _tag;
     private OmniLight3D _light;
     private FairyModel _model;
+    private float _modelScale = 1f;
     private Vector3 _lastPosition;
     private ulong _talkingUntil;
     private Sprite3D _voiceIcon;
@@ -232,6 +236,7 @@ public partial class FairyCharacter : CharacterBody3D
             AddChild(_saddle);
         }
 
+        _modelScale = s;
         _model = new FairyModel { Fairy = Fairy, Scale = Vector3.One * s };
         AddChild(_model);
         _lastPosition = Position;
@@ -318,7 +323,7 @@ public partial class FairyCharacter : CharacterBody3D
         vel.X = dir.X * speed;
         vel.Z = dir.Z * speed;
         vel.Y = _flight.Step(stats, IsOnFloor(), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
-            canJump: !carrying, canRecharge: !MagicActive, ref _energy, dt);
+            canJump: !carrying && Holding == null, canRecharge: !MagicActive, ref _energy, dt, variableJump: local && Riding < 0); // a frog always leaps in full
         Velocity = vel;
         MoveAndSlide();
 
@@ -336,7 +341,7 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Falling out of the world: only this fairy respawns.</summary>
     private void RespawnIfFallen()
     {
-        if (GlobalPosition.Y < -12) Respawn();
+        if (GlobalPosition.Y < Level.ActiveFallLimit) Respawn();
     }
 
     /// <summary>Back to the group's last checkpoint. Call only where this fairy is simulated.</summary>
@@ -346,6 +351,12 @@ public partial class FairyCharacter : CharacterBody3D
         GlobalPosition = RespawnPoint + new Vector3(((int)Fairy - 1.5f) * 1.5f, 0.5f, 0);
         Velocity = Vector3.Zero;
         Launched = false;
+    }
+
+    /// <summary>Deforms the model around her feet (squash and stretch); one means no change.</summary>
+    public void SetSquash(Vector3 factor)
+    {
+        if (_model != null) _model.Scale = factor * _modelScale;
     }
 
     public override void _Process(double delta)

@@ -54,6 +54,9 @@ public partial class Forest : CodeLevel
         base._Ready();
     }
 
+    /// <summary>Level 1 hangs below the hub, so its pits and its valley floor are that much lower in the world.</summary>
+    public override float FallLimit => base.FallLimit - MandacaruLevel.HubDrop;
+
     public override bool IsInHub(Vector3 position) => position.Z > NorthWallZ;
     public override bool IsInCaatinga(Vector3 position) => !IsInHub(position);
 

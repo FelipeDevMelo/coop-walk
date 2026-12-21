@@ -47,6 +47,7 @@ public partial class FairyRoster : Node
                 Navigation = Game.Navigation,
             };
             container.AddChild(fairy);
+            fairy.AddChild(new FairyJuice { Name = "Juice", Game = Game });
             _fairies[i] = fairy;
         }
     }
