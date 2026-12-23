@@ -7,7 +7,7 @@
 #   Also: bot companions solving Level 1 alone, and answering help requests in the Heavy lab.
 #   Also: the feel of every fairy's jump, landing and flight (dust, squash, sounds, camera).
 #   Also: Level 1 inside the forest, where the fall limit and the stones must hold along the whole trail.
-#   Also: every fairy climbing Level 1's cliff ledges and the colossus with plain jumps.
+#   Also: every fairy climbing Level 1's cliff stair and the colossus with plain jumps.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -122,7 +122,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 3 objects, 2 doors, 2 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 3 objects, 4 doors, 3 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -176,7 +176,7 @@ Expect "forestwalk" (@(-10, -30, -60, -90, -140, -180, -225 | ForEach-Object { "
 Write-Host "Level 1 climbs (every fairy, real input)..."
 $climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")
 $climb | Wait-Process -Timeout 300
-Expect "climb" @(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Climb test: $_ climbs the cliff ledges ok"; "Climb test: $_ climbs the colossus' thorn steps ok" })
+Expect "climb" @(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Climb test: $_ climbs the cliff stair ok"; "Climb test: $_ climbs the colossus' thorn steps ok" })
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")

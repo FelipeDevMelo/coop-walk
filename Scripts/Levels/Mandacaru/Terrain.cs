@@ -19,6 +19,13 @@ public static class Terrain
     public static readonly Vector2 Pond = new(4.6f, -80f);
     /// <summary>Where the colossus stands on the trail; the ground is flat under its thorn steps.</summary>
     public static readonly Vector2 ColossusFoot = new(PathX(-255f), -255f);
+    /// <summary>The cliff between the shelf and the plateau stands on this line (see <see cref="Cliff"/>).</summary>
+    public const float CliffZ = -150f;
+    /// <summary>The palisade across the plateau, and its gate on the trail.</summary>
+    public const float PalisadeZ = -205f;
+    public static readonly float GateX = PathX(PalisadeZ);
+    // Level ground for the puzzles at the cliff's foot and in front of the gate
+    private static readonly Vector2 CliffFoot = new(18f, -143f), GateYard = new(GateX, -199f);
     private const float PondRadius = 7f;
     private const float CanyonDepth = 45f;
 
@@ -36,6 +43,8 @@ public static class Terrain
         rough *= Mathf.SmoothStep(PondRadius, PondRadius + 5f, pond);
         rough *= Mathf.SmoothStep(6f, 14f, new Vector2(x, z).DistanceTo(HubGate)); // level with the hub's floor
         rough *= Mathf.SmoothStep(14f, 22f, new Vector2(x, z).DistanceTo(ColossusFoot)); // the first thorn step is one jump up
+        rough *= Mathf.SmoothStep(20f, 28f, new Vector2(x, z).DistanceTo(CliffFoot));
+        rough *= Mathf.SmoothStep(16f, 24f, new Vector2(x, z).DistanceTo(GateYard));
         h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));
     }

@@ -200,7 +200,8 @@ public partial class CameraRig : Node3D
         // Ray from the center of the screen: the first bot fairy hit is the swap target
         var from = _camera.GetCameraTransform().Origin; // includes the framing offset
         var to = from - _camera.GlobalBasis.Z * SwapRange;
-        var query = PhysicsRayQueryParameters3D.Create(from, to);
+        // Freed at once: this runs every frame, and thousands left for the garbage collector can abort the exit
+        using var query = PhysicsRayQueryParameters3D.Create(from, to);
         query.Exclude = new Godot.Collections.Array<Rid> { Target.GetRid() };
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
 

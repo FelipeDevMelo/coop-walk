@@ -45,6 +45,11 @@ public partial class ToonWorld : Node
         foreach (var child in n.GetChildren()) Convert(child);
     }
 
+    private const string RestoredMeta = "restored";
+
+    /// <summary>The color a material takes inside a healed zone. Set it before the level finishes building.</summary>
+    public static void SetRestored(StandardMaterial3D source, Color color) => source.SetMeta(RestoredMeta, color);
+
     private ShaderMaterial Copy(StandardMaterial3D source)
     {
         if (_made.TryGetValue(source, out var made)) return made;
@@ -59,6 +64,7 @@ public partial class ToonWorld : Node
         m.SetShaderParameter("soft_shadows", 1.0f);
         m.SetShaderParameter("shadow_fill", 0.18f);
         m.SetShaderParameter("use_vertex_color", source.VertexColorUseAsAlbedo ? 1f : 0f);
+        if (source.HasMeta(RestoredMeta)) HealingZone.Paint(m, source.GetMeta(RestoredMeta).AsColor());
         if (source.CullMode == BaseMaterial3D.CullModeEnum.Disabled) m.RenderPriority = 0;
         _made[source] = m;
         _links.Add((source, m));

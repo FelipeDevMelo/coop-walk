@@ -17,12 +17,21 @@ public partial class ClingSurface : StaticBody3D
     {
         var center = new Vector3(0, Size.Y / 2, 0);
         AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Size }, Position = center });
-        AddChild(new MeshInstance3D
+        // Ribs like a mandacaru's, side by side, the thorns along their crests
+        var skin = Props.Rough(new Color(0.24f, 0.42f, 0.22f), 0.35f);
+        int ribs = Mathf.Max(1, Mathf.RoundToInt(Size.X / DotSpacing));
+        float width = Size.X / ribs;
+        for (int i = 0; i < ribs; i++)
         {
-            Mesh = new BoxMesh { Size = Size },
-            MaterialOverride = Props.Rough(new Color(0.24f, 0.42f, 0.22f), 0.35f),
-            Position = center,
-        });
+            float height = Size.Y + (i % 3) * 0.1f - 0.1f; // the tops are not in line
+            AddChild(new MeshInstance3D
+            {
+                Mesh = new CapsuleMesh { Radius = width * 0.58f, Height = height + 0.3f, RadialSegments = 12, Rings = 4 },
+                MaterialOverride = skin,
+                Position = new Vector3(-Size.X / 2 + width * (i + 0.5f), height / 2 - 0.15f, 0),
+                Scale = new Vector3(1, 1, (Size.Z / 2 + 0.06f) / (width * 0.58f)),
+            });
+        }
 
         // Pale thorns sticking out of both faces
         var dot = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.07f, Height = 0.18f, RadialSegments = 5, Rings = 0 };

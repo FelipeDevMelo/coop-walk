@@ -38,3 +38,22 @@ run/main_run_args="--host"
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.53, 0.75, 0.92, 1)
+
+[shader_globals]
+
+heal_zone_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+heal_zone_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+heal_zone_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+heal_zone_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

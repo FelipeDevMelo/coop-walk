@@ -8,7 +8,8 @@ namespace CoopWalk.Bots;
 /// </summary>
 public sealed class ClingTask : BotTask
 {
-    private const float ClimbHeight = 2.5f;
+    // Low enough that a flyer reaches her head (2.3 m above her feet) from the ground: a flight rises 4.2 m
+    private const float ClimbHeight = 1.6f;
 
     private float _startY;
 
@@ -37,10 +38,10 @@ public sealed class ClingTask : BotTask
         var offset = Me.GlobalPosition - wall.GlobalPosition;
         if (offset.Dot(normal) < 0) normal = -normal;
         float along = Mathf.Clamp(offset.Dot(basis.X.Normalized()), -wall.Size.X / 2 + 0.6f, wall.Size.X / 2 - 0.6f);
-        var spot = wall.GlobalPosition + basis.X.Normalized() * along + normal * (wall.Size.Z / 2 + Me.Radius + 0.25f);
+        var spot = wall.GlobalPosition + basis.X.Normalized() * along + normal * (wall.Size.Z / 2 + Me.Radius + 0.02f);
         spot.Y = Me.GlobalPosition.Y;
 
-        if (Reach(spot, 0.3f))
+        if (Reach(spot, 0.2f)) // the spines hold within 0.45 m of her body
         {
             Me.Intent.LookAt = spot - normal * 2f;
             Me.Intent.Goal = null;

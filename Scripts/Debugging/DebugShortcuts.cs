@@ -67,6 +67,7 @@ public partial class DebugShortcuts : Node
         ["--jump-reel"] = () => new JumpReel(),
         ["--juice-test"] = () => new JuiceTest(),
         ["--forest-walk-test"] = () => new ForestWalkTest(),
+        ["--cliff-gate-test"] = () => new CliffGateTest(),
     };
 
     private bool _autoSwap;
@@ -89,6 +90,7 @@ public partial class DebugShortcuts : Node
     private bool _openReportForm;
     private float[] _view;   // --view: photo camera position and target
     private bool _bloom;
+    private bool _solved;    // --solved: every door open and bridge locked, as if the puzzles were done
     private bool _quitWithClient;
     private double _quitTimer;
 
@@ -121,6 +123,7 @@ public partial class DebugShortcuts : Node
             else if (arg == "--pause") _openPause = true;
             else if (arg == "--report-form") _openReportForm = true;
             else if (arg == "--bloom") _bloom = true;
+            else if (arg == "--solved") _solved = true;
             else if (arg == "--quit-with-client") _quitWithClient = true;
             else if (arg.StartsWith("--view="))
                 _view = arg[7..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
@@ -160,6 +163,13 @@ public partial class DebugShortcuts : Node
         {
             _bloom = false;
             Game.Levels.Current.Restore();
+        }
+        if (_solved && Game.Levels.Current is { } level)
+        {
+            _solved = false;
+            foreach (var node in level.FindChildren("*", "", true, false))
+                if (node is Door door) door.Latched = true;
+                else if (node is SwingBridge bridge) bridge.Locked = true;
         }
         if (_inviteTest && SteamService.InLobby)
         {
@@ -240,7 +250,7 @@ public partial class DebugShortcuts : Node
         if (_logTimer < 2.0) return;
         _logTimer = 0;
         GD.Print("Positions: " + string.Join("  ", Game.Roster.All.Select(f =>
-            $"{f.Stats.DisplayName}({f.GlobalPosition.X:0.0}, {f.GlobalPosition.Z:0.0})")));
+            $"{f.Stats.DisplayName}({f.GlobalPosition.X:0.0}, {f.GlobalPosition.Z:0.0}, up {f.GlobalPosition.Y:0.0})")));
     }
 
     private void TickPhoto(double delta)

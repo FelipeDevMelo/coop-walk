@@ -6,7 +6,7 @@ namespace CoopWalk.Debugging;
 
 /// <summary>
 /// "--climb-test" (mandacaru level, hosting): every fairy in turn, played with real input, climbs the
-/// rock ledges up the cliff and the thorn steps up the colossus, which the level promises are jumps any
+/// stair up the cliff and the thorn steps up the colossus, which the level promises are jumps any
 /// fairy can make. Guards the jump and flight tuning: a change that leaves one fairy stuck fails here.
 /// </summary>
 public partial class ClimbTest : TestScenario
@@ -21,19 +21,20 @@ public partial class ClimbTest : TestScenario
         var level = Game.Levels.Current;
         var colossus = level.GetNode<Colossus>("Colossus");
         var slot = Game.Locals.Slots[0];
-        await Wait(1);
+        level.GetNode<Door>("CliffStair").Latched = true; // the puzzle has its own test
+        await Wait(5);
 
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
             var me = slot.Rig.Target;
             string name = me.Stats.DisplayName;
 
-            // The ledges run north (-Z) from the far shelf up to the plateau
-            Place(me, Terrain.On(19, -127) + Vector3.Up * 0.3f);
+            // The stair runs north (-Z) from the far shelf up to the plateau
+            Place(me, Terrain.On(Cliff.StairX, -126) + Vector3.Up * 0.3f);
             await Wait(0.5);
             float plateau = Terrain.FarShelf + Terrain.PlateauHeight;
             bool cliff = await Climb(me, 20, _ => Vector3.Forward, () => me.GlobalPosition.Y > plateau - 0.3f);
-            Report($"{name} climbs the cliff ledges", cliff);
+            Report($"{name} climbs the cliff stair", cliff);
 
             // The thorn steps wind round the trunk; steer along them, a little in toward the trunk
             var first = colossus.ToGlobal(Colossus.StepTop(0));

@@ -16,7 +16,12 @@ public partial class PressurePlate : Area3D, ITrigger
     /// <summary>Only stones and boulders press it (fairies are too light).</summary>
     [Export] public bool RequiresObject { get; set; }
 
-    public bool IsActive => GetOverlappingBodies().Any(b => b is HeavyObject || (!RequiresObject && b is FairyCharacter));
+    /// <summary>Too stiff for Small: throwing her onto it is no way round the climb.</summary>
+    [Export] public bool Stiff { get; set; }
+
+    public bool IsActive => GetOverlappingBodies().Any(b => b is HeavyObject || b is FairyCharacter f && Presses(f.Fairy));
+
+    private bool Presses(FairyType type) => !RequiresObject && !(Stiff && type == FairyType.Small);
 
     private StandardMaterial3D _mat;
 

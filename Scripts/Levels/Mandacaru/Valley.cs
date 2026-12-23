@@ -47,10 +47,12 @@ public static class Valley
     {
         var foot = Terrain.On(Pillar.X, Pillar.Y);
         float top = foot.Y + PillarHeight;
-        var rock = Props.Rough(new Color("5C5258"), 0.3f);
-        Box(level, "Pillar", new Vector3(Pillar.X, (top + foot.Y - 2) / 2, Pillar.Y), new Vector3(4.5f, top - foot.Y + 2, 4.5f), rock);
+        var rock = Organic.Rock();
+        Blocks.Solid(level, "Pillar", new Vector3(Pillar.X, (top + foot.Y - 2) / 2, Pillar.Y), new Vector3(4.5f, top - foot.Y + 2, 4.5f));
+        // The look: a weathered column of rock, wider at the foot
+        Organic.Add(level, Organic.Shell(PillarHeight + 1.95f, y => (2.55f + 0.9f * Mathf.Exp(-y * 0.5f)) * (y > PillarHeight + 1.85f ? 0 : 1), 0.16f, 6f), rock, foot + Vector3.Down * 2);
         // A lip on the seed's side, so stepping off the risen pad onto the pillar has no gap
-        Box(level, "PillarLip", new Vector3(Pillar.X - 2.35f, top - 0.15f, Pillar.Y), new Vector3(0.2f, 0.3f, 2.5f), rock);
+        Blocks.Box(level, "PillarLip", new Vector3(Pillar.X - 2.35f, top - 0.15f, Pillar.Y), new Vector3(0.2f, 0.3f, 2.5f), rock);
         level.AddChild(new TreasureChest { Name = "Chest", Position = new Vector3(Pillar.X, top, Pillar.Y), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
 
         // Ipe's seed at the foot, on the trail side: its pad rises level with the top
@@ -93,11 +95,14 @@ public static class Valley
 
         // The saddled frog, asleep in a dark hollow log
         var log = Terrain.On(Hollow.X, Hollow.Y);
-        var bark = Props.Rough(new Color("2A2020"), 0.4f);
-        Box(level, "HollowRoof", log + new Vector3(0, 2.3f, 0), new Vector3(3.6f, 0.6f, 4.5f), bark);
-        Box(level, "HollowWallN", log + new Vector3(0, 1f, -2), new Vector3(3.6f, 2.2f, 0.5f), bark);
-        Box(level, "HollowWallS", log + new Vector3(0, 1f, 2), new Vector3(3.6f, 2.2f, 0.5f), bark);
-        Box(level, "HollowBack", log + new Vector3(1.6f, 1f, 0), new Vector3(0.5f, 2.2f, 4f), bark);
+        var bark = Organic.Bark();
+        Blocks.Solid(level, "HollowRoof", log + new Vector3(0, 2.3f, 0), new Vector3(3.6f, 0.6f, 4.5f));
+        Blocks.Solid(level, "HollowWallN", log + new Vector3(0, 1f, -2), new Vector3(3.6f, 2.2f, 0.5f));
+        Blocks.Solid(level, "HollowWallS", log + new Vector3(0, 1f, 2), new Vector3(3.6f, 2.2f, 0.5f));
+        Blocks.Solid(level, "HollowBack", log + new Vector3(1.6f, 1f, 0), new Vector3(0.5f, 2.2f, 4f));
+        // A fallen trunk lying on its side: a shell turned over, open at the end the frog looks out of
+        var trunk = Organic.Add(level, Organic.Shell(4.6f, y => 2.05f + 0.12f * Mathf.Sin(y * 2) - 2.05f * Mathf.SmoothStep(4.3f, 4.6f, y), 0.16f, 8f, (y, a) => y < 0.12f), bark, log + new Vector3(-2.1f, 0.75f, 0));
+        trunk.Rotation = new Vector3(0, 0, -Mathf.Pi / 2);
         kit.Place(level, "moss", log + new Vector3(0, 2.6f, 0), 0.4f, 3.5f);
         level.AddChild(new AnimalMount { Name = "SleepyFrog", Asleep = true, Position = log + new Vector3(0.4f, 0, 0), Rotation = new Vector3(0, Mathf.Pi / 2, 0) });
     }
@@ -105,17 +110,17 @@ public static class Valley
     /// <summary>A crooked dead branch over the trail with the gourd hanging from its tip.</summary>
     private static void BuildGourd(Node level)
     {
-        var bark = Props.Rough(new Color("1C1516"), 0.4f);
+        var bark = Organic.Bark();
         var post = Terrain.On(GourdAt.X - 5, GourdAt.Y);
-        Box(level, "GourdPost", post + new Vector3(0, 4.5f, 0), new Vector3(0.9f, 9f, 0.9f), bark);
+        Blocks.Solid(level, "GourdPost", post + new Vector3(0, 4.5f, 0), new Vector3(0.9f, 9f, 0.9f));
         var tip = new Vector3(GourdAt.X, post.Y + 8.4f, GourdAt.Y);
-        level.AddChild(new MeshInstance3D
+        // One crooked dead tree: up, over the trail and down to the tip
+        var reach = tip - post;
+        Organic.Add(level, Organic.Limb(new Vector3[]
         {
-            Mesh = new BoxMesh { Size = new Vector3(5.6f, 0.5f, 0.5f) },
-            MaterialOverride = bark,
-            Position = (post + Vector3.Up * 8.7f + tip) / 2,
-            Rotation = new Vector3(0, 0, -0.06f),
-        });
+            new(0.1f, -0.8f, 0), new(-0.3f, 3f, 0.15f), new(0.25f, 6.4f, -0.1f), new(1.6f, 8.7f, 0), new(3.4f, 8.5f, 0.15f), reach, reach + new Vector3(0.9f, 0.5f, 0.2f),
+        }, 0.6f, 0.08f, 2), bark, post);
+        Organic.Add(level, Organic.Limb(new Vector3[] { new(0.3f, 6.6f, 0), new(-0.8f, 8.2f, 0.4f), new(-0.7f, 9.8f, 0.2f), new(-1.7f, 11f, 0.6f) }, 0.32f, 0.03f, 4), bark, post);
         level.AddChild(new Gourd { Name = "Gourd", Position = tip, CordLength = 3.5f, Rotation = new Vector3(0, Mathf.Pi, 0) });
     }
 
@@ -160,14 +165,4 @@ public static class Valley
 
     private static void Stone(Node level, string name, Vector2 at) =>
         level.AddChild(new HeavyObject { Name = name, DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = Terrain.On(at.X, at.Y) + Vector3.Up * 1f });
-
-    private static void Box(Node level, string name, Vector3 at, Vector3 size, Material material)
-    {
-        var body = new StaticBody3D { Name = name, Position = at, CollisionLayer = 1 | BotNavigation.BakedBodyLayer };
-        body.AddToGroup(BotNavigation.GeometryGroup);
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        // The visual sits next to the body, not in it: the navigation bake reads the collision only
-        level.AddChild(new MeshInstance3D { Name = name + "Mesh", Position = at, Mesh = new BoxMesh { Size = size }, MaterialOverride = material });
-        level.AddChild(body);
-    }
 }

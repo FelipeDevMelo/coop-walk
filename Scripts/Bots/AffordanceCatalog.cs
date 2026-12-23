@@ -14,6 +14,7 @@ namespace CoopWalk.Bots;
 public static class AffordanceCatalog
 {
     private static readonly FairyType[] Anyone = { FairyType.Heavy, FairyType.Small, FairyType.Swift, FairyType.Lantern };
+    private static readonly FairyType[] NotSmall = { FairyType.Heavy, FairyType.Swift, FairyType.Lantern };
     private static readonly FairyType[] Heavy = { FairyType.Heavy };
     private static readonly FairyType[] Small = { FairyType.Small };
     private static readonly FairyType[] Swift = { FairyType.Swift };
@@ -23,6 +24,7 @@ public static class AffordanceCatalog
     {
         Read<PressurePlate>(p => p.RequiresObject
             ? new[] { New(p, AffordanceKind.CarryStone, Heavy, "plate", () => p.IsActive) }
+            : p.Stiff ? new[] { New(p, AffordanceKind.StandOn, NotSmall, "plate", () => p.IsActive) }
             : new[]
             {
                 New(p, AffordanceKind.StandOn, Anyone, "plate", () => p.IsActive),

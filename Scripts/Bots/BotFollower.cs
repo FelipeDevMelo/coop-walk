@@ -22,6 +22,8 @@ public sealed class BotFollower
     private const float RouteEndTolerance = 3f;
     // A bot steps down at most this far; anything deeper counts as a precipice
     private const float MaxDrop = 4f;
+    /// <summary>How much further down she jumps from a place no route leads away from.</summary>
+    private const float PerchDrop = 8f;
     // Higher than a bot's hop, so a step or wall ahead still counts as ground
     private const float ProbeHeight = 2f;
 
@@ -97,7 +99,7 @@ public sealed class BotFollower
 
         var dir = Detour(self, heading.Normalized(), dt);
         var ahead = self.GlobalPosition + dir * (self.Radius * 0.5f + 0.3f);
-        if (!mayDrop && !HasGround(self, ahead)) return Vector3.Zero;
+        if (!mayDrop && !HasGround(self, ahead) && !(Stranded(self, nav) && HasGround(self, ahead + Vector3.Down * PerchDrop))) return Vector3.Zero;
 
         jump = self.IsOnFloor() && self.IsOnWall() && self.Carrying == null;
         return dir;
@@ -151,10 +153,14 @@ public sealed class BotFollower
         return rise < -0.05f && flat.Length() > stop ? flat.Normalized() : Vector3.Zero;
     }
 
+    /// <summary>On top of something that is not on the map (thrown up there, say): the only way on is down.</summary>
+    private static bool Stranded(FairyCharacter self, BotNavigation nav) =>
+        nav?.Nearest(self.GlobalPosition) is { } floor && self.IsOnFloor() && self.GlobalPosition.Y - floor.Y > 2;
+
     /// <summary>Whether there is something to stand on at, or not too far below, a point.</summary>
     public static bool HasGround(FairyCharacter self, Vector3 point)
     {
-        var query = PhysicsRayQueryParameters3D.Create(
+        using var query = PhysicsRayQueryParameters3D.Create(
             point + Vector3.Up * ProbeHeight, point + Vector3.Down * MaxDrop);
         query.Exclude = new Godot.Collections.Array<Rid> { self.GetRid() };
         query.HitFromInside = true;
@@ -200,12 +206,22 @@ public sealed class BotFollower
             // Behind the leader if there is floor there, else where the leader is. A leader flying
             // over a pit has neither: wait until they land
             var spot = leader.GlobalPosition - leader.Forward * 1.5f;
-            if (!HasGround(self, spot)) spot = leader.GlobalPosition;
+            if (WallBetween(self, leader, spot) || !HasGround(self, spot)) spot = leader.GlobalPosition;
             if (!HasGround(self, spot)) return;
             self.GlobalPosition = spot + Vector3.Up * 0.5f;
             self.Velocity = Vector3.Zero;
             _stuckTime = 0;
             GD.Print($"{self.Stats.DisplayName} caught up with {leader.Stats.DisplayName}");
         }
+    }
+
+    /// <summary>A leader with her back to a wall: behind her is inside it.</summary>
+    private static bool WallBetween(FairyCharacter self, FairyCharacter leader, Vector3 spot)
+    {
+        var chest = Vector3.Up * self.BodyHeight * 0.5f;
+        var past = spot + (spot - leader.GlobalPosition).Normalized() * self.Radius;
+        using var query = PhysicsRayQueryParameters3D.Create(leader.GlobalPosition + chest, past + chest);
+        query.Exclude = new Godot.Collections.Array<Rid> { self.GetRid(), leader.GetRid() };
+        return self.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 }

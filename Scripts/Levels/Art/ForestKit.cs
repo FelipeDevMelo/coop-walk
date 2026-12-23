@@ -67,6 +67,7 @@ public class ForestKit
             if (name == "Dew") continue;
             _materials[name] = ToonMaterial(name, new Color(colors.Dying), false);
             _outlined[name] = ToonMaterial(name, new Color(colors.Dying), true);
+            foreach (var m in new[] { _materials[name], _outlined[name] }) HealingZone.Paint(m, new Color(colors.Restored));
         }
 
         // Dew is a lens of water: see-through, glossy and faintly lit from inside

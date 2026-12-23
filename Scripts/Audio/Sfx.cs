@@ -89,6 +89,7 @@ public partial class Sfx : Node
             case LightChest chest: At(chest, "chest", () => chest.Found); break;
             case Checkpoint checkpoint: At(checkpoint, "checkpoint", () => checkpoint.Activated); break;
             case Sprout sprout: Everywhere("sprout", () => sprout.IsCollected); break;
+            case HealingZone zone: At(zone, "bloom", () => zone.Healed); break;
             case PlantingSpot spot: Everywhere("bloom", () => spot.Planted); break;
             case TreasureChest treasure: At(treasure, "chest", () => treasure.Opened); break;
             case Gourd gourd: At(gourd, "splash", () => gourd.Tip >= 0.99f); break;

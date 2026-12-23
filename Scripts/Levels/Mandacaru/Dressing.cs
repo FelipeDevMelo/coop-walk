@@ -13,7 +13,7 @@ public static class Dressing
         {
             float z = random.RandfRange(-300, -8), x = random.RandfRange(-140, 140);
             float away = Mathf.Abs(x - Terrain.PathX(z));
-            if (away < 13 || InTheWay(x, z)) continue;
+            if (away < 13 || InTheWay(x, z) || Cliff.Near(z)) continue;
             if (z > -88 && Mathf.Abs(x) < 75) continue; // nothing tall between the overlook and the colossus
             float scale = random.RandfRange(4f, 7.5f); // a shrub to a person, a tower to a fairy
             var tree = kit.Place(level, "dead_tree", Terrain.On(x, z), random.RandfRange(0, Mathf.Tau), scale);
@@ -24,7 +24,7 @@ public static class Dressing
         {
             float z = random.RandfRange(-290, -40);
             float x = Terrain.PathX(z) + random.RandfRange(14, 55) * (i % 2 == 0 ? 1 : -1);
-            if (InTheWay(x, z) || z > -95) continue;
+            if (InTheWay(x, z) || Cliff.Near(z) || z > -95) continue;
             float scale = random.RandfRange(5f, 8.5f);
             kit.Place(level, "mandacaru", Terrain.On(x, z), random.RandfRange(0, Mathf.Tau), scale);
             Trunk(level, Terrain.On(x, z), 0.35f * scale);
@@ -60,7 +60,7 @@ public static class Dressing
         {
             float z = random.RandfRange(-280, -5);
             float x = Terrain.PathX(z) + random.RandfRange(11, 34) * (i % 2 == 0 ? 1 : -1);
-            if (InTheWay(x, z)) continue;
+            if (InTheWay(x, z) || Cliff.Near(z)) continue;
             var pebble = kit.Place(level, "rock", Terrain.On(x, z), random.RandfRange(0, Mathf.Tau), random.RandfRange(3.5f, 7f));
             ForestKit.Solidify(pebble);
         }
@@ -73,10 +73,24 @@ public static class Dressing
         }
     }
 
+    /// <summary>What sprouts beside the trail when a stretch heals (the zone keeps it hidden until then).</summary>
+    public static void Flowers(HealingZone zone, ForestKit kit, Vector2 center, float radius, ulong seed)
+    {
+        var random = new RandomNumberGenerator { Seed = seed };
+        for (int i = 0; i < 70; i++)
+        {
+            float z = center.Y + random.RandfRange(-radius, radius) * 0.9f;
+            float x = Terrain.PathX(z) + random.RandfRange(4.5f, 26) * (i % 2 == 0 ? 1 : -1);
+            float yaw = random.RandfRange(0, Mathf.Tau), size = random.RandfRange(0.7f, 1f);
+            if (InTheWay(x, z) || new Vector2(x, z).DistanceTo(center) > radius * 0.9f) continue;
+            var (model, scale) = (i % 5) switch { 0 => ("flower", 7f), 1 => ("moss", 3f), _ => ("flower", 3.2f) };
+            zone.Sprouts.Add(kit.Place(zone, model, Terrain.On(x, z) - zone.Position, yaw, scale * size));
+        }
+    }
+
     private static bool InTheWay(float x, float z) =>
         (z < Terrain.CanyonSouth + 5 && z > Terrain.CanyonNorth - 5) || // canyon
-        (z < -124 && z > -163 && x > 6 && x < 32) ||                    // cliff stairs
-        Mathf.Abs(z + 205) < 6 ||                                       // palisade
+        Cliff.Occupies(x, z) || Palisade.Occupies(x, z) ||
         new Vector2(x, z).DistanceTo(Terrain.ColossusFoot) < 34 ||     // the colossus
         Valley.Occupies(x, z);
 

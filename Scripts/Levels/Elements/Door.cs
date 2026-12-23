@@ -10,7 +10,7 @@ namespace CoopWalk.Levels.Elements;
 /// Set <see cref="Triggers"/> in the Inspector to plates, flower switches, etc.
 /// The host decides the state and replicates it. Origin at the bottom center.
 /// </summary>
-public partial class Door : AnimatableBody3D, IHostSimulated
+public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger
 {
     [Export] public Vector3 Size { get; set; } = new(4, 6, 1);
     [Export] public Godot.Collections.Array<NodePath> Triggers { get; set; } = new();
@@ -24,6 +24,15 @@ public partial class Door : AnimatableBody3D, IHostSimulated
 
     /// <summary>Host: keep it open for good, whatever its triggers do.</summary>
     public bool Latched { get; set; }
+
+    /// <summary>As a trigger (for a checkpoint, a healing zone): active while open.</summary>
+    public bool IsActive => Open;
+
+    /// <summary>
+    /// Triangles, relative to the door, that bots may walk on once it is open (a stair that only exists
+    /// then). The bot map cuts them out while it is closed, like the ground under any door.
+    /// </summary>
+    public virtual Vector3[] WalkableWhenOpen => System.Array.Empty<Vector3>();
 
     private readonly List<ITrigger> _triggers = new();
     private Vector3 _closedPosition;
@@ -51,8 +60,7 @@ public partial class Door : AnimatableBody3D, IHostSimulated
     public override void _Ready()
     {
         _closedPosition = Position;
-        AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Size }, Position = new Vector3(0, Size.Y / 2, 0) });
-        BuildLogs();
+        Build();
 
         foreach (var path in Triggers)
         {
@@ -63,6 +71,13 @@ public partial class Door : AnimatableBody3D, IHostSimulated
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Open"));
         _ready = true;
         if (_open) Animate();
+    }
+
+    /// <summary>What closes the way: a wall of logs.</summary>
+    protected virtual void Build()
+    {
+        AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Size }, Position = new Vector3(0, Size.Y / 2, 0) });
+        BuildLogs();
     }
 
     /// <summary>A palisade of logs tied with two bands, filling the door's box.</summary>
@@ -105,7 +120,8 @@ public partial class Door : AnimatableBody3D, IHostSimulated
         if (Open && StaysOpen) Latched = true;
     }
 
-    private void Animate()
+    /// <summary>Moves toward the state in <see cref="Open"/>.</summary>
+    protected virtual void Animate()
     {
         _tween?.Kill();
         _tween = CreateTween();

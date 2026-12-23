@@ -83,6 +83,8 @@ public partial class BotNavigation : Node3D
         _static = source;
         _doors.Clear();
         _doors.AddRange(level.FindChildren("*", "", true, false).OfType<Door>());
+        foreach (var door in _doors)
+            if (door.WalkableWhenOpen is { Length: > 0 } faces) source.AddFaces(faces, door.ClosedTransform);
         _bakedDoors = DoorState();
         NavigationServer3D.BakeFromSourceGeometryData(mesh, WithClosedDoors());
         Polygons = mesh.GetPolygonCount();
@@ -159,4 +161,8 @@ public partial class BotNavigation : Node3D
         if (_region == null || !_region.IsInsideTree()) return System.Array.Empty<Vector3>();
         return NavigationServer3D.MapGetPath(_region.GetNavigationMap(), from, to, true);
     }
+
+    /// <summary>The place on the map nearest to a point, or null when there is no map.</summary>
+    public Vector3? Nearest(Vector3 point) =>
+        _region == null || !_region.IsInsideTree() ? null : NavigationServer3D.MapGetClosestPoint(_region.GetNavigationMap(), point);
 }

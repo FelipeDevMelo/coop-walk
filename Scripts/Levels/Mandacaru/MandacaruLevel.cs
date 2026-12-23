@@ -5,8 +5,9 @@ namespace CoopWalk.Levels.Mandacaru;
 
 /// <summary>
 /// The first real level: the fairies arrive on an overlook and see a colossal dead mandacaru far away,
-/// with the sprout glowing in its crown. The trail crosses a canyon, climbs a cliff, passes a palisade
-/// and ends up the cactus itself. First pass: the obstacles are walkable, their puzzles come later.
+/// with the sprout glowing in its crown. The trail crosses a canyon (<see cref="Valley"/>), climbs a cliff
+/// (<see cref="Cliff"/>), passes a palisade (<see cref="Palisade"/>) and ends up the cactus itself, whose
+/// climb has no puzzle yet.
 /// It is Level 1 of the forest: the Forest places it north of the hub (see <see cref="Embedded"/>), and it
 /// can also be hosted on its own for quick tests.
 /// </summary>
@@ -26,6 +27,8 @@ public partial class MandacaruLevel : CodeLevel
     private ProceduralSkyMaterial _sky;
     private DirectionalLight3D _sun;
     private Colossus _colossus;
+    private Tween _clearing;
+    private bool _restored;
 
     public override bool IsInCaatinga(Vector3 position) => true;
 
@@ -47,14 +50,15 @@ public partial class MandacaruLevel : CodeLevel
         DisplayName = "Mandacaru";
         Tagline = "the dry forest";
 
+        ToonWorld.SetRestored(_earth, new Color("B89872"));
         BuildLight();
         Terrain.Build(this, _earth, Embedded ? 12 : 46);
         Dressing.Build(this, _kit);
         AddChild(new Marker3D { Name = "Spawn", Position = Terrain.On(0, 4) + Vector3.Up * 0.3f });
 
         Valley.Build(this, _kit);
-        BuildStairs();
-        BuildPalisade();
+        Cliff.Build(this, _kit);
+        Palisade.Build(this, _kit);
 
         var foot = Terrain.On(Terrain.ColossusFoot.X, Terrain.ColossusFoot.Y);
         _colossus = new Colossus { Name = "Colossus", Position = foot };
@@ -79,14 +83,20 @@ public partial class MandacaruLevel : CodeLevel
             },
         });
 
-        // Both only once the bridge is locked: Jaru can throw Sumare over the canyon, and the respawn must
-        // not then carry the rest of the group across. The gate's palisade puzzle joins its list later.
-        foreach (var (name, order, at) in new[] { ("CheckpointCanyon", 1, Terrain.On(21, -128)), ("CheckpointGate", 2, Terrain.OnPath(-215)) })
+        // Each only once the puzzle before it is solved: Jaru can throw Sumare over the canyon and up the
+        // cliff, and the respawn must not then carry the rest of the group along.
+        foreach (var (name, order, at, trigger) in new[]
+        {
+            ("CheckpointCanyon", 1, Terrain.On(21, -128), "../Bridge"),
+            ("CheckpointCliff", 2, Terrain.On(Cliff.StairX, -160), "../CliffStair"),
+            ("CheckpointGate", 3, Terrain.OnPath(-215), "../PalisadeGate"),
+        })
             AddChild(new Checkpoint
             {
                 Name = name, Order = order, Position = at,
-                Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../Bridge") },
+                Triggers = new Godot.Collections.Array<NodePath> { new NodePath(trigger) },
             });
+        BuildHealing();
         BuildBounds();
         base._Ready();
     }
@@ -94,6 +104,8 @@ public partial class MandacaruLevel : CodeLevel
     public override void Restore()
     {
         const double seconds = 3.0;
+        _restored = true;
+        _clearing?.Kill();
         _kit.Bloom(this, seconds);
         _colossus.Bloom(seconds);
         GetNode<MeshInstance3D>("SproutBeacon").Visible = false;
@@ -111,6 +123,8 @@ public partial class MandacaruLevel : CodeLevel
         tween.TweenProperty(_sun, "light_color", new Color("FFF0D0"), seconds);
         tween.TweenProperty(_sun, "rotation_degrees", new Vector3(-48, 55, 0), seconds);
     }
+
+    public override void _ExitTree() => _clearing?.Kill();
 
     private void BuildLight()
     {
@@ -151,43 +165,43 @@ public partial class MandacaruLevel : CodeLevel
         AddChild(_sun);
     }
 
-    /// <summary>Rock ledges up the cliff, each one a jump any fairy can make. Becomes Swift's branches later.</summary>
-    private void BuildStairs()
+    /// <summary>
+    /// The area heals as the group goes: each big puzzle brings the stretch around it back, colors and
+    /// flowers, and the sky clears a little. The sprout then restores everything.
+    /// </summary>
+    private void BuildHealing()
     {
-        const int steps = 16;
-        const float depth = 1.7f, front = -129f;
-        float rise = Terrain.PlateauHeight / steps;
-        for (int i = 0; i < steps; i++)
+        var zones = new[]
         {
-            float top = Terrain.FarShelf + (i + 1) * rise;
-            float length = i == steps - 1 ? 4f : depth;
-            var size = new Vector3(13, (i + 1) * rise + 2, length);
-            var at = new Vector3(19, top - size.Y / 2, front - i * depth - length / 2);
-            Box($"Ledge{i}", at, size, _earth);
+            ("HealValley", new Vector2(0, -52), 62f, "../Bridge"),
+            ("HealCliff", new Vector2(10, -156), 44f, "../CliffStair"),
+            ("HealGate", new Vector2(-12, -224), 46f, "../PalisadeGate"),
+        };
+        for (int i = 0; i < zones.Length; i++)
+        {
+            var (name, at, radius, trigger) = zones[i];
+            var zone = new HealingZone { Name = name, Slot = i, Radius = radius, Trigger = trigger, Position = Terrain.On(at.X, at.Y) };
+            Dressing.Flowers(zone, _kit, at, radius, (ulong)(60 + i));
+            zone.HealedNow += ClearSky;
+            AddChild(zone);
         }
     }
 
-    /// <summary>The palisade across the plateau, open in the middle until its puzzle exists.</summary>
-    private void BuildPalisade()
+    /// <summary>One puzzle closer: the dusk lifts part of the way to the restored sky.</summary>
+    private void ClearSky()
     {
-        var wood = Props.Rough(new Color("46332B"), 0.5f);
-        const float z = -205f, gap = 4f;
-        float gate = Terrain.PathX(z);
-        for (float x = -150; x < 150; x += 1.5f)
-        {
-            if (Mathf.Abs(x - gate) < gap) continue;
-            float height = 9f + Mathf.PosMod(x * 1.7f, 2.2f);
-            AddChild(new MeshInstance3D
-            {
-                Position = Terrain.On(x, z) + Vector3.Up * (height / 2 - 1),
-                Mesh = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.8f, Height = height, RadialSegments = 6 },
-                MaterialOverride = wood,
-            });
-        }
-        float left = gate - gap + 150, right = 150 - gate - gap;
-        const float y = Terrain.FarShelf + Terrain.PlateauHeight + 8;
-        Solid(new Vector3(-150 + left / 2, y, z), new BoxShape3D { Size = new Vector3(left, 20, 1.4f) });
-        Solid(new Vector3(150 - right / 2, y, z), new BoxShape3D { Size = new Vector3(right, 20, 1.4f) });
+        if (_restored) return;
+        const float share = 0.22f;
+        const double seconds = 4.0;
+        var tween = _clearing = CreateTween().SetParallel();
+        void Toward(GodotObject target, string property, Color goal) =>
+            tween.TweenProperty(target, property, target.Get(property).AsColor().Lerp(goal, share), seconds);
+        Toward(_sky, "sky_top_color", new Color("2F78D6"));
+        Toward(_sky, "sky_horizon_color", new Color("A9D4F2"));
+        Toward(_sky, "ground_horizon_color", new Color("A9D4F2"));
+        Toward(Environment, "ambient_light_color", new Color("B9CFE6"));
+        Toward(Environment, "fog_light_color", new Color("CFE3F2"));
+        tween.TweenProperty(Environment, "fog_density", Mathf.Lerp(Environment.FogDensity, RestoredFog, share), seconds);
     }
 
     private void BuildBounds()

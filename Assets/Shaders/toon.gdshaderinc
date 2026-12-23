@@ -18,13 +18,42 @@ uniform float emission = 0.0;
 uniform float use_vertex_color = 1.0; // 0: ignore the mesh's vertex colors (materials that never used them)
 uniform vec3 glow : source_color = vec3(0.0); // light of its own, added as is (a lit plate, a lantern)
 
+// Healed stretches of the world (see HealingZone): center x and z, radius, and how much the edge glows
+global uniform vec4 heal_zone_0;
+global uniform vec4 heal_zone_1;
+global uniform vec4 heal_zone_2;
+global uniform vec4 heal_zone_3;
+uniform vec3 restored = vec3(1.0);  // the material's color inside them
+uniform float heals = 0.0;          // 1: this material belongs to a world that heals
+
+varying vec3 world_at;
+
+void vertex() {
+	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// x: 1 inside the zone, y: the glow of its edge
+vec2 heal_from(vec4 zone, float ragged) {
+	if (zone.z <= 0.0) return vec2(0.0);
+	float inside = zone.z + ragged * min(1.0, zone.z * 0.1) - distance(world_at.xz, zone.xy);
+	return vec2(smoothstep(-0.3, 0.3, inside), zone.w * smoothstep(-0.3, 0.3, inside) * smoothstep(3.0, 0.0, inside));
+}
+
 void fragment() {
 #ifdef DOUBLE_SIDED
 	if (!FRONT_FACING) NORMAL = -NORMAL;   // thin leaves and blades are lit from whichever side we see
 #endif
-	vec3 base = albedo * mix(vec3(1.0), COLOR.rgb, use_vertex_color);
+	vec3 own = albedo;
+	vec2 heal = vec2(0.0);
+	if (heals > 0.5) {
+		float ragged = 1.6 * sin(world_at.x * 0.9 + sin(world_at.z * 0.7)) + 1.2 * sin(world_at.z * 1.3 + world_at.y);
+		heal = max(max(heal_from(heal_zone_0, ragged), heal_from(heal_zone_1, ragged)),
+				max(heal_from(heal_zone_2, ragged), heal_from(heal_zone_3, ragged)));
+		own = mix(albedo, restored, heal.x);
+	}
+	vec3 base = own * mix(vec3(1.0), COLOR.rgb, use_vertex_color);
 	ALBEDO = base;
-	EMISSION = pow(base, vec3(1.25)) * shadow_tint * 1.15 * shadow_fill + base * emission + glow;
+	EMISSION = pow(base, vec3(1.25)) * shadow_tint * 1.15 * shadow_fill + base * emission + glow + vec3(1.0, 0.7, 0.25) * heal.y;
 #ifdef TRANSLUCENT
 	ALPHA = alpha;
 #endif
