@@ -1,9 +1,10 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Mandacaru;
 
 /// <summary>
-/// The giant candelabra mandacaru at the end of the level: a trunk with thorn steps spiralling up to
+/// The giant candelabra mandacaru at the end of the level: a trunk with thorns and vines spiralling up to
 /// a crown where the sprout waits, and arms rising around it. Its flower opens when the area blooms.
 /// </summary>
 public partial class Colossus : Node3D
@@ -24,10 +25,10 @@ public partial class Colossus : Node3D
         return new Vector3(Mathf.Cos(angle) * StepRadius, (i + 1) * StepRise, Mathf.Sin(angle) * StepRadius);
     }
 
-    private static float StepAngle(int i) => Mathf.Pi / 2 - (StepCount - 1 - i) * StepSpacing;
+    private static float StepAngle(float i) => Mathf.Pi / 2 - (StepCount - 1 - i) * StepSpacing;
 
     private readonly StandardMaterial3D _skin = new() { AlbedoColor = new Color("2A2620"), Roughness = 0.95f, VertexColorUseAsAlbedo = true };
-    private readonly StandardMaterial3D _thorn = new() { AlbedoColor = new Color("8D7350"), Roughness = 0.95f };
+    private readonly StandardMaterial3D _thorn = Organic.Paint("7D6347", "A5845A");
     private Node3D _flower;
 
     public override void _Ready()
@@ -59,20 +60,50 @@ public partial class Colossus : Node3D
             }
         }
 
-        // Thorn steps: each one a jump any fairy can make, the last one level with the crown
-        for (int i = 0; i < StepCount; i++)
-        {
-            var basis = new Basis(Vector3.Up, -StepAngle(i));
-            var at = StepTop(i) + Vector3.Down * 0.3f;
-            var size = new Vector3(5.4f, 0.6f, 2.5f);
-            var place = new Transform3D(basis, at);
-            AddChild(new MeshInstance3D { Transform = place, Mesh = new PrismMesh { Size = size }, MaterialOverride = _thorn });
-            AddChild(new MeshInstance3D { Transform = place, Mesh = new BoxMesh { Size = size }, MaterialOverride = _thorn });
-            Solid(place, new BoxShape3D { Size = size });
-        }
-
+        BuildClimb();
         BuildFlower();
     }
+
+    /// <summary>
+    /// The way up: thorns grown out of the trunk, held by great vines coiled round it. Each step is a jump any
+    /// fairy can make, the last one level with the crown; what is walked on is a plain box under the look.
+    /// </summary>
+    private void BuildClimb()
+    {
+        var random = new RandomNumberGenerator { Seed = 42 };
+        float R(float most) => random.RandfRange(-most, most);
+        for (int i = 0; i < StepCount; i++)
+        {
+            var size = new Vector3(5.4f, 0.6f, 2.5f);
+            Solid(new Transform3D(new Basis(Vector3.Up, -StepAngle(i)), StepTop(i) + Vector3.Down * 0.3f), new BoxShape3D { Size = size });
+
+            // From inside the trunk outward (local X), flat where it is walked on, the tip curling up past the edge
+            float thick = random.RandfRange(0.46f, 0.58f), skew = R(0.3f), reach = random.RandfRange(3.3f, 4.2f), curl = random.RandfRange(0.1f, 1.3f);
+            var points = new Vector3[]
+            {
+                new(-3.4f, -thick - 0.35f, 0), new(-1.8f, -thick, skew * 0.3f), new(0, -thick + 0.02f, -skew * 0.3f),
+                new(1.7f, -thick * 0.85f, skew * 0.5f), new(2.8f, -thick * 0.7f, skew), new(reach, curl - 0.35f, skew * 1.8f),
+            };
+            var thorn = Organic.Add(this, Organic.Limb(points, thick * 1.1f, 0.04f, i * 1.7f, 10, taper: 5), _thorn, StepTop(i), -StepAngle(i) + R(0.05f));
+            thorn.Scale = new Vector3(1, 1, 1.9f);
+        }
+
+        // The vines the thorns grow from: along the trunk, under the middle and along the outer edge
+        (float Away, float Down, float Thick)[] vines = { (-2.1f, 0.75f, 0.75f), (-0.3f, 1.35f, 0.6f), (1.5f, 1.05f, 0.5f), (2.4f, 0.7f, 0.42f) };
+        for (int v = 0; v < vines.Length; v++)
+        {
+            var (away, down, thick) = vines[v];
+            var points = new System.Collections.Generic.List<Vector3>();
+            for (float i = -4; i < StepCount; i += 2)
+                points.Add(Along(i, away + 0.35f * Mathf.Sin(i * 0.45f + v * 2) + R(0.12f), down + 0.2f * Mathf.Sin(i * 0.6f + v)));
+            points.Add(Along(StepCount + 1.5f, -3.5f, 2f)); // the end goes back into the trunk
+            Organic.Add(this, Organic.Limb(points.ToArray(), thick, thick * 0.6f, v * 2.3f, 9), _thorn);
+        }
+    }
+
+    /// <summary>A point beside or under the climb, at a step or between two.</summary>
+    private static Vector3 Along(float step, float away, float down) =>
+        new(Mathf.Cos(StepAngle(step)) * (StepRadius + away), (step + 1) * StepRise - down, Mathf.Sin(StepAngle(step)) * (StepRadius + away));
 
     public void Bloom(double seconds)
     {
@@ -155,8 +186,8 @@ public partial class Colossus : Node3D
             {
                 int k1 = (k + 1) % around;
                 void V(int jj, int kk) { tool.SetColor(Shade(kk)); tool.AddVertex(At(jj, kk)); }
-                V(j, k); V(j + 1, k); V(j + 1, k1);
-                V(j, k); V(j + 1, k1); V(j, k1);
+                V(j, k); V(j + 1, k1); V(j + 1, k); // clockwise seen from outside
+                V(j, k); V(j, k1); V(j + 1, k1);
             }
         tool.Index();
         tool.GenerateNormals();

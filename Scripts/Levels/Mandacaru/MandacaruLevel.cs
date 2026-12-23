@@ -69,7 +69,7 @@ public partial class MandacaruLevel : CodeLevel
         AddChild(new MeshInstance3D
         {
             Name = "SproutBeacon", // a soft haze of light, so the sprout reads from the overlook
-            Position = crown + Vector3.Up * 2.2f,
+            Position = crown + Vector3.Up * 5f, // above the rim, which would hide it from the trail
             Mesh = new SphereMesh
             {
                 Radius = 3.2f, Height = 6.4f,

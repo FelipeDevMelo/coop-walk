@@ -28,8 +28,8 @@ public static class Organic
         return node;
     }
 
-    /// <summary>A gnarled limb through the given points, <paramref name="from"/> to <paramref name="to"/> thick.</summary>
-    public static ArrayMesh Limb(Vector3[] points, float from, float to, float seed = 0, int sides = 8)
+    /// <summary>A gnarled limb through the given points, <paramref name="from"/> to <paramref name="to"/> thick; a <paramref name="taper"/> over 1 keeps it thick until near the end.</summary>
+    public static ArrayMesh Limb(Vector3[] points, float from, float to, float seed = 0, int sides = 8, float taper = 1)
     {
         int rings = (points.Length - 1) * 5;
         var centers = new Vector3[rings + 1];
@@ -53,7 +53,7 @@ public static class Organic
         {
             float t = j / (float)rings, a = Mathf.Tau * k / sides;
             float gnarl = 1 + 0.13f * Mathf.Sin(j * 1.3f + seed) + 0.1f * Mathf.Sin(a * 3 + seed + j * 0.35f);
-            return centers[j] + (frames[j].Side * Mathf.Cos(a) + frames[j].Across * Mathf.Sin(a)) * Mathf.Lerp(from, to, t) * gnarl;
+            return centers[j] + (frames[j].Side * Mathf.Cos(a) + frames[j].Across * Mathf.Sin(a)) * Mathf.Lerp(from, to, Mathf.Pow(t, taper)) * gnarl;
         }, (j, k) => 0.8f + 0.25f * Mathf.Sin(k * 3f + seed + j * 0.35f));
     }
 
