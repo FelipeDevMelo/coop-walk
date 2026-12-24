@@ -519,6 +519,9 @@ msgstr "Segure {0}: puxar   |   {1}: soltar"
 msgid "Found a coin! {0}/{1} in this area"
 msgstr "Achou uma moeda! {0}/{1} nesta área"
 
+msgid "An ancient seed and a piece of the old painting! {0}/{1} in this area"
+msgstr "Uma semente antiga e um pedaço da pintura! {0}/{1} nesta área"
+
 msgid "Find an animal to talk to"
 msgstr "Encontre um animal para conversar"
 

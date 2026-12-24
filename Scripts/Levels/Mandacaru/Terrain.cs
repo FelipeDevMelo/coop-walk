@@ -45,6 +45,7 @@ public static class Terrain
         rough *= Mathf.SmoothStep(14f, 22f, new Vector2(x, z).DistanceTo(ColossusFoot)); // the first thorn step is one jump up
         rough *= Mathf.SmoothStep(20f, 28f, new Vector2(x, z).DistanceTo(CliffFoot));
         rough *= Mathf.SmoothStep(16f, 24f, new Vector2(x, z).DistanceTo(GateYard));
+        rough *= Mathf.SmoothStep(19f, 27f, new Vector2(x, z).DistanceTo(Lajedo.Center));
         h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));
     }
@@ -62,7 +63,9 @@ public static class Terrain
         for (int gz = -320; gz < southEdge; gz += 2)
             for (int gx = -160; gx < 160; gx += 2)
             {
-                float trail = 1f - Mathf.SmoothStep(1.8f, 3.6f, Mathf.Abs(gx + 1 - PathX(gz)));
+                if (PaintedCave.Cuts(gx, gz)) continue; // the mouth of the cave, which brings its own rock
+                float away = Mathf.Min(Mathf.Abs(gx + 1 - PathX(gz)), Detours.Distance(gx + 1, gz + 1) + 0.6f);
+                float trail = 1f - Mathf.SmoothStep(1.8f, 3.6f, away);
                 float shade = Mathf.Lerp(0.72f, 1f, trail) * random.RandfRange(0.9f, 1f);
                 void Corner(int dx, int dz)
                 {

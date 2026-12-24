@@ -6,12 +6,20 @@ namespace CoopWalk.Levels.Elements;
 /// <summary>
 /// A clay jar that breaks only when something thrown hits it (an object, or the Small fairy).
 /// Once broken it stays broken and counts as an active trigger. Origin at floor level.
-/// The host breaks it and replicates <see cref="Broken"/>.
+/// The host breaks it and replicates <see cref="Broken"/>. It can carry a painted <see cref="Mark"/>.
 /// </summary>
 public partial class Jar : StaticBody3D, ITrigger
 {
-    private const float Radius = 0.4f;
-    private const float Height = 1f;
+    /// <summary>Times the normal jar, 0.8 m wide and 1 m tall.</summary>
+    [Export] public float Size { get; set; } = 1f;
+    /// <summary>A sign painted on it (a <see cref="RockArt"/> name), or none.</summary>
+    [Export] public string Mark { get; set; } = "";
+
+    /// <summary>The stone that breaks it goes back to its place: up on a rock it would be lost, and in the way.</summary>
+    [Export] public bool ReturnsStone { get; set; }
+
+    private float Radius => 0.4f * Size;
+    private float Height => Size;
     private const float HitMargin = 0.35f; // covers the distance a projectile travels between checks
 
     private bool _broken;
@@ -38,7 +46,14 @@ public partial class Jar : StaticBody3D, ITrigger
         var center = new Vector3(0, Height / 2, 0);
         _shape = new CollisionShape3D { Shape = new CylinderShape3D { Radius = Radius, Height = Height }, Position = center };
         AddChild(_shape);
-        _mesh = Props.Place(this, "jar", Vector3.Zero, new Vector3(1, Height, 1));
+        _mesh = Props.Place(this, "jar", Vector3.Zero, Vector3.One * Size);
+        for (int i = 0; Mark != "" && i < 4; i++)
+        {
+            float yaw = Mathf.Pi / 2 * i;
+            // A child of the shown model, so it goes away with it; undo the model's scale
+            var way = Vector3.Back.Rotated(Vector3.Up, yaw);
+            RockArt.Paint(_mesh, Mark, way * 0.53f + Vector3.Up * 0.5f, yaw, 0.62f, RockArt.Chalk);
+        }
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Broken"));
         Apply();
     }

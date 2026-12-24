@@ -1,11 +1,14 @@
 using Godot;
 using System.Linq;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// A chest with a collectible coin. Its gold light draws the eye; the first fairy to touch it opens
 /// it for the group. The host decides and replicates <see cref="Opened"/>. Origin at floor level.
+/// Those off the trail hold an ancient seed and a piece of the old painting instead (<see cref="Relic"/>),
+/// and may stay out of sight until found (<see cref="Veiled"/>).
 /// </summary>
 public partial class TreasureChest : Area3D, IHostSimulated
 {
@@ -13,6 +16,41 @@ public partial class TreasureChest : Area3D, IHostSimulated
     public event System.Action OpenedNow;
 
     public bool Simulate { get; set; }
+
+    /// <summary>Holds an ancient seed and a piece of the old painting, not a coin.</summary>
+    [Export] public bool Relic { get; set; }
+    /// <summary>What must be active to unveil it (a jar to break). Without one, Irupe's light does.</summary>
+    [Export] public NodePath Key { get; set; } = "";
+
+    private bool _veiled;
+    private CollisionShape3D _solid;
+
+    /// <summary>Not there yet for the players: unseen, not solid, and it does not open.</summary>
+    [Export]
+    public bool Veiled
+    {
+        get => _veiled;
+        set
+        {
+            if (_veiled == value) return;
+            _veiled = value;
+            if (_solid == null) return;
+            ShowVeil();
+            if (!value) GD.Print($"{Name} found");
+        }
+    }
+
+    /// <summary>Host: the light touched it.</summary>
+    public void Light()
+    {
+        if (Key.IsEmpty) Veiled = false;
+    }
+
+    private void ShowVeil()
+    {
+        Visible = !_veiled;
+        _solid.SetDeferred(CollisionShape3D.PropertyName.Disabled, _veiled);
+    }
 
     private bool _opened;
     private Node3D _lid;
@@ -37,7 +75,8 @@ public partial class TreasureChest : Area3D, IHostSimulated
     {
         AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(2.4f, 2f, 2f) }, Position = new Vector3(0, 1, 0) });
         var solid = new StaticBody3D();
-        solid.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.3f, 0.85f, 0.85f) }, Position = new Vector3(0, 0.42f, 0) });
+        _solid = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.3f, 0.85f, 0.85f) }, Position = new Vector3(0, 0.42f, 0) };
+        solid.AddChild(_solid);
         AddChild(solid);
 
         var wood = new StandardMaterial3D { AlbedoColor = new Color("6B4530"), Roughness = 0.9f };
@@ -55,7 +94,8 @@ public partial class TreasureChest : Area3D, IHostSimulated
 
         _coin = new Node3D { Position = new Vector3(0, 0.5f, 0), Visible = false };
         AddChild(_coin);
-        _coin.AddChild(new MeshInstance3D
+        if (Relic) BuildRelic();
+        else _coin.AddChild(new MeshInstance3D
         {
             Mesh = new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.35f, Height = 0.08f, RadialSegments = 16 },
             MaterialOverride = gold,
@@ -64,18 +104,31 @@ public partial class TreasureChest : Area3D, IHostSimulated
 
         _glow = new OmniLight3D { LightColor = new Color("FFD36B"), LightEnergy = 2.5f, OmniRange = 7f, Position = new Vector3(0, 1.2f, 0.6f) };
         AddChild(_glow);
-        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Opened"));
+        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Opened", ":Veiled"));
+        ShowVeil();
         if (_opened) Reveal();
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Simulate && !_opened && GetOverlappingBodies().Any(b => b is FairyCharacter)) Opened = true;
+        if (!Simulate) return;
+        if (_veiled && GetNodeOrNull(Key) is ITrigger { IsActive: true }) Veiled = false;
+        if (!_veiled && !_opened && GetOverlappingBodies().Any(b => b is FairyCharacter)) Opened = true;
     }
 
     public override void _Process(double delta)
     {
         if (_coin.Visible) _coin.RotateY((float)delta * 4f);
+    }
+
+    /// <summary>A fat striped seed, and a broken slab with a red deer on it.</summary>
+    private void BuildRelic()
+    {
+        var husk = new StandardMaterial3D { AlbedoColor = new Color("9BD26B"), EmissionEnabled = true, Emission = new Color("5FA63A"), EmissionEnergyMultiplier = 0.7f };
+        _coin.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.26f, Height = 0.8f, RadialSegments = 10, Rings = 6 }, MaterialOverride = husk, Position = new Vector3(-0.45f, 0, 0), Rotation = new Vector3(0, 0, 0.3f) });
+        Box(_coin, new Vector3(0.75f, 0.65f, 0.1f), new Vector3(0.4f, 0, 0), new StandardMaterial3D { AlbedoColor = new Color("C98658") });
+        foreach (float side in new[] { 0f, Mathf.Pi })
+            RockArt.Paint(_coin, "deer", new Vector3(0.4f, 0, side == 0 ? 0.06f : -0.06f), side, 0.6f, RockArt.Ochre);
     }
 
     private void Reveal()

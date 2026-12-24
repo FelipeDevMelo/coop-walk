@@ -28,6 +28,7 @@ public partial class MagicSystem : Node
     private readonly List<HiddenPlatform> _hidden = new();
     private readonly List<LightClue> _clues = new();
     private readonly List<LightChest> _chests = new();
+    private readonly List<TreasureChest> _treasures = new();
     private readonly List<LightMoth> _moths = new();
     private readonly List<AnimalMount> _mounts = new();
     private readonly List<TongueTarget> _tongueTargets = new();
@@ -41,6 +42,7 @@ public partial class MagicSystem : Node
         Collect(_hidden, nodes);
         Collect(_clues, nodes);
         Collect(_chests, nodes);
+        Collect(_treasures, nodes);
         Collect(_moths, nodes);
         Collect(_mounts, nodes);
         Collect(_tongueTargets, nodes);
@@ -82,6 +84,8 @@ public partial class MagicSystem : Node
             platform.SetLit(lantern.MagicActive && from.DistanceTo(platform.ClosestPointTo(from)) < LanternRevealRadius, dt);
         foreach (var chest in _chests)
             if (lantern.MagicActive && from.DistanceTo(chest.GlobalPosition) < LanternRevealRadius) chest.Found = true;
+        foreach (var chest in _treasures)
+            if (chest.Veiled && lantern.MagicActive && from.DistanceTo(chest.GlobalPosition) < LanternRevealRadius) chest.Light();
         var heart = from + Vector3.Up * lantern.BodyHeight * 0.6f;
         foreach (var moth in _moths)
             if (moth.Hunt(heart, lantern.MagicActive, dt)) Rpc(nameof(SetCaught), (int)FairyType.Lantern);

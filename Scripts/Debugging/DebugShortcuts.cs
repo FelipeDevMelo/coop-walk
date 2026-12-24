@@ -26,6 +26,8 @@ namespace CoopWalk.Debugging;
 ///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
 ///   --climb-test        (mandacaru, hosting) every fairy climbs the cliff stair and the colossus' thorn steps
 ///   --cliff-gate-test   (mandacaru as Lantern, hosting) the cliff and gate puzzles with three bots, and the shortcuts that must not exist
+///   --cave-test         (mandacaru as Heavy, hosting) the painted cave, and that nobody crosses the canyon from it
+///   --jars-test         (mandacaru as Heavy, hosting) the jars on the rocks
 ///   --nest-test         (mandacaru as Lantern, hosting) the colossus' first puzzle with Small as a bot, and the shortcuts that must not exist
 ///   --solved            every door open and the bridge locked, to look at the world after its puzzles
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
@@ -71,6 +73,8 @@ public partial class DebugShortcuts : Node
         ["--juice-test"] = () => new JuiceTest(),
         ["--forest-walk-test"] = () => new ForestWalkTest(),
         ["--nest-test"] = () => new NestTest(),
+        ["--cave-test"] = () => new DetourTest(),
+        ["--jars-test"] = () => new DetourTest { Jars = true },
         ["--cliff-gate-test"] = () => new CliffGateTest(),
     };
 

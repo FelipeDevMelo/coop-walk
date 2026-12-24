@@ -7,7 +7,7 @@ namespace CoopWalk.Levels.Mandacaru;
 /// The first real level: the fairies arrive on an overlook and see a colossal dead mandacaru far away,
 /// with the sprout glowing in its crown. The trail crosses a canyon (<see cref="Valley"/>), climbs a cliff
 /// (<see cref="Cliff"/>), passes a palisade (<see cref="Palisade"/>) and ends up the cactus itself, whose
-/// climb has its first puzzle (<see cref="Nest"/>).
+/// climb has its first puzzle (<see cref="Nest"/>). Optional loops leave the trail (<see cref="Detours"/>).
 /// It is Level 1 of the forest: the Forest places it north of the hub (see <see cref="Embedded"/>), and it
 /// can also be hosted on its own for quick tests.
 /// </summary>
@@ -59,6 +59,8 @@ public partial class MandacaruLevel : CodeLevel
         Valley.Build(this, _kit);
         Cliff.Build(this, _kit);
         Palisade.Build(this, _kit);
+        PaintedCave.Build(this, _kit, _earth);
+        Lajedo.Build(this, _kit);
 
         var foot = Terrain.On(Terrain.ColossusFoot.X, Terrain.ColossusFoot.Y);
         _colossus = new Colossus { Name = "Colossus", Position = foot };
@@ -88,15 +90,16 @@ public partial class MandacaruLevel : CodeLevel
         // cliff, and the respawn must not then carry the rest of the group along.
         foreach (var (name, order, at, trigger) in new[]
         {
-            ("CheckpointCanyon", 1, Terrain.On(21, -128), "../Bridge"),
-            ("CheckpointCliff", 2, Terrain.On(Cliff.StairX, -160), "../CliffStair"),
-            ("CheckpointGate", 3, Terrain.OnPath(-215), "../PalisadeGate"),
-            ("CheckpointNest", 4, foot + Nest.Landing, "../NestSteps"),
+            ("CheckpointCave", 1, PaintedCave.Porch, ""),
+            ("CheckpointCanyon", 2, Terrain.On(21, -128), "../Bridge"),
+            ("CheckpointCliff", 3, Terrain.On(Cliff.StairX, -160), "../CliffStair"),
+            ("CheckpointGate", 4, Terrain.OnPath(-215), "../PalisadeGate"),
+            ("CheckpointNest", 5, foot + Nest.Landing, "../NestSteps"),
         })
             AddChild(new Checkpoint
             {
                 Name = name, Order = order, Position = at,
-                Triggers = new Godot.Collections.Array<NodePath> { new NodePath(trigger) },
+                Triggers = trigger == "" ? new() : new Godot.Collections.Array<NodePath> { new NodePath(trigger) },
             });
         BuildHealing();
         BuildBounds();
@@ -175,8 +178,8 @@ public partial class MandacaruLevel : CodeLevel
     {
         var zones = new[]
         {
-            ("HealValley", new Vector2(0, -52), 62f, "../Bridge"),
-            ("HealCliff", new Vector2(10, -156), 44f, "../CliffStair"),
+            ("HealValley", new Vector2(-10, -56), 76f, "../Bridge"),
+            ("HealCliff", new Vector2(24, -160), 52f, "../CliffStair"),
             ("HealGate", new Vector2(-12, -224), 46f, "../PalisadeGate"),
             ("HealColossus", Terrain.ColossusFoot, 42f, "../NestSteps"),
         };

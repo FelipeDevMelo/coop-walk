@@ -70,7 +70,7 @@ public partial class LevelManager : Node
 
         _chests.Clear();
         _chests.AddRange(nodes.OfType<TreasureChest>());
-        foreach (var chest in _chests) chest.OpenedNow += OnChestOpened;
+        foreach (var chest in _chests) chest.OpenedNow += () => OnChestOpened(chest);
 
         _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
         if (_plantingSpot != null) _plantingSpot.PlantedSprout += OnSproutPlanted;
@@ -105,8 +105,12 @@ public partial class LevelManager : Node
         Game.Menu.ShowBanner("Sprout collected! Take it back to the Mother Tree.");
     }
 
-    private void OnChestOpened() =>
-        Game.Menu.ShowBanner(Loc.T("Found a coin! {0}/{1} in this area", _chests.Count(c => c.Opened), _chests.Count));
+    private void OnChestOpened(TreasureChest chest)
+    {
+        var alike = _chests.Where(c => c.Relic == chest.Relic).ToList();
+        string text = chest.Relic ? "An ancient seed and a piece of the old painting! {0}/{1} in this area" : "Found a coin! {0}/{1} in this area";
+        Game.Menu.ShowBanner(Loc.T(text, alike.Count(c => c.Opened), alike.Count));
+    }
 
     private void OnSproutPlanted()
     {

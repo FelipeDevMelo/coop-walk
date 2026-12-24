@@ -92,7 +92,7 @@ public static class Dressing
         (z < Terrain.CanyonSouth + 5 && z > Terrain.CanyonNorth - 5) || // canyon
         Cliff.Occupies(x, z) || Palisade.Occupies(x, z) ||
         new Vector2(x, z).DistanceTo(Terrain.ColossusFoot) < 34 ||     // the colossus
-        Valley.Occupies(x, z);
+        Valley.Occupies(x, z) || Detours.Occupies(x, z);
 
     private static void Trunk(Node level, Vector3 at, float radius)
     {

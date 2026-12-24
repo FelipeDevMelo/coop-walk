@@ -207,8 +207,10 @@ public partial class StrengthSystem : Node
         foreach (var jar in _jars.Where(j => !j.Broken))
         {
             bool bySmall = small.Launched && jar.IsHitBy(small.GlobalPosition + Vector3.Up * small.BodyHeight / 2, small.Radius);
-            if (bySmall || Game.Carry.Objects.Any(o => o.Thrown && jar.IsHitBy(o.GlobalPosition, o.Size / 2)))
-                jar.Broken = true;
+            var stone = Game.Carry.Objects.FirstOrDefault(o => o.Thrown && jar.IsHitBy(o.GlobalPosition, o.Size / 2));
+            if (!bySmall && stone == null) continue;
+            jar.Broken = true;
+            if (jar.ReturnsStone) stone?.GoHome();
         }
     }
 

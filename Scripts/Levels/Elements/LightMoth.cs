@@ -9,9 +9,12 @@ namespace CoopWalk.Levels.Elements;
 /// </summary>
 public partial class LightMoth : Node3D
 {
-    private const float Speed = 3.5f;
     private const float Attraction = 12f;
     private const float Reach = 0.9f;
+
+    [Export] public float Speed { get; set; } = 3.5f;
+    /// <summary>It never chases a light farther than this from its nest: the walls of its cave.</summary>
+    [Export] public float Den { get; set; } = 1000f;
 
     private Vector3 _home;
 
@@ -39,8 +42,9 @@ public partial class LightMoth : Node3D
     /// <summary>Host only. Returns true when it just caught the light's owner.</summary>
     public bool Hunt(Vector3 light, bool shining, float dt)
     {
-        bool drawn = shining && GlobalPosition.DistanceTo(light) < Attraction;
-        var target = drawn ? light : GetParent<Node3D>().ToGlobal(_home);
+        var nest = GetParent<Node3D>().ToGlobal(_home);
+        bool drawn = shining && GlobalPosition.DistanceTo(light) < Attraction && nest.DistanceTo(light) < Den;
+        var target = drawn ? light : nest;
         GlobalPosition = GlobalPosition.MoveToward(target, Speed * dt);
         if (!drawn || GlobalPosition.DistanceTo(light) > Reach) return false;
         Position = _home;

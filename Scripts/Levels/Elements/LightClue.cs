@@ -1,4 +1,5 @@
 using Godot;
+using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Elements;
 
@@ -10,12 +11,22 @@ public partial class LightClue : Node3D
 {
     [Export] public string Text { get; set; } = "?";
 
-    private Label3D _label;
+    /// <summary>A painting (a <see cref="RockArt"/> name) in place of the text, this wide in metres.</summary>
+    [Export] public string Painting { get; set; } = "";
+    [Export] public float Width { get; set; } = 2f;
+
+    private Node3D _label;
 
     public bool Lit => _label != null && _label.Visible;
 
     public override void _Ready()
     {
+        if (Painting != "")
+        {
+            _label = RockArt.Paint(this, Painting, Vector3.Zero, 0, Width, RockArt.Glowing);
+            _label.Visible = false;
+            return;
+        }
         _label = new Label3D
         {
             Text = Text,

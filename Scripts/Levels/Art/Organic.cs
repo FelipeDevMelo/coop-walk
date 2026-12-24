@@ -105,13 +105,13 @@ public static class Organic
         return End(tool);
     }
 
-    /// <summary>An open sheet of points (a rock face), its columns running left to right seen from the front.</summary>
-    public static ArrayMesh Sheet(int rows, int columns, Func<int, int, Vector3> at, Func<int, int, float> shade)
+    /// <summary>An open sheet of points (a rock face), its columns running left to right seen from the front; <paramref name="gone"/> leaves holes.</summary>
+    public static ArrayMesh Sheet(int rows, int columns, Func<int, int, Vector3> at, Func<int, int, float> shade, Func<int, int, bool> gone = null)
     {
         var tool = Begin();
         for (int j = 0; j < rows; j++)
             for (int k = 0; k < columns; k++)
-                Quad(tool, at(j, k + 1), at(j + 1, k + 1), at(j + 1, k), at(j, k), shade(j, k));
+                if (gone == null || !gone(j, k)) Quad(tool, at(j, k + 1), at(j + 1, k + 1), at(j + 1, k), at(j, k), shade(j, k));
         return End(tool);
     }
 

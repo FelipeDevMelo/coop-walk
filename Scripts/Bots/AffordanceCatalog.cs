@@ -55,7 +55,12 @@ public static class AffordanceCatalog
             New(b, AffordanceKind.CarryStone, Heavy, "bridge end", () => b.Locked, () => b.RestEnd),
         }),
         Read<Gourd>(g => new[] { New(g, AffordanceKind.Tongue, Small, "gourd", null) }),
-        Read<TreasureChest>(c => new[] { New(c, AffordanceKind.RideLift, Riders, "chest", () => c.Opened) }),
+        Read<TreasureChest>(c => new[]
+        {
+            // One nobody has found yet is nothing to act on
+            c.Relic ? New(c, AffordanceKind.StandOn, Anyone, "chest", () => c.Opened || c.Veiled)
+                : New(c, AffordanceKind.RideLift, Riders, "chest", () => c.Opened),
+        }),
     };
 
     // Who can ride a seed's pad up: everyone but Swift, who grows it
@@ -74,6 +79,8 @@ public static class AffordanceCatalog
                     foreach (var a in list.Where(a => a.Element == trigger)) a.Opens = door;
         // Goals that are their own element (a bridge to lock, a chest to open)
         foreach (var a in list.Where(a => a.Element is SwingBridge or TreasureChest)) a.Opens = a.Element;
+        foreach (var chest in nodes.OfType<TreasureChest>())
+            foreach (var a in list.Where(a => a.Element == chest.GetNodeOrNull(chest.Key))) a.Opens = chest; // the jar it is in
         // The saddled frog (and waking it up) is how Small gets the bridge up
         foreach (var bridge in nodes.OfType<SwingBridge>())
             foreach (var a in list.Where(a => a.Element is AnimalMount m && m.GlobalPosition.DistanceTo(bridge.TongueSpot) < FrogReach))

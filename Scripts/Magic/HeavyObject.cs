@@ -128,6 +128,14 @@ public partial class HeavyObject : CharacterBody3D, IHostSimulated
         thrower.AddCollisionExceptionWith(this);
     }
 
+    /// <summary>Host: back to where it lay when the level began.</summary>
+    public void GoHome()
+    {
+        if (Thrown) Land();
+        Position = _home;
+        Velocity = Vector3.Zero;
+    }
+
     private void Land()
     {
         Thrown = false;
@@ -183,8 +191,7 @@ public partial class HeavyObject : CharacterBody3D, IHostSimulated
         // A strong throw can send it into a pit or off the map: put it back where it started
         if (GlobalPosition.Y < Level.ActiveFallLimit)
         {
-            Position = _home;
-            Velocity = Vector3.Zero;
+            GoHome();
             GD.Print($"{Name} fell and returns to its place");
         }
 

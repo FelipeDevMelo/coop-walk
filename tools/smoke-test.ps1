@@ -188,6 +188,14 @@ $nest = Run-Game "nest" @("--level=mandacaru", "--fairy=lantern", "--nest-test",
 $nest | Wait-Process -Timeout 300
 Expect "nest" (@($fairies | ForEach-Object { "Nest test: $_ alone stays below the withered steps ok" }) + @(@("Small does not reach the nest in the dark", "the checkpoint waits for the steps", "Sumare crosses the lily pads to the flower .*", "the withered steps grow back", "the colossus' foot heals", "the landing's checkpoint counts", "the bots' map leads past them", "a friend climbs them by herself .*") | ForEach-Object { "Nest test: $_ ok" }))
 
+Write-Host "Level 1 detours..."
+$cave = Run-Game "cave" @("--level=mandacaru", "--fairy=heavy", "--cave-test", "--host") 20000 @("--fixed-fps", "60")
+$cave | Wait-Process -Timeout 300
+$jars = Run-Game "jars" @("--level=mandacaru", "--fairy=heavy", "--jars-test", "--host") 20000 @("--fixed-fps", "60")
+$jars | Wait-Process -Timeout 300
+Expect "cave" (@($fairies | ForEach-Object { "Cave test: $_ does not cross the canyon from the ledge ok" }) + @(@("Small", "Swift", "Lantern") | ForEach-Object { "Cave test: $_ does not slip past the stone ok" }) + @(@("the ledge leads down to the cave", "the cave's checkpoint counts", "Jaru lifts the stone out of the mouth", "and walks in", "in the dark there is nothing to see", "her light shows the painting and the chest", "the moth sends her out if she lingers .*", "the chest in the cave opens", "the ledge leads up again and back toward the trail") | ForEach-Object { "Cave test: $_ ok" }))
+Expect "jars" @(@("a path leads from the trail to the rocks", "a thrown stone breaks the moon's jar, and it is empty", "the sun's jar held the chest", "the chest is out of reach from the ground", "Irupe lands on Ipe's branch", "then on the rock, and the chest opens", "the path comes back to the trail") | ForEach-Object { "Jars test: $_ ok" })
+
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")
 $juice | Wait-Process -Timeout 300
