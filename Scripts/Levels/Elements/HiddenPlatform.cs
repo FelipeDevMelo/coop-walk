@@ -18,6 +18,9 @@ public partial class HiddenPlatform : StaticBody3D
 
     [Export] public Vector3 Size { get; set; } = new(1.6f, 0.3f, 1.6f);
 
+    /// <summary>Looks like a giant water lily pad, Lantern's own flower, instead of a slab.</summary>
+    [Export] public bool Round { get; set; }
+
     private bool _revealed;
     private float _linger;
     private CollisionShape3D _shapeNode;
@@ -82,10 +85,27 @@ public partial class HiddenPlatform : StaticBody3D
             EmissionEnabled = true,
             Emission = new Color(0.6f, 0.9f, 1f),
         };
-        AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Size }, MaterialOverride = _mat });
+        if (Round) BuildPad();
+        else AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Size }, MaterialOverride = _mat });
         ApplyState();
 
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Revealed", ":Fading"));
+    }
+
+    /// <summary>A flat leaf with the raised rim of a vitoria-regia, a little wider than the box so its corners do not stick out much.</summary>
+    private void BuildPad()
+    {
+        float radius = Size.X * 0.6f;
+        AddChild(new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = radius, BottomRadius = radius * 0.9f, Height = 0.14f, RadialSegments = 28 },
+            MaterialOverride = _mat, Position = Vector3.Up * (Size.Y / 2 - 0.07f),
+        });
+        AddChild(new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = radius - 0.08f, OuterRadius = radius + 0.08f, Rings = 28, RingSegments = 8 },
+            MaterialOverride = _mat, Position = Vector3.Up * (Size.Y / 2 + 0.06f), Scale = new Vector3(1, 1.8f, 1),
+        });
     }
 
     private void ApplyState()

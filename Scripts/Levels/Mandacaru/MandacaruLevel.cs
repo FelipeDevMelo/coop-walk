@@ -7,7 +7,7 @@ namespace CoopWalk.Levels.Mandacaru;
 /// The first real level: the fairies arrive on an overlook and see a colossal dead mandacaru far away,
 /// with the sprout glowing in its crown. The trail crosses a canyon (<see cref="Valley"/>), climbs a cliff
 /// (<see cref="Cliff"/>), passes a palisade (<see cref="Palisade"/>) and ends up the cactus itself, whose
-/// climb has no puzzle yet.
+/// climb has its first puzzle (<see cref="Nest"/>).
 /// It is Level 1 of the forest: the Forest places it north of the hub (see <see cref="Embedded"/>), and it
 /// can also be hosted on its own for quick tests.
 /// </summary>
@@ -63,6 +63,7 @@ public partial class MandacaruLevel : CodeLevel
         var foot = Terrain.On(Terrain.ColossusFoot.X, Terrain.ColossusFoot.Y);
         _colossus = new Colossus { Name = "Colossus", Position = foot };
         AddChild(_colossus);
+        Nest.Build(this, foot);
         var crown = foot + Vector3.Up * Colossus.CrownHeight;
         AddChild(new Sprout { Name = "Sprout", Position = crown });
         AddChild(new OmniLight3D { Position = crown + Vector3.Up * 6, LightColor = new Color("9DFF9A"), LightEnergy = 7f, OmniRange = 42f });
@@ -90,6 +91,7 @@ public partial class MandacaruLevel : CodeLevel
             ("CheckpointCanyon", 1, Terrain.On(21, -128), "../Bridge"),
             ("CheckpointCliff", 2, Terrain.On(Cliff.StairX, -160), "../CliffStair"),
             ("CheckpointGate", 3, Terrain.OnPath(-215), "../PalisadeGate"),
+            ("CheckpointNest", 4, foot + Nest.Landing, "../NestSteps"),
         })
             AddChild(new Checkpoint
             {
@@ -176,6 +178,7 @@ public partial class MandacaruLevel : CodeLevel
             ("HealValley", new Vector2(0, -52), 62f, "../Bridge"),
             ("HealCliff", new Vector2(10, -156), 44f, "../CliffStair"),
             ("HealGate", new Vector2(-12, -224), 46f, "../PalisadeGate"),
+            ("HealColossus", Terrain.ColossusFoot, 42f, "../NestSteps"),
         };
         for (int i = 0; i < zones.Length; i++)
         {

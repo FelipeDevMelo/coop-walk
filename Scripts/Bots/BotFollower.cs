@@ -52,7 +52,7 @@ public sealed class BotFollower
         Vector3 dir;
         if (intent.Goal is not { } goal) dir = Steer(self, self.FollowTarget, nav, dt, out jump);
         else if (intent.MayFly) dir = FlyTo(self, goal, intent.StopDistance, intent.TakeOffHere, nav, dt, out jump, out hold);
-        else dir = SteerTo(self, goal, intent.StopDistance, nav, dt, out jump, intent.MayDrop);
+        else dir = SteerTo(self, goal, intent.StopDistance, intent.Straight ? null : nav, dt, out jump, intent.MayDrop);
 
         if (dir == Vector3.Zero && intent.LookAt is { } at)
         {
@@ -98,7 +98,9 @@ public sealed class BotFollower
         }
 
         var dir = Detour(self, heading.Normalized(), dt);
-        var ahead = self.GlobalPosition + dir * (self.Radius * 0.5f + 0.3f);
+        Vector3 Ahead() => self.GlobalPosition + dir * (self.Radius * 0.5f + 0.3f);
+        if (!mayDrop && !HasGround(self, Ahead()) && LastCorner(self) is { } back) dir = back;
+        var ahead = Ahead();
         if (!mayDrop && !HasGround(self, ahead) && !(Stranded(self, nav) && HasGround(self, ahead + Vector3.Down * PerchDrop))) return Vector3.Zero;
 
         jump = self.IsOnFloor() && self.IsOnWall() && self.Carrying == null;
@@ -174,6 +176,17 @@ public sealed class BotFollower
         bool complete = path.Length >= 2 && path[^1].DistanceTo(goal) <= RouteEndTolerance;
         _path = complete ? path : System.Array.Empty<Vector3>();
         _pathIndex = 1; // [0] is where we stand now
+    }
+
+    /// <summary>
+    /// Direction to the waypoint she took as reached from a little way off, or null when she is on it: at the
+    /// start of a narrow crossing, cutting that corner would have her aim beside it.
+    /// </summary>
+    private Vector3? LastCorner(FairyCharacter self)
+    {
+        if (_pathIndex < 2 || _pathIndex > _path.Length) return null;
+        var d = (_path[_pathIndex - 1] - self.GlobalPosition) with { Y = 0 };
+        return d.Length() > 0.2f ? d.Normalized() : null;
     }
 
     /// <summary>Horizontal direction to the next waypoint, or null when there is no usable route.</summary>

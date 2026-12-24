@@ -24,7 +24,10 @@ namespace CoopWalk.Debugging;
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
-///   --climb-test        (mandacaru, hosting) every fairy climbs the cliff ledges and the colossus' thorn steps
+///   --climb-test        (mandacaru, hosting) every fairy climbs the cliff stair and the colossus' thorn steps
+///   --cliff-gate-test   (mandacaru as Lantern, hosting) the cliff and gate puzzles with three bots, and the shortcuts that must not exist
+///   --nest-test         (mandacaru as Lantern, hosting) the colossus' first puzzle with Small as a bot, and the shortcuts that must not exist
+///   --solved            every door open and the bridge locked, to look at the world after its puzzles
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
 ///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
 ///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
@@ -67,6 +70,7 @@ public partial class DebugShortcuts : Node
         ["--jump-reel"] = () => new JumpReel(),
         ["--juice-test"] = () => new JuiceTest(),
         ["--forest-walk-test"] = () => new ForestWalkTest(),
+        ["--nest-test"] = () => new NestTest(),
         ["--cliff-gate-test"] = () => new CliffGateTest(),
     };
 

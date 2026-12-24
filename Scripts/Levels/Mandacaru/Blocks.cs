@@ -14,11 +14,13 @@ public static class Blocks
     }
 
     /// <summary>Collision without a visual.</summary>
-    public static void Solid(Node level, string name, Vector3 at, Vector3 size)
+    public static void Solid(Node level, string name, Vector3 at, Vector3 size) => Solid(level, name, at, new BoxShape3D { Size = size });
+
+    public static void Solid(Node level, string name, Vector3 at, Shape3D shape)
     {
         var body = new StaticBody3D { Name = name, Position = at, CollisionLayer = 1 | BotNavigation.BakedBodyLayer };
         body.AddToGroup(BotNavigation.GeometryGroup);
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new CollisionShape3D { Shape = shape });
         level.AddChild(body);
     }
 

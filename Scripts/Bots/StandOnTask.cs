@@ -24,6 +24,7 @@ public sealed class StandOnTask : BotTask
     protected override TaskStatus Run(float dt)
     {
         Me.FollowTarget = null;
+        Me.Intent.Straight = false;
         var spot = Target.Spot;
         // Once in the air she keeps flying until she is over the spot
         bool fly = CanFly && (spot.Y > Me.GlobalPosition.Y + 0.8f || !Me.IsOnFloor() && spot.Y > Me.GlobalPosition.Y - 1f);
@@ -33,11 +34,13 @@ public sealed class StandOnTask : BotTask
         {
             if (Target.IsDone) return TaskStatus.Done;
             _entry ??= Opening(spot);
-            if (_entry is { } entry && Me.GlobalPosition.DistanceTo(spot) > entry.DistanceTo(spot) + 0.3f)
+            if (_entry is { } entry && entry != spot &&
+                (Me.GlobalPosition.DistanceTo(spot) > entry.DistanceTo(spot) + 0.3f || Blocked(Me.GetWorld3D().DirectSpaceState, Me.GlobalPosition + Vector3.Up * 0.4f, spot)))
             {
                 if (Reach(entry, 0.3f)) _entry = spot; // in front of the gap: straight in
                 return Stuck ? Fail("cannot find the way in") : TaskStatus.Working;
             }
+            Me.Intent.Straight = _entry != null;
         }
         // Too high for one flight: land on a perch on the way (a branch, a seed, a clinging Heavy).
         // Decided on the ground, so she does not change her mind halfway up
@@ -77,7 +80,9 @@ public sealed class StandOnTask : BotTask
     private Vector3? Opening(Vector3 spot)
     {
         var space = Me.GetWorld3D().DirectSpaceState;
-        var low = spot with { Y = Me.GlobalPosition.Y + 0.4f };
+        // The floor there: hers, or when the element is on another level, the one just under it
+        float floor = Mathf.Abs(spot.Y - Me.GlobalPosition.Y) < 1.2f ? Me.GlobalPosition.Y : spot.Y - 0.6f;
+        var low = spot with { Y = floor + 0.4f };
         Vector3? best = null;
         int open = 0;
         for (int i = 0; i < 8; i++)
@@ -88,7 +93,7 @@ public sealed class StandOnTask : BotTask
             var side = Vector3.Up.Cross(along) * (Me.Radius + 0.05f);
             if (new[] { Vector3.Zero, side, -side }.Any(o => Blocked(space, origin + o, low + o))) continue;
             open++;
-            var stand = origin with { Y = Me.GlobalPosition.Y };
+            var stand = origin with { Y = floor };
             if (best == null || stand.DistanceTo(Me.GlobalPosition) < best.Value.DistanceTo(Me.GlobalPosition)) best = stand;
         }
         return open == 8 ? null : best;

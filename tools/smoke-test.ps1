@@ -8,6 +8,7 @@
 #   Also: the feel of every fairy's jump, landing and flight (dust, squash, sounds, camera).
 #   Also: Level 1 inside the forest, where the fall limit and the stones must hold along the whole trail.
 #   Also: every fairy climbing Level 1's cliff stair and the colossus with plain jumps.
+#   Also: Level 1's cliff, thorn gate and nest puzzles, played with bots, and the shortcuts that must not exist.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -122,7 +123,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 3 objects, 4 doors, 3 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 3 objects, 5 doors, 4 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -177,6 +178,15 @@ Write-Host "Level 1 climbs (every fairy, real input)..."
 $climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")
 $climb | Wait-Process -Timeout 300
 Expect "climb" @(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Climb test: $_ climbs the cliff stair ok"; "Climb test: $_ climbs the colossus' thorn steps ok" })
+
+Write-Host "Level 1 puzzles (one player, three bots)..."
+$fairies = @("Heavy", "Small", "Swift", "Lantern")
+$cliff = Run-Game "cliffgate" @("--level=mandacaru", "--fairy=lantern", "--cliff-gate-test", "--host") 40000 @("--fixed-fps", "60")
+$cliff | Wait-Process -Timeout 300
+Expect "cliffgate" (@($fairies | ForEach-Object { "Cliff gate test: $_ alone stays under the cliff's edge .* ok" }) + @(@("Jaru throws Sumare up to her plate .*", "one plate does not raise the stair", "Jaru clings to the spiny wall", "the plateau is out of reach from Jaru alone", "the branch is out of reach from the ground", "Irupe lands on Jaru's head .*", "then on Ipe's branch", "then on the plateau, and the stair rises", "the stretch around the cliff heals", "the valley waits for its own puzzle", "the cliff checkpoint counts", "the bots' map leads up the stair", "a friend walks up the stair by herself .*", "the gate's checkpoint waits for the gate", "the tower is out of reach from the ground", "the tower's plate is too stiff for Sumare", "Sumare pollinates the caged flower .*", "Jaru hangs on the rope .*", "the gate waits for the plate", "Irupe lands on Ipe's branch", "then on the plate, and the gate opens", "the stretch behind the gate heals", "the way through is open for good", "the gate's checkpoint counts") | ForEach-Object { "Cliff gate test: $_ ok" }))
+$nest = Run-Game "nest" @("--level=mandacaru", "--fairy=lantern", "--nest-test", "--host") 40000 @("--fixed-fps", "60")
+$nest | Wait-Process -Timeout 300
+Expect "nest" (@($fairies | ForEach-Object { "Nest test: $_ alone stays below the withered steps ok" }) + @(@("Small does not reach the nest in the dark", "the checkpoint waits for the steps", "Sumare crosses the lily pads to the flower .*", "the withered steps grow back", "the colossus' foot heals", "the landing's checkpoint counts", "the bots' map leads past them", "a friend climbs them by herself .*") | ForEach-Object { "Nest test: $_ ok" }))
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")

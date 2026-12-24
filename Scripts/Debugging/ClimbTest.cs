@@ -21,7 +21,7 @@ public partial class ClimbTest : TestScenario
         var level = Game.Levels.Current;
         var colossus = level.GetNode<Colossus>("Colossus");
         var slot = Game.Locals.Slots[0];
-        level.GetNode<Door>("CliffStair").Latched = true; // the puzzle has its own test
+        foreach (string way in new[] { "CliffStair", "NestSteps" }) level.GetNode<Door>(way).Latched = true; // the puzzles have their own tests
         await Wait(5);
 
         for (int i = 0; i < FairyCatalog.Count; i++)
@@ -33,20 +33,20 @@ public partial class ClimbTest : TestScenario
             Place(me, Terrain.On(Cliff.StairX, -126) + Vector3.Up * 0.3f);
             await Wait(0.5);
             float plateau = Terrain.FarShelf + Terrain.PlateauHeight;
-            bool cliff = await Climb(me, 20, _ => Vector3.Forward, () => me.GlobalPosition.Y > plateau - 0.3f);
+            bool cliff = await ClimbUp(me, 20, _ => Vector3.Forward, () => me.GlobalPosition.Y > plateau - 0.3f);
             Report($"{name} climbs the cliff stair", cliff);
 
             // The thorn steps wind round the trunk; steer along them, a little in toward the trunk
-            var first = colossus.ToGlobal(Colossus.StepTop(0));
+            var first = colossus.ToGlobal(Climb.StepTop(0));
             var center = colossus.GlobalPosition;
             var radial = (first - center) with { Y = 0 };
             var tangent = Vector3.Up.Cross(radial).Normalized() * -1f; // the way the steps go up
             var start = first - tangent * 2.5f;
             Place(me, Terrain.On(start.X, start.Z) + Vector3.Up * 0.3f);
             await Wait(0.5);
-            float crown = colossus.ToGlobal(Colossus.StepTop(Colossus.StepCount - 1)).Y;
+            float crown = colossus.ToGlobal(Climb.StepTop(Climb.StepCount - 1)).Y;
             float radius = radial.Length();
-            bool trunk = await Climb(me, 75, at => AlongSteps(at - center, radius),
+            bool trunk = await ClimbUp(me, 75, at => AlongSteps(at - center, radius),
                 () => me.GlobalPosition.Y > crown - 0.3f);
             Report($"{name} climbs the colossus' thorn steps", trunk);
 
@@ -56,7 +56,7 @@ public partial class ClimbTest : TestScenario
     }
 
     /// <summary>Walks where <paramref name="heading"/> says, hopping whenever on the ground, until done or out of time.</summary>
-    private async Task<bool> Climb(FairyCharacter me, double seconds, System.Func<Vector3, Vector3> heading, System.Func<bool> done)
+    private async Task<bool> ClimbUp(FairyCharacter me, double seconds, System.Func<Vector3, Vector3> heading, System.Func<bool> done)
     {
         var rig = Game.Locals.Primary;
         Input.ActionPress(InputSetup.MoveForward);

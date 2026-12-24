@@ -34,6 +34,9 @@ public sealed class BotIntent
     /// <summary>Allowed to step off a high edge (down from the chest's pillar); normally she never does.</summary>
     public bool MayDrop { get; set; }
 
+    /// <summary>Walk in a straight line, not by the map (into a gap too low to be on it).</summary>
+    public bool Straight { get; set; }
+
     /// <summary>Keep a special state (clinging, hanging) even while she has a leader.</summary>
     public bool Hold { get; set; }
 
@@ -44,7 +47,7 @@ public sealed class BotIntent
         Goal = null;
         LookAt = null;
         StopDistance = 0.6f;
-        MayFly = TakeOffHere = Cling = Hang = Hold = MayDrop = false;
+        MayFly = TakeOffHere = Cling = Hang = Hold = MayDrop = Straight = false;
         Creep = Vector2.Zero;
     }
 }
