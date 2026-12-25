@@ -54,6 +54,11 @@ public static class RockArt
         "climb" => new[] { Line(0.75f, -0.9f, 0.75f, 0.9f), Line(0.75f, -0.6f, 0.55f, -0.5f), Line(0.75f, 0, 0.55f, 0.1f), Line(0.75f, 0.5f, 0.55f, 0.6f), Line(-0.15f, -0.75f, -0.15f, 0.1f), Line(0.1f, -0.75f, 0.1f, 0.1f, -0.02f, 0.2f, -0.15f, 0.1f),
             Line(0.1f, -0.15f, 0.5f, 0), Line(0.1f, -0.4f, 0.5f, -0.3f), Line(-0.15f, -0.2f, -0.35f, -0.1f), Line(-0.15f, -0.5f, -0.35f, -0.4f), Ring(-0.02f, 0.8f, 0.07f), Line(-0.02f, 0.68f, -0.02f, 0.38f), Line(-0.4f, 0.75f, -0.02f, 0.55f, 0.3f, 0.75f) },
         "cactus" => new[] { Line(-0.12f, -0.85f, -0.12f, 0.55f), Line(0.12f, -0.85f, 0.12f, 0.55f), Line(-0.12f, -0.25f, -0.5f, -0.2f, -0.5f, 0.3f), Line(0.12f, -0.05f, 0.5f, 0, 0.5f, 0.45f), Line(-0.12f, 0.55f, -0.3f, 0.85f), Line(0, 0.55f, 0, 0.92f), Line(0.12f, 0.55f, 0.3f, 0.85f) },
+        // The forests to come: an orchid, an ipe tree, a water lily, reeds over water
+        "orchid" => new[] { Ring(0, 0.1f, 0.12f), Line(0, 0.24f, -0.16f, 0.6f, 0, 0.88f, 0.16f, 0.6f, 0, 0.24f), Line(-0.14f, 0.14f, -0.55f, 0.5f, -0.8f, 0.2f, -0.14f, 0.06f), Line(0.14f, 0.14f, 0.55f, 0.5f, 0.8f, 0.2f, 0.14f, 0.06f), Line(-0.1f, 0, -0.3f, -0.4f, 0, -0.55f, 0.3f, -0.4f, 0.1f, 0), Line(0, -0.55f, 0.1f, -0.9f) },
+        "ipe" => new[] { Line(0, -0.88f, 0, 0.1f), Line(0, -0.2f, -0.35f, 0.15f), Line(0, -0.1f, 0.35f, 0.2f), Ring(-0.42f, 0.35f, 0.2f), Ring(0.42f, 0.38f, 0.2f), Ring(0, 0.62f, 0.24f), Line(-0.35f, -0.88f, 0.35f, -0.88f) },
+        "lily" => new[] { Arc(0, -0.1f, 0.72f, 0.35f, 5.93f), Line(0.68f, 0.14f, 0, -0.1f, 0.68f, -0.35f), Line(-0.2f, 0.05f, -0.3f, 0.35f, 0, 0.2f, 0.12f, 0.42f, 0.16f, 0.05f) },
+        "marsh" => new[] { Wave(-0.3f), Wave(-0.65f), Line(-0.45f, -0.1f, -0.5f, 0.6f), Line(0, -0.1f, 0.05f, 0.85f), Line(0.45f, -0.1f, 0.4f, 0.5f), Line(-0.5f, 0.5f, -0.5f, 0.75f), Line(0.4f, 0.4f, 0.38f, 0.68f) },
         // Water inside a ring of thorns
         "spring" => ThornRing(),
         // The clue: a jar with the sun on it

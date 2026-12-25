@@ -825,3 +825,6 @@ msgstr "O jogo salvo é substituído assim que houver progresso novo."
 
 msgid "The forest remembers: you continue where the group stopped."
 msgstr "A floresta lembra: vocês continuam de onde o grupo parou."
+
+msgid "The four seeds are awake, and the ground opens under the Mother Tree"
+msgstr "As quatro sementes acordaram, e o chão se abre embaixo da Árvore-Mãe"

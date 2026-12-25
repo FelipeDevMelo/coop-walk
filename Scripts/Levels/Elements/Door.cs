@@ -19,6 +19,12 @@ public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger, IKept
     /// <summary>Once opened it never closes again, so nobody who held it open is left behind.</summary>
     [Export] public bool StaysOpen { get; set; }
 
+    /// <summary>Not one of the area's gates: finishing the area leaves it as it is, for the group to find.</summary>
+    [Export] public bool Secret { get; set; }
+
+    /// <summary>Another door on the way to this one: until that is open, bots do not see this as something to do.</summary>
+    [Export] public NodePath After { get; set; } = "";
+
     /// <summary>True on the host, which decides when the door opens.</summary>
     public bool Simulate { get; set; }
 

@@ -17,7 +17,7 @@ public static class HubDressing
     {
         // A fixed seed: every peer builds the same forest
         var random = new RandomNumberGenerator { Seed = 11 };
-        kit.Place(level, "ground_square", new Vector3(0, 0, (North + South) / 2));
+        kit.Place(level, "ground_square", new Vector3(0, 0, (North + South) / 2)).Name = "HubGround";
         ForestKit.Solidify(kit.Place(level, "colossus", treeAt));
 
         // Rock faces over the north wall, on each side of the way out to Level 1
@@ -66,7 +66,7 @@ public static class HubDressing
         Vector3? Spot(float height)
         {
             var at = new Vector3(random.RandfRange(-19f, 19f), height, random.RandfRange(North + 2, South - 1));
-            return new Vector2(at.X - treeAt.X, at.Z - treeAt.Z).Length() < 8f ? null : at;
+            return new Vector2(at.X - treeAt.X, at.Z - treeAt.Z).Length() < 8f || RootPassage.Near(at.X, at.Z, 1.2f) || Mathf.Abs(at.X) < 2.6f && at.Z is > 14 and < 21 ? null : at;
         }
         void Spread(string model, int count, float height, float small, float big)
         {

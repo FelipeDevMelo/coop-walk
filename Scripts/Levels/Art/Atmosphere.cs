@@ -114,7 +114,7 @@ public static class Atmosphere
         });
     }
 
-    private static void Motes(Node level, Vector3 center, Vector3 extents, int count, string hex, float radius, float energy)
+    public static void Motes(Node level, Vector3 center, Vector3 extents, int count, string hex, float radius, float energy)
     {
         var color = new Color(hex);
         var glow = new StandardMaterial3D

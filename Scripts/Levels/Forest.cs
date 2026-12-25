@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 using CoopWalk.Camera;
 using CoopWalk.Levels.Art;
 using CoopWalk.Levels.Mandacaru;
@@ -57,6 +58,8 @@ public partial class Forest : CodeLevel
         SeedBed("LajedoSeedBed", "LajedoChest", new Vector3(-6.5f, 0, 24.6f), "flower", 3.6f);
         SeedBed("SpringSeedBed", "SpringChest", new Vector3(11.5f, 0, 28.5f), "flower", 2.8f);
         SeedBed("FallenSeedBed", "FallenChest", new Vector3(-11.5f, 0, 28.5f), "mandacaru", 0.8f);
+        RootHall.Build(this);
+        RootPassage.Build(this, GetNode("HubGround").FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().FirstOrDefault());
         base._Ready();
     }
 
@@ -99,7 +102,12 @@ public partial class Forest : CodeLevel
     private void BuildClearing()
     {
         // Floor and edges are invisible: HubDressing draws the ground and the ring of trees and rocks
-        Solid(new Vector3(0, -0.5f, 31), new BoxShape3D { Size = new Vector3(40, 1, 40) });
+        const float thick = 0.45f, north = 11, south = 51, wide = 20 - RootPassage.HalfWide;
+        void Floor(float x, float width, float from, float to) => Solid(new Vector3(x, -thick / 2, (from + to) / 2), new BoxShape3D { Size = new Vector3(width, thick, to - from) });
+        foreach (float side in new[] { -1f, 1f }) Floor(side * (RootPassage.HalfWide + wide / 2), wide, north, south);
+        // Between them the way down to the root hall, under its lid
+        Floor(0, RootPassage.HalfWide * 2, north, RootPassage.North);
+        Floor(0, RootPassage.HalfWide * 2, RootPassage.South, south);
         foreach (float side in new[] { -1f, 1f })
             Solid(new Vector3(side * 20.5f, WallHeight / 2, 31), new BoxShape3D { Size = new Vector3(1, WallHeight, 41) });
         Solid(new Vector3(0, WallHeight / 2, 51.5f), new BoxShape3D { Size = new Vector3(42, WallHeight, 1) });

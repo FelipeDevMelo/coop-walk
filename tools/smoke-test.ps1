@@ -123,7 +123,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 6000
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 9 objects, 7 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 9 objects, 10 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -215,6 +215,11 @@ Write-Host "Saved game..."
 $progress = Run-Game "progress" @("--level=forest", "--fairy=heavy", "--progress-test", "--host") 6000 @("--fixed-fps", "60")
 $progress | Wait-Process -Timeout 300
 Expect "progress" (@(@("without a save the group begins in the hub, with nothing done", "everything that is saved has a name of its own", "all \d+ come back", "the group is at its last checkpoint, on the ground", "the seed not yet planted still waits for its bed", "the bridge is across and holds", "Jaru's grown spines last", "starting over begins from nothing, and keeps the save until there is progress", "the sprout still waits to be planted, with the way back open", "a finished area begins in the hub, planted", "the game before starting over is set aside", "a save this build cannot read is no save") | ForEach-Object { "Progress test: $_ ok" }))
+
+Write-Host "The hall under the Mother Tree..."
+$root = Run-Game "root" @("--level=forest", "--fairy=heavy", "--root-test", "--host") 16000 @("--fixed-fps", "60")
+$root | Wait-Process -Timeout 300
+Expect "root" (@($fairies | ForEach-Object { "Root test: $_ walks down and back up ok" }) + @(@("at first the ground there is like any other", "the fourth seed opens it, not the third", "and whoever stood on it lands on the way down", "the bots follow her down", "asked for help, a bot Jaru turns a stone and lets go in time", "only Irupe's light tells what each stone must show", "only Jaru's weight turns them, and each stops where she lets go", "the three together open the crack", "only Sumare gets in to the source", "she gets out again", "nobody flies up to the ledge", "Ipe's plant takes a friend there, and the water runs", "for good") | ForEach-Object { "Root test: $_ ok" }))
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")

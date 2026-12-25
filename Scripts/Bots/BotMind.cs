@@ -140,6 +140,7 @@ public sealed class BotMind
     {
         var target = _task.Target;
         if (target == null) return true; // helping a friend carry: until she lets go
+        if (target.Element is PullRope { Turns.Right: true }) return false; // any longer and it turns too far
         // A friend took over the plate: free to do what only she can do
         if (target.Element is PressurePlate plate && _director.ClaimedBy(target) != this &&
             plate.GetOverlappingBodies().Any(b => b is FairyCharacter f && f != _me))

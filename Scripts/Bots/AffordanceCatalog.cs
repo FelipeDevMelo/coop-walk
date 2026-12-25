@@ -30,7 +30,7 @@ public static class AffordanceCatalog
                 New(p, AffordanceKind.StandOn, Anyone, "plate", () => p.IsActive),
                 New(p, AffordanceKind.ThrowSmall, Heavy, "plate", () => p.IsActive),
             }),
-        Read<PullRope>(r => new[] { New(r, AffordanceKind.Hang, Heavy, "rope", () => r.IsActive) }),
+        Read<PullRope>(r => new[] { New(r, AffordanceKind.Hang, Heavy, "rope", () => r.Turns?.Right ?? r.IsActive) }),
         Read<Jar>(j => new[] { New(j, AffordanceKind.ThrowAt, Heavy, "jar", () => j.Broken) }),
         Read<FlowerSwitch>(f => new[] { New(f, AffordanceKind.StandOn, Small, "caged flower", () => f.On) }),
         Read<GrowPlant>(p => new[] { New(p, AffordanceKind.Channel, Swift, "seed", null) }),
@@ -78,7 +78,7 @@ public static class AffordanceCatalog
         foreach (var door in nodes.OfType<Door>())
             foreach (var path in door.Triggers)
                 if (door.GetNodeOrNull(path) is Node3D trigger)
-                    foreach (var a in list.Where(a => a.Element == trigger)) a.Opens = door;
+                    foreach (var a in list.Where(a => a.Element == trigger || a.Element is PullRope { Turns: { } stone } && stone == trigger)) a.Opens = door;
         // Goals that are their own element (a bridge to lock, a chest to open)
         foreach (var a in list.Where(a => a.Element is SwingBridge or TreasureChest or SpineFruit)) a.Opens = a.Element;
         foreach (var chest in nodes.OfType<TreasureChest>())

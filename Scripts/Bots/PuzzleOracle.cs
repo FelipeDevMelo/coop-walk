@@ -20,6 +20,9 @@ public sealed class PuzzleOracle
     // Helpers (seeds, branches, lights, spiny walls) this close to a goal's triggers belong to it
     private const float SupportRange = 14f;
 
+    // Things farther under her feet than this are in another place: the hall under the hub, a cave under a hill
+    private const float StoreyBelow = 5f;
+
     private readonly List<Affordance> _all = new();
     private readonly List<Door> _doors = new();
     private readonly List<Sprout> _sprouts = new();
@@ -52,7 +55,7 @@ public sealed class PuzzleOracle
         _all.AddRange(AffordanceCatalog.Build(level));
         var nodes = level.FindChildren("*", "", true, false);
         _doors.Clear();
-        _doors.AddRange(nodes.OfType<Door>().Where(d => d.Triggers.Count > 0));
+        _doors.AddRange(nodes.OfType<Door>().Where(d => d.Triggers.Count > 0 && (!d.Secret || _all.Any(a => a.Opens == d))));
         _sprouts.Clear();
         _sprouts.AddRange(nodes.OfType<Sprout>());
         _others.Clear();
@@ -93,14 +96,14 @@ public sealed class PuzzleOracle
 
     private Node3D NearestGoal(IReadOnlyList<FairyCharacter> players)
     {
-        var goals = _doors.Cast<Node3D>().Concat(_sprouts).Concat(_others).Where(g => !Solved(g));
+        var goals = _doors.Cast<Node3D>().Concat(_sprouts).Concat(_others).Where(g => !Solved(g) && !(g is Door d && d.GetNodeOrNull(d.After) is Door { Open: false }));
         return goals.OrderBy(g => players.Min(p => p.GlobalPosition.DistanceTo(g.GlobalPosition)))
             .FirstOrDefault(g => players.Any(p => p.GlobalPosition.DistanceTo(g.GlobalPosition) < GoalRange * 2));
     }
 
     /// <summary>What a fairy can do within a radius: everything, useful or not (the curious stage).</summary>
     public IEnumerable<Affordance> Near(Vector3 point, float radius, FairyType who) =>
-        _all.Where(a => a.CanBeDoneBy(who) && a.Element.GlobalPosition.DistanceTo(point) < radius);
+        _all.Where(a => a.CanBeDoneBy(who) && a.Element.GlobalPosition.DistanceTo(point) < radius && a.Element.GlobalPosition.Y > point.Y - StoreyBelow);
 
     /// <summary>What actually helps with a goal: its triggers, and helpers near them.</summary>
     public IEnumerable<Affordance> RelevantTo(Node3D goal, FairyType who)

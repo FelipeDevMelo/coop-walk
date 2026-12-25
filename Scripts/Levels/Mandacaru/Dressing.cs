@@ -35,7 +35,8 @@ public static class Dressing
             float x = Terrain.PathX(z) + random.RandfRange(3.5f, 38) * (i % 2 == 0 ? 1 : -1);
             if (InTheWay(x, z)) continue;
             bool rock = i % 3 == 0;
-            kit.Place(level, rock ? "rock" : "grass_tuft", Terrain.On(x, z), random.RandfRange(0, Mathf.Tau), random.RandfRange(0.5f, rock ? 1.3f : 1.8f));
+            float yaw = random.RandfRange(0, Mathf.Tau), size = random.RandfRange(0.5f, rock ? 1.3f : 1.8f);
+            if (z < 10) kit.Place(level, rock ? "rock" : "grass_tuft", Terrain.On(x, z), yaw, size); // the hub begins there, with its own
         }
         Backyard(level, kit, random);
         for (float z = -5; z > -240; z -= 16)

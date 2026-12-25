@@ -137,7 +137,8 @@ public partial class LevelManager : Node
             return;
         }
         // The way back must stay open: gates would otherwise shut behind the group
-        foreach (var door in _doors) door.Latched = true;
+        foreach (var door in _doors)
+            if (!door.Secret) door.Latched = true;
         _plantingSpot.Await();
         Game.Menu.ShowBanner("Sprout collected! Take it back to the Mother Tree.");
     }
@@ -164,7 +165,9 @@ public partial class LevelManager : Node
     }
 
     private void OnSeedPlanted() =>
-        Game.Menu.ShowBanner(Loc.T("The ancient seed grows again! {0}/{1} at the Mother Tree", _beds.Count(b => b.Planted), _beds.Count));
+        Game.Menu.ShowBanner(_beds.All(b => b.Planted)
+            ? "The four seeds are awake, and the ground opens under the Mother Tree"
+            : Loc.T("The ancient seed grows again! {0}/{1} at the Mother Tree", _beds.Count(b => b.Planted), _beds.Count));
 
     private void OnSproutPlanted()
     {

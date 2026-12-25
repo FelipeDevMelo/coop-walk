@@ -33,13 +33,15 @@ public partial class ProgressTest : LevelOneTest
         In<TreasureChest>("Mandacaru/FallenChest").Kept = 1;
         In<SeedBed>("CaveSeedBed").Planted = true;
         In<SwingBridge>("Mandacaru/Bridge").Kept = 1;
+        In<TurningStone>("RootStoneA").Kept = 2;
+        In<Door>("RootWater").Latched = true;
         foreach (var door in new[] { "RootGate", "Mandacaru/CliffStair", "Mandacaru/FallenLid" }) In<Door>(door).Latched = true;
         Place(Me, In<Checkpoint>("Mandacaru/CheckpointCliff").GlobalPosition + Vector3.Up * 0.3f);
         await Wait(2);
         var before = Done();
         await Again();
         var after = Done();
-        Report($"all {before.Count} come back", before.Count == 8 && Same(before, after));
+        Report($"all {before.Count} come back", before.Count == 10 && Same(before, after));
         Report("the group is at its last checkpoint, on the ground", Game.Levels.RespawnOrder == 3 &&
             Game.Roster.All.All(f => f.IsOnFloor() && f.GlobalPosition.DistanceTo(In<Checkpoint>("Mandacaru/CheckpointCliff").GlobalPosition) < 6));
         Report("the seed not yet planted still waits for its bed", In<SeedBed>("FallenSeedBed").Waiting && !In<SeedBed>("CaveSeedBed").Waiting);
@@ -62,7 +64,7 @@ public partial class ProgressTest : LevelOneTest
         await Again();
         bool fresh = Done().Count == 0 && AtHub() && Progress.Exists;
         await Again();
-        Report("starting over begins from nothing, and keeps the save until there is progress", fresh && Done().Count == 8);
+        Report("starting over begins from nothing, and keeps the save until there is progress", fresh && Done().Count == 10);
         Game.Progress.StartOver = true;
         await Again();
         In<Sprout>("Mandacaru/Sprout").IsCollected = true;

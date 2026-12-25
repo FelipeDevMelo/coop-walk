@@ -10,7 +10,7 @@ namespace CoopWalk.Levels.Elements;
 /// bed glows, and any fairy stepping in plants the seed: its plant grows and the chest's piece of the old
 /// painting takes its place on the stone. The host decides and replicates it. Origin at floor level, open side +Z.
 /// </summary>
-public partial class SeedBed : Area3D, IHostSimulated, IKept
+public partial class SeedBed : Area3D, IHostSimulated, ITrigger, IKept
 {
     /// <summary>Raised on every peer when the seed is planted.</summary>
     public event System.Action PlantedSeed;
@@ -45,6 +45,8 @@ public partial class SeedBed : Area3D, IHostSimulated, IKept
             PlantedSeed?.Invoke();
         }
     }
+
+    public bool IsActive => _planted;
 
     /// <summary>The group carries this bed's seed.</summary>
     public bool Waiting => !_planted && _chest is { Opened: true };

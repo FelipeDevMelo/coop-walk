@@ -32,6 +32,7 @@ namespace CoopWalk.Debugging;
 ///   --nest-test         (mandacaru as Lantern, hosting) the colossus' first puzzle with Small as a bot, and the shortcuts that must not exist
 ///   --solved            every door open and the bridge locked, to look at the world after its puzzles
 ///   --progress-test     (forest, hosting) the saved game: what comes back after loading again, and starting over
+///   --root-test         (forest, hosting as Heavy) the hall under the Mother Tree: the four seeds, the way down, each fairy's part, the water
 ///   --progress=&lt;file&gt;   save and load the group's progress there; without it, sessions started from here do neither
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
 ///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
@@ -80,6 +81,7 @@ public partial class DebugShortcuts : Node
         ["--fruit-test"] = () => new FruitTest(),
         ["--fallen-test"] = () => new FallenTest(),
         ["--progress-test"] = () => new ProgressTest(),
+        ["--root-test"] = () => new RootTest(),
         ["--return-test"] = () => new ReturnTest(),
         ["--jars-test"] = () => new DetourTest { Jars = true },
         ["--cliff-gate-test"] = () => new CliffGateTest(),

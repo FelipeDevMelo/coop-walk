@@ -24,6 +24,9 @@ public partial class PullRope : Node3D, ITrigger
     /// <summary>0 = at rest, 1 = fully pulled down.</summary>
     [Export] public float Pull { get; set; }
 
+    /// <summary>The stone it turns, if any: then the rope's job is done once that shows the right painting.</summary>
+    public TurningStone Turns { get; set; }
+
     public bool IsActive => Pull >= ActiveFraction;
     public float HandleY => GlobalPosition.Y + Height - Pull * Travel;
 
