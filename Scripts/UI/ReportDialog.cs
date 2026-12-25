@@ -118,7 +118,7 @@ public partial class ReportDialog : Node
         _root = new Control { Theme = UiTheme.Shared, Visible = false };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(_root);
-        _root.AddChild(UiTheme.Backdrop(0.85f));
+        _root.AddChild(UiTheme.Backdrop(0.7f));
 
         var center = new CenterContainer();
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);

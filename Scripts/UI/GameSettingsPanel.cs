@@ -9,7 +9,7 @@ public partial class GameSettingsPanel : VBoxContainer
     {
         AddThemeConstantOverride("separation", 8);
 
-        var picker = UiTheme.AddRow(this, "Language", new OptionButton
+        var picker = UiRows.AddRow(this, "Language", new OptionButton
         {
             AutoTranslateMode = AutoTranslateModeEnum.Disabled, // every language is named in itself
         });

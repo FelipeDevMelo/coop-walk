@@ -40,7 +40,6 @@ public partial class AnimalMount : Node3D
     private Vector3 _home;
     private Node3D _body;
     private Node3D _eyes;
-    private Label3D _tag;
     private Label3D _snore;
     private MeshInstance3D _tongue;
     private float _hopOffset;
@@ -70,11 +69,6 @@ public partial class AnimalMount : Node3D
         }
         if (Saddled) BuildSaddle();
 
-        _tag = WorldLabels.Tag(22);
-        _tag.Position = new Vector3(0, 1.2f, 0);
-        _tag.Text = "Frog";
-        AddChild(_tag);
-
         _snore = WorldLabels.Tag(26);
         _snore.Text = "z Z z";
         _snore.Modulate = new Color("CFE3F2");
@@ -94,7 +88,6 @@ public partial class AnimalMount : Node3D
     /// <summary>Called every frame on every peer with the fairy riding this animal, or null.</summary>
     public void Follow(FairyCharacter rider)
     {
-        _tag.Visible = rider == null && CanRide;
         if (rider != null)
         {
             GlobalPosition = rider.GlobalPosition;
