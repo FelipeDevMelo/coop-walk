@@ -43,6 +43,9 @@ public partial class LocalPlayers : Node
     // get mouse events over their own rectangle, and the captured mouse rests where the views meet.
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventJoypadButton or InputEventJoypadMotion { AxisValue: > 0.5f or < -0.5f }) ActionInput.LastWasGamepad = true;
+        else if (@event is InputEventKey or InputEventMouse) ActionInput.LastWasGamepad = false;
+
         if (@event is not InputEventMouseMotion motion || Input.MouseMode != Input.MouseModeEnum.Captured) return;
         foreach (var slot in Slots) slot.Rig.MouseLook(motion.Relative);
     }
@@ -65,7 +68,9 @@ public partial class LocalPlayers : Node
             var fairy = slot.Rig.Target;
             if (fairy != null)
             {
-                slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Bots.HintFor(slot) ?? Game.Magic.HintFor(fairy);
+                Bindings.HintsForPad = slot.Controls.OnGamepad;
+                slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Bots.HintFor(slot) ?? Game.Magic.HintFor(fairy)
+                    ?? (slot.Rig.JustSwapped ? Game.Magic.TipFor(fairy) : "");
                 slot.Rig.Aiming = Game.Strength.CanThrow(fairy);
             }
         }

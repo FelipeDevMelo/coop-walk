@@ -28,7 +28,7 @@ public static class UiTheme
     public const string Header = "HeaderLabel";
     public const string Hint = "HintLabel";
     public const string HintOnInk = "HintOnInkLabel";
-    /// <summary>Text straight over the game: light with an ink outline.</summary>
+    /// <summary>Text straight over the game: light with a thin ink outline.</summary>
     public const string Floating = "FloatingLabel";
     public const string MeterOn = "MeterOn";
 
@@ -117,8 +117,8 @@ public static class UiTheme
         Variation(theme, Hint, "Label", 16, Muted);
         Variation(theme, HintOnInk, "Label", 16, MutedOnInk);
         Variation(theme, Floating, "Label", 16, Paper);
-        theme.SetColor("font_outline_color", Floating, Ink);
-        theme.SetConstant("outline_size", Floating, 6);
+        theme.SetColor("font_outline_color", Floating, new Color(Ink, 0.9f));
+        theme.SetConstant("outline_size", Floating, 4);
     }
 
     private static void AddButtons(Theme theme)

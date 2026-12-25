@@ -50,7 +50,7 @@ public partial class MainMenu : Node
             : updater.Message;
         _updateButton.Visible = updater.State == Updater.UpdateState.Available;
         _notice.Visible = _notice.Text != "";
-        _messages.PauseHintVisible = !IsOpen && !Game.Pause.IsOpen;
+        _messages.Update(playing: !IsOpen, loaded: Game.Levels.Current != null, Game.Pause.IsOpen, (float)delta);
     }
 
     public override void _UnhandledInput(InputEvent @event)

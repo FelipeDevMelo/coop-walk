@@ -101,10 +101,6 @@ def frames():
           path([ring(w, w, 1, m, .8)], PAPER),
           path([ring(w, w, 6, m, 1.3), ring(w, w, 15, m, 1.5)], INK),
           path([ring(w, w, 20, m, .6), ring(w, w, 22, m, .6)], INK))
-    w, m = 112, 20
-    write("Ui/card", w, w,
-          path([ring(w, w, 1, m, .7)], PAPER),
-          path([ring(w, w, 5, m, .8), ring(w, w, 8.5, m, .9)], INK))
     w, h, m = 90, 46, 12
     write("Ui/box", w, h,
           path([ring(w, h, 1.5, m, .7)], INK), path([ring(w, h, 4, m, .6)], CREAM))

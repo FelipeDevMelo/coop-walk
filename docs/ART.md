@@ -80,8 +80,9 @@ Every menu and the HUD follow the title screen's cordel woodcut (`UiTheme.cs`):
 - **One rule for focus:** what is chosen is printed the other way round, light on ink. Red marks the open tab,
   a yellow pennant the page's main action, a red pennant a dangerous one.
 - **Menus are sheets of paper** in the title's double frame; the main menu's pages lie over the title art.
-- **HUD:** facts about the player on paper (fairy card, device notice), short-lived words on ink ribbons (hints,
-  banners).
+- **HUD: as little as possible.** At rest only the faint crosshair, the fairy's emblem and the microphone show.
+  Words appear when they matter and fade (name after a swap, flight energy while it is not full, hints when they
+  change); hints are one outlined line at the bottom, never over the fairies, and only banners and notices use an ink ribbon.
 - Frames, widgets and fairy emblems come from `tools/art/make_ui.py`. Look at every page with
   `--ui-tour=<folder>` (add `--host` for the HUD and the pause menu).
 
@@ -89,4 +90,4 @@ Every menu and the HUD follow the title screen's cordel woodcut (`UiTheme.cs`):
 
 - No floating text. Instructions are painted wooden boards; a fairy's emblem on a medallion or carved
   on an object means "this one is hers"; glow shows state (plates, the circle's petals).
-- Only button prompts, player names and the HUD stay on screen.
+- Only friends' names float in the world (and a bot's while someone aims at her), beside the HUD.

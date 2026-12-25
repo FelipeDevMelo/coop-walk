@@ -148,6 +148,12 @@ public partial class MagicSystem : Node
         FairyType.Small when fairy.Riding >= 0 && fairy.MagicActive => Loc.T("Hold {0}: pull   |   {1}: let go", Bindings.Hint(InputSetup.Grab), Bindings.Hint(InputSetup.Throw)),
         FairyType.Small when fairy.Riding >= 0 => Loc.T("{0}: leap   |   {1}: shoot the tongue   |   {2}: get off", Bindings.Hint(InputSetup.Jump), Bindings.Hint(InputSetup.Throw), Bindings.Hint(InputSetup.Magic)),
         FairyType.Small when FairyMagic.MountInReach(fairy) >= 0 => Loc.T("{0}: talk to the animal and ride it", Bindings.Hint(InputSetup.Magic)),
+        _ => null,
+    };
+
+    /// <summary>What this fairy's magic is for, told once when a player takes her.</summary>
+    public string TipFor(FairyCharacter fairy) => fairy.Fairy switch
+    {
         FairyType.Small => Loc.T("Find an animal to talk to"),
         FairyType.Swift => Loc.T("Hold {0} on a seed or golden mark   |   {1} in the air: dash", Bindings.Hint(InputSetup.Magic), Bindings.Hint(InputSetup.Throw)),
         FairyType.Lantern => Loc.T("Hold {0}: shine and reveal hidden things", Bindings.Hint(InputSetup.Magic)),

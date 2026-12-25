@@ -91,16 +91,8 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Host only: the fairy this bot follows, or null to wait in place. Set by Main each frame.</summary>
     public FairyCharacter FollowTarget { get; set; }
 
-    /// <summary>Peer id of the player this bot follows (0 = waiting). Set on every peer by Main.</summary>
-    public long FollowPeer { get; private set; }
-
-    /// <summary>Short bot status for the name tag, e.g. "following Heavy". Set on every peer by Main.</summary>
-    public void SetBotStatus(long followPeer, string status)
-    {
-        FollowPeer = followPeer;
-        _botStatus = status;
-        UpdateTag();
-    }
+    /// <summary>Peer id of the player this bot follows (0 = waiting). Set on every peer by the roster.</summary>
+    public long FollowPeer { get; set; }
 
     public FairyStats Stats => _stats;
     /// <summary>Flight/magic energy. Replicated, so the host knows it when the fairy becomes a bot.</summary>
@@ -134,7 +126,6 @@ public partial class FairyCharacter : CharacterBody3D
 
     /// <summary>Walkable map the following bot uses to go around obstacles (set by the roster).</summary>
     public BotNavigation Navigation { get; set; }
-    private string _botStatus = "waiting";
     private bool _highlighted;
     private Label3D _tag;
     private OmniLight3D _light;
@@ -191,12 +182,8 @@ public partial class FairyCharacter : CharacterBody3D
     private void UpdateTag()
     {
         if (_tag == null) return;
-        string text = Loc.T(_stats.DisplayName);
-        if (IsBot) text += $"\nbot \u00b7 {_botStatus}";
-        else if (_playerName != "") text = $"{_playerName}\n{text}";
-        _tag.Text = text;
+        _tag.Text = IsBot ? _stats.DisplayName : _playerName;
         _tag.Modulate = _highlighted ? UiTheme.Gold : UiTheme.Cream;
-        _tag.FontSize = _highlighted ? 32 : 26;
     }
 
     /// <summary>Capsule collider plus the placeholder low-poly flower fairy model, scaled by fairy size.</summary>
@@ -253,12 +240,12 @@ public partial class FairyCharacter : CharacterBody3D
             AddChild(_light);
         }
 
-        // Name tag, so players can tell the fairies apart in the prototype
-        _tag = WorldLabels.Tag();
+        // Friends' names, and a bot's while someone aims at her: their looks tell the fairies apart
+        _tag = WorldLabels.Tag(22);
         _tag.Position = new Vector3(0, height + 0.45f, 0);
         // The outline carries the fairy's color, so tags tell the fairies apart at a glance
         _tag.OutlineModulate = new Color(_stats.Color.Darkened(0.65f), 0.9f);
-        _tag.VisibilityRangeEnd = 0f; // fairies stay tagged at any distance
+        _tag.VisibilityRangeEnd = 0f; // friends can be found at any distance
         AddChild(_tag);
 
         Emote = new BotEmote { Position = _tag.Position };
@@ -368,6 +355,8 @@ public partial class FairyCharacter : CharacterBody3D
         bool airborne = Mathf.Abs(motion.Y) > 0.4f || (Role != ControlRole.Remote && !IsOnFloor());
         _model?.Animate(dt, airborne, new Vector2(motion.X, motion.Z).Length());
 
+        // Names are for friends playing elsewhere: whoever plays at this screen needs none
+        _tag.Visible = IsBot ? _highlighted : Role != ControlRole.LocalPlayer;
         _voiceIcon.Visible = Time.GetTicksMsec() < _talkingUntil;
 
         if (_saddle != null && _saddle.Disabled == Riding >= 0)

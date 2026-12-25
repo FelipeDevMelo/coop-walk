@@ -53,8 +53,14 @@ public static class Bindings
     public static InputCode KeyOf(string action) => Keys.GetValueOrDefault(action);
     public static InputCode PadOf(string action) => Pads.GetValueOrDefault(action);
 
-    /// <summary>Both devices at once, for hints: "F / X".</summary>
-    public static string Hint(string action) => $"{KeyOf(action).Name} / {PadOf(action).Name}";
+    /// <summary>Which device hints name. Set for each view before its hints are written.</summary>
+    public static bool HintsForPad { get; set; }
+
+    /// <summary>The input to press, for hints: "F", or "X" on a gamepad.</summary>
+    public static string Hint(string action) => (HintsForPad ? PadOf(action) : KeyOf(action)).Name;
+
+    /// <summary>Both devices at once, for signs in the world: "F / X".</summary>
+    public static string HintBoth(string action) => $"{KeyOf(action).Name} / {PadOf(action).Name}";
 
     public static bool IsReserved(InputCode code) => Reserved.Contains(code);
 

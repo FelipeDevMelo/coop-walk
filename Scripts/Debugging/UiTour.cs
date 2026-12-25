@@ -27,6 +27,8 @@ public partial class UiTour : TestScenario
         if (inGame)
         {
             await Shot("hud");
+            await Wait(11); // until everything that fades is gone
+            await Shot("hud at rest");
             Game.Pause.Open();
         }
         await Shot("home");

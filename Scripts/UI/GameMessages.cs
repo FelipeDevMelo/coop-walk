@@ -4,7 +4,8 @@ namespace CoopWalk.UI;
 
 /// <summary>
 /// Text over the running game that belongs to no single player: the status line, the pause hint and the
-/// ribbon with big messages (above every menu: it also tells of lost connections and sent reports).
+/// ribbon with big messages. The status shows while connecting and with
+/// the pause menu, the pause hint only at the start (the ribbon is above every menu: it also tells of lost connections and sent reports).
 /// </summary>
 public partial class GameMessages : Node
 {
@@ -13,8 +14,24 @@ public partial class GameMessages : Node
     private Control _ribbon;
     private Label _banner;
     private Tween _tween;
+    private float _left;
 
-    public bool PauseHintVisible { set => _pauseHint.Visible = value; }
+    private const float Seconds = 8f;
+    private const float FadePerSecond = 1.5f;
+
+    /// <summary>
+    /// Called every frame: whether the game is on screen, whether its level is there (while connecting it is
+    /// not, and the status line is all there is to see) and whether the pause menu covers it.
+    /// </summary>
+    public void Update(bool playing, bool loaded, bool paused, float delta)
+    {
+        if (!playing) _left = Seconds; // counts from the moment the game appears
+        else if (!paused) _left -= delta;
+        float alpha = _left > 0 ? 1f : Mathf.MoveToward(_pauseHint.Modulate.A, 0f, FadePerSecond * delta);
+        _pauseHint.Modulate = new Color(1, 1, 1, alpha);
+        _pauseHint.Visible = playing && loaded && !paused;
+        _status.Visible = paused || !loaded;
+    }
 
     public override void _Ready()
     {
@@ -39,14 +56,14 @@ public partial class GameMessages : Node
             Theme = UiTheme.Shared,
         };
         row.SetAnchorsPreset(Control.LayoutPreset.TopWide);
-        row.OffsetTop = 72;
+        row.OffsetTop = 40;
         top.AddChild(row);
         _ribbon = new PanelContainer { Modulate = Colors.Transparent, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _ribbon.AddThemeStyleboxOverride("panel", UiTheme.Strip(12));
+        _ribbon.AddThemeStyleboxOverride("panel", UiTheme.Strip(9));
         row.AddChild(_ribbon);
         _banner = new Label();
         _banner.AddThemeFontOverride("font", UiTheme.Bold);
-        _banner.AddThemeFontSizeOverride("font_size", 30);
+        _banner.AddThemeFontSizeOverride("font_size", 22);
         _banner.AddThemeColorOverride("font_color", UiTheme.Cream);
         _ribbon.AddChild(_banner);
     }

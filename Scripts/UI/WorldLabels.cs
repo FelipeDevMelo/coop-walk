@@ -17,7 +17,7 @@ public static class WorldLabels
     /// <summary>A name tag that stays readable at any distance (fairies, carried objects, switches).</summary>
     public static Label3D Tag(int fontSize = 26)
     {
-        var label = Base(fontSize, outline: 9);
+        var label = Base(fontSize, outline: 5);
         label.FixedSize = true;
         label.PixelSize = TagPixelSize;
         label.NoDepthTest = true;
