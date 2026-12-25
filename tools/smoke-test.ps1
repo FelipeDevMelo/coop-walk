@@ -121,9 +121,9 @@ Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
-$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 900
+$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 1800
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 3 objects, 5 doors, 4 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 3 objects, 5 doors, 4 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500

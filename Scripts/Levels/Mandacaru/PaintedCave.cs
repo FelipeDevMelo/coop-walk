@@ -52,7 +52,7 @@ public static class PaintedCave
                 Rotation = new Vector3(0, Mathf.Atan2(-way.X, -way.Z), 0),
             });
         }
-        level.AddChild(new TreasureChest { Name = "CaveChest", Relic = true, Veiled = true, Position = Middle + new Vector3(3.3f, 0, 0.6f), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
+        level.AddChild(new TreasureChest { Name = "CaveChest", Relic = true, Painting = "people", Veiled = true, Position = Middle + new Vector3(3.3f, 0, 0.6f), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
         level.AddChild(new LightMoth { Name = "CaveMoth", Position = Middle + new Vector3(-2.6f, 3.4f, 1.8f), Den = 7.5f, Speed = 1.9f });
 
         // Seen from the trail: a painted stone and a light where the ledge starts, another over the mouth

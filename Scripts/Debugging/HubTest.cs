@@ -7,6 +7,7 @@ namespace CoopWalk.Debugging;
 /// "--hub-test" (forest level, hosting): checks that Level 1 is joined to the hub (the trail through the
 /// root gate has ground under it and comes out on the Mandacaru overlook), then teleports the player's
 /// fairy to the sprout on the colossus and back to the Mother Tree, where carrying it plants it.
+/// Then the same for the ancient seeds of the two chests off the trail.
 /// </summary>
 public partial class HubTest : TestScenario
 {
@@ -31,6 +32,32 @@ public partial class HubTest : TestScenario
         fairy.GlobalPosition = spot.GlobalPosition + Vector3.Up * 0.2f;
         await Wait(0.5);
         Report("planting the sprout", emptyHanded && sprout.IsCollected && spot.Planted);
+
+        foreach (var (bedName, chestName) in new[] { ("CaveSeedBed", "CaveChest"), ("LajedoSeedBed", "LajedoChest") })
+        {
+            var bed = level.GetNode<SeedBed>(bedName);
+            var chest = level.GetNode<TreasureChest>($"Mandacaru/{chestName}");
+            await StepInto(fairy, bed);
+            bool bare = !bed.Planted;
+            chest.Veiled = false;
+            fairy.GlobalPosition = chest.GlobalPosition + chest.GlobalBasis.Z * 0.8f + Vector3.Up * 0.2f;
+            await Wait(0.5);
+            bool waits = chest.Opened && bed.Waiting;
+            await StepInto(fairy, bed);
+            Report($"{bedName} takes the seed of its chest only", bare && waits && bed.Planted);
+        }
+    }
+
+    /// <summary>Walks in from the open side, so a root or stone in the way would fail.</summary>
+    private async Task StepInto(FairyCharacter fairy, SeedBed bed)
+    {
+        Place(fairy, bed.GlobalTransform * new Vector3(0, 0.2f, 4), bed.GlobalRotation.Y);
+        Game.Locals.Primary.SetLook(bed.GlobalRotation.Y, 0);
+        await Wait(0.2);
+        Input.ActionPress(InputSetup.MoveForward);
+        await Wait(1);
+        Input.ActionRelease(InputSetup.MoveForward);
+        await Wait(0.3);
     }
 
     /// <summary>Ground within a step of the hub's floor all the way from the gather circle out onto the overlook.</summary>

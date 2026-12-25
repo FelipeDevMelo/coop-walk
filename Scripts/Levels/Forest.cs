@@ -51,6 +51,9 @@ public partial class Forest : CodeLevel
         BuildWarmUp();
         BuildLobby();
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 6.8f) });
+        // Seen on the way out through the roots and first on the way back: two bare stones that wait for something
+        SeedBed("CaveSeedBed", "CaveChest", new Vector3(6.5f, 0, 24.6f), "mandacaru", 1.1f);
+        SeedBed("LajedoSeedBed", "LajedoChest", new Vector3(-6.5f, 0, 24.6f), "flower", 3.6f);
         base._Ready();
     }
 
@@ -81,6 +84,12 @@ public partial class Forest : CodeLevel
         _kit.Bloom(this, 3.0);
         Atmosphere.Bloom(this, Environment, 0.006f, 3.0);
     }
+
+    private void SeedBed(string name, string chest, Vector3 at, string plant, float size) => AddChild(new SeedBed
+    {
+        Name = name, Chest = $"../Mandacaru/{chest}", Kit = _kit, Plant = plant, PlantSize = size, Position = at,
+        Rotation = new Vector3(0, Mathf.Pi - at.X * 0.05f, 0),
+    });
 
     private void BuildClearing()
     {

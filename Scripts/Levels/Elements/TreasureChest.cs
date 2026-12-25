@@ -19,6 +19,8 @@ public partial class TreasureChest : Area3D, IHostSimulated
 
     /// <summary>Holds an ancient seed and a piece of the old painting, not a coin.</summary>
     [Export] public bool Relic { get; set; }
+    /// <summary>The figure on its piece of the painting (see <see cref="RockArt"/>).</summary>
+    [Export] public string Painting { get; set; } = "deer";
     /// <summary>What must be active to unveil it (a jar to break). Without one, Irupe's light does.</summary>
     [Export] public NodePath Key { get; set; } = "";
 
@@ -121,14 +123,14 @@ public partial class TreasureChest : Area3D, IHostSimulated
         if (_coin.Visible) _coin.RotateY((float)delta * 4f);
     }
 
-    /// <summary>A fat striped seed, and a broken slab with a red deer on it.</summary>
+    /// <summary>A fat striped seed, and a broken slab with a red figure on it.</summary>
     private void BuildRelic()
     {
         var husk = new StandardMaterial3D { AlbedoColor = new Color("9BD26B"), EmissionEnabled = true, Emission = new Color("5FA63A"), EmissionEnergyMultiplier = 0.7f };
         _coin.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.26f, Height = 0.8f, RadialSegments = 10, Rings = 6 }, MaterialOverride = husk, Position = new Vector3(-0.45f, 0, 0), Rotation = new Vector3(0, 0, 0.3f) });
         Box(_coin, new Vector3(0.75f, 0.65f, 0.1f), new Vector3(0.4f, 0, 0), new StandardMaterial3D { AlbedoColor = new Color("C98658") });
         foreach (float side in new[] { 0f, Mathf.Pi })
-            RockArt.Paint(_coin, "deer", new Vector3(0.4f, 0, side == 0 ? 0.06f : -0.06f), side, 0.6f, RockArt.Ochre);
+            RockArt.Paint(_coin, Painting, new Vector3(0.4f, 0, side == 0 ? 0.06f : -0.06f), side, 0.6f, RockArt.Ochre);
     }
 
     private void Reveal()

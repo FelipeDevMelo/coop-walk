@@ -111,12 +111,13 @@ The prototype has a first version of the bot hold, follow and swap behavior (sec
 Still open:
 - Theme and look of each area (swamp, ruins, canopy, caves, ...) and the hub.
 - Which gates lock which areas, and the order of shortcuts.
-- Collectibles beyond ability unlocks, or none.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
 
 **Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows how many are missing, and each controlled fairy shows the player's name (Steam name in Steam sessions, otherwise "Player N"). The way then stays open, so late joiners just take a free fairy.
 
 **Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (the area's gates stay open once it is collected, and a shortcut opens from the sprout arena back to the entrance, through a gully behind the east wall) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
+
+**Collectibles (first version):** each optional loop off a trail ends in a chest with an ancient seed and a piece of an old painting. The seed is planted in its own bed at the Mother Tree, where a new plant grows and the piece appears on a standing stone. They are never needed to finish an area. Level 1 has two (painted cave, jars on the rocks). Progress lasts for the session.
 
 **Ability unlocks (decided, not implemented yet):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.

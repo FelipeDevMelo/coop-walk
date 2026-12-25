@@ -522,6 +522,12 @@ msgstr "Achou uma moeda! {0}/{1} nesta área"
 msgid "An ancient seed and a piece of the old painting! {0}/{1} in this area"
 msgstr "Uma semente antiga e um pedaço da pintura! {0}/{1} nesta área"
 
+msgid "An ancient seed and a piece of the old painting! {0}/{1}. Plant it at the Mother Tree."
+msgstr "Uma semente antiga e um pedaço da pintura! {0}/{1}. Plante na Árvore-Mãe."
+
+msgid "The ancient seed grows again! {0}/{1} at the Mother Tree"
+msgstr "A semente antiga voltou a crescer! {0}/{1} na Árvore-Mãe"
+
 msgid "Find an animal to talk to"
 msgstr "Encontre um animal para conversar"
 

@@ -24,6 +24,7 @@ public partial class LevelManager : Node
     private readonly List<Sprout> _sprouts = new();
     private PlantingSpot _plantingSpot; // only the hub world has one
     private readonly List<TreasureChest> _chests = new();
+    private readonly List<SeedBed> _beds = new(); // likewise
     private int _respawnOrder;
     private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
 
@@ -72,6 +73,10 @@ public partial class LevelManager : Node
         _chests.AddRange(nodes.OfType<TreasureChest>());
         foreach (var chest in _chests) chest.OpenedNow += () => OnChestOpened(chest);
 
+        _beds.Clear();
+        _beds.AddRange(nodes.OfType<SeedBed>());
+        foreach (var bed in _beds) bed.PlantedSeed += OnSeedPlanted;
+
         _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
         if (_plantingSpot != null) _plantingSpot.PlantedSprout += OnSproutPlanted;
 
@@ -109,8 +114,12 @@ public partial class LevelManager : Node
     {
         var alike = _chests.Where(c => c.Relic == chest.Relic).ToList();
         string text = chest.Relic ? "An ancient seed and a piece of the old painting! {0}/{1} in this area" : "Found a coin! {0}/{1} in this area";
+        if (chest.Relic && _beds.Count > 0) text = "An ancient seed and a piece of the old painting! {0}/{1}. Plant it at the Mother Tree.";
         Game.Menu.ShowBanner(Loc.T(text, alike.Count(c => c.Opened), alike.Count));
     }
+
+    private void OnSeedPlanted() =>
+        Game.Menu.ShowBanner(Loc.T("The ancient seed grows again! {0}/{1} at the Mother Tree", _beds.Count(b => b.Planted), _beds.Count));
 
     private void OnSproutPlanted()
     {
