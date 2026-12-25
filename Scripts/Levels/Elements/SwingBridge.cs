@@ -16,7 +16,7 @@ namespace CoopWalk.Levels.Elements;
 /// and slams when let go), the deck sags in the middle once laid across, and it sways side to side
 /// with the wind and with every fairy stepping on or off.
 /// </summary>
-public partial class SwingBridge : TongueTarget, IHostSimulated, ITrigger
+public partial class SwingBridge : TongueTarget, IHostSimulated, ITrigger, IKept
 {
     private const float RaisePerSecond = 0.25f;
     private const float FallPerSecond = 1.2f;
@@ -56,6 +56,19 @@ public partial class SwingBridge : TongueTarget, IHostSimulated, ITrigger
     private readonly List<MeshInstance3D> _ropes = new();
     private Node3D _end;
     private Area3D _anchor;
+
+    public int Kept
+    {
+        get => Locked ? 1 : 0;
+        set
+        {
+            if (value == 0) return;
+            Locked = true;
+            Drop = 0;
+            _swing = RestPitchDegrees; // already across, not falling into place
+            Apply();
+        }
+    }
 
     public override void _Ready()
     {

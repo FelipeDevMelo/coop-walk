@@ -48,6 +48,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a HUD with a fairy card (emblem, name, flight energy in her color, red when low), a crosshair that turns gold on a swap target, hint chips and a microphone icon (also shown above a fairy who is talking). Text in the 3D world shares that look: fairy and object tags keep a small fixed size on screen (outlined in the fairy's color), while hints are painted wooden boards in the world and fairy emblems mark the objects meant for her. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
 - **Flower-fairy models:** first Blender versions of the four humanoid flower creatures, with simple walk, jump and flight animation.
 - **The forest:** the Mother Tree hub with Level 1 (Mandacaru) through its root gate, one continuous world at insect scale, with first art ([art direction](docs/ART.md)). Bring the area's sprout back and plant it at the tree to make both bloom.
+- **Saved game:** the host's machine saves the group's progress by itself (`user://progress.cfg`): opened ways, chests, planted seeds, Jaru's grown spines and the checkpoint. Before hosting or playing local co-op, the menu offers to continue or start over; whoever joins gets the host's progress. Only the forest is saved, and puzzles left halfway start again.
 - **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, each fairy shows who is playing her (Steam name, or "Player N"), and the roots open once everyone has stood in the flower circle together.
 - **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for her mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
@@ -128,6 +129,8 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--cliff-gate-test` | (`mandacaru`, hosting, `--fairy=lantern`) Play the cliff and gate puzzles with three bots, and check the shortcuts that must not exist |
 | `--fallen-test` | (`mandacaru`, hosting, `--fairy=heavy`) The fallen cactus: shut from the south, its flower, moth, chest and lid |
+| `--progress-test` | (`forest`, hosting) The saved game: what comes back after loading again, a finished area, starting over, a damaged file |
+| `--progress=<file>` | Load and save the group's progress in that file. Sessions started from the command line otherwise do neither, so tests never touch your saved game |
 | `--return-test` | (`mandacaru`, hosting, `--fairy=heavy`) The spring and the cave's upper room: closed to everyone before Jaru can cling, open after |
 | `--fruit-test` | (`mandacaru`, hosting, `--fairy=heavy`) The old mandacaru's fruit, step by step, and Jaru clinging only after it |
 | `--cave-test`, `--jars-test` | (`mandacaru`, hosting, `--fairy=heavy`) Play the two optional loops of Level 1 |

@@ -7,10 +7,10 @@ namespace CoopWalk.Levels.Elements;
 /// <summary>
 /// The fruit that makes Jaru's spines grow, so she can cling to spiny walls. It forms when its
 /// <see cref="Flower"/> is pollinated, falls among thorns where only Sumare gets, and rides on her head until
-/// she meets Jaru, who eats it. The power belongs to the group for the rest of the session.
+/// she meets Jaru, who eats it. The power belongs to the group for good.
 /// The host decides and replicates <see cref="Stage"/>. Origin where it lies among the thorns.
 /// </summary>
-public partial class SpineFruit : Node3D, IHostSimulated, ITrigger
+public partial class SpineFruit : Node3D, IHostSimulated, ITrigger, IKept
 {
     public enum Stages { Unripe, Fallen, WithSmall, Eaten }
 
@@ -46,6 +46,8 @@ public partial class SpineFruit : Node3D, IHostSimulated, ITrigger
 
     public bool Eaten => _stage == Stages.Eaten;
     public bool IsActive => Eaten;
+
+    public int Kept { get => (int)_stage; set => Stage = (Stages)Mathf.Clamp(value, 0, (int)Stages.Eaten); }
 
     public override void _Ready()
     {

@@ -211,6 +211,11 @@ $fallen = Run-Game "fallen" @("--level=mandacaru", "--fairy=heavy", "--fallen-te
 $fallen | Wait-Process -Timeout 300
 Expect "fallen" (@($fairies | ForEach-Object { "Fallen test: from the south $_ gets neither in nor past ok" }) + @(@("a path leads from the trail to its open end", "Irupe does not fit in the arm", "Sumare does, but in the dark the flower stays shut", "in Irupe's light it opens for her", "the moth sends her out if she lingers .*", "the flower alone does not open the lid", "her light shows the chest", "the chest opens", "Jaru's weight on the root opens the lid, for good", "the way goes through to the trail", "and back") | ForEach-Object { "Fallen test: $_ ok" }))
 
+Write-Host "Saved game..."
+$progress = Run-Game "progress" @("--level=forest", "--fairy=heavy", "--progress-test", "--host") 6000 @("--fixed-fps", "60")
+$progress | Wait-Process -Timeout 300
+Expect "progress" (@(@("without a save the group begins in the hub, with nothing done", "everything that is saved has a name of its own", "all \d+ come back", "the group is at its last checkpoint, on the ground", "the seed not yet planted still waits for its bed", "the bridge is across and holds", "Jaru's grown spines last", "starting over begins from nothing, and keeps the save until there is progress", "the sprout still waits to be planted, with the way back open", "a finished area begins in the hub, planted", "the game before starting over is set aside", "a save this build cannot read is no save") | ForEach-Object { "Progress test: $_ ok" }))
+
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")
 $juice | Wait-Process -Timeout 300

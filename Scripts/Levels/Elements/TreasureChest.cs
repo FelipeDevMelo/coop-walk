@@ -10,7 +10,7 @@ namespace CoopWalk.Levels.Elements;
 /// Those off the trail hold an ancient seed and a piece of the old painting instead (<see cref="Relic"/>),
 /// and may stay out of sight until found (<see cref="Veiled"/>).
 /// </summary>
-public partial class TreasureChest : Area3D, IHostSimulated
+public partial class TreasureChest : Area3D, IHostSimulated, IKept
 {
     /// <summary>Raised on every peer when the chest opens.</summary>
     public event System.Action OpenedNow;
@@ -70,6 +70,17 @@ public partial class TreasureChest : Area3D, IHostSimulated
             GD.Print($"{Name} opened");
             if (_lid != null) Reveal();
             OpenedNow?.Invoke();
+        }
+    }
+
+    public int Kept
+    {
+        get => Opened ? 1 : 0;
+        set
+        {
+            if (value == 0) return;
+            Veiled = false;
+            Opened = true;
         }
     }
 

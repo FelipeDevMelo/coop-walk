@@ -20,6 +20,7 @@ public partial class MainMenu : Node
 
     private int _level;
     private readonly List<OptionButton> _levelPickers = new();
+    private readonly List<ProgressPicker> _progressPickers = new();
 
     private Control _menu;
     private PageStack _pages;
@@ -189,6 +190,7 @@ public partial class MainMenu : Node
     private void ShowPageStyle()
     {
         bool home = _pages.Current == "home";
+        foreach (var picker in _progressPickers) picker.Refresh();
         _title.Visible = home;
         _footerLine.Visible = !home; // the title screen's dock already separates the footer
         _classic.Visible = !home;
@@ -342,11 +344,15 @@ public partial class MainMenu : Node
         picker.Select(_level);
         picker.ItemSelected += index => SetLevel((int)index);
         _levelPickers.Add(picker);
+        var progress = new ProgressPicker { Game = Game, LevelId = () => ChosenLevelId };
+        page.AddChild(progress);
+        _progressPickers.Add(progress);
     }
 
     private void SetLevel(int index)
     {
         _level = index;
         foreach (var picker in _levelPickers) picker.Select(index);
+        foreach (var picker in _progressPickers) picker.Refresh();
     }
 }

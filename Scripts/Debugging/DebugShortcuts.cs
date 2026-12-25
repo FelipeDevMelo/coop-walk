@@ -31,6 +31,8 @@ namespace CoopWalk.Debugging;
 ///   --jars-test         (mandacaru as Heavy, hosting) the jars on the rocks
 ///   --nest-test         (mandacaru as Lantern, hosting) the colossus' first puzzle with Small as a bot, and the shortcuts that must not exist
 ///   --solved            every door open and the bridge locked, to look at the world after its puzzles
+///   --progress-test     (forest, hosting) the saved game: what comes back after loading again, and starting over
+///   --progress=&lt;file&gt;   save and load the group's progress there; without it, sessions started from here do neither
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
 ///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
 ///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
@@ -77,6 +79,7 @@ public partial class DebugShortcuts : Node
         ["--cave-test"] = () => new DetourTest(),
         ["--fruit-test"] = () => new FruitTest(),
         ["--fallen-test"] = () => new FallenTest(),
+        ["--progress-test"] = () => new ProgressTest(),
         ["--return-test"] = () => new ReturnTest(),
         ["--jars-test"] = () => new DetourTest { Jars = true },
         ["--cliff-gate-test"] = () => new CliffGateTest(),
@@ -110,12 +113,15 @@ public partial class DebugShortcuts : Node
     {
         ProcessMode = ProcessModeEnum.Always; // photos and timers also while the game is paused
         var args = OS.GetCmdlineUserArgs();
+        // A test must neither start from the player's saved game nor write over it
+        if (args.Any(a => a is "--host" or "--host-steam" || a.StartsWith("--split="))) Progress.Path = "";
         // Options first, then the session start, so the options apply to it
         foreach (var arg in args)
         {
             if (arg.StartsWith("--fairy=") && Enum.TryParse<FairyType>(arg[8..], true, out var fairy))
                 Game.Menu.SelectFairy(fairy);
             else if (arg.StartsWith("--level=")) Game.Menu.SelectLevel(arg[8..]);
+            else if (arg.StartsWith("--progress=")) Progress.Path = arg[11..];
             else if (arg == "--auto-swap") _autoSwap = true;
             else if (arg.StartsWith("--auto-swap=") &&
                      double.TryParse(arg[12..], NumberStyles.Float, CultureInfo.InvariantCulture, out var delay))

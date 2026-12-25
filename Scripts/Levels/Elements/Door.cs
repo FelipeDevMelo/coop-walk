@@ -10,7 +10,7 @@ namespace CoopWalk.Levels.Elements;
 /// Set <see cref="Triggers"/> in the Inspector to plates, flower switches, etc.
 /// The host decides the state and replicates it. Origin at the bottom center.
 /// </summary>
-public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger
+public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger, IKept
 {
     [Export] public Vector3 Size { get; set; } = new(4, 6, 1);
     [Export] public Godot.Collections.Array<NodePath> Triggers { get; set; } = new();
@@ -56,6 +56,8 @@ public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger
     /// <summary>Where the door's box is while closed, in world space (also while it is open or moving).</summary>
     public Transform3D ClosedTransform =>
         (GetParentOrNull<Node3D>()?.GlobalTransform ?? Transform3D.Identity) * new Transform3D(Basis, _closedPosition);
+
+    public int Kept { get => Latched ? 1 : 0; set => Open = Latched = value != 0; }
 
     public override void _Ready()
     {

@@ -29,6 +29,9 @@ public partial class LevelManager : Node
     private readonly List<ClingSurface> _spiny = new();
     private int _respawnOrder;
 
+    /// <summary>The highest checkpoint reached (0: none yet).</summary>
+    public int RespawnOrder => _respawnOrder;
+
     /// <summary>Whether Jaru can cling to spiny walls: from the start, except where a fruit must give it to her.</summary>
     public bool SpinesGrown => _fruit is null or { Eaten: true };
     private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
@@ -95,14 +98,28 @@ public partial class LevelManager : Node
         _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
         if (_plantingSpot != null) _plantingSpot.PlantedSprout += OnSproutPlanted;
 
-        // Only the host simulates bots, so only the host needs the walkable map
-        if (host) Game.Navigation.Bake(Current);
-
         _respawnOrder = 0;
         Game.Roster.SetRespawnPoint(Current.SpawnPoint);
-        if (host) Game.Roster.PlaceAt(Current.SpawnPoint);
+        bool continues = host && Resume(nodes);
+
+        // Only the host simulates bots, so only the host needs the walkable map
+        if (host) Game.Navigation.Bake(Current);
         GD.Print($"Loaded level {Current.DisplayName}: {objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
         Game.Menu.ShowBanner(Current.Tagline == "" ? Current.DisplayName : $"{Loc.T(Current.DisplayName)}: {Loc.T(Current.Tagline)}");
+        if (continues) Game.Menu.ShowBanner("The forest remembers: you continue where the group stopped.");
+    }
+
+    /// <summary>
+    /// Host: brings the saved game back, if any, and puts the fairies where the group stopped: its last
+    /// checkpoint, or the hub once the sprout is planted.
+    /// </summary>
+    private bool Resume(List<Node> nodes)
+    {
+        int order = Game.Progress.Restore(Current, nodes);
+        var checkpoint = _checkpoints.FirstOrDefault(c => c.Order == order);
+        if (checkpoint != null && _plantingSpot is not { Planted: true }) Reach(checkpoint);
+        Game.Roster.PlaceAt(_respawnOrder > 0 ? checkpoint.GlobalPosition : Current.SpawnPoint);
+        return order > 0 || nodes.Any(n => n is IKept { Kept: not 0 });
     }
 
     private static void CollectAll(Node node, List<Node> into)

@@ -8,7 +8,7 @@ namespace CoopWalk.Levels.Elements;
 /// <see cref="LightMoth"/> comes to it only while Irupe shines close by, and pollinates it for good.
 /// The host decides and replicates <see cref="Pollinated"/>; the rest follows from it. Origin at the flower's base.
 /// </summary>
-public partial class NightFlower : Node3D, ITrigger
+public partial class NightFlower : Node3D, ITrigger, IKept
 {
     /// <summary>How near her light must be: from the ground it is not.</summary>
     public const float LightReach = 3.7f;
@@ -40,6 +40,8 @@ public partial class NightFlower : Node3D, ITrigger
     public bool Watered => _water is { IsActive: true };
     /// <summary>In bloom and still waiting for its moth.</summary>
     public bool Calls => Watered && !_pollinated;
+
+    public int Kept { get => Pollinated ? 1 : 0; set => Pollinated = value != 0; }
 
     public override void _Ready()
     {

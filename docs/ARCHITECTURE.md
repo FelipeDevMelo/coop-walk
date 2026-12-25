@@ -12,6 +12,7 @@ is authoritative; clients send requests and the host replicates the result.
 | A level element | A class in `Scripts/Levels/Elements/`. Doors react to `ITrigger`; host-decided state uses `IHostSimulated` and `Net.LevelSync` |
 | A builder two code levels need | `CodeLevel` |
 | A scripted test | Derive from `TestScenario`, one line in `DebugShortcuts.Scenarios`, expected lines in `tools/smoke-test.ps1` |
+| Something done once and for good, to be saved | `IKept` on the element, with a fixed node name; `Progress` finds, saves and restores it |
 | Session state a late joiner cannot work out alone | A `SendStateTo(peer)` on the owning system, called from `LevelManager.RequestJoinState` |
 
 ## Rules

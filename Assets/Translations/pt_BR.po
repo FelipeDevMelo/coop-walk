@@ -810,3 +810,18 @@ msgstr "a flor do mandacaru"
 
 msgid "mandacaru fruit"
 msgstr "o fruto do mandacaru"
+
+msgid "Saved game"
+msgstr "Jogo salvo"
+
+msgid "Continue where the group stopped"
+msgstr "Continuar de onde o grupo parou"
+
+msgid "Start over"
+msgstr "Começar do zero"
+
+msgid "The saved game is replaced as soon as there is new progress."
+msgstr "O jogo salvo é substituído assim que houver progresso novo."
+
+msgid "The forest remembers: you continue where the group stopped."
+msgstr "A floresta lembra: vocês continuam de onde o grupo parou."

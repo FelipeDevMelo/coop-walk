@@ -49,6 +49,9 @@ public partial class Level : Node3D
             if (node is Label3D { FixedSize: false } label) WoodSign.Frame(label);
     }
 
+    /// <summary>Whether the host saves the group's progress here (<see cref="Progress"/>).</summary>
+    public virtual bool KeepsProgress => false;
+
     /// <summary>Plays the "forest blooms again" transition.</summary>
     public virtual void Restore()
     {
