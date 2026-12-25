@@ -195,7 +195,7 @@ public partial class FairyCharacter : CharacterBody3D
         if (IsBot) text += $"\nbot \u00b7 {_botStatus}";
         else if (_playerName != "") text = $"{_playerName}\n{text}";
         _tag.Text = text;
-        _tag.Modulate = _highlighted ? UiTheme.Gold : UiTheme.Text;
+        _tag.Modulate = _highlighted ? UiTheme.Gold : UiTheme.Cream;
         _tag.FontSize = _highlighted ? 32 : 26;
     }
 

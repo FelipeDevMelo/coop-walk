@@ -71,6 +71,20 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
   toward the hem, a full moon in a lily pad rim as a halo (self-lit, so no shadows fall on it, and turned to the
   camera in code so it is never seen edge on), an orb of moonlight and luna moth wings.
 
+## Interface
+
+Every menu and the HUD follow the title screen's cordel woodcut (`UiTheme.cs`):
+
+- **Two-ink print:** ink `#14202B` on paper `#DFE1D6`; red `#A8442F` and ipe yellow `#E0A11B` as second inks.
+  Serif type (Georgia). No gradients, no rounded corners: edges are hand-cut.
+- **One rule for focus:** what is chosen is printed the other way round, light on ink. Red marks the open tab,
+  a yellow pennant the page's main action, a red pennant a dangerous one.
+- **Menus are sheets of paper** in the title's double frame; the main menu's pages lie over the title art.
+- **HUD:** facts about the player on paper (fairy card, device notice), short-lived words on ink ribbons (hints,
+  banners).
+- Frames, widgets and fairy emblems come from `tools/art/make_ui.py`. Look at every page with
+  `--ui-tour=<folder>` (add `--host` for the HUD and the pause menu).
+
 ## Information in the world
 
 - No floating text. Instructions are painted wooden boards; a fairy's emblem on a medallion or carved

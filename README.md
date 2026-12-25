@@ -133,6 +133,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--report` | Send a problem report two seconds after start (saved locally unless the build has an upload address) |
 | `--photo=<file.png>` | Windowed only: photograph the four fairies from the front (or the split-screen, or the main menu when no session starts), save, quit |
 | `--pause` | Open the pause menu once a level is loaded |
+| `--ui-tour=<folder>` | Windowed only: screenshot every page of the main menu, or with `--host` the HUD and the pause menu |
 | `--nav-test` | (test course) check that the bot map routes around the wall |
 | `--bots-test` | (Heavy lab as Swift, or Level 1 as Lantern, hosting) bot companions: they solve Level 1's valley and answer help requests |
 | `--mechanics-test` | Check jump timings and other fairy mechanics with scripted inputs |

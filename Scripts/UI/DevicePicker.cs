@@ -27,7 +27,7 @@ public partial class DevicePicker : VBoxContainer
         for (int i = 0; i < Game.MaxPlayers; i++)
         {
             int player = i;
-            var button = UiTheme.AddRow(this, Loc.T("Player {0}", i + 1), new Button { ClipText = true });
+            var button = UiRows.AddRow(this, Loc.T("Player {0}", i + 1), new Button { ClipText = true });
             button.Pressed += () => Cycle(player, 1);
             button.GuiInput += @event => OnRowInput(player, button, @event);
             _buttons.Add(button);

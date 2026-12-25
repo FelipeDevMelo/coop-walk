@@ -28,7 +28,7 @@ public static class WoodSign
                 sign.AddChild(Box(new Vector3(0.12f, postDown, 0.12f),
                     new Vector3(side * (size.X / 2 - 0.15f), -postDown / 2, -0.07f), Post));
         var label = Paint(new Label3D { Text = text });
-        label.Position = new Vector3(0, 0, 0.06f);
+        label.Position = new Vector3(0, 0, 0.1f); // clear of the outlines ToonWorld draws round the boards
         sign.AddChild(label);
         return sign;
     }

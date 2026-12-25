@@ -54,8 +54,8 @@ public static class WorldLabels
     /// <summary>Gives a level scene's own Label3D (placed in the editor) the sign look.</summary>
     public static void StyleSign(Label3D label)
     {
-        label.Modulate = UiTheme.Text;
-        label.OutlineModulate = new Color(UiTheme.Night, 0.85f);
+        label.Modulate = UiTheme.Cream;
+        label.OutlineModulate = new Color(UiTheme.Ink, 0.9f);
         label.OutlineSize = Mathf.Max(8, label.FontSize / 5);
         label.VisibilityRangeEnd = SignFadeEnd;
         label.VisibilityRangeEndMargin = SignFadeEnd - SignFadeStart;
@@ -64,10 +64,11 @@ public static class WorldLabels
 
     private static Label3D Base(int fontSize, int outline) => new()
     {
+        Font = UiTheme.Bold,
         FontSize = fontSize,
         OutlineSize = outline,
-        OutlineModulate = new Color(UiTheme.Night, 0.85f),
-        Modulate = UiTheme.Text,
+        OutlineModulate = new Color(UiTheme.Ink, 0.9f),
+        Modulate = UiTheme.Cream,
         Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
         HorizontalAlignment = HorizontalAlignment.Center,
         LineSpacing = -4f,
