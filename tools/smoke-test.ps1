@@ -217,8 +217,8 @@ $progress | Wait-Process -Timeout 300
 Expect "progress" (@(@("without a save the group begins in the hub, with nothing done", "everything that is saved has a name of its own", "all \d+ come back", "the group is at its last checkpoint, on the ground", "the seed not yet planted still waits for its bed", "the bridge is across and holds", "Jaru's grown spines last", "starting over begins from nothing, and keeps the save until there is progress", "the sprout still waits to be planted, with the way back open", "a finished area begins in the hub, planted", "the game before starting over is set aside", "a save this build cannot read is no save") | ForEach-Object { "Progress test: $_ ok" }))
 
 Write-Host "The hall under the Mother Tree..."
-$root = Run-Game "root" @("--level=forest", "--fairy=heavy", "--root-test", "--host") 16000 @("--fixed-fps", "60")
-$root | Wait-Process -Timeout 300
+$rootHall = Run-Game "root" @("--level=forest", "--fairy=heavy", "--root-test", "--host") 16000 @("--fixed-fps", "60")
+$rootHall | Wait-Process -Timeout 300
 Expect "root" (@($fairies | ForEach-Object { "Root test: $_ walks down and back up ok" }) + @(@("at first the ground there is like any other", "the fourth seed opens it, not the third", "and whoever stood on it lands on the way down", "the bots follow her down", "asked for help, a bot Jaru turns a stone and lets go in time", "only Irupe's light tells what each stone must show", "only Jaru's weight turns them, and each stops where she lets go", "the three together open the crack", "only Sumare gets in to the source", "she gets out again", "nobody flies up to the ledge", "Ipe's plant takes a friend there, and the water runs", "for good") | ForEach-Object { "Root test: $_ ok" }))
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
