@@ -24,6 +24,20 @@ public static class Blocks
         level.AddChild(body);
     }
 
+    /// <summary>The height of a den's mouth: only Sumare fits.</summary>
+    public const float DenGap = 1.25f;
+
+    /// <summary>The walls and roof of a den 2.8 m wide inside, its low mouth toward +X. Collision only.</summary>
+    public static void Den(Node level, string name, Vector3 at)
+    {
+        const float half = 1.4f, tall = 2f, wall = 0.3f;
+        Solid(level, name + "West", at + new Vector3(-half, tall / 2, 0), new Vector3(wall, tall, half * 2 + wall));
+        Solid(level, name + "North", at + new Vector3(0, tall / 2, -half), new Vector3(half * 2, tall, wall));
+        Solid(level, name + "South", at + new Vector3(0, tall / 2, half), new Vector3(half * 2, tall, wall));
+        Solid(level, name + "Front", at + new Vector3(half, (tall + DenGap) / 2, 0), new Vector3(wall, tall - DenGap, half * 2 + wall));
+        Solid(level, name + "Roof", at + new Vector3(0, tall + 0.2f, 0), new Vector3(half * 2 + 0.3f, 0.4f, half * 2 + 0.3f));
+    }
+
     /// <summary>A crooked dry stem drooping under a glowing seed pod: it says from afar that something is there.</summary>
     public static void Beacon(Node level, Vector3 at, float height)
     {

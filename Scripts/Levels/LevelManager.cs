@@ -25,7 +25,12 @@ public partial class LevelManager : Node
     private PlantingSpot _plantingSpot; // only the hub world has one
     private readonly List<TreasureChest> _chests = new();
     private readonly List<SeedBed> _beds = new(); // likewise
+    private SpineFruit _fruit; // only in Level 1
+    private readonly List<ClingSurface> _spiny = new();
     private int _respawnOrder;
+
+    /// <summary>Whether Jaru can cling to spiny walls: from the start, except where a fruit must give it to her.</summary>
+    public bool SpinesGrown => _fruit is null or { Eaten: true };
     private readonly HashSet<long> _readyPeers = new(); // host: peers that finished loading the level
 
     public override void _Ready()
@@ -77,6 +82,16 @@ public partial class LevelManager : Node
         _beds.AddRange(nodes.OfType<SeedBed>());
         foreach (var bed in _beds) bed.PlantedSeed += OnSeedPlanted;
 
+        _spiny.Clear();
+        _spiny.AddRange(nodes.OfType<ClingSurface>());
+        _fruit = nodes.OfType<SpineFruit>().FirstOrDefault();
+        if (_fruit != null)
+        {
+            _fruit.Roster = Game.Roster;
+            _fruit.Advanced += OnFruitAdvanced;
+        }
+        GrowSpines();
+
         _plantingSpot = nodes.OfType<PlantingSpot>().FirstOrDefault();
         if (_plantingSpot != null) _plantingSpot.PlantedSprout += OnSproutPlanted;
 
@@ -108,6 +123,19 @@ public partial class LevelManager : Node
         foreach (var door in _doors) door.Latched = true;
         _plantingSpot.Await();
         Game.Menu.ShowBanner("Sprout collected! Take it back to the Mother Tree.");
+    }
+
+    private void OnFruitAdvanced(SpineFruit.Stages stage)
+    {
+        if (stage == SpineFruit.Stages.WithSmall) Game.Menu.ShowBanner("The fruit of the old mandacaru! Take it to Heavy.");
+        if (stage != SpineFruit.Stages.Eaten) return;
+        GrowSpines();
+        Game.Menu.ShowBanner("Heavy's spines have grown: now she can cling to spiny walls!");
+    }
+
+    private void GrowSpines()
+    {
+        foreach (var wall in _spiny) wall.Slippery = !SpinesGrown;
     }
 
     private void OnChestOpened(TreasureChest chest)

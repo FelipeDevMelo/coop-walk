@@ -23,6 +23,7 @@ global uniform vec4 heal_zone_0;
 global uniform vec4 heal_zone_1;
 global uniform vec4 heal_zone_2;
 global uniform vec4 heal_zone_3;
+global uniform vec4 heal_zone_4;
 uniform vec3 restored = vec3(1.0);  // the material's color inside them
 uniform float heals = 0.0;          // 1: this material belongs to a world that heals
 
@@ -48,7 +49,7 @@ void fragment() {
 	if (heals > 0.5) {
 		float ragged = 1.6 * sin(world_at.x * 0.9 + sin(world_at.z * 0.7)) + 1.2 * sin(world_at.z * 1.3 + world_at.y);
 		heal = max(max(heal_from(heal_zone_0, ragged), heal_from(heal_zone_1, ragged)),
-				max(heal_from(heal_zone_2, ragged), heal_from(heal_zone_3, ragged)));
+				max(max(heal_from(heal_zone_2, ragged), heal_from(heal_zone_3, ragged)), heal_from(heal_zone_4, ragged)));
 		own = mix(albedo, restored, heal.x);
 	}
 	vec3 base = own * mix(vec3(1.0), COLOR.rgb, use_vertex_color);

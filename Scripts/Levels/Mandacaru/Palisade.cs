@@ -106,15 +106,15 @@ public static class Palisade
         const float sunk = 1f, tall = TowerHeight + sunk + hollow + 0.9f, mouth = TowerHeight + sunk;
         var clay = Organic.Clay();
         Organic.Add(level, Organic.Shell(tall,
-            y => y > tall - 0.05f ? 0 : 2.3f + 1.1f * Mathf.Pow(1 - y / tall, 1.6f) - 0.5f * Mathf.SmoothStep(mouth + 1.5f, tall, y), 0.3f, 1.3f,
+            y => y > tall - 0.05f ? 0 : 2.3f + 1.1f * Mathf.Pow(Mathf.Max(0, 1 - y / tall), 1.6f) - 0.5f * Mathf.SmoothStep(mouth + 1.5f, tall, y), 0.3f, 1.3f,
             (y, a) => y > mouth - 0.05f && y < mouth + hollow - 0.25f - 0.9f * Mathf.Pow((a - Mathf.Pi) / 0.8f, 2) && Mathf.Abs(a - Mathf.Pi) < 0.8f),
             clay, Tower + Vector3.Down * sunk);
         Organic.Add(level, new CylinderMesh { TopRadius = 1.85f, BottomRadius = 1.85f, Height = 0.2f, RadialSegments = 24 }, clay, floor + Vector3.Down * 0.1f);
         foreach (var (x, z, spire) in new[] { (0.5f, 0.2f, 3.4f), (-0.7f, 0.9f, 2.1f), (-0.3f, -1.1f, 2.6f), (1.2f, -0.7f, 1.7f) })
-            Organic.Add(level, Organic.Shell(spire, y => 1.15f * Mathf.Pow(1 - y / spire, 0.8f), 0.12f, x * 5), clay, floor + new Vector3(x, hollow + 0.35f, z));
+            Organic.Add(level, Organic.Shell(spire, y => 1.15f * Mathf.Pow(Mathf.Max(0, 1 - y / spire), 0.8f), 0.12f, x * 5), clay, floor + new Vector3(x, hollow + 0.35f, z));
         // Small mounds grown around its foot
         foreach (var (x, z, size) in new[] { (4.1f, 1.8f, 0.34f), (3f, -3.2f, 0.24f), (1.4f, 4.1f, 0.2f) })
-            Organic.Add(level, Organic.Shell(tall * size, y => 1.3f * Mathf.Pow(1 - y / (tall * size), 0.7f), 0.16f, x), clay, Tower + new Vector3(x, -0.4f, z));
+            Organic.Add(level, Organic.Shell(tall * size, y => 1.3f * Mathf.Pow(Mathf.Max(0, 1 - y / (tall * size)), 0.7f), 0.16f, x), clay, Tower + new Vector3(x, -0.4f, z));
 
         level.AddChild(new PressurePlate { Name = "PalisadePlate", Stiff = true, Position = floor, Size = new Vector3(2.4f, 0.2f, 2.4f) });
         level.AddChild(new OmniLight3D { Position = floor + new Vector3(-0.8f, 1.8f, 0), LightColor = new Color("FFD36B"), LightEnergy = 2f, OmniRange = 6f });

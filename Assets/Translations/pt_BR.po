@@ -795,3 +795,18 @@ msgstr "a cabaça"
 
 msgid "chest"
 msgstr "o baú"
+
+msgid "Your spines are still too short to hold on here"
+msgstr "Seus espinhos ainda são curtos demais para agarrar aqui"
+
+msgid "The fruit of the old mandacaru! Take it to Heavy."
+msgstr "O fruto do mandacaru velho! Leve para a Pesada."
+
+msgid "Heavy's spines have grown: now she can cling to spiny walls!"
+msgstr "Os espinhos da Pesada cresceram: agora ela agarra nas paredes de espinhos!"
+
+msgid "mandacaru flower"
+msgstr "a flor do mandacaru"
+
+msgid "mandacaru fruit"
+msgstr "o fruto do mandacaru"

@@ -28,6 +28,7 @@ public partial class CliffGateTest : TestScenario
     {
         await Wait(1.5);
         await NobodyAlone();
+        Get<SpineFruit>("SpineFruit").Stage = SpineFruit.Stages.Eaten; // Jaru has been to the old mandacaru
         await TheCliff();
         await TheGate();
         GetTree().Quit();
@@ -89,6 +90,12 @@ public partial class CliffGateTest : TestScenario
         double took = await Until(() => thrown.IsActive, 60);
         Report($"Jaru throws Sumare up to her plate ({took:0}s)", thrown.IsActive);
         Report("one plate does not raise the stair", !stair.Open);
+        var stone = Game.Carry.Objects.First();
+        var stoneHome = stone.GlobalPosition;
+        stone.GlobalPosition = Cliff.FlownPlate + Vector3.Up;
+        await Wait(1);
+        Report("a stone thrown onto the other does not either", !stair.Open && stone.GlobalPosition.Y > PlateauY);
+        stone.GlobalPosition = stoneHome;
 
         // Only Jaru: even from as high as she can cling, the edge is out of reach
         Ask(spines);

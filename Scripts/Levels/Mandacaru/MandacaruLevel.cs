@@ -5,7 +5,8 @@ namespace CoopWalk.Levels.Mandacaru;
 
 /// <summary>
 /// The first real level: the fairies arrive on an overlook and see a colossal dead mandacaru far away,
-/// with the sprout glowing in its crown. The trail crosses a canyon (<see cref="Valley"/>), climbs a cliff
+/// with the sprout glowing in its crown. The trail crosses a canyon (<see cref="Valley"/>), where
+/// an old cactus gives Jaru the spines to cling with (<see cref="OldMandacaru"/>), climbs a cliff
 /// (<see cref="Cliff"/>), passes a palisade (<see cref="Palisade"/>) and ends up the cactus itself, whose
 /// climb has its first puzzle (<see cref="Nest"/>). Optional loops leave the trail (<see cref="Detours"/>).
 /// It is Level 1 of the forest: the Forest places it north of the hub (see <see cref="Embedded"/>), and it
@@ -61,6 +62,7 @@ public partial class MandacaruLevel : CodeLevel
         Palisade.Build(this, _kit);
         PaintedCave.Build(this, _kit, _earth);
         Lajedo.Build(this, _kit);
+        OldMandacaru.Build(this, _kit);
 
         var foot = Terrain.On(Terrain.ColossusFoot.X, Terrain.ColossusFoot.Y);
         _colossus = new Colossus { Name = "Colossus", Position = foot };
@@ -182,6 +184,7 @@ public partial class MandacaruLevel : CodeLevel
             ("HealCliff", new Vector2(24, -160), 52f, "../CliffStair"),
             ("HealGate", new Vector2(-12, -224), 46f, "../PalisadeGate"),
             ("HealColossus", Terrain.ColossusFoot, 42f, "../NestSteps"),
+            ("HealOld", OldMandacaru.Center, 34f, "../SpineFruit"),
         };
         for (int i = 0; i < zones.Length; i++)
         {

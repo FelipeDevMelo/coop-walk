@@ -16,16 +16,21 @@ public partial class LightMoth : Node3D
     /// <summary>It never chases a light farther than this from its nest: the walls of its cave.</summary>
     [Export] public float Den { get; set; } = 1000f;
 
+    /// <summary>A <see cref="NightFlower"/> it lives for: it only flies to that, by her light, and harms nobody.</summary>
+    [Export] public NodePath Flower { get; set; } = "";
+
     private Vector3 _home;
+    private NightFlower _flower;
 
     public override void _Ready()
     {
         _home = Position;
+        _flower = GetNodeOrNull<NightFlower>(Flower);
         var dark = new StandardMaterial3D
         {
-            AlbedoColor = new Color(0.25f, 0.1f, 0.35f),
+            AlbedoColor = _flower == null ? new Color(0.25f, 0.1f, 0.35f) : new Color("E8D2A8"),
             EmissionEnabled = true,
-            Emission = new Color(0.5f, 0.1f, 0.4f),
+            Emission = _flower == null ? new Color(0.5f, 0.1f, 0.4f) : new Color("8A6A40"),
         };
         AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f }, MaterialOverride = dark });
         foreach (float side in new[] { -1f, 1f })
@@ -43,6 +48,14 @@ public partial class LightMoth : Node3D
     public bool Hunt(Vector3 light, bool shining, float dt)
     {
         var nest = GetParent<Node3D>().ToGlobal(_home);
+        if (_flower != null)
+        {
+            var bloom = _flower.GlobalPosition + Vector3.Up * 0.6f;
+            bool calls = _flower.Calls && shining && bloom.DistanceTo(light) < NightFlower.LightReach;
+            GlobalPosition = GlobalPosition.MoveToward(calls ? bloom : nest, Speed * dt);
+            if (calls && GlobalPosition.IsEqualApprox(bloom)) _flower.Sip(dt);
+            return false;
+        }
         bool drawn = shining && GlobalPosition.DistanceTo(light) < Attraction && nest.DistanceTo(light) < Den;
         var target = drawn ? light : nest;
         GlobalPosition = GlobalPosition.MoveToward(target, Speed * dt);

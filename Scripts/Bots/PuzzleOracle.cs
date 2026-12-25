@@ -56,7 +56,7 @@ public sealed class PuzzleOracle
         _sprouts.Clear();
         _sprouts.AddRange(nodes.OfType<Sprout>());
         _others.Clear();
-        _others.AddRange(nodes.OfType<SwingBridge>().Cast<Node3D>().Concat(nodes.OfType<TreasureChest>()));
+        _others.AddRange(nodes.OfType<SwingBridge>().Cast<Node3D>().Concat(nodes.OfType<TreasureChest>()).Concat(nodes.OfType<SpineFruit>()));
         _progress = -1;
         _goal = null;
         Stuck = 0;
@@ -87,6 +87,7 @@ public sealed class PuzzleOracle
         SwingBridge bridge => bridge.Locked,
         TreasureChest chest => chest.Opened,
         Sprout sprout => sprout.IsCollected,
+        SpineFruit fruit => fruit.Eaten,
         _ => true,
     };
 

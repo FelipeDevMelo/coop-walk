@@ -38,7 +38,9 @@ public static class AffordanceCatalog
         Read<HiddenPlatform>(h => new[] { New(h, AffordanceKind.Channel, Lantern, "hidden platform", null) }),
         Read<LightClue>(c => new[] { New(c, AffordanceKind.Channel, Lantern, "dark wall", null) }),
         Read<LightChest>(c => new[] { New(c, AffordanceKind.Channel, Lantern, "dark nook", () => c.Found) }),
-        Read<ClingSurface>(c => new[] { New(c, AffordanceKind.Cling, Heavy, "spiny wall", null) }),
+        Read<ClingSurface>(c => new[] { New(c, AffordanceKind.Cling, Heavy, "spiny wall", () => c.Slippery) }),
+        Read<NightFlower>(f => new[] { New(f, AffordanceKind.Channel, Lantern, "mandacaru flower", () => !f.Calls) }),
+        Read<SpineFruit>(f => new[] { New(f, AffordanceKind.StandOn, Small, "mandacaru fruit", () => f.Stage != SpineFruit.Stages.Fallen) }),
         Read<AnimalMount>(m => m switch
         {
             { Saddled: false } => Array.Empty<Affordance>(),
@@ -78,9 +80,13 @@ public static class AffordanceCatalog
                 if (door.GetNodeOrNull(path) is Node3D trigger)
                     foreach (var a in list.Where(a => a.Element == trigger)) a.Opens = door;
         // Goals that are their own element (a bridge to lock, a chest to open)
-        foreach (var a in list.Where(a => a.Element is SwingBridge or TreasureChest)) a.Opens = a.Element;
+        foreach (var a in list.Where(a => a.Element is SwingBridge or TreasureChest or SpineFruit)) a.Opens = a.Element;
         foreach (var chest in nodes.OfType<TreasureChest>())
             foreach (var a in list.Where(a => a.Element == chest.GetNodeOrNull(chest.Key))) a.Opens = chest; // the jar it is in
+        // The fruit's flower, and the gourd that waters it
+        foreach (var fruit in nodes.OfType<SpineFruit>())
+            if (fruit.GetNodeOrNull(fruit.Flower) is NightFlower flower)
+                foreach (var a in list.Where(a => a.Element == flower || a.Element == flower.GetNodeOrNull(flower.Water))) a.Opens = fruit;
         // The saddled frog (and waking it up) is how Small gets the bridge up
         foreach (var bridge in nodes.OfType<SwingBridge>())
             foreach (var a in list.Where(a => a.Element is AnimalMount m && m.GlobalPosition.DistanceTo(bridge.TongueSpot) < FrogReach))

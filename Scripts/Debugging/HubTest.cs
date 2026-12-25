@@ -9,7 +9,7 @@ namespace CoopWalk.Debugging;
 /// fairy to the sprout on the colossus and back to the Mother Tree, where carrying it plants it.
 /// Then the same for the ancient seeds of the two chests off the trail.
 /// </summary>
-public partial class HubTest : TestScenario
+public partial class HubTest : LevelOneTest
 {
     protected override string Label => "Hub test";
     protected override bool CanStart => Game.Levels.CurrentId == "forest" && Game.Locals.Primary.Target != null;
@@ -46,6 +46,49 @@ public partial class HubTest : TestScenario
             await StepInto(fairy, bed);
             Report($"{bedName} takes the seed of its chest only", bare && waits && bed.Planted);
         }
+        await TheHollow(level);
+    }
+
+    /// <summary>The hollow in the trunk: only from Jaru's head, and she clings only once her spines have grown.</summary>
+    private async Task TheHollow(Node level)
+    {
+        var vine = level.GetNode<ClingSurface>("TreeSpines");
+        var chest = level.GetNode<TreasureChest>("HollowChest");
+        var foot = vine.GlobalTransform * new Vector3(0, 0.2f, 1.4f);
+        async Task<bool> Clings()
+        {
+            await Become(FairyType.Heavy);
+            Place(Me, foot);
+            Turn(vine.GlobalPosition);
+            Input.ActionPress(InputSetup.MoveForward);
+            await Wait(0.3);
+            Input.ActionPress(InputSetup.Magic);
+            await Wait(1.2);
+            bool holds = Me.Clinging;
+            Input.ActionRelease(InputSetup.MoveForward);
+            return holds;
+        }
+        bool early = await Clings();
+        Input.ActionRelease(InputSetup.Magic);
+        await Become(FairyType.Lantern);
+        Place(Me, vine.GlobalTransform * new Vector3(4, 0.2f, 3));
+        await Wait(1.8);
+        await FlyTo(chest.GlobalPosition, 5);
+        Report("the hollow in the trunk is out of reach at first", !early && !chest.Opened);
+
+        level.GetNode<SpineFruit>("Mandacaru/SpineFruit").Stage = SpineFruit.Stages.Eaten;
+        bool holds = await Clings();
+        var heavy = Me;
+        await Become(FairyType.Lantern); // Jaru stays where she holds on
+        Input.ActionRelease(InputSetup.Magic);
+        Place(Me, vine.GlobalTransform * new Vector3(0.4f, 0.2f, 3.6f));
+        await Wait(1.8);
+        await FlyTo(heavy.GlobalPosition + Vector3.Up * heavy.BodyHeight, 5);
+        bool rests = heavy.Clinging && Me.IsOnFloor() && Me.GlobalPosition.Y > heavy.GlobalPosition.Y + 1.5f;
+        await Wait(1.8);
+        await FlyTo(chest.GlobalPosition, 6);
+        Report("with grown spines Jaru clings, and from her head a friend gets there", holds && rests && chest.Opened);
+        if (!chest.Opened) GD.Print($"{Label}: {holds} {rests} heavy {heavy.GlobalPosition} me {Me.GlobalPosition} chest {chest.GlobalPosition}");
     }
 
     /// <summary>Walks in from the open side, so a root or stone in the way would fail.</summary>

@@ -131,7 +131,7 @@ public partial class Colossus : Node3D
     {
         const int around = Ribs * 6;
         int rings = Mathf.Max(2, Mathf.CeilToInt(height / 2f));
-        var tool = new SurfaceTool();
+        using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         tool.SetSmoothGroup(0);
         Vector3 At(int j, int k)

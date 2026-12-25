@@ -20,6 +20,13 @@ public partial class JaruModel : ToonFairyModel
     private float _rockThrow = 9f, _smallThrow = 9f; // seconds since each throw
     private HeavyObject _lastCarry;
     private bool _wasHoldingSmall;
+    private JaruSpines _spines;
+
+    public override void _Ready()
+    {
+        base._Ready();
+        _spines = new JaruSpines(Skeleton);
+    }
 
     /// <summary>What Jaru is doing this frame; everything her pose depends on.</summary>
     public readonly record struct State(bool Airborne, float Speed, bool Lifting, bool HoldingSmall,
@@ -54,6 +61,7 @@ public partial class JaruModel : ToonFairyModel
     {
         if (Skeleton == null) return;
         _time += dt;
+        _spines.Step(Roster?.Game?.Levels?.SpinesGrown ?? true, dt);
         BeginPose();
         _rockThrow += dt;
         _smallThrow += dt;

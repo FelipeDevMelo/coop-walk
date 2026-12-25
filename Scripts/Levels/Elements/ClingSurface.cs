@@ -13,6 +13,9 @@ public partial class ClingSurface : StaticBody3D
 
     [Export] public Vector3 Size { get; set; } = new(4, 7, 0.5f);
 
+    /// <summary>Jaru's spines are still too short to hold on (see <see cref="SpineFruit"/>). Set on every peer.</summary>
+    public bool Slippery { get; set; }
+
     public override void _Ready()
     {
         var center = new Vector3(0, Size.Y / 2, 0);

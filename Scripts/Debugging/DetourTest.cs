@@ -12,7 +12,7 @@ namespace CoopWalk.Debugging;
 /// from the ledge nobody gets across the canyon. The rocks: the wrong jar is empty, the sun's holds the
 /// chest, and the way up to it takes Ipe's branch.
 /// </summary>
-public partial class DetourTest : TestScenario
+public partial class DetourTest : LevelOneTest
 {
     /// <summary>The half to play: the jars on the rocks, or the cave.</summary>
     public bool Jars { get; init; }
@@ -20,8 +20,6 @@ public partial class DetourTest : TestScenario
     protected override string Label => Jars ? "Jars test" : "Cave test";
     protected override bool CanStart => Game.Levels.CurrentId == "mandacaru" && Game.Locals.Primary.Target?.Fairy == FairyType.Heavy;
 
-    private FairyCharacter Me => Game.Locals.Primary.Target;
-    private T Get<T>(string name) where T : Node => Game.Levels.Current.GetNode<T>(name);
     private static readonly Vector3 Porch = PaintedCave.Porch;
 
     protected override async Task Run()
@@ -126,16 +124,12 @@ public partial class DetourTest : TestScenario
         await Wait(0.5);
         Report("a path leads from the trail to the rocks", await Walk(16, new(20, -167), new(36, -167.5f), new(44, -174)));
 
-        await ThrowAt(moon, new Vector2(-1, 0.2f), 20);
+        await ThrowAt(moon, "StoneJars", new Vector2(-1, 0.2f), 20);
         Report("a thrown stone breaks the moon's jar, and it is empty", moon.Broken && chest.Veiled && !sun.Broken);
-        await ThrowAt(sun, new Vector2(-1, -0.15f), 17);
+        await ThrowAt(sun, "StoneJars", new Vector2(-1, -0.15f), 17);
         Report("the sun's jar held the chest", sun.Broken && !chest.Veiled && !chest.Opened);
 
-        while (Me.Fairy != FairyType.Lantern)
-        {
-            Game.Roster.SwapToNextBot(Game.Locals.Slots[0]);
-            await Wait(0.2);
-        }
+        await Become(FairyType.Lantern);
         var foot = Lajedo.SunRock + new Vector3(-5.6f, 0.3f, 0);
         Place(Me, foot);
         await Wait(1.8);
@@ -158,92 +152,5 @@ public partial class DetourTest : TestScenario
         Place(Me, Terrain.On(55, -182) + Vector3.Up * 0.3f);
         await Wait(0.5);
         Report("the path comes back to the trail", await Walk(16, new(54.5f, -191), new(43, -195), new(28, -195), new(12, -190), new(-4, -185)));
-    }
-
-    /// <summary>With a stone in hand, a full throw from the given side.</summary>
-    private async Task ThrowAt(Jar jar, Vector2 side, float run)
-    {
-        var way = side.Normalized();
-        var from = new Vector3(jar.GlobalPosition.X + way.X * (run + 1.5f), 22.4f, jar.GlobalPosition.Z + way.Y * (run + 1.5f));
-        var stone = Game.Carry.Objects.Where(o => o.Name.ToString().StartsWith("StoneJars")).OrderBy(o => o.GlobalPosition.DistanceTo(from)).First();
-        Place(Me, from);
-        stone.GlobalPosition = from - new Vector3(way.X, 0, way.Y) * 1.5f + Vector3.Up * 0.5f;
-        stone.Velocity = Vector3.Zero;
-        Turn(jar.GlobalPosition);
-        await Wait(0.6);
-        Input.ActionPress(InputSetup.Grab);
-        await Wait(0.8);
-        // Look up so that a full throw passes through the jar: rise over run at 24 m/s, falling at 20
-        float rise = jar.GlobalPosition.Y + 1 - stone.GlobalPosition.Y, k = 20 * run * run / (2 * 24 * 24);
-        float angle = Mathf.Atan((run - Mathf.Sqrt(Mathf.Max(0, run * run - 4 * k * (k + rise)))) / (2 * k));
-        var to = jar.GlobalPosition - Me.GlobalPosition;
-        Game.Locals.Primary.SetLook(Mathf.Atan2(-to.X, -to.Z), angle - Mathf.DegToRad(35));
-        await Wait(0.2);
-        await Throw(1.4);
-        Input.ActionRelease(InputSetup.Grab);
-        await Wait(1.5);
-    }
-
-    private void Turn(Vector3 at)
-    {
-        var to = at - Me.GlobalPosition;
-        Game.Locals.Primary.SetLook(Mathf.Atan2(-to.X, -to.Z), 0);
-    }
-
-    /// <summary>Walks through the points, never jumping.</summary>
-    private async Task<bool> Walk(double seconds, params Vector2[] points)
-    {
-        Vector2 Off(Vector2 p) => p - new Vector2(Me.GlobalPosition.X, Me.GlobalPosition.Z);
-        double left = seconds;
-        Input.ActionPress(InputSetup.MoveForward);
-        foreach (var p in points)
-            while (Off(p).Length() > 0.6f && (left -= 0.03) > 0)
-            {
-                Turn(new Vector3(p.X, 0, p.Y));
-                await Wait(0.03);
-            }
-        Input.ActionRelease(InputSetup.MoveForward);
-        await Wait(0.3);
-        if (left <= 0) GD.Print($"{Label}: {Me.Stats.DisplayName} stopped at {Me.GlobalPosition}");
-        return left > 0;
-    }
-
-    /// <summary>Jumps, holds flight and pushes toward a point the whole time.</summary>
-    private async Task Fly(Vector3 at, double seconds, Action each = null)
-    {
-        Turn(at);
-        Input.ActionPress(InputSetup.MoveForward);
-        await Tap(InputSetup.Jump);
-        await Wait(0.1);
-        Input.ActionPress(InputSetup.Jump);
-        for (double t = 0; t < seconds; t += 0.05)
-        {
-            each?.Invoke();
-            await Wait(0.05);
-        }
-        Input.ActionRelease(InputSetup.Jump);
-        Input.ActionRelease(InputSetup.MoveForward);
-        await Wait(0.3);
-    }
-
-    /// <summary>Takes off, rises above the target's height, glides over it and drops.</summary>
-    private async Task FlyTo(Vector3 target, double seconds)
-    {
-        float Far() => new Vector2(target.X - Me.GlobalPosition.X, target.Z - Me.GlobalPosition.Z).Length();
-        Turn(target);
-        await Tap(InputSetup.Jump);
-        await Wait(0.1);
-        Input.ActionPress(InputSetup.Jump);
-        await Until(() => Me.GlobalPosition.Y > target.Y + 0.15f || Me.Energy < 1f, seconds, 0.02);
-        Input.ActionPress(InputSetup.MoveForward);
-        await Until(() => { Turn(target); return Far() < 0.35f; }, 2.5, 0.02);
-        Input.ActionRelease(InputSetup.MoveForward);
-        Input.ActionRelease(InputSetup.Jump);
-        await Wait(0.8);
-    }
-
-    private async Task Until(Func<bool> done, double seconds, double step = 0.1)
-    {
-        for (double t = 0; t < seconds && !done(); t += step) await Wait(step);
     }
 }

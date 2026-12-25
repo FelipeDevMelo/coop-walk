@@ -85,13 +85,9 @@ public static class Nest
         Organic.Add(level, Organic.Shell(0.5f, y => y > 0.48f ? 0 : StumpRadius - 0.15f, 0.1f, 5f), Climb.Material(), foot + Stump + Vector3.Down * 0.5f);
 
         // Thick clay walls, a roof, and a mouth toward the landing that only Sumare fits through
-        const float half = 1.4f, tall = 2f, gap = 1.25f, wall = 0.3f;
+        const float gap = Blocks.DenGap;
         var at = foot + Home;
-        Blocks.Solid(level, "NestWest", at + new Vector3(-half, tall / 2, 0), new Vector3(wall, tall, half * 2 + wall));
-        Blocks.Solid(level, "NestNorth", at + new Vector3(0, tall / 2, -half), new Vector3(half * 2, tall, wall));
-        Blocks.Solid(level, "NestSouth", at + new Vector3(0, tall / 2, half), new Vector3(half * 2, tall, wall));
-        Blocks.Solid(level, "NestFront", at + new Vector3(half, (tall + gap) / 2, 0), new Vector3(wall, tall - gap, half * 2 + wall));
-        Blocks.Solid(level, "NestRoof", at + new Vector3(0, tall + 0.2f, 0), new Vector3(half * 2 + 0.3f, 0.4f, half * 2 + 0.3f));
+        Blocks.Den(level, "Nest", at);
         const float dome = 2.9f;
         Organic.Add(level, Organic.Shell(dome, y => 2.05f * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(y / dome, 2.6f))), 0.1f, 7f,
             (y, a) => Mathf.Abs(Mathf.Wrap(a, -Mathf.Pi, Mathf.Pi)) < 0.62f * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(y / (gap + 0.15f), 3)))), Organic.Clay(), at);

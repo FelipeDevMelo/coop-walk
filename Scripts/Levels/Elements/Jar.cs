@@ -35,7 +35,9 @@ public partial class Jar : StaticBody3D, ITrigger
             if (_broken == value) return;
             _broken = value;
             Apply();
-            if (value) GD.Print($"{Name} breaks");
+            if (!value) return;
+            GD.Print($"{Name} breaks");
+            OnBroken();
         }
     }
 
@@ -46,7 +48,7 @@ public partial class Jar : StaticBody3D, ITrigger
         var center = new Vector3(0, Height / 2, 0);
         _shape = new CollisionShape3D { Shape = new CylinderShape3D { Radius = Radius, Height = Height }, Position = center };
         AddChild(_shape);
-        _mesh = Props.Place(this, "jar", Vector3.Zero, Vector3.One * Size);
+        _mesh = BuildLook();
         for (int i = 0; Mark != "" && i < 4; i++)
         {
             float yaw = Mathf.Pi / 2 * i;
@@ -57,6 +59,12 @@ public partial class Jar : StaticBody3D, ITrigger
         AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Broken"));
         Apply();
     }
+
+    /// <summary>What is seen while it is whole.</summary>
+    protected virtual Node3D BuildLook() => Props.Place(this, "jar", Vector3.Zero, Vector3.One * Size);
+
+    /// <summary>On every peer, when it breaks.</summary>
+    protected virtual void OnBroken() { }
 
     /// <summary>Whether a projectile of the given radius centred at <paramref name="point"/> touches the jar.</summary>
     public bool IsHitBy(Vector3 point, float radius)

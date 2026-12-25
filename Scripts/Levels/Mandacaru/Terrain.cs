@@ -46,6 +46,7 @@ public static class Terrain
         rough *= Mathf.SmoothStep(20f, 28f, new Vector2(x, z).DistanceTo(CliffFoot));
         rough *= Mathf.SmoothStep(16f, 24f, new Vector2(x, z).DistanceTo(GateYard));
         rough *= Mathf.SmoothStep(19f, 27f, new Vector2(x, z).DistanceTo(Lajedo.Center));
+        rough *= Mathf.SmoothStep(13f, 20f, new Vector2(x, z).DistanceTo(OldMandacaru.Center));
         h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));
     }
@@ -57,7 +58,7 @@ public static class Terrain
     public static void Build(Node level, StandardMaterial3D material, int southEdge = 46)
     {
         var random = new RandomNumberGenerator { Seed = 7 };
-        var tool = new SurfaceTool();
+        using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         tool.SetSmoothGroup(uint.MaxValue);
         for (int gz = -320; gz < southEdge; gz += 2)

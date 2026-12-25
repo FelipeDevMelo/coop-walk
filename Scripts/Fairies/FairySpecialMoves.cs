@@ -36,6 +36,9 @@ public sealed class FairySpecialMoves
 
     public static bool FacesClingSurface(FairyCharacter f) => WallAt(f, f.GlobalPosition, f.Forward, out _);
 
+    /// <summary>A spiny wall ahead, but her own spines are still too short for it.</summary>
+    public static bool FacesSlipperyWall(FairyCharacter f) => SurfaceAt(f, f.GlobalPosition, f.Forward, out _) is { Slippery: true };
+
     /// <summary>Moves the fairy if she is in a special state; false means normal movement applies.</summary>
     public bool TakeOver(FairyCharacter f, bool local, float dt)
     {
@@ -139,7 +142,10 @@ public sealed class FairySpecialMoves
         return true;
     }
 
-    private static bool WallAt(FairyCharacter f, Vector3 position, Vector3 forward, out Vector3 normal)
+    private static bool WallAt(FairyCharacter f, Vector3 position, Vector3 forward, out Vector3 normal) =>
+        SurfaceAt(f, position, forward, out normal) is { Slippery: false };
+
+    private static ClingSurface SurfaceAt(FairyCharacter f, Vector3 position, Vector3 forward, out Vector3 normal)
     {
         normal = Vector3.Zero;
         var from = position + Vector3.Up * (f.BodyHeight * 0.5f);
@@ -147,8 +153,8 @@ public sealed class FairySpecialMoves
         using var query = PhysicsRayQueryParameters3D.Create(from, from + forward * (f.Radius + ClingReach));
         query.Exclude = new Godot.Collections.Array<Rid> { f.GetRid() };
         var hit = f.GetWorld3D().DirectSpaceState.IntersectRay(query);
-        if (hit.Count == 0 || hit["collider"].AsGodotObject() is not ClingSurface) return false;
+        if (hit.Count == 0 || hit["collider"].AsGodotObject() is not ClingSurface surface) return null;
         normal = hit["normal"].AsVector3();
-        return Mathf.Abs(normal.Y) < 0.3f;
+        return Mathf.Abs(normal.Y) < 0.3f ? surface : null;
     }
 }

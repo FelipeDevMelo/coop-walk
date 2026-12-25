@@ -13,7 +13,7 @@ namespace CoopWalk.Levels.Elements;
 public partial class HealingZone : Node3D
 {
     /// <summary>How many zones the shader knows (heal_zone_0.. in project.godot).</summary>
-    public const int Slots = 4;
+    public const int Slots = 5;
     private const double SpreadSeconds = 4.5;
 
     [Export] public int Slot { get; set; }

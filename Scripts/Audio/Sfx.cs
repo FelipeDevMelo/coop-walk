@@ -91,6 +91,14 @@ public partial class Sfx : Node
             case Sprout sprout: Everywhere("sprout", () => sprout.IsCollected); break;
             case HealingZone zone: At(zone, "bloom", () => zone.Healed); break;
             case PlantingSpot spot: Everywhere("bloom", () => spot.Planted); break;
+            case NightFlower flower:
+                At(flower, "grow", () => flower.Calls);
+                At(flower, "reveal", () => flower.Pollinated);
+                break;
+            case SpineFruit fruit:
+                At(fruit, "chest", () => fruit.Stage >= SpineFruit.Stages.WithSmall);
+                Everywhere("bloom", () => fruit.Eaten);
+                break;
             case SeedBed bed: At(bed, "bloom", () => bed.Planted); break;
             case TreasureChest treasure: At(treasure, "chest", () => treasure.Opened); break;
             case Gourd gourd: At(gourd, "splash", () => gourd.Tip >= 0.99f); break;

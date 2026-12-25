@@ -42,7 +42,7 @@ public static class Cliff
 
         foreach (var (name, at) in new[] { ("CliffPlateThrown", ThrownPlate), ("CliffPlateFlown", FlownPlate) })
         {
-            level.AddChild(new PressurePlate { Name = name, Position = at, Size = new Vector3(3f, 0.2f, 3f) });
+            level.AddChild(new PressurePlate { Name = name, Position = at, Size = new Vector3(3f, 0.2f, 3f), Stiff = at == FlownPlate });
             Blocks.Beacon(level, at + new Vector3(2.1f, 0, 1.6f), 3f);
         }
         level.AddChild(new RootStair

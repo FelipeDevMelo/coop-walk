@@ -7,6 +7,7 @@ namespace CoopWalk.Levels.Mandacaru;
 /// farther on. None is needed to reach the sprout, and none skips a puzzle of the trail.
 /// - <see cref="PaintedCave"/>: down a ledge in the canyon's near wall; its painting says which jar is right;
 /// - <see cref="Lajedo"/>: on the plateau, jars on tall rocks.
+/// The footpath to the <see cref="OldMandacaru"/> is drawn here too, though the trail does need that one.
 /// </summary>
 public static class Detours
 {
@@ -15,6 +16,7 @@ public static class Detours
     {
         new Vector2[] { new(1, -95), new(-7, -96.5f), new(-15, -98.6f) },
         new Vector2[] { new(-77, -98.6f), new(-74, -91), new(-58, -85), new(-42, -83.5f), new(-22, -87), new(-3, -87) },
+        new Vector2[] { new(17, -121.5f), new(0, -124), new(-20, -125.5f), new(-34, -127) },
         new Vector2[] { new(8, -163), new(20, -167), new(36, -167.5f), new(52, -172) },
         new Vector2[] { new(55, -182), new(54.5f, -191), new(43, -195), new(28, -195), new(12, -190), new(-4, -185) },
     };
@@ -32,5 +34,5 @@ public static class Detours
 
     /// <summary>Whether the dressing must leave a spot free.</summary>
     public static bool Occupies(float x, float z) =>
-        Distance(x, z) < 3.2f || PaintedCave.Occupies(x, z) || new Vector2(x, z).DistanceTo(Lajedo.Center) < 22;
+        Distance(x, z) < 3.2f || PaintedCave.Occupies(x, z) || OldMandacaru.Occupies(x, z) || new Vector2(x, z).DistanceTo(Lajedo.Center) < 22;
 }

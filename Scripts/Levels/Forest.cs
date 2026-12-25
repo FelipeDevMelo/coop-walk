@@ -48,6 +48,7 @@ public partial class Forest : CodeLevel
         BuildClearing();
         BuildMotherTree();
         HubDressing.Build(this, _kit, TreeAt);
+        TreeHollow.Build(this, TreeAt);
         BuildWarmUp();
         BuildLobby();
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 6.8f) });

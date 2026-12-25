@@ -106,6 +106,7 @@ public partial class StrengthSystem : Node
         if (me.Carrying != null) return null;
         if (FairySpecialMoves.RopeInReach(me) != null) return Loc.T("Hold {0}: hang on the rope", Bindings.Hint(InputSetup.Magic));
         if (CanPickUp(me)) return Loc.T("Hold {0}: pick up Small", Bindings.Hint(InputSetup.Grab));
+        if (FairySpecialMoves.FacesSlipperyWall(me)) return Loc.T("Your spines are still too short to hold on here");
         return FairySpecialMoves.FacesClingSurface(me) ? Loc.T("Hold {0}: cling with your spines", Bindings.Hint(InputSetup.Magic)) : null;
     }
 

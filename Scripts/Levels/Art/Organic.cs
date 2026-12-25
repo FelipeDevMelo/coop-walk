@@ -75,7 +75,7 @@ public static class Organic
         }
         bool Gone(int j, int k) => j >= 0 && j < rings && open != null &&
                                    open(height * (j + 0.5f) / rings, Mathf.Tau * (Mathf.PosMod(k, around) + 0.5f) / around);
-        var tool = Begin();
+        using var tool = Begin();
         for (int j = 0; j < rings; j++)
             for (int k = 0; k < around; k++)
             {
@@ -98,7 +98,7 @@ public static class Organic
     /// <summary>A closed-around grid of points, row by row.</summary>
     private static ArrayMesh Grid(int rows, int around, Func<int, int, Vector3> at, Func<int, int, float> shade)
     {
-        var tool = Begin();
+        using var tool = Begin();
         for (int j = 0; j < rows; j++)
             for (int k = 0; k < around; k++)
                 Quad(tool, at(j, k), at(j + 1, k), at(j + 1, (k + 1) % around), at(j, (k + 1) % around), shade(j, k));
@@ -108,7 +108,7 @@ public static class Organic
     /// <summary>An open sheet of points (a rock face), its columns running left to right seen from the front; <paramref name="gone"/> leaves holes.</summary>
     public static ArrayMesh Sheet(int rows, int columns, Func<int, int, Vector3> at, Func<int, int, float> shade, Func<int, int, bool> gone = null)
     {
-        var tool = Begin();
+        using var tool = Begin();
         for (int j = 0; j < rows; j++)
             for (int k = 0; k < columns; k++)
                 if (gone == null || !gone(j, k)) Quad(tool, at(j, k + 1), at(j + 1, k + 1), at(j + 1, k), at(j, k), shade(j, k));
