@@ -13,7 +13,8 @@ public partial class RejoinButton : Button
     public override void _Ready()
     {
         ThemeTypeVariation = UiTheme.Primary;
-        CustomMinimumSize = new Vector2(0, 52);
+        CustomMinimumSize = new Vector2(0, 48);
+        Alignment = HorizontalAlignment.Left;
         Pressed += () => Game.Session.Rejoin();
         Refresh(); // before the menu picks the button to focus
     }

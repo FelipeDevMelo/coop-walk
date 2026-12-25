@@ -36,6 +36,7 @@ namespace CoopWalk.Debugging;
 ///   --progress=&lt;file&gt;   save and load the group's progress there; without it, sessions started from here do neither
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
 ///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
+///   --ui-tour=<dir>     (windowed) screenshots of every page of the main menu, or with --host of the HUD and pause menu
 ///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
 ///   --jump-reel         (test course, hosting, windowed; with --write-movie) every fairy taps, jumps and flies by a ruler
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
@@ -150,6 +151,8 @@ public partial class DebugShortcuts : Node
             else if (arg == "--voice-tone") Game.Voice.TestTone = true;
             else if (arg.StartsWith("--forest-tour="))
                 AddChild(new ForestTour(arg[14..]) { Game = Game });
+            else if (arg.StartsWith("--ui-tour="))
+                AddChild(new UiTour(arg[10..]) { Game = Game });
             else if (Scenarios.TryGetValue(arg, out var create))
             {
                 var scenario = create();

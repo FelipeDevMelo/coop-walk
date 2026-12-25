@@ -15,9 +15,6 @@ msgstr "Veloz"
 msgid "Lantern"
 msgstr "Lanterna"
 
-msgid "Frog"
-msgstr "Sapo"
-
 msgid "Stone"
 msgstr "Pedra"
 
@@ -477,9 +474,6 @@ msgstr "Controle desconectado.\nConecte de novo ou aperte um botão num controle
 msgid "No device.\nPress a button on an unused gamepad{0} to join."
 msgstr "Sem dispositivo.\nAperte um botão num controle livre{0} para entrar."
 
-msgid "{0}: next free fairy   |   {1}: all bots follow   |   {2}: wait"
-msgstr "{0}: próxima fada livre   |   {1}: bots seguem   |   {2}: esperam"
-
 msgid "{0}: swap to {1}   |   {2}: {3}   |   {4}: help here"
 msgstr "{0}: trocar para {1}   |   {2}: {3}   |   {4}: ajudar aqui"
 
@@ -488,12 +482,6 @@ msgstr "esperar aqui"
 
 msgid "follow me"
 msgstr "me seguir"
-
-msgid "following {0}"
-msgstr "seguindo {0}"
-
-msgid "waiting"
-msgstr "esperando"
 
 msgid "Carrying {0}. Release to drop it."
 msgstr "Carregando {0}. Solte o botão para largar."
@@ -575,18 +563,6 @@ msgstr "Ponto de retorno alcançado"
 
 msgid "Playing {0}"
 msgstr "Jogando: {0}"
-
-msgid "Gather in the ring of flowers\nto wake the roots"
-msgstr "Reúnam-se no círculo de flores\npara acordar as raízes"
-
-msgid "Aim at a free fairy to swap into her\nF2 / Back: invite friends"
-msgstr "Mire numa fada livre para trocar\nF2 / Back: convidar amigos"
-
-msgid "Jaru holds the rope,\na friend looks inside"
-msgstr "Jaru segura a corda,\num amigo olha lá dentro"
-
-msgid "Jaru: charge a throw at the jar"
-msgstr "Jaru: carregue um arremesso no jarro"
 
 msgid "Jaru: a stone on the plate, another thrown at the marked jar.\nIrupe: your light shows the mark."
 msgstr "Jaru: uma pedra na placa, outra no jarro marcado.\nIrupe: sua luz mostra a marca."

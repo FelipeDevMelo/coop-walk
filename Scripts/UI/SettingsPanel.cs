@@ -56,7 +56,7 @@ public partial class SettingsPanel : VBoxContainer
     {
         var panel = new VBoxContainer();
         panel.AddThemeConstantOverride("separation", 8);
-        UiTheme.AddPercentSlider(panel, "Game volume", 0, 100, () => GameSettings.Volume, v =>
+        UiRows.AddPercentSlider(panel, "Game volume", 0, 100, () => GameSettings.Volume, v =>
         {
             GameSettings.Volume = v;
             GameSettings.ApplyVolume();
@@ -70,7 +70,9 @@ public partial class SettingsPanel : VBoxContainer
     private void AddTab(string name, Control panel)
     {
         int index = _tabs.Count;
-        var tab = UiTheme.AddButton(_bar, name, () => Show(index));
+        var tab = UiTheme.AddButton(_bar, name, () => Show(index), "");
+        tab.CustomMinimumSize = Vector2.Zero;
+        tab.Alignment = HorizontalAlignment.Center;
         tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _content.AddChild(panel);
         _tabs.Add((tab, panel));
@@ -80,8 +82,8 @@ public partial class SettingsPanel : VBoxContainer
     {
         for (int i = 0; i < _tabs.Count; i++)
         {
-            // Gold marks the open tab; the outline alone only says where the focus is
-            _tabs[i].Tab.ThemeTypeVariation = i == index ? UiTheme.Primary : "";
+            // Red marks the open tab; ink only says where the focus is
+            _tabs[i].Tab.ThemeTypeVariation = i == index ? UiTheme.OpenTab : "";
             _tabs[i].Panel.Visible = i == index;
         }
     }

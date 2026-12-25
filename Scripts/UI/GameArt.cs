@@ -19,6 +19,9 @@ public static class GameArt
     public static Texture2D Mic => Load(ref _mic, "res://Assets/Hud/mic.svg");
     public static Texture2D MicOff => Load(ref _micOff, "res://Assets/Hud/mic_off.svg");
 
+    /// <summary>A piece of the interface kit (Assets/Ui). Not cached here: the theme keeps what it uses.</summary>
+    public static Texture2D Ui(string name) => GD.Load<Texture2D>($"res://Assets/Ui/{name}.svg");
+
     private static Texture2D _icon, _title, _selector, _crosshair, _wing, _mic, _micOff;
 
     public static Texture2D Emblem(FairyType fairy) =>

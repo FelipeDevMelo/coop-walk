@@ -61,7 +61,7 @@ public partial class SettingsTest : TestScenario
     {
         TranslationServer.SetLocale("pt_BR");
         bool translated = Loc.T("Settings") == "Configurações" &&
-                          Loc.T("following {0}", "Heavy") == "seguindo Pesada";
+                          Loc.T("Playing {0}", "Heavy") == "Jogando: Pesada";
         TranslationServer.SetLocale("en");
         Report("language", translated && Loc.T("Settings") == "Settings");
     }

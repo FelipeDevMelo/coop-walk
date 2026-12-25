@@ -34,6 +34,9 @@ public abstract class PlayerInput
     /// <summary>Whether mouse motion turns this player's camera.</summary>
     public abstract bool UsesMouse { get; }
 
+    /// <summary>Whether hints should name gamepad buttons for this player.</summary>
+    public virtual bool OnGamepad => !UsesMouse;
+
     /// <summary>Movement stick or keys: x right, y back, length up to 1.</summary>
     public Vector2 Move() => Suspended ? Vector2.Zero : ReadMove();
 
@@ -103,6 +106,10 @@ public sealed class ActionInput : PlayerInput
 {
     public override string DeviceName => "Keyboard, mouse or gamepad";
     public override bool UsesMouse => true;
+
+    /// <summary>The last device touched was a gamepad. Set by LocalPlayers.</summary>
+    public static bool LastWasGamepad { get; set; }
+    public override bool OnGamepad => LastWasGamepad;
 
     protected override Vector2 ReadMove() =>
         Input.GetVector(InputSetup.MoveLeft, InputSetup.MoveRight, InputSetup.MoveForward, InputSetup.MoveBack);

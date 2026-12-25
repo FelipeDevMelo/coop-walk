@@ -53,6 +53,7 @@ public partial class PauseMenu : Node
     public void Open()
     {
         _root.Visible = true;
+        Game.Menu.HideBanner();
         _subtitle.Text = Game.SplitScreen
             ? "The game is paused."
             : "Online games keep running for the other players while this menu is open.";
@@ -81,6 +82,24 @@ public partial class PauseMenu : Node
         _pages.Open("confirm");
     }
 
+    /// <summary>The table scrolls when the window is too short for it.</summary>
+    private void BuildControlsTable(Node page)
+    {
+        const float around = 270; // the card's frame, its heading and the Back button
+        var table = ControlsTable.Build();
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var gutter = new MarginContainer();
+        gutter.AddThemeConstantOverride("margin_right", 20);
+        gutter.AddChild(table);
+        scroll.AddChild(gutter);
+        page.AddChild(scroll);
+        void Fit() => scroll.CustomMinimumSize = new Vector2(0,
+            Mathf.Min(table.GetCombinedMinimumSize().Y, _root.Size.Y - around));
+        table.MinimumSizeChanged += Fit;
+        _root.Resized += Fit;
+        Fit();
+    }
+
     private void Build()
     {
         _layer = new CanvasLayer { Layer = 15 };
@@ -88,7 +107,7 @@ public partial class PauseMenu : Node
         _root = new Control { Theme = UiTheme.Shared, Visible = false };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _layer.AddChild(_root);
-        _root.AddChild(UiTheme.Backdrop(0.75f));
+        _root.AddChild(UiTheme.Backdrop(0.6f));
 
         var center = new CenterContainer();
         center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -107,7 +126,7 @@ public partial class PauseMenu : Node
         column.AddChild(_pages);
 
         var home = _pages.AddPage("home");
-        UiTheme.AddButton(home, "Resume", Resume, UiTheme.Primary);
+        UiTheme.AddButton(home, "Resume", Resume);
         UiTheme.AddButton(home, "Controls", () => _pages.Open("controls"));
         UiTheme.AddButton(home, "Settings", () => _pages.Open("settings"));
         UiTheme.AddButton(home, "Report a problem", () => Game.ReportForm.Open());
@@ -123,7 +142,7 @@ public partial class PauseMenu : Node
             "Quit", () => Game.Session.QuitGame()));
 
         var controls = _pages.AddPage("controls");
-        controls.AddChild(ControlsTable.Build());
+        BuildControlsTable(controls);
         UiTheme.AddButton(controls, "Back", () => _pages.Back());
 
         var settings = _pages.AddPage("settings");
@@ -135,6 +154,6 @@ public partial class PauseMenu : Node
         _confirmText.CustomMinimumSize = new Vector2(440, 0);
         // Cancel first, so the default focus is the safe choice
         UiTheme.AddButton(confirm, "Cancel", () => _pages.Back());
-        _confirmButton = UiTheme.AddButton(confirm, "", () => _confirmAction?.Invoke(), UiTheme.DangerButton);
+        _confirmButton = UiTheme.AddButton(confirm, "", () => _confirmAction?.Invoke(), UiTheme.DangerItem);
     }
 }

@@ -13,17 +13,31 @@ public static class HubDressing
     private const float South = 51f;
     private const float North = 11f;
 
+    // What can be done in the hub, cut in flat stones beside each thing: picture, where, how big
+    private static readonly (string Picture, Vector3 At, float Size)[] FloorCarvings =
+    {
+        ("swap", new(0, 0, 41.3f), 2.6f),
+        // On both sides of the ring: the way down to the root hall opens between it and the tree
+        ("gather", new(5.4f, 0, 17.6f), 3f), ("gather", new(-5.4f, 0, 17.6f), 3f),
+        ("rope", new(11.4f, 0, 40), 2.4f),
+        ("throw", new(-12, 0, 37), 2.6f),
+    };
+
     public static void Build(Node level, ForestKit kit, Vector3 treeAt)
     {
         // A fixed seed: every peer builds the same forest
         var random = new RandomNumberGenerator { Seed = 11 };
         kit.Place(level, "ground_square", new Vector3(0, 0, (North + South) / 2)).Name = "HubGround";
-        ForestKit.Solidify(kit.Place(level, "colossus", treeAt));
+        var tree = kit.Place(level, "colossus", treeAt);
+        ForestKit.Solidify(tree);
+        Carving.OnWall(level, tree, "sprout", treeAt + new Vector3(0, 3.6f, 4.5f), 3f, 4f);
+        foreach (var (picture, at, size) in FloorCarvings) Carving.OnFloor(level, picture, at, size);
 
         // Rock faces over the north wall, on each side of the way out to Level 1
         foreach (float side in new[] { -1f, 1f })
         {
-            kit.Place(level, "cliff", new Vector3(side * 11.5f, 0, North + 1f));
+            var cliff = kit.Place(level, "cliff", new Vector3(side * 11.5f, 0, North + 1f));
+            Carving.OnWall(level, cliff, "mandacaru", new Vector3(side * 6.5f, 4.6f, North + 1.3f), 5f, 2f);
             for (float x = 4f; x < 20f; x += 3.5f)
                 kit.Place(level, "rock", new Vector3(side * x, 11.6f, North + 0.3f),
                     random.RandfRange(0, Mathf.Tau), random.RandfRange(1.5f, 2.8f));
@@ -66,6 +80,8 @@ public static class HubDressing
         Vector3? Spot(float height)
         {
             var at = new Vector3(random.RandfRange(-19f, 19f), height, random.RandfRange(North + 2, South - 1));
+            foreach (var (_, carving, size) in FloorCarvings)
+                if (new Vector2(at.X - carving.X, at.Z - carving.Z).Length() < size * 0.75f) return null;
             return new Vector2(at.X - treeAt.X, at.Z - treeAt.Z).Length() < 8f || RootPassage.Near(at.X, at.Z, 1.2f) || Mathf.Abs(at.X) < 2.6f && at.Z is > 14 and < 21 ? null : at;
         }
         void Spread(string model, int count, float height, float small, float big)

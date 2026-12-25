@@ -75,7 +75,7 @@ public partial class CameraRig : Node3D
     /// <summary>World point under the crosshair (or the far end of the ray). Used to aim magic.</summary>
     public Vector3 AimPoint { get; private set; }
 
-    /// <summary>Context help shown under the crosshair when no swap target is highlighted. Set by Main.</summary>
+    /// <summary>Context help shown at the bottom when no swap target is highlighted. Set by Main.</summary>
     public string ContextHint { get; set; } = "";
 
     /// <summary>This instance's peer id, to word the bot order hint. Set by Main.</summary>
@@ -92,6 +92,12 @@ public partial class CameraRig : Node3D
 
     /// <summary>The microphone icon on this view (hidden in split-screen).</summary>
     public MicState Mic { get; set; }
+
+    /// <summary>The player took this fairy a moment ago.</summary>
+    public bool JustSwapped => _sinceSwap < TipSeconds;
+
+    private const double TipSeconds = 5;
+    private double _sinceSwap;
 
     private AudioListener3D _listener;
     private FairyCharacter _shownFairy;
@@ -136,6 +142,7 @@ public partial class CameraRig : Node3D
     {
         if (Target == target) return;
         Target = target;
+        _sinceSwap = 0;
         _arm.ClearExcludedObjects();
         if (target != null) _arm.AddExcludedObject(target.GetRid());
         _hud.Visible = target != null;
@@ -155,6 +162,7 @@ public partial class CameraRig : Node3D
         {
             // Right stick orbits the camera (mouse look arrives through MouseLook)
             float dt = (float)delta;
+            _sinceSwap += delta;
             var look = Controls?.Look() ?? Vector2.Zero;
             Turn(look * StickSpeed * GameSettings.StickSensitivity * dt);
 
@@ -180,9 +188,9 @@ public partial class CameraRig : Node3D
         }
         _hud.SetEnergy(Target.Energy, Target.Stats.MaxEnergy);
         _hud.SetNotice(DeviceNotice);
+        Bindings.HintsForPad = Controls?.OnGamepad ?? false;
         bool split = !string.IsNullOrEmpty(PlayerLabel);
-        // Split-screen views are narrow: no help line there, and the corner names the player
-        _hud.SetHelp(split ? "" : Loc.T("{0}: next free fairy   |   {1}: all bots follow   |   {2}: wait", Bindings.Hint(InputSetup.SwapCycle), Bindings.Hint(InputSetup.BotsFollowAll), Bindings.Hint(InputSetup.BotsWaitAll)));
+        // Split-screen: the corner names the player
         if (split) _hud.SetCorner(PlayerLabel, MicState.Hidden);
         else _hud.SetCorner("", Mic);
 

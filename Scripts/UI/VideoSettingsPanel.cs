@@ -30,7 +30,7 @@ public partial class VideoSettingsPanel : VBoxContainer
             () => Mathf.Max(sizes.IndexOf(VideoSettings.WindowSize), 0), i => VideoSettings.WindowSize = sizes[i]);
         _refresh.Add(() => size.Disabled = VideoSettings.Mode != ScreenMode.Windowed);
 
-        UiTheme.AddToggle(this, "VSync", () => VideoSettings.VSync, on =>
+        UiRows.AddToggle(this, "VSync", () => VideoSettings.VSync, on =>
         {
             VideoSettings.VSync = on;
             Changed();
@@ -46,7 +46,7 @@ public partial class VideoSettingsPanel : VBoxContainer
         AddPicker("Anti-aliasing", new[] { "Off", "MSAA 2x", "MSAA 4x", "MSAA 8x" },
             () => (int)VideoSettings.Msaa, i => VideoSettings.Msaa = (Viewport.Msaa)i);
 
-        UiTheme.AddPercentSlider(this, "Render scale", 50, 100, () => VideoSettings.RenderScale, v =>
+        UiRows.AddPercentSlider(this, "Render scale", 50, 100, () => VideoSettings.RenderScale, v =>
         {
             VideoSettings.RenderScale = v;
             Changed();
@@ -60,7 +60,7 @@ public partial class VideoSettingsPanel : VBoxContainer
 
     private OptionButton AddPicker(string label, string[] items, System.Func<int> read, System.Action<int> apply)
     {
-        var picker = UiTheme.AddRow(this, label, new OptionButton());
+        var picker = UiRows.AddRow(this, label, new OptionButton());
         foreach (var item in items) picker.AddItem(item);
         _refresh.Add(() => picker.Select(read()));
         picker.ItemSelected += index =>

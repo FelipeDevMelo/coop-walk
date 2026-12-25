@@ -17,14 +17,14 @@ public partial class CameraSettingsPanel : VBoxContainer
     }
 
     private void AddSlider(string label, System.Func<float> read, System.Action<float> apply) =>
-        UiTheme.AddPercentSlider(this, label, 25, 300, read, v =>
+        UiRows.AddPercentSlider(this, label, 25, 300, read, v =>
         {
             apply(v);
             GameSettings.Save();
         });
 
     private void AddToggle(string label, System.Func<bool> read, System.Action<bool> apply) =>
-        UiTheme.AddToggle(this, label, read, on =>
+        UiRows.AddToggle(this, label, read, on =>
         {
             apply(on);
             GameSettings.Save();

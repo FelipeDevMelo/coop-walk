@@ -19,16 +19,16 @@ public partial class VoiceSettingsPanel : VBoxContainer
     {
         AddThemeConstantOverride("separation", 8);
 
-        _mode = UiTheme.AddRow(this, "Talk mode", new OptionButton());
+        _mode = UiRows.AddRow(this, "Talk mode", new OptionButton());
         _mode.AddItem("");
         _mode.AddItem("Open mic (voice activation)");
         _mode.ItemSelected += index => Voice.OpenMic = index == 1;
 
-        _device = UiTheme.AddRow(this, "Microphone", new OptionButton { ClipText = true });
+        _device = UiRows.AddRow(this, "Microphone", new OptionButton { ClipText = true });
         _device.ItemSelected += index => Voice.SelectInputDevice(_device.GetItemText((int)index));
 
         AddSlider("Sensitivity", 0, 100, () => VoiceSettings.Sensitivity, v => VoiceSettings.Sensitivity = v);
-        _meter = UiTheme.AddRow(this, "Mic level", new ProgressBar
+        _meter = UiRows.AddRow(this, "Mic level", new ProgressBar
         {
             MaxValue = 1, Step = 0.01, ShowPercentage = false, CustomMinimumSize = new Vector2(0, 18),
         });
@@ -50,7 +50,7 @@ public partial class VoiceSettingsPanel : VBoxContainer
         if (!IsVisibleInTree()) return;
         bool passes = Voice.InputLevel > VoiceSettings.Threshold;
         _meter.Value = Voice.InputLevel;
-        _meter.Modulate = passes ? new Color(0.6f, 0.95f, 0.5f) : UiTheme.Muted;
+        _meter.ThemeTypeVariation = passes ? UiTheme.MeterOn : "";
         _meterText.Text = passes
             ? "Loud enough: open mic would send this."
             : "Speak normally and raise the sensitivity until the bar turns green.";
@@ -71,7 +71,7 @@ public partial class VoiceSettingsPanel : VBoxContainer
     }
 
     private void AddSlider(string label, int min, int max, System.Func<float> read, System.Action<float> apply) =>
-        UiTheme.AddPercentSlider(this, label, min, max, read, v =>
+        UiRows.AddPercentSlider(this, label, min, max, read, v =>
         {
             apply(v);
             VoiceSettings.Save();

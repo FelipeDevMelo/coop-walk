@@ -43,6 +43,9 @@ public partial class LocalPlayers : Node
     // get mouse events over their own rectangle, and the captured mouse rests where the views meet.
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventJoypadButton or InputEventJoypadMotion { AxisValue: > 0.5f or < -0.5f }) ActionInput.LastWasGamepad = true;
+        else if (@event is InputEventKey or InputEventMouse) ActionInput.LastWasGamepad = false;
+
         if (@event is not InputEventMouseMotion motion || Input.MouseMode != Input.MouseModeEnum.Captured) return;
         foreach (var slot in Slots) slot.Rig.MouseLook(motion.Relative);
     }
@@ -65,7 +68,9 @@ public partial class LocalPlayers : Node
             var fairy = slot.Rig.Target;
             if (fairy != null)
             {
-                slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Bots.HintFor(slot) ?? Game.Magic.HintFor(fairy);
+                Bindings.HintsForPad = slot.Controls.OnGamepad;
+                slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Bots.HintFor(slot) ?? Game.Magic.HintFor(fairy)
+                    ?? (slot.Rig.JustSwapped ? Game.Magic.TipFor(fairy) : "");
                 slot.Rig.Aiming = Game.Strength.CanThrow(fairy);
             }
         }
@@ -84,6 +89,9 @@ public partial class LocalPlayers : Node
 
         var layer = new CanvasLayer { Name = "SplitScreen", Layer = -1 };
         AddChild(layer);
+        var gaps = new ColorRect { Color = UiTheme.Ink }; // shows as the lines between the views
+        gaps.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(gaps);
         var grid = new GridContainer { Columns = players == 1 ? 1 : 2 };
         grid.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         grid.AddThemeConstantOverride("h_separation", 4);
@@ -112,7 +120,7 @@ public partial class LocalPlayers : Node
             // Fill the fourth quarter so the layout stays a clean 2x2 grid
             grid.AddChild(new ColorRect
             {
-                Color = new Color(0.08f, 0.1f, 0.08f),
+                Color = UiTheme.Ink,
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
                 SizeFlagsVertical = Control.SizeFlags.ExpandFill,
             });

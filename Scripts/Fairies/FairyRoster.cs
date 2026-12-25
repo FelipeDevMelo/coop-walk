@@ -207,7 +207,7 @@ public partial class FairyRoster : Node
         _botFollow[fairy] = 0;
         GD.Print($"{(FairyType)fairy} -> {(controller == 0 ? "bot" : $"peer {controller}")}");
         UpdateRoles();
-        RefreshBotStatus();
+        RefreshFollowing();
         Game.Names.Refresh();
     }
 
@@ -220,7 +220,7 @@ public partial class FairyRoster : Node
             _fairies[i].SetController(controllers[i], epochs[i]);
         }
         UpdateRoles();
-        RefreshBotStatus();
+        RefreshFollowing();
         Game.Names.Refresh();
     }
 
@@ -228,7 +228,7 @@ public partial class FairyRoster : Node
     private void SetBotOrder(int fairy, long leader)
     {
         _botFollow[fairy] = leader;
-        RefreshBotStatus();
+        RefreshFollowing();
         GD.Print($"{(FairyType)fairy} {(leader == 0 ? "waits" : $"follows peer {leader}")}");
     }
 
@@ -236,7 +236,7 @@ public partial class FairyRoster : Node
     private void SyncBotOrders(long[] orders)
     {
         for (int i = 0; i < FairyCatalog.Count; i++) _botFollow[i] = orders[i];
-        RefreshBotStatus();
+        RefreshFollowing();
     }
 
     // ---------------------------------------------------------------- roles
@@ -272,19 +272,8 @@ public partial class FairyRoster : Node
         }
     }
 
-    /// <summary>Updates every bot's name tag ("following Swift" / "waiting").</summary>
-    public override void _Notification(int what)
+    private void RefreshFollowing()
     {
-        // Name tags are put together from parts, so they do not translate by themselves
-        if (what == NotificationTranslationChanged && IsNodeReady()) RefreshBotStatus();
-    }
-
-    private void RefreshBotStatus()
-    {
-        for (int i = 0; i < FairyCatalog.Count; i++)
-        {
-            var leader = _botFollow[i] != 0 ? FairyOfPeer(_botFollow[i]) : null;
-            _fairies[i].SetBotStatus(_botFollow[i], leader != null ? Loc.T("following {0}", leader.Stats.DisplayName) : Loc.T("waiting"));
-        }
+        for (int i = 0; i < FairyCatalog.Count; i++) _fairies[i].FollowPeer = _botFollow[i];
     }
 }

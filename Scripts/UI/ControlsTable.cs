@@ -39,9 +39,9 @@ public static class ControlsTable
             grid.AddChild(new Label { Text = head, ThemeTypeVariation = UiTheme.Hint });
         foreach (var row in Rows)
         {
-            Cell(grid, () => row.Label, UiTheme.Text);
-            Cell(grid, row.Keyboard, UiTheme.GoldLight);
-            Cell(grid, row.Gamepad, UiTheme.GoldLight);
+            Cell(grid, () => row.Label, UiTheme.Ink);
+            Cell(grid, row.Keyboard, UiTheme.Red);
+            Cell(grid, row.Gamepad, UiTheme.Red);
         }
         return grid;
     }

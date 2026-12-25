@@ -14,7 +14,7 @@ public partial class ProgressPicker : VBoxContainer
 
     public override void _Ready()
     {
-        _choice = UiTheme.AddRow(this, "Saved game", new OptionButton());
+        _choice = UiRows.AddRow(this, "Saved game", new OptionButton());
         _choice.AddItem("Continue where the group stopped");
         _choice.AddItem("Start over");
         _choice.ItemSelected += index =>
