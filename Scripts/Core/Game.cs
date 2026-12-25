@@ -94,6 +94,16 @@ public partial class Game : Node3D
 #endif
     }
 
+    /// <summary>
+    /// Finalizes dropped Godot wrappers (arrays, dictionaries) while the engine is still up. Left to
+    /// the finalizer thread, one can run during shutdown and crash with an access violation.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        System.GC.Collect();
+        System.GC.WaitForPendingFinalizers();
+    }
+
     private T Add<T>(T node) where T : Node
     {
         AddChild(node);
