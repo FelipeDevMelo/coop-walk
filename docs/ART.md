@@ -83,11 +83,12 @@ Every menu and the HUD follow the title screen's cordel woodcut (`UiTheme.cs`):
 - **HUD: as little as possible.** At rest only the faint crosshair, the fairy's emblem and the microphone show.
   Words appear when they matter and fade (name after a swap, flight energy while it is not full, hints when they
   change); hints are one outlined line at the bottom, never over the fairies, and only banners and notices use an ink ribbon.
-- Frames, widgets and fairy emblems come from `tools/art/make_ui.py`. Look at every page with
+- Frames, widgets, fairy emblems and the hub's carvings come from `tools/art/make_ui.py`. Look at every page with
   `--ui-tour=<folder>` (add `--host` for the HUD and the pause menu).
 
 ## Information in the world
 
-- No floating text. Instructions are painted wooden boards; a fairy's emblem on a medallion or carved
+- No floating text. The hub teaches with wordless woodcut pictures cut in flat stones, the Mother Tree's bark and the
+  cliffs (`Carving.cs`, drawn by `tools/art/make_ui.py`); painted wooden boards are for the test labs; a fairy's emblem on a medallion or carved
   on an object means "this one is hers"; glow shows state (plates, the circle's petals).
 - Only friends' names float in the world (and a bot's while someone aims at her), beside the HUD.

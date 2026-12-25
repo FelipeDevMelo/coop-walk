@@ -2,7 +2,8 @@
 
     python tools/art/make_ui.py
 
-Writes Assets/Ui (frames, strips and widgets), Assets/Fairies (emblems) and the HUD wing. Needs only Python.
+Writes Assets/Ui (frames, strips and widgets), Assets/Fairies (emblems), Assets/Carvings (the hub's
+pictures cut in stone) and the HUD wing. Needs only Python.
 Frames are nine-patches: their middles tile, so every edge passes through its exact line where tiles meet.
 UiTheme.cs holds the matching margins and the same colours.
 """
@@ -13,6 +14,7 @@ import random
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "Assets"
 INK, PAPER, CREAM = "#14202b", "#dfe1d6", "#f4efdc"
 YELLOW, GREEN, PURPLE, PINK, RED = "#e0a11b", "#5c7f3a", "#7d4e8c", "#c4566b", "#a8442f"
+LILAC = "#b98bc6"
 TAU = math.tau
 
 rng = random.Random(11)
@@ -135,44 +137,139 @@ def widgets():
           cut([(12, 58), (30, 47), (52, 46), (40, 58), (24, 61)], "#ffffff", .8))
 
 
-def emblems():
+def emblem_shapes():
+    """Each fairy's flower in 128 x 128 units, by name."""
     # Heavy: mandacaru, ribbed, with its night flower
     arms = [[(18, 58), (31, 55), (33, 76), (54, 79), (54, 94), (28, 92), (18, 82)],
             [(110, 50), (97, 47), (95, 68), (74, 71), (74, 86), (100, 84), (110, 74)]]
     column = [(50, 38), (78, 38), (79, 122), (49, 122)]
-
-    out = [cut(s, INK, .5, stroke=9) for s in (*arms, column)] + [cut(s, GREEN, .5) for s in (*arms, column)]
-    out += [gouge((x, 46), (x, 118), 4, INK) for x in (56, 64, 72)]
-    out += [gouge((25, 61), (25, 84), 3.5, INK), gouge((103, 53), (103, 76), 3.5, INK)]
+    heavy = [cut(s, INK, .5, stroke=9) for s in (*arms, column)] + [cut(s, GREEN, .5) for s in (*arms, column)]
+    heavy += [gouge((x, 46), (x, 118), 4, INK) for x in (56, 64, 72)]
+    heavy += [gouge((25, 61), (25, 84), 3.5, INK), gouge((103, 53), (103, 76), 3.5, INK)]
     angles = [math.pi + i / 6 * math.pi for i in range(7)]
-    out += [petal(64, 40, 37, a, INK, .27) for a in angles] + [petal(64, 39, 32, a, CREAM, .2) for a in angles]
-    write("Fairies/heavy", 128, 128, *out, disc(64, 37, 7, YELLOW, .4))
+    heavy += [petal(64, 40, 37, a, INK, .27) for a in angles] + [petal(64, 39, 32, a, CREAM, .2) for a in angles]
+    heavy.append(disc(64, 37, 7, YELLOW, .4))
 
     # Small: orchid, three sepals behind two broad petals and a lip
     sepals = [(-math.pi / 2, 54), (math.pi * .2, 50), (math.pi * .8, 50)]
     wide = [-.22, math.pi + .22]
-    write("Fairies/small", 128, 128,
-          *[petal(64, 64, n + 5, a, INK, .36) for a, n in sepals], *[petal(64, 64, n, a, PURPLE, .3) for a, n in sepals],
-          *[petal(64, 62, 58, a, INK, .56) for a in wide], *[petal(64, 62, 52, a, "#b98bc6", .5) for a in wide],
-          *[gouge((64 + d * 12, 62 - i * 5), (64 + d * 42, 54 - i * 9), 3, INK) for d in (-1, 1) for i in (-1, 0, 1)],
-          petal(64, 56, 46, math.pi / 2, INK, .5), petal(64, 60, 37, math.pi / 2, PINK, .44), disc(64, 62, 7, YELLOW, .4))
+    small = [petal(64, 64, n + 5, a, INK, .36) for a, n in sepals] + [petal(64, 64, n, a, PURPLE, .3) for a, n in sepals]
+    small += [petal(64, 62, 58, a, INK, .56) for a in wide] + [petal(64, 62, 52, a, LILAC, .5) for a in wide]
+    small += [gouge((64 + d * 12, 62 - i * 5), (64 + d * 42, 54 - i * 9), 3, INK) for d in (-1, 1) for i in (-1, 0, 1)]
+    small += [petal(64, 56, 46, math.pi / 2, INK, .5), petal(64, 60, 37, math.pi / 2, PINK, .44), disc(64, 62, 7, YELLOW, .4)]
 
     # Swift: ipe-amarelo
     veins = [k / 5 * TAU - math.pi / 2 for k in range(5)]
-    write("Fairies/swift", 128, 128, flower(64, 67, 55, outline=6, width=.4),
-          *[gouge((64 + math.cos(a) * 16, 67 + math.sin(a) * 16), (64 + math.cos(a) * 42, 67 + math.sin(a) * 42), 5, INK) for a in veins])
+    swift = [flower(64, 67, 55, outline=6, width=.4)]
+    swift += [gouge((64 + math.cos(a) * 16, 67 + math.sin(a) * 16), (64 + math.cos(a) * 42, 67 + math.sin(a) * 42), 5, INK) for a in veins]
 
     # Lantern: water lily on her pad
     def pad(k):
         return [(64 + math.cos(t) * 58 * k, 92 + math.sin(t) * 24 * k) for t in (i / 30 * TAU for i in range(30))]
-    layers = [cut(pad(1.05), INK, .8), cut(pad(.95), GREEN, .8)]
-    layers += [gouge((64, 94), (64 + math.cos(t) * 48, 94 + math.sin(t) * 18), 4, INK) for t in (.2, .8, 1.57, 2.3, 2.9)]
+    lantern = [cut(pad(1.05), INK, .8), cut(pad(.95), GREEN, .8)]
+    lantern += [gouge((64, 94), (64 + math.cos(t) * 48, 94 + math.sin(t) * 18), 4, INK) for t in (.2, .8, 1.57, 2.3, 2.9)]
     for length, color, n, w in ((57, PINK, 7, .23), (39, CREAM, 5, .24)):
         spread = [math.pi + .12 + i / (n - 1) * (math.pi - .24) for i in range(n)]
-        layers += [petal(64, 90, length + 5, a, INK, w * 1.25) for a in spread] + [petal(64, 89, length, a, color, w) for a in spread]
-    write("Fairies/lantern", 128, 128, *layers, disc(64, 84, 7, YELLOW, .4))
+        lantern += [petal(64, 90, length + 5, a, INK, w * 1.25) for a in spread] + [petal(64, 89, length, a, color, w) for a in spread]
+    lantern.append(disc(64, 84, 7, YELLOW, .4))
+    return {"heavy": heavy, "small": small, "swift": swift, "lantern": lantern}
 
 
-frames()
-widgets()
-emblems()
+def emblems(shapes):
+    for name, drawing in shapes.items():
+        write(f"Fairies/{name}", 128, 128, *drawing)
+
+
+# ---------------------------------------------------------------- carvings on the hub's stones (Carving.cs)
+
+def line(points, width, color=INK):
+    """A hand-cut stroke through some points, thinner at its ends."""
+    left, right = [], []
+    for i, (x, y) in enumerate(points):
+        a, b = points[max(0, i - 1)], points[min(len(points) - 1, i + 1)]
+        n = math.dist(a, b) or 1
+        w = width / 2 * (.55 if i in (0, len(points) - 1) else 1)
+        left.append((x - (b[1] - a[1]) / n * w, y + (b[0] - a[0]) / n * w))
+        right.append((x + (b[1] - a[1]) / n * w, y - (b[0] - a[0]) / n * w))
+    return cut(left + right[::-1], color, .8, 20)
+
+
+def arc(cx, cy, rx, ry, a, b, n=16):
+    return [(cx + math.cos(a + (b - a) * i / n) * rx, cy + math.sin(a + (b - a) * i / n) * ry) for i in range(n + 1)]
+
+
+def arrow(points, width=13, head=30):
+    (x, y), (px, py) = points[-1], points[-2]
+    a = math.atan2(y - py, x - px)
+    tip = [(x + math.cos(a + t) * r, y + math.sin(a + t) * r) for t, r in ((0, head), (2.2, head * .9), (-2.2, head * .9))]
+    return line(points, width) + cut(tip, INK, .8)
+
+
+def carving(name, *shapes, frame=True):
+    """One color of cut stone: dark grooves with a lit lip under them, and pale stone left standing inside."""
+    drawing = "".join(shapes)
+    if frame:
+        drawing = path([ring_of(250), ring_of(238)], INK) + path([ring_of(228), ring_of(224)], INK) + drawing
+    for color in (GREEN, PURPLE, LILAC, PINK, CREAM, YELLOW, RED):
+        drawing = drawing.replace(color, PAPER)
+    lip = drawing.replace(INK, "#f7f3e2").replace(PAPER, "#f7f3e2")
+    write(f"Carvings/{name}", 512, 512, f'<g transform="translate(3 4)">{lip}</g>', drawing)
+
+
+def ring_of(r):
+    return rough(arc(256, 256, r, r, 0, TAU, 60)[:-1], 1.6)
+
+
+def carvings(shapes):
+    def put(fairy, x, y, size):
+        k = size / 128
+        return f'<g transform="translate({x - size / 2} {y - size / 2}) scale({k:.3f})">{"".join(shapes[fairy])}</g>'
+
+    # Swap: one fairy's place for another's
+    carving("swap", put("heavy", 150, 262, 170), put("swift", 362, 262, 150),
+            arrow(arc(256, 190, 100, 85, math.pi * 1.08, math.pi * 1.86)), arrow(arc(256, 335, 100, 85, math.pi * .08, math.pi * .86)))
+
+    # Gather: the four in the ring of flowers, and the roots part
+    circle = arc(256, 330, 150, 104, 0, TAU, 14)[:-1]
+    roots = [line([(256 + d * (30 + i * 26), 62 + i * 16), (256 + d * (44 + i * 30), 120), (256 + d * (34 + i * 34), 178)], 15)
+             for d in (-1, 1) for i in range(3)]
+    carving("gather", *roots, arrow([(256, 196), (256, 150), (256, 108)], 14, 34), *[flower(x, y, 15, outline=4) for x, y in circle],
+            put("heavy", 196, 318, 84), put("small", 316, 312, 80), put("swift", 222, 378, 62), put("lantern", 296, 374, 66))
+
+    # Throw: Jaru, a stone in flight, a jar breaking
+    jar = [(338, 268), (408, 268), (402, 290), (432, 330), (420, 384), (326, 384), (314, 330), (344, 290)]
+    flight = arc(270, 250, 118, 128, math.pi * 1.06, math.pi * 1.8, 20)
+    carving("throw", put("heavy", 146, 312, 184), *[line(flight[i:i + 3], 11) for i in range(0, 15, 4)],
+            cut([(338, 150), (366, 138), (390, 156), (388, 184), (360, 196), (336, 180)], INK, 1),
+            gouge((348, 164), (376, 156), 6), cut(jar, INK, 1.2), line([(372, 270), (360, 306), (384, 330), (366, 380)], 8, PAPER),
+            *[gouge((372 + math.cos(a) * 26, 252 + math.sin(a) * 20), (372 + math.cos(a) * 62, 252 + math.sin(a) * 42), 9, INK) for a in (-2.7, -.4, -.05)])
+
+    # Rope: Jaru hangs on it, the gate lifts, a friend walks in
+    gate = [line([(x, 118), (x, 214)], 13) for x in (268, 300, 332, 364)] + [line([(250, 206), (384, 206)], 11)]
+    carving("rope", line([(150, 62), (154, 130), (150, 214)], 13), put("heavy", 150, 288, 170),
+            line([(150, 70), (240, 66), (330, 78), (318, 116)], 11), *gate, line([(244, 398), (244, 100)], 15), line([(392, 398), (392, 100)], 15),
+            arrow([(420, 236), (420, 196), (420, 160)], 11, 26), put("small", 318, 318, 116), line([(80, 402), (256, 408), (432, 402)], 13))
+
+    # Sprout: planted at the Mother Tree's feet
+    boughs = [[(256, 240), (206, 170), (150, 150)], [(256, 230), (246, 150), (226, 84)], [(256, 230), (290, 150), (324, 92)], [(256, 240), (320, 186), (376, 168)]]
+    leaves = [petal(x + math.cos(a) * 6, y + math.sin(a) * 6, 40, a, INK, .4) for (x, y) in ((150, 150), (226, 90), (324, 98), (376, 168))
+              for a in (-2.8, -2.0, -1.2, -.4)]
+    carving("sprout", *[line(b, 24) for b in boughs], *leaves,
+            cut([(226, 220), (288, 220), (290, 300), (350, 350), (286, 336), (256, 352), (226, 336), (162, 350), (222, 300)], INK, 1.2),
+            *[gouge((x, 226), (x, 322), 6) for x in (244, 268)],
+            line([(256, 440), (256, 392)], 10), petal(256, 412, 46, -2.6, INK, .4), petal(256, 412, 46, -.55, INK, .4),
+            line([(130, 440), (256, 446), (382, 440)], 12), *[gouge((256 + d * 60, 390), (256 + d * 92, 372), 8, INK) for d in (-1, 1)])
+
+    # Mandacaru: the land beyond the gate, under a big sun
+    sun = [gouge((386 + math.cos(a) * 52, 116 + math.sin(a) * 52), (386 + math.cos(a) * 92, 116 + math.sin(a) * 92), 12, INK) for a in (k / 11 * TAU for k in range(11))]
+    cracks = [[(40, 446), (150, 430), (256, 448), (360, 430), (474, 446)], [(150, 430), (120, 490)], [(300, 440), (330, 492)], [(410, 438), (430, 480)]]
+    carving("mandacaru", put("heavy", 220, 244, 400), disc(386, 116, 42, INK, 1), disc(386, 116, 28, PAPER, 1), *sun,
+            *[line(c, 11) for c in cracks], frame=False)
+
+
+if __name__ == "__main__":
+    frames()
+    widgets()
+    fairies = emblem_shapes()
+    emblems(fairies)
+    carvings(fairies)

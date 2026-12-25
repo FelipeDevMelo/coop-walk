@@ -36,9 +36,20 @@ public partial class ForestTour : TestScenario
         rig.SetLook(0, -0.2f);
         await Wait(2.5);
         Shot(n++, "hub-spawn");
-        Place(me, new Vector3(0, 0.2f, 20));
-        await Wait(2.5);
-        Shot(n++, "hub-gate");
+        // The hub's carvings, from where a player reads them
+        var carvings = new (string Name, Vector3 At, float Yaw, float Pitch)[]
+        {
+            ("swap", new(1.8f, 0.2f, 44), 0.2f, -0.55f), ("sprout", new(1.5f, 0.2f, 42), 0.15f, 0f),
+            ("rope", new(9.8f, 0.2f, 43), 0f, -0.5f), ("throw", new(-10.2f, 0.2f, 39.5f), 0.2f, -0.55f),
+            ("gather", new(1.8f, 0.2f, 24.6f), 0.2f, -0.55f), ("gate", new(0, 0.2f, 21), 0f, 0f),
+        };
+        foreach (var (name, at, yaw, pitch) in carvings)
+        {
+            Place(me, at);
+            rig.SetLook(yaw, pitch);
+            await Wait(2.5);
+            Shot(n++, $"hub-{name}");
+        }
         foreach (var (name, z, yaw) in stops)
         {
             var at = Terrain.On(Terrain.PathX(z), z) + new Vector3(0, -MandacaruLevel.HubDrop + 0.4f, 0);

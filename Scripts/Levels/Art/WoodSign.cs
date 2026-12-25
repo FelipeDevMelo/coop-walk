@@ -15,18 +15,14 @@ public static class WoodSign
     private static readonly StandardMaterial3D Board = new() { AlbedoColor = new Color("5A3D26"), Roughness = 1f };
     private static readonly StandardMaterial3D Post = new() { AlbedoColor = new Color("3A281B"), Roughness = 1f };
 
-    /// <summary>A board centred on its origin. With <paramref name="postDown"/> it stands on two posts.</summary>
-    public static Node3D Create(string text, float postDown = 0)
+    /// <summary>A board centred on its origin.</summary>
+    public static Node3D Create(string text)
     {
         var sign = new Node3D();
         var size = Measure(text);
         sign.AddChild(Box(new Vector3(size.X, size.Y, 0.1f), Vector3.Zero, Board));
         sign.AddChild(Box(new Vector3(size.X + 0.12f, 0.1f, 0.14f), new Vector3(0, size.Y / 2, 0), Post));
         sign.AddChild(Box(new Vector3(size.X + 0.12f, 0.1f, 0.14f), new Vector3(0, -size.Y / 2, 0), Post));
-        if (postDown > 0)
-            foreach (float side in new[] { -1f, 1f })
-                sign.AddChild(Box(new Vector3(0.12f, postDown, 0.12f),
-                    new Vector3(side * (size.X / 2 - 0.15f), -postDown / 2, -0.07f), Post));
         var label = Paint(new Label3D { Text = text });
         label.Position = new Vector3(0, 0, 0.1f); // clear of the outlines ToonWorld draws round the boards
         sign.AddChild(label);

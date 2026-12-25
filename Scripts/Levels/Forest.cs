@@ -93,7 +93,6 @@ public partial class Forest : CodeLevel
         // The north side, with the 5 m gap that leads out to Level 1 (drawn as cliffs)
         foreach (float side in new[] { -1f, 1f })
             Solid(new Vector3(side * 11.5f, WallHeight / 2, 11.5f), new BoxShape3D { Size = new Vector3(18, WallHeight, 1) });
-        Sign("Mandacaru", new Vector3(0, 4.5f, 13f));
     }
 
     /// <summary>The lobby is part of the world: roots close the way north until every player has gathered
@@ -101,7 +100,6 @@ public partial class Forest : CodeLevel
     private void BuildLobby()
     {
         AddChild(new FlowerCircle { Name = "GatherCircle", Position = new Vector3(0, 0, 17) });
-        Standing("Gather in the ring of flowers\nto wake the roots", new Vector3(5.5f, 1.7f, 18));
 
         var roots = new Door
         {
@@ -122,8 +120,6 @@ public partial class Forest : CodeLevel
                 Position = new Vector3(i * 0.9f - 2.25f, 2.2f, 0.4f),
                 RotationDegrees = new Vector3(0, 0, i % 2 == 0 ? 18 : -22),
             });
-
-        Standing("Aim at a free fairy to swap into her\nF2 / Back: invite friends", new Vector3(-6, 1.7f, 41));
     }
 
     /// <summary>Optional practice for Heavy: a rope that holds a nook open for a friend, and a jar to throw at.</summary>
@@ -143,25 +139,12 @@ public partial class Forest : CodeLevel
         _kit.Place(this, "rock", at + new Vector3(4.6f, 0, 1.8f), 4f, 1.8f);
         _kit.Place(this, "moss", at + new Vector3(2, 4.6f, 0), 1f, 6f);
         AddChild(new LightChest { Name = "NookChest", Position = at + new Vector3(2.5f, 0, 0) });
-        Standing("Jaru holds the rope,\na friend looks inside", new Vector3(10, 1.7f, 36.5f));
 
         Stone("HubStone", new Vector3(-12, 0.6f, 42));
         AddChild(new Jar { Name = "HubJar", Position = new Vector3(-12, 0, 32) });
-        Standing("Jaru: charge a throw at the jar", new Vector3(-9, 1.7f, 37));
-    }
-
-    /// <summary>A board on two posts reaching the ground.</summary>
-    private void Standing(string text, Vector3 at)
-    {
-        var sign = WoodSign.Create(text, at.Y);
-        sign.Position = at;
-        AddChild(sign);
     }
 
     /// <summary>The trunk's collision for the bot map; the model (with its roots) comes with the dressing.</summary>
-    private void BuildMotherTree()
-    {
+    private void BuildMotherTree() =>
         Solid(TreeAt + new Vector3(0, 7, 0), new CylinderShape3D { Radius = 4.2f, Height = 14f });
-        Standing("Mother Tree", TreeAt + new Vector3(5f, 1.5f, 8.5f));
-    }
 }

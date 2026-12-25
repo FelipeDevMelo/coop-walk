@@ -555,18 +555,6 @@ msgstr "Ponto de retorno alcançado"
 msgid "Playing {0}"
 msgstr "Jogando: {0}"
 
-msgid "Gather in the ring of flowers\nto wake the roots"
-msgstr "Reúnam-se no círculo de flores\npara acordar as raízes"
-
-msgid "Aim at a free fairy to swap into her\nF2 / Back: invite friends"
-msgstr "Mire numa fada livre para trocar\nF2 / Back: convidar amigos"
-
-msgid "Jaru holds the rope,\na friend looks inside"
-msgstr "Jaru segura a corda,\num amigo olha lá dentro"
-
-msgid "Jaru: charge a throw at the jar"
-msgstr "Jaru: carregue um arremesso no jarro"
-
 msgid "Jaru: a stone on the plate, another thrown at the marked jar.\nIrupe: your light shows the mark."
 msgstr "Jaru: uma pedra na placa, outra no jarro marcado.\nIrupe: sua luz mostra a marca."
 
