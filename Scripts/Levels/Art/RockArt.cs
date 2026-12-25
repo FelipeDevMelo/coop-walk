@@ -53,6 +53,7 @@ public static class RockArt
         // A small one on the head of a spiny one, who holds on to a wall
         "climb" => new[] { Line(0.75f, -0.9f, 0.75f, 0.9f), Line(0.75f, -0.6f, 0.55f, -0.5f), Line(0.75f, 0, 0.55f, 0.1f), Line(0.75f, 0.5f, 0.55f, 0.6f), Line(-0.15f, -0.75f, -0.15f, 0.1f), Line(0.1f, -0.75f, 0.1f, 0.1f, -0.02f, 0.2f, -0.15f, 0.1f),
             Line(0.1f, -0.15f, 0.5f, 0), Line(0.1f, -0.4f, 0.5f, -0.3f), Line(-0.15f, -0.2f, -0.35f, -0.1f), Line(-0.15f, -0.5f, -0.35f, -0.4f), Ring(-0.02f, 0.8f, 0.07f), Line(-0.02f, 0.68f, -0.02f, 0.38f), Line(-0.4f, 0.75f, -0.02f, 0.55f, 0.3f, 0.75f) },
+        "cactus" => new[] { Line(-0.12f, -0.85f, -0.12f, 0.55f), Line(0.12f, -0.85f, 0.12f, 0.55f), Line(-0.12f, -0.25f, -0.5f, -0.2f, -0.5f, 0.3f), Line(0.12f, -0.05f, 0.5f, 0, 0.5f, 0.45f), Line(-0.12f, 0.55f, -0.3f, 0.85f), Line(0, 0.55f, 0, 0.92f), Line(0.12f, 0.55f, 0.3f, 0.85f) },
         // Water inside a ring of thorns
         "spring" => ThornRing(),
         // The clue: a jar with the sun on it

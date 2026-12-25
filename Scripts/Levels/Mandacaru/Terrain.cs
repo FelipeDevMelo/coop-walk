@@ -48,6 +48,7 @@ public static class Terrain
         rough *= Mathf.SmoothStep(19f, 27f, new Vector2(x, z).DistanceTo(Lajedo.Center));
         rough *= Mathf.SmoothStep(17f, 25f, new Vector2(x, z).DistanceTo(Spring.Center));
         rough *= Mathf.SmoothStep(8f, 14f, new Vector2(x, z).DistanceTo(CaveLoft.Center));
+        rough *= Mathf.SmoothStep(8f, 16f, FallenCactus.Away(x, z));
         rough *= Mathf.SmoothStep(13f, 20f, new Vector2(x, z).DistanceTo(OldMandacaru.Center));
         h -= 0.6f * (1f - Mathf.SmoothStep(PondRadius - 2f, PondRadius, pond));
         return h + rough * (Mathf.Sin(x * 0.11f) + Mathf.Cos(z * 0.09f + x * 0.05f));

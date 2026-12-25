@@ -56,6 +56,7 @@ public partial class Forest : CodeLevel
         SeedBed("CaveSeedBed", "CaveChest", new Vector3(6.5f, 0, 24.6f), "mandacaru", 1.1f);
         SeedBed("LajedoSeedBed", "LajedoChest", new Vector3(-6.5f, 0, 24.6f), "flower", 3.6f);
         SeedBed("SpringSeedBed", "SpringChest", new Vector3(11.5f, 0, 28.5f), "flower", 2.8f);
+        SeedBed("FallenSeedBed", "FallenChest", new Vector3(-11.5f, 0, 28.5f), "mandacaru", 0.8f);
         base._Ready();
     }
 

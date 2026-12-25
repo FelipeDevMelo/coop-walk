@@ -61,6 +61,7 @@ public partial class MandacaruLevel : CodeLevel
         Cliff.Build(this, _kit);
         Palisade.Build(this, _kit);
         PaintedCave.Build(this, _kit, _earth);
+        FallenCactus.Build(this, _kit);
         Spring.Build(this);
         Lajedo.Build(this, _kit);
         OldMandacaru.Build(this, _kit);

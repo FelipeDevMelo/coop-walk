@@ -76,6 +76,7 @@ public partial class DebugShortcuts : Node
         ["--nest-test"] = () => new NestTest(),
         ["--cave-test"] = () => new DetourTest(),
         ["--fruit-test"] = () => new FruitTest(),
+        ["--fallen-test"] = () => new FallenTest(),
         ["--return-test"] = () => new ReturnTest(),
         ["--jars-test"] = () => new DetourTest { Jars = true },
         ["--cliff-gate-test"] = () => new CliffGateTest(),

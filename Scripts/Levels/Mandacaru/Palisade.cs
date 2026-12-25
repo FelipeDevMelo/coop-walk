@@ -66,7 +66,7 @@ public static class Palisade
             int shape = random.RandiRange(0, shapes.Length - 1), side = random.Randf() < 0.5f ? 0 : 1;
             float yaw = side * Mathf.Pi + random.RandfRange(-0.7f, 0.7f), z = random.RandfRange(-0.9f, 0.9f);
             bool cactus = random.Randf() < 0.1f;
-            if (Mathf.Abs(at - Terrain.GateX) < GateHalf + 0.3f) continue;
+            if (Mathf.Abs(at - Terrain.GateX) < GateHalf + 0.3f || Mathf.Abs(at - FallenCactus.X) < FallenCactus.GapHalf + 0.2f) continue;
             // Beside the gate they lean away from it, so the way stays clear
             if (Mathf.Abs(at - Terrain.GateX) < GateHalf + 4) yaw = at > Terrain.GateX ? 0 : Mathf.Pi;
             if (cactus && Mathf.Abs(at - Terrain.GateX) > 7) kit.Place(level, "mandacaru", Terrain.On(at, Z), yaw, 5.5f * size);
@@ -75,7 +75,11 @@ public static class Palisade
         // Higher than it looks: nobody flies over, not even from the tower, and not over the gate either
         float left = Terrain.GateX - GateHalf + 150, right = 150 - Terrain.GateX - GateHalf;
         const float y = Ground + 8;
-        Blocks.Solid(level, "PalisadeWest", new Vector3(-150 + left / 2, y, Z), new Vector3(left, 20, 1.4f));
+        // West of the gate the fallen cactus lies across it
+        const float gapWest = FallenCactus.X - FallenCactus.GapHalf, gapEast = FallenCactus.X + FallenCactus.GapHalf, over = FallenCactus.GapTall;
+        Blocks.Solid(level, "PalisadeWest", new Vector3((-150 + gapWest) / 2, y, Z), new Vector3(150 + gapWest, 20, 1.4f));
+        Blocks.Solid(level, "PalisadeMiddle", new Vector3((gapEast + left - 150) / 2, y, Z), new Vector3(left - 150 - gapEast, 20, 1.4f));
+        Blocks.Solid(level, "PalisadeOverCactus", new Vector3(FallenCactus.X, Ground + (over + 18) / 2, Z), new Vector3(FallenCactus.GapHalf * 2, 18 - over, 1.4f));
         Blocks.Solid(level, "PalisadeEast", new Vector3(150 - right / 2, y, Z), new Vector3(right, 20, 1.4f));
         Blocks.Solid(level, "PalisadeOverGate", Yard(0, 0) + Vector3.Up * (GateHeight + 18) / 2, new Vector3(GateHalf * 2, 18 - GateHeight, 1.4f));
     }

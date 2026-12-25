@@ -117,7 +117,7 @@ Still open:
 
 **Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (the area's gates stay open once it is collected, and a shortcut opens from the sprout arena back to the entrance, through a gully behind the east wall) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
-**Collectibles (first version):** each optional loop off a trail ends in a chest with an ancient seed and a piece of an old painting. The seed is planted in its own bed at the Mother Tree, where a new plant grows and the piece appears on a standing stone. They are never needed to finish an area. Level 1 has three (painted cave, jars on the rocks, spring). Progress lasts for the session.
+**Collectibles (first version):** each optional loop off a trail ends in a chest with an ancient seed and a piece of an old painting. The seed is planted in its own bed at the Mother Tree, where a new plant grows and the piece appears on a standing stone. They are never needed to finish an area. Level 1 has four (painted cave, jars on the rocks, spring, fallen cactus). Progress lasts for the session.
 
 **Ability unlocks (first one implemented, Jaru's clinging):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.

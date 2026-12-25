@@ -121,9 +121,9 @@ Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
-$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 5000
+$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 6000
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 9 objects, 6 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 9 objects, 7 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -205,6 +205,11 @@ Write-Host "The places to come back to..."
 $return = Run-Game "return" @("--level=mandacaru", "--fairy=heavy", "--return-test", "--host") 14000 @("--fixed-fps", "60")
 $return | Wait-Process -Timeout 300
 Expect "return" @(@("a path leads from the trail to the spring", "before the fruit no flyer gets into the grove", "and no light from outside shows its chest", "Sumare gets in under the arch", "but alone she neither opens the gate nor sees the chest", "nor does anyone reach the cave's upper room", "a friend in the air is no step to fly from", "with grown spines, from her head Irupe gets over the ring", "and over the rocks out again", "her light shows the chest", "on the plate, after Sumare's flower, she opens the gate", "Jaru walks in and the chest opens", "the path comes back to the trail", "in the cave she gets up the chimney the same way", "the chest up there opens", "her light shows the paintings, and no moth comes up", "and she drops back into the cave") | ForEach-Object { "Return test: $_ ok" })
+
+Write-Host "The fallen cactus..."
+$fallen = Run-Game "fallen" @("--level=mandacaru", "--fairy=heavy", "--fallen-test", "--host") 14000 @("--fixed-fps", "60")
+$fallen | Wait-Process -Timeout 300
+Expect "fallen" (@($fairies | ForEach-Object { "Fallen test: from the south $_ gets neither in nor past ok" }) + @(@("a path leads from the trail to its open end", "Irupe does not fit in the arm", "Sumare does, but in the dark the flower stays shut", "in Irupe's light it opens for her", "the moth sends her out if she lingers .*", "the flower alone does not open the lid", "her light shows the chest", "the chest opens", "Jaru's weight on the root opens the lid, for good", "the way goes through to the trail", "and back") | ForEach-Object { "Fallen test: $_ ok" }))
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")
