@@ -7,6 +7,7 @@ namespace CoopWalk.Levels.Mandacaru;
 /// A detour before the bridge: a ledge winds down the near wall of the canyon to a cave closed by a stone
 /// only Jaru lifts, and up again farther west. Inside it is dark: Irupe's light shows the paintings, one
 /// of them the jar to break at the <see cref="Lajedo"/>, and the hidden chest, but it also wakes a moth.
+/// A chimney leads on up to the <see cref="CaveLoft"/>.
 /// The far side is no nearer from down here, so the bridge is still the only way over.
 /// </summary>
 public static class PaintedCave
@@ -16,14 +17,14 @@ public static class PaintedCave
     private const float MouthX = -45f, Radius = 5.6f, Tall = 5.6f, MouthTall = 2.7f, Column = 0.975f;
     private const float East = -14f, West = -79f;       // the ends of the ledge
 
-    private static readonly Vector3 Middle = new(MouthX, Floor, Rim + Radius - 0.2f);
+    public static readonly Vector3 Middle = new(MouthX, Floor, Rim + Radius - 0.2f);
     /// <summary>The wide part of the ledge, in front of the mouth: room to put the stone down and still walk by.</summary>
     public static readonly Vector3 Porch = new(MouthX + 5.5f, Floor, Rim - 3.4f);
 
     /// <summary>The terrain's quads left out so the mouth can be there.</summary>
-    public static bool Cuts(int gx, int gz) => gz == (int)Rim - 2 && gx >= -52 && gx < -38;
+    public static bool Cuts(int gx, int gz) => gz == (int)Rim - 2 && gx >= -52 && gx < -38 || CaveLoft.Cuts(gx, gz);
 
-    public static bool Occupies(float x, float z) => z < Rim + 5 && z > Terrain.CanyonNorth && x > West - 3 && x < East + 3;
+    public static bool Occupies(float x, float z) => z < Rim + 13 && z > Terrain.CanyonNorth && x > West - 3 && x < East + 3;
 
     public static void Build(Node level, ForestKit kit, Material earth)
     {
@@ -32,7 +33,7 @@ public static class PaintedCave
         Shaped(level, "CaveFace", Face(), earth, Vector3.Zero);
         // One domed room; the shell is its own collision, so the walls are where they look
         Shaped(level, "CaveRoom", Organic.Shell(Tall, y => Radius * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow(y / Tall, 2.6f))), 0.18f, 3f,
-            (y, a) => y < MouthTall && Mathf.Abs(a - Mathf.Pi * 1.5f) < 0.17f), rock, Middle);
+            (y, a) => y < MouthTall && Mathf.Abs(a - Mathf.Pi * 1.5f) < 0.17f || CaveLoft.Opens(y)), rock, Middle);
         Blocks.Solid(level, "CaveFloor", Middle + Vector3.Down * 0.5f, new Vector3(Radius * 2 + 1, 1, Radius * 2 + 0.4f));
         Organic.Add(level, new CylinderMesh { TopRadius = Radius, BottomRadius = Radius, Height = 0.2f, RadialSegments = 28 }, Organic.Clay(), Middle + Vector3.Down * 0.09f);
 
@@ -53,7 +54,9 @@ public static class PaintedCave
             });
         }
         level.AddChild(new TreasureChest { Name = "CaveChest", Relic = true, Painting = "people", Veiled = true, Position = Middle + new Vector3(3.3f, 0, 0.6f), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
-        level.AddChild(new LightMoth { Name = "CaveMoth", Position = Middle + new Vector3(-2.6f, 3.4f, 1.8f), Den = 7.5f, Speed = 1.9f });
+        level.AddChild(new LightMoth { Name = "CaveMoth", Position = Middle + new Vector3(-2.6f, 3.4f, 1.8f), Den = 7.5f, Roof = 3f, Speed = 1.9f });
+
+        CaveLoft.Build(level);
 
         // Seen from the trail: a painted stone and a light where the ledge starts, another over the mouth
         var sign = Terrain.On(-11, -91.6f);
@@ -64,7 +67,8 @@ public static class PaintedCave
         Blocks.Beacon(level, Terrain.On(-79, -96.5f), 3f);
     }
 
-    private static void Shaped(Node level, string name, ArrayMesh mesh, Material material, Vector3 at)
+    /// <summary>A piece whose own surface is its collision.</summary>
+    public static void Shaped(Node level, string name, ArrayMesh mesh, Material material, Vector3 at)
     {
         Organic.Add(level, mesh, material, at);
         var shape = mesh.CreateTrimeshShape();

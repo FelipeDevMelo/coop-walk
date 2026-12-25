@@ -322,7 +322,7 @@ public partial class FairyCharacter : CharacterBody3D
         var vel = Velocity;
         vel.X = dir.X * speed;
         vel.Z = dir.Z * speed;
-        vel.Y = _flight.Step(stats, IsOnFloor(), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
+        vel.Y = _flight.Step(stats, Footing.Firm(this), GlobalPosition.Y, vel.Y, jumpHeld, jumpPressed,
             canJump: !carrying && Holding == null, canRecharge: !MagicActive, ref _energy, dt, variableJump: local && Riding < 0); // a frog always leaps in full
         Velocity = vel;
         MoveAndSlide();

@@ -50,6 +50,11 @@ public static class RockArt
             Line(0.38f, 0.1f, 0.62f, 0.45f, 0.84f, 0.38f), Line(0.6f, 0.45f, 0.5f, 0.9f), Line(0.55f, 0.68f, 0.3f, 0.8f), Line(0.64f, 0.45f, 0.8f, 0.88f), Line(-0.6f, 0.1f, -0.76f, 0.26f) },
         "people" => new[] { Ring(-0.45f, 0.6f, 0.08f), Line(-0.45f, 0.45f, -0.45f, -0.1f), Line(-0.8f, 0.4f, -0.45f, 0.25f, -0.05f, 0.45f), Line(-0.65f, -0.65f, -0.45f, -0.1f, -0.25f, -0.65f),
             Ring(0.42f, 0.5f, 0.08f), Line(0.42f, 0.35f, 0.42f, -0.18f), Line(-0.05f, 0.45f, 0.42f, 0.17f, 0.8f, 0.42f), Line(0.22f, -0.7f, 0.42f, -0.18f, 0.62f, -0.7f) },
+        // A small one on the head of a spiny one, who holds on to a wall
+        "climb" => new[] { Line(0.75f, -0.9f, 0.75f, 0.9f), Line(0.75f, -0.6f, 0.55f, -0.5f), Line(0.75f, 0, 0.55f, 0.1f), Line(0.75f, 0.5f, 0.55f, 0.6f), Line(-0.15f, -0.75f, -0.15f, 0.1f), Line(0.1f, -0.75f, 0.1f, 0.1f, -0.02f, 0.2f, -0.15f, 0.1f),
+            Line(0.1f, -0.15f, 0.5f, 0), Line(0.1f, -0.4f, 0.5f, -0.3f), Line(-0.15f, -0.2f, -0.35f, -0.1f), Line(-0.15f, -0.5f, -0.35f, -0.4f), Ring(-0.02f, 0.8f, 0.07f), Line(-0.02f, 0.68f, -0.02f, 0.38f), Line(-0.4f, 0.75f, -0.02f, 0.55f, 0.3f, 0.75f) },
+        // Water inside a ring of thorns
+        "spring" => ThornRing(),
         // The clue: a jar with the sun on it
         "sunjar" => new[] { Line(-0.3f, 0.82f, 0.3f, 0.82f), Line(-0.24f, 0.8f, -0.24f, 0.62f, -0.66f, 0.15f, -0.6f, -0.45f, -0.3f, -0.85f, 0.3f, -0.85f, 0.6f, -0.45f, 0.66f, 0.15f, 0.24f, 0.62f, 0.24f, 0.8f),
             Ring(0, -0.16f, 0.15f), Line(0, 0.1f, 0, 0.24f), Line(0, -0.42f, 0, -0.56f), Line(0.26f, -0.16f, 0.4f, -0.16f), Line(-0.26f, -0.16f, -0.4f, -0.16f),
@@ -70,7 +75,7 @@ public static class RockArt
                 foreach (var stroke in strokes)
                     for (int i = 0; i + 1 < stroke.Length; i++)
                         d = Mathf.Min(d, p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, stroke[i], stroke[i + 1])));
-                float brush = (name == "sunjar" ? 0.045f : Brush) * (1 + 0.2f * Mathf.Sin(p.X * 23 + p.Y * 9) + 0.15f * Mathf.Sin(p.Y * 31 - p.X * 7));
+                float brush = (name switch { "sunjar" => 0.045f, "climb" or "spring" => 0.055f, _ => Brush }) * (1 + 0.2f * Mathf.Sin(p.X * 23 + p.Y * 9) + 0.15f * Mathf.Sin(p.Y * 31 - p.X * 7));
                 image.SetPixel(px, py, new Color(1, 1, 1, 1 - Mathf.SmoothStep(brush - 0.02f, brush + 0.02f, d)));
             }
         image.GenerateMipmaps();
@@ -95,5 +100,11 @@ public static class RockArt
         Curve(14, t => new Vector2(x, y) + Vector2.Right.Rotated(Mathf.Lerp(from, to, t)) * r);
     private static Vector2[] Ring(float x, float y, float r) => Arc(x, y, r, 0, Mathf.Tau);
     private static Vector2[] Wave(float y) => Curve(16, t => new Vector2(t * 1.5f - 0.75f, y + 0.14f * Mathf.Sin(t * Mathf.Tau * 1.5f)));
+    private static Vector2[][] ThornRing()
+    {
+        var strokes = new List<Vector2[]> { Ring(0, 0, 0.62f), Curve(12, t => new Vector2(t * 0.7f - 0.35f, 0.14f + 0.08f * Mathf.Sin(t * Mathf.Tau * 1.5f))), Curve(12, t => new Vector2(t * 0.7f - 0.35f, -0.16f + 0.08f * Mathf.Sin(t * Mathf.Tau * 1.5f))) };
+        for (int i = 0; i < 12; i++) strokes.Add(new[] { Vector2.Right.Rotated(i * Mathf.Tau / 12) * 0.62f, Vector2.Right.Rotated(i * Mathf.Tau / 12) * 0.9f });
+        return strokes.ToArray();
+    }
     private static Vector2[] Spiral() => Curve(40, t => Vector2.Right.Rotated(t * Mathf.Tau * 2.4f) * (0.08f + 0.7f * t));
 }

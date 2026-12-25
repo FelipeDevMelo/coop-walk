@@ -117,7 +117,7 @@ Still open:
 
 **Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (the area's gates stay open once it is collected, and a shortcut opens from the sprout arena back to the entrance, through a gully behind the east wall) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
-**Collectibles (first version):** each optional loop off a trail ends in a chest with an ancient seed and a piece of an old painting. The seed is planted in its own bed at the Mother Tree, where a new plant grows and the piece appears on a standing stone. They are never needed to finish an area. Level 1 has two (painted cave, jars on the rocks). Progress lasts for the session.
+**Collectibles (first version):** each optional loop off a trail ends in a chest with an ancient seed and a piece of an old painting. The seed is planted in its own bed at the Mother Tree, where a new plant grows and the piece appears on a standing stone. They are never needed to finish an area. Level 1 has three (painted cave, jars on the rocks, spring). Progress lasts for the session.
 
 **Ability unlocks (first one implemented, Jaru's clinging):** Metroidvania style. Fairies start with a basic kit and gain abilities by reaching landmarks in the world as they play.
 - Jaru starts with strength (carrying) and the throw; clinging, ropes and later abilities are unlocked.
@@ -126,7 +126,8 @@ Still open:
 - Proposed rule to keep the free area order: an area only requires what is unlocked inside it or what everyone has from the start.
 - Test levels keep everything unlocked.
 - An ability is earned by the whole group with a small puzzle that explains it, never by touching something. **Clinging (Level 1):** Jaru's spines start too short, and she slips off spiny walls. The old mandacaru past the bridge is watered (Jaru's throw), blooms, is pollinated by a moth (Ipe's branch, Irupe's light) and drops a fruit among thorns (Sumare). Jaru eats it and her spines visibly grow. The cliff right after requires it.
-- Places to come back to with clinging: the hollow in the Mother Tree's trunk (built). Planned: the spring in the valley and an upper floor of the painted cave.
+- Places to come back to with clinging: the hollow in the Mother Tree's trunk, the spring in the valley and the upper room of the painted cave (all built). Each is seen before the ability and is within one flight of the head of a clinging Jaru (7.8 m).
+- A fairy in the air is no ground: landing on her head gives no jump, flight or recharge. Otherwise two flyers could skip any climb.
 - Open: the starting kit and unlock list of each fairy, and what the landmarks are.
 
 **Checkpoints (decided):** few, Bloodborne style. Checkpoints exist only in the hub and at opened shortcuts; opening shortcuts is what shortens the way back. (The current build has one greybox shortcut, opened by the sprout, but the Caatinga still has its two checkpoints along the path.)

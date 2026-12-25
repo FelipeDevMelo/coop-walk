@@ -77,7 +77,7 @@ public partial class DetourTest : LevelOneTest
         Report("the ledge leads down to the cave", down && Mathf.Abs(Me.GlobalPosition.Y - Porch.Y) < 0.5f);
         Report("the cave's checkpoint counts", Get<Checkpoint>("CheckpointCave").Activated);
 
-        await Walk(4, new Vector2(-45, -104.6f));
+        await Walk(4, new Vector2(-45, -104.3f));
         Turn(new Vector3(-45, 0, -90));
         await Wait(0.3);
         Input.ActionPress(InputSetup.Grab);

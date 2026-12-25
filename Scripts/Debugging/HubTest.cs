@@ -33,7 +33,7 @@ public partial class HubTest : LevelOneTest
         await Wait(0.5);
         Report("planting the sprout", emptyHanded && sprout.IsCollected && spot.Planted);
 
-        foreach (var (bedName, chestName) in new[] { ("CaveSeedBed", "CaveChest"), ("LajedoSeedBed", "LajedoChest") })
+        foreach (var (bedName, chestName) in new[] { ("CaveSeedBed", "CaveChest"), ("LajedoSeedBed", "LajedoChest"), ("SpringSeedBed", "SpringChest") })
         {
             var bed = level.GetNode<SeedBed>(bedName);
             var chest = level.GetNode<TreasureChest>($"Mandacaru/{chestName}");

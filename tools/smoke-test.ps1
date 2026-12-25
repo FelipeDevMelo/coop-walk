@@ -123,7 +123,7 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 5000
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 9 objects, 5 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 9 objects, 6 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -200,6 +200,11 @@ Write-Host "The old mandacaru's fruit..."
 $fruit = Run-Game "fruit" @("--level=mandacaru", "--fairy=heavy", "--fruit-test", "--host") 14000 @("--fixed-fps", "60")
 $fruit | Wait-Process -Timeout 300
 Expect "fruit" @(@("her spines are too short for the cliff", "a path leads from the bridge to the old mandacaru", "Jaru's stone breaks the gourd, and it blooms", "from the ground her light does not reach the flower", "nor in one flight", "Irupe lands on Ipe's branch", "her light brings the moth to the flower .*", "the fruit falls among the thorns", "the top of the trunk is out of reach", "only Sumare fits among the thorns", "she takes the fruit", "and gives it to Jaru", "now she clings to the cliff", "and the land around the old mandacaru heals") | ForEach-Object { "Fruit test: $_ ok" })
+
+Write-Host "The places to come back to..."
+$return = Run-Game "return" @("--level=mandacaru", "--fairy=heavy", "--return-test", "--host") 14000 @("--fixed-fps", "60")
+$return | Wait-Process -Timeout 300
+Expect "return" @(@("a path leads from the trail to the spring", "before the fruit no flyer gets into the grove", "and no light from outside shows its chest", "Sumare gets in under the arch", "but alone she neither opens the gate nor sees the chest", "nor does anyone reach the cave's upper room", "a friend in the air is no step to fly from", "with grown spines, from her head Irupe gets over the ring", "and over the rocks out again", "her light shows the chest", "on the plate, after Sumare's flower, she opens the gate", "Jaru walks in and the chest opens", "the path comes back to the trail", "in the cave she gets up the chimney the same way", "the chest up there opens", "her light shows the paintings, and no moth comes up", "and she drops back into the cave") | ForEach-Object { "Return test: $_ ok" })
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")

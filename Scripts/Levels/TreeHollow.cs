@@ -11,7 +11,7 @@ namespace CoopWalk.Levels;
 public static class TreeHollow
 {
     // One flight (4.2 m) from the ground to her head, one more to the shelf
-    private const float ShelfTop = 7.6f, ShelfRadius = 1.9f, Trunk = 4.2f;
+    private const float ShelfTop = 7.8f, ShelfRadius = 1.9f, Trunk = 4.2f;
     private const float VineAt = 150, ShelfAt = 117; // degrees around the trunk, 180 facing the spawn
 
     public static void Build(Node level, Vector3 tree)
