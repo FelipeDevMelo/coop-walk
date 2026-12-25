@@ -39,9 +39,9 @@ public partial class ForestTour : TestScenario
         // The hub's carvings, from where a player reads them
         var carvings = new (string Name, Vector3 At, float Yaw, float Pitch)[]
         {
-            ("swap", new(1.8f, 0.2f, 44), 0.2f, -0.55f), ("sprout", new(1.5f, 0.2f, 42), 0.15f, 0f),
+            ("swap", new(1.8f, 0.2f, 44), 0.2f, -0.55f), ("sprout", new(1.5f, 0.2f, 41), 0.15f, 0f),
             ("rope", new(9.8f, 0.2f, 43), 0f, -0.5f), ("throw", new(-10.2f, 0.2f, 39.5f), 0.2f, -0.55f),
-            ("gather", new(1.8f, 0.2f, 24.6f), 0.2f, -0.55f), ("gate", new(0, 0.2f, 21), 0f, 0f),
+            ("gather", new(1.8f, 0.2f, 24.6f), 0.2f, -0.55f), ("gate", new(0, 0.2f, 17), 0f, 0f),
         };
         foreach (var (name, at, yaw, pitch) in carvings)
         {

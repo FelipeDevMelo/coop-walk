@@ -89,6 +89,6 @@ Every menu and the HUD follow the title screen's cordel woodcut (`UiTheme.cs`):
 ## Information in the world
 
 - No floating text. The hub teaches with wordless woodcut pictures cut in flat stones, the Mother Tree's bark and the
-  cliffs (`Carving.cs`, drawn by `tools/art/make_ui.py`); painted wooden boards are for the test labs; a fairy's emblem on a medallion or carved
+  cliffs (`Carving.cs`, grooves glowing gold while a player is near, drawn by `tools/art/make_ui.py`); painted wooden boards are for the test labs; a fairy's emblem on a medallion or carved
   on an object means "this one is hers"; glow shows state (plates, the circle's petals).
 - Only friends' names float in the world (and a bot's while someone aims at her), beside the HUD.

@@ -154,7 +154,7 @@ public sealed class BotFollower
     /// <summary>Whether there is something to stand on at, or not too far below, a point.</summary>
     public static bool HasGround(FairyCharacter self, Vector3 point)
     {
-        var query = PhysicsRayQueryParameters3D.Create(
+        using var query = PhysicsRayQueryParameters3D.Create(
             point + Vector3.Up * ProbeHeight, point + Vector3.Down * MaxDrop);
         query.Exclude = new Godot.Collections.Array<Rid> { self.GetRid() };
         query.HitFromInside = true;

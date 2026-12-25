@@ -143,7 +143,7 @@ public sealed class FairySpecialMoves
     {
         normal = Vector3.Zero;
         var from = position + Vector3.Up * (f.BodyHeight * 0.5f);
-        var query = PhysicsRayQueryParameters3D.Create(from, from + forward * (f.Radius + ClingReach));
+        using var query = PhysicsRayQueryParameters3D.Create(from, from + forward * (f.Radius + ClingReach));
         query.Exclude = new Godot.Collections.Array<Rid> { f.GetRid() };
         var hit = f.GetWorld3D().DirectSpaceState.IntersectRay(query);
         if (hit.Count == 0 || hit["collider"].AsGodotObject() is not ClingSurface) return false;

@@ -96,7 +96,7 @@ public sealed class StandOnTask : BotTask
 
     private bool Blocked(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to)
     {
-        var query = PhysicsRayQueryParameters3D.Create(from, to);
+        using var query = PhysicsRayQueryParameters3D.Create(from, to);
         query.Exclude = new Godot.Collections.Array<Rid> { Me.GetRid() };
         return space.IntersectRay(query).Count > 0;
     }

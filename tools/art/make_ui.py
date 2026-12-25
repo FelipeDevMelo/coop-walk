@@ -214,6 +214,9 @@ def carving(name, *shapes, frame=True):
         drawing = drawing.replace(color, PAPER)
     lip = drawing.replace(INK, "#f7f3e2").replace(PAPER, "#f7f3e2")
     write(f"Carvings/{name}", 512, 512, f'<g transform="translate(3 4)">{lip}</g>', drawing)
+    # What lights up when a player is near: only the grooves; black adds no light
+    write(f"Carvings/{name}_glow", 512, 512, '<path d="M0 0H512V512H0Z" fill="#000000"/>',
+          drawing.replace(PAPER, "#000000").replace(INK, "#ff9412"))
 
 
 def ring_of(r):
