@@ -45,7 +45,8 @@ public partial class MandacaruTest : TestScenario
         Place(small, gourd.GlobalPosition + new Vector3(0, -gourd.GlobalPosition.Y + Terrain.Height(gourd.GlobalPosition.X, gourd.GlobalPosition.Z - 8) + 0.3f, -8));
         small.Riding = index;
         await Lick(small, gourd.GrabPoint, 1.5);
-        Report("tongue tips the gourd", gourd.Splashes > 0);
+        Report("tongue breaks the gourd", gourd.Broken);
+        gourd.Broken = false; // whole again for the next check
 
         var bridge = level.GetNode<SwingBridge>("Bridge");
         Report("tongue catches the knots and nothing else",

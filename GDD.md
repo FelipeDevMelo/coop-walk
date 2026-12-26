@@ -185,7 +185,7 @@ A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:**
 4. **All together:** Jaru breaks a jar over a screen, then hangs on a rope. Sumare walks into the caged flower, and Ipe holds a branch so Irupe reaches a high plate.
 5. **Sprout:** on an 11 m pillar. Ipe lifts a friend on a seed, and Jaru clings to the pillar as a place to recharge on the way up.
 
-Gates opened from far away or by several fairies stay open, so nobody who held one is left behind. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
+Gates opened from far away or by several fairies stay open, so nobody who held one is left behind; the gate of a rope nook closes again, but never while Jaru is inside, since only she can pull its rope. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
 
 This first Caatinga greybox (an editor scene) is retired: Level 1 is now the Mandacaru (`Scripts/Levels/Mandacaru/`), joined to the hub through the root gate. To playtest: heights and distances, and the moth (left out of this version).
 
@@ -196,7 +196,7 @@ Where this section differs from the fairy descriptions elsewhere in this documen
 - Spines: clings only to marked surfaces; while clinging she stays put or moves slowly, with no time limit. Other fairies can land on her and recharge their flight.
 - Weight: hangs on ropes and gates to pull them down; they rise back slowly when she lets go. Only Jaru can pull them.
 - Throwing: charged throw with no trajectory preview. She throws objects and, among the fairies, only Sumare, who has no control in the air.
-- Thrown objects and the thrown Sumare break targets such as jars.
+- Thrown objects and the thrown Sumare break targets such as jars and hanging gourds.
 - First version (values to playtest): hold magic to cling or to hang (a parked bot stays attached); creep at 1.2 m/s without leaving the marks; a flat ledge on her head while clinging. A rope counts as pulled while at least half way down, and takes about 4 s to rise fully. Throw: keep grab held, hold right mouse / `RB` up to 1.2 s, release; strong on purpose (10 to 24 m/s), following the camera in direction and height (lofted 35° above the view).
 - Camera (decided to try): mouse or stick orbit stays, but the camera frames from above so the screen centre is clear of the fairy, and the crosshair stays faint until something can be aimed. Only objects she holds alone can be thrown. A held Sumare can jump to wriggle free.
 - Open: whether gates she hangs on directly need their own element (for now a rope drives any door).
@@ -246,7 +246,7 @@ Still open:
 
 **Title screen (first version):** a cordel woodcut, the Brazilian pamphlet print: ink on cool paper, colour only on flowers and fairies, the Mother Tree dry on one side and blooming on the other. The home buttons sit on the blank paper; other menu pages keep the plain layout for now.
 
-**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; the level choice is shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back).
+**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; the level choice is shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back). Only one choice is ever marked: the focus follows the mouse, and a mouse at rest marks nothing while the keyboard or a gamepad is in use.
 
 ## 5. Technical notes
 

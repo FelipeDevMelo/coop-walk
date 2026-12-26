@@ -94,6 +94,11 @@ $split = Run-Game "split" @("--level=mandacaru", "--split=4", "--report", "--pau
 $split | Wait-Process -Timeout 120
 Expect "split" @("Window opened \| .* mode=","Loaded level Mandacaru", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 1 \(seat 4\)", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
 
+Write-Host "Main menu (mouse and keyboard taking turns)..."
+$menu = Run-Game "menu" @("--menu-pointer-test") 1500 @("--max-fps", "60")
+$menu | Wait-Process -Timeout 120
+Expect "menu" @(@("the mouse takes the focus", "a key moves on and leaves the mouse's line unmarked", "the mouse takes the focus back", "a click opens the page", "going back by key marks one line", "a page opening under the mouse marks one line", "the mouse leaves a text field its focus") | ForEach-Object { "Menu pointer test: $_ ok" })
+
 Write-Host "Split-screen devices (join, unplug and plug back, with fake gamepads)..."
 $devices = Run-Game "devices" @("--level=test", "--split=4", "--device-test") 600 @("--fixed-fps", "60")
 $devices | Wait-Process -Timeout 120
@@ -141,9 +146,9 @@ Write-Host "5/5 Heavy lab and the forest load..."
 $lab = Run-Game "lab" @("--level=heavylab", "--fairy=heavy", "--settings-test", "--host") 600
 $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
-$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 6000
+$forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 6000 @("--fixed-fps", "60")
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 9 objects, 10 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 9 objects, 10 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the nook's gate waits for Jaru to come out, then closes ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
 Write-Host "Hub lobby (gathering circle, late join)..."
 $lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
@@ -187,12 +192,22 @@ Expect "botforest" @("Bots test: a friend rides the seed to the chest .* ok", "B
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
-Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue breaks the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+
+Write-Host "The valley's gourd, through the crosshair..."
+$gourd = Run-Game "gourd" @("--level=mandacaru", "--fairy=heavy", "--gourd-test", "--host") 4000 @("--fixed-fps", "60")
+$gourd | Wait-Process -Timeout 200
+Expect "gourd" @(@("Jaru's stone breaks it", "Sumare rides the frog", "the crosshair lands on it from 7 m", "the crosshair lands on it from 14 m", "the tongue sticks", "pulling breaks it, and the tongue lets go") | ForEach-Object { "Gourd test: $_ ok" })
 
 Write-Host "Level 1 inside the forest (the world players actually play)..."
 $walk = Run-Game "forestwalk" @("--level=forest", "--fairy=heavy", "--forest-walk-test", "--host") 1800 @("--fixed-fps", "60")
 $walk | Wait-Process -Timeout 200
 Expect "forestwalk" (@(-10, -30, -60, -90, -140, -180, -225 | ForEach-Object { "Forest walk test: a fairy stands on the trail at z $_ ok" }) + @("Forest walk test: a fall into the canyon sends her back to the hub ok", "Forest walk test: the stone StonePond rests on the ground ok", "Forest walk test: the stone StoneBridge rests on the ground ok"))
+
+Write-Host "Level 1's chest pillar (no flight lands on it)..."
+$pillar = Run-Game "pillar" @("--level=forest", "--fairy=swift", "--pillar-test", "--host") 6000 @("--fixed-fps", "60")
+$pillar | Wait-Process -Timeout 200
+Expect "pillar" (@(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Pillar test: $_ cannot fly onto the pillar ok" }) + @("Pillar test: the ground around the pillar is found ok", "Pillar test: Swift's real flight does not end on the pillar ok"))
 
 Write-Host "Level 1 climbs (every fairy, real input)..."
 $climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")

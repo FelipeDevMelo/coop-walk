@@ -38,11 +38,13 @@ namespace CoopWalk.Debugging;
 ///   --root-test         (forest, hosting as Heavy) the hall under the Mother Tree: the four seeds, the way down, each fairy's part, the water
 ///   --progress=&lt;file&gt;   save and load the group's progress there; without it, sessions started from here do neither
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
+///   --pillar-test       (mandacaru or forest, hosting) no fairy can fly onto the valley's chest pillar from anywhere around it
 ///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
 ///   --ui-tour=<dir>     (windowed) screenshots of every page of the main menu, or with --host of the HUD and pause menu
 ///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
 ///   --jump-reel         (test course, hosting, windowed; with --write-movie) every fairy taps, jumps and flies by a ruler
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
+///   --menu-pointer-test (main menu) mouse and keyboard take turns, and only one line is ever marked
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
 ///   --couch-test        (test course, --host or --join with --couch=2) friends joining and leaving a shared screen online, with fake gamepads
 ///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
@@ -72,17 +74,20 @@ public partial class DebugShortcuts : Node
         ["--lobby-test"] = () => new LobbyTest(),
         ["--bots-test"] = () => new BotCompanionTest(),
         ["--mandacaru-test"] = () => new MandacaruTest(),
+        ["--gourd-test"] = () => new GourdTest(),
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
         ["--camera-test"] = () => new CameraTest(),
         ["--fix-test"] = () => new RegressionTest(),
         ["--couch-test"] = () => new CouchTest(),
+        ["--menu-pointer-test"] = () => new MenuPointerTest(),
         ["--device-test"] = () => new DeviceTest(),
         ["--rejoin-test"] = () => new RejoinTest(),
         ["--climb-test"] = () => new ClimbTest(),
         ["--jump-reel"] = () => new JumpReel(),
         ["--juice-test"] = () => new JuiceTest(),
         ["--forest-walk-test"] = () => new ForestWalkTest(),
+        ["--pillar-test"] = () => new PillarTest(),
         ["--nest-test"] = () => new NestTest(),
         ["--cave-test"] = () => new DetourTest(),
         ["--fruit-test"] = () => new FruitTest(),

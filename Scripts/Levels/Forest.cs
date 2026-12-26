@@ -154,7 +154,7 @@ public partial class Forest : CodeLevel
         Box("NookBack", at + new Vector3(4, 2, 0), new Vector3(0.5f, 4, 4.5f), wall);
         Box("NookRoof", at + new Vector3(2, 4.2f, 0), new Vector3(4.5f, 0.4f, 4.5f), wall);
         AddChild(new PullRope { Name = "NookRope", Position = new Vector3(9, 0, 40) });
-        AddDoor("NookGate", at, new Vector3(0.5f, 4, 3.5f), "../NookRope");
+        AddNookDoor("NookGate", at, "../NookRope");
         // Boulders heaped on and around it, so the nook reads as a small grotto; none reaches inside, where the camera is
         _kit.Place(this, "rock", at + new Vector3(2, 4.8f, 0), 0.6f, 2.3f);
         _kit.Place(this, "rock", at + new Vector3(6.4f, 0, -1.2f), 2.1f, 2.4f);
