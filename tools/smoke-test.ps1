@@ -9,6 +9,7 @@
 #   Also: Level 1 inside the forest, where the fall limit and the stones must hold along the whole trail.
 #   Also: every fairy climbing Level 1's cliff stair and the colossus with plain jumps.
 #   Also: Level 1's cliff, thorn gate and nest puzzles, played with bots, and the shortcuts that must not exist.
+#   Also: in every closed room the camera stays on the fairy's side of the walls.
 #   Also: the host quits first; the client returns to the menu and a rejoin to nobody fails cleanly.
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
@@ -239,6 +240,13 @@ Write-Host "The hall under the Mother Tree..."
 $rootHall = Run-Game "root" @("--level=forest", "--fairy=heavy", "--root-test", "--host") 16000 @("--fixed-fps", "60")
 $rootHall | Wait-Process -Timeout 300
 Expect "root" (@($fairies | ForEach-Object { "Root test: $_ walks down and back up ok" }) + @(@("at first the ground there is like any other", "the fourth seed opens it, not the third", "and whoever stood on it lands on the way down", "the bots follow her down", "asked for help, a bot Jaru turns a stone and lets go in time", "only Irupe's light tells what each stone must show", "only Jaru's weight turns them, and each stops where she lets go", "the three together open the crack", "only Sumare gets in to the source", "she gets out again", "nobody flies up to the ledge", "Ipe's plant takes a friend there, and the water runs", "for good") | ForEach-Object { "Root test: $_ ok" }))
+
+Write-Host "The camera in closed rooms..."
+$cameraLevel = Run-Game "cameralevel" @("--level=mandacaru", "--fairy=heavy", "--camera-test", "--host") 20000 @("--fixed-fps", "60")
+$cameraHub = Run-Game "camerahub" @("--port=$($Port + 1)", "--level=forest", "--fairy=heavy", "--camera-test", "--host") 20000 @("--fixed-fps", "60")
+$cameraLevel, $cameraHub | Wait-Process -Timeout 300
+Expect "cameralevel" @(@("the painted cave", "the cave's upper room", "the fallen cactus", "the fallen cactus' arm") | ForEach-Object { "Camera test: in $_ the camera stays inside ok" })
+Expect "camerahub" @(@("the nook", "the way down to the root hall", "the root hall", "the root hall's crack") | ForEach-Object { "Camera test: in $_ the camera stays inside ok" })
 
 Write-Host "Jump feel (dust, squash, sounds, camera)..."
 $juice = Run-Game "juice" @("--level=test", "--fairy=heavy", "--juice-test", "--host") 3600 @("--fixed-fps", "60")

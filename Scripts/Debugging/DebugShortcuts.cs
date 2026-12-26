@@ -24,6 +24,7 @@ namespace CoopWalk.Debugging;
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
 ///   --lobby-test        (forest, hosting or split-screen) check that the root gate waits for every player
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
+///   --camera-test       (mandacaru or forest, hosting) in closed rooms no wall comes between a fairy and the camera
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
 ///   --climb-test        (mandacaru, hosting) every fairy climbs the cliff stair and the colossus' thorn steps
@@ -73,6 +74,7 @@ public partial class DebugShortcuts : Node
         ["--mandacaru-test"] = () => new MandacaruTest(),
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
+        ["--camera-test"] = () => new CameraTest(),
         ["--fix-test"] = () => new RegressionTest(),
         ["--couch-test"] = () => new CouchTest(),
         ["--device-test"] = () => new DeviceTest(),

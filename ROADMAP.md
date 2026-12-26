@@ -54,11 +54,11 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ⬜ Exact numbers: carry weight, flight, energy, magic ranges
 
 ### 2. Core gameplay (movement and camera) ✅
-- ✅ Free third-person camera with spring arm
+- ✅ Free third-person camera that stays inside closed rooms
 - ✅ Keyboard + mouse and gamepad
 - ✅ Jump and limited flight with an energy bar
 - ✅ Forgiving jump: coyote time (0.12 s) and jump buffering (0.15 s); playtest the values
-- 🧊 Later: animations, camera assists in tight spaces
+- 🧊 Later: animations
 
 ### 3. Fairies and magic 🟡
 - ✅ Four fairies with size, speed, jump, flight and strength
@@ -204,6 +204,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-26:** In closed rooms the camera no longer ends up outside the walls (reported from a split-screen game in the painted cave). The spring arm did not look at the way up over the fairy's head, worked a frame late when the view turned, and ignored a wall it already touched. `CameraBoom` replaces it: checked up, back and in a straight line to the head, for every picture drawn. Close to a wall the camera comes down so the fairy stays in the picture, and with no room at all only that view leaves her out. The fallen cactus' ceiling now follows its round trunk, and its thorns and the nook's boulders no longer reach inside. New `--camera-test` looks all around in the eight closed rooms.
 - **2026-12-26:** Split-screen now works online: every machine in a game can hold several players, up to 4 in all (2 + 2, 3 + 1...), hosting or joining. Plugging in a gamepad mid-game offers a place, and `Start` on it splits the screen; the pause menu's new "Players on this PC" page adds or removes players at any time. A full game now says so instead of leaving a fifth player without a fairy. Also fixed: offline, Sumare did not fly when thrown if player 2, 3 or 4 was playing her.
 - **2026-12-26:** Fixed the fairies and the stones glowing white in the hub. In the toon shader a lamp's half-lit band never faded with distance on characters and props, so every lamp nearby added about a third of its full energy even where it hardly reached; the root hall's strong lamps, right under the hub, made it blinding. Lamps now fade with distance on everything; sunlight looks as before.
 - **2026-12-25:** Level 1's secret, the **root hall** under the Mother Tree. A vein of root runs from each ancient seed's bed and lights with it; the fourth opens the ground. Below: three painted stones (Irupe's light tells the figure, Jaru's weight on a rope turns them) open a crack where only Sumare gets to the source, and Ipe's plant lifts a friend to the plate on the ledge; then the water runs for good, in the hall and in the roots above. Saved like the rest. Bots walk down too, leave the hall alone until it is open, and a bot Jaru lets go of the rope at the right painting. New `--root-test`. Fixed: rocks of the level's scenery no longer stick out of the hub's ground.

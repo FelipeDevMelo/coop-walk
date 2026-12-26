@@ -68,6 +68,17 @@ public static class FallenCactus
         Wall("FallenWestB", -side, ArmZ + 1.5f, South);
         Wall("FallenOverArm", -side, ArmZ - 1.5f, ArmZ + 1.5f, 2.1f);
         Blocks.Solid(level, "FallenRoof", At(0, (North + South) / 2, Tall + 0.4f), new Vector3((Half + thick) * 2, 0.8f, South - North));
+        // The trunk is round: its upper corners are solid too, or the camera would look out through them
+        const float reach = (South - North) / 2;
+        foreach (float way in new[] { -1f, 1f })
+            Blocks.Solid(level, way < 0 ? "FallenCornerWest" : "FallenCornerEast", At(0, (North + South) / 2), new ConvexPolygonShape3D
+            {
+                Points = new Vector3[]
+                {
+                    new(way * 2.5f, 3.05f, -reach), new(way * 1f, 4.55f, -reach), new(way * 2.5f, 4.55f, -reach),
+                    new(way * 2.5f, 3.05f, reach), new(way * 1f, 4.55f, reach), new(way * 2.5f, 4.55f, reach),
+                },
+            });
         Blocks.Den(level, "FallenArm", Burrow);
     }
 
@@ -101,7 +112,8 @@ public static class FallenCactus
         for (int i = 0; i < 9; i++)
         {
             float x = -GapHalf + i * GapHalf / 4, lean = 1.6f * Mathf.Sin(i * 2.1f), top = 9.5f + Mathf.Sin(i * 1.7f);
-            Organic.Add(level, Organic.Limb(new Vector3[] { new(x, 3.6f, 0), new(x + lean * 0.2f, 6f, 0.4f * Mathf.Sin(i)), new(x + lean * 0.6f, 8f, 0), new(x + lean, top, 0.3f) }, 0.62f, 0.03f, i, 7), thorn, At(0, Terrain.PalisadeZ));
+            float root = Mathf.Max(3.6f, Axis + Mathf.Sqrt(Mathf.Max(0, Outer * Outer - x * x))); // on the trunk, not down into the room
+            Organic.Add(level, Organic.Limb(new Vector3[] { new(x, root, 0), new(x + lean * 0.2f, 6f, 0.4f * Mathf.Sin(i)), new(x + lean * 0.6f, 8f, 0), new(x + lean, top, 0.3f) }, 0.62f, 0.03f, i, 7), thorn, At(0, Terrain.PalisadeZ));
         }
 
         var mark = WoodSign.Mark(FairyType.Small, 0.4f);

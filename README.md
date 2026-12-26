@@ -153,6 +153,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--voice-tone` | Send a 440 Hz test tone as voice instead of the microphone |
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
 | `--lab-test` | In the Small, Swift or Lantern lab, as that fairy: act out her mechanics and log the outcomes |
+| `--camera-test` | Hosting `mandacaru` or `forest`: check that in closed rooms no wall comes between a fairy and the camera |
 | `--settings-test` | Hosting: check camera inversion, volume, graphics options and that settings save and load (uses its own files) |
 | `--couch=<1..4>` | With `--host` or `--join`: how many players share this screen |
 | `--port=<n>` | Host or join on another LAN port, to test beside another running session |
