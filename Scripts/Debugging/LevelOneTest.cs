@@ -23,22 +23,24 @@ public abstract partial class LevelOneTest : TestScenario
     }
 
     /// <summary>With a stone in hand, a full throw from the given side.</summary>
-    protected async Task ThrowAt(Jar jar, string stones, Vector2 side, float run)
+    protected Task ThrowAt(Jar jar, string stones, Vector2 side, float run) => ThrowAt(jar.GlobalPosition + Vector3.Up, stones, side, run);
+
+    protected async Task ThrowAt(Vector3 at, string stones, Vector2 side, float run)
     {
         var way = side.Normalized();
-        var from = Terrain.On(jar.GlobalPosition.X + way.X * (run + 1.5f), jar.GlobalPosition.Z + way.Y * (run + 1.5f)) + Vector3.Up * 0.4f;
+        var from = Terrain.On(at.X + way.X * (run + 1.5f), at.Z + way.Y * (run + 1.5f)) + Vector3.Up * 0.4f;
         var stone = Game.Carry.Objects.Where(o => o.Name.ToString().StartsWith(stones)).OrderBy(o => o.GlobalPosition.DistanceTo(from)).First();
         Place(Me, from);
         stone.GlobalPosition = from - new Vector3(way.X, 0, way.Y) * 1.5f + Vector3.Up * 0.5f;
         stone.Velocity = Vector3.Zero;
-        Turn(jar.GlobalPosition);
+        Turn(at);
         await Wait(0.6);
         Input.ActionPress(InputSetup.Grab);
         await Wait(0.8);
-        // Look up so that a full throw passes through the jar: rise over run at 24 m/s, falling at 20
-        float rise = jar.GlobalPosition.Y + 1 - stone.GlobalPosition.Y, k = 20 * run * run / (2 * 24 * 24);
+        // Look up so that a full throw passes through the target: rise over run at 24 m/s, falling at 20
+        float rise = at.Y - stone.GlobalPosition.Y, k = 20 * run * run / (2 * 24 * 24);
         float angle = Mathf.Atan((run - Mathf.Sqrt(Mathf.Max(0, run * run - 4 * k * (k + rise)))) / (2 * k));
-        var to = jar.GlobalPosition - Me.GlobalPosition;
+        var to = at - Me.GlobalPosition;
         Game.Locals.Primary.SetLook(Mathf.Atan2(-to.X, -to.Z), angle - Mathf.DegToRad(35));
         await Wait(0.2);
         await Throw(1.4);

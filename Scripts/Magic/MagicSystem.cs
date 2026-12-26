@@ -100,7 +100,7 @@ public partial class MagicSystem : Node
     /// <summary>Every peer: what the stuck tongue holds, worked out from the replicated stick point.</summary>
     private void UpdateTongue(FairyCharacter small)
     {
-        if (!small.MagicActive || small.Riding < 0) _tongue = null;
+        if (!small.MagicActive || small.Riding < 0 || _tongue is { Gone: true }) _tongue = null;
         else if (_tongue == null && (_tongue = TongueTarget.Catching(this, small.MagicAim)) != null)
             GD.Print($"The frog's tongue catches {_tongue.Name}");
     }

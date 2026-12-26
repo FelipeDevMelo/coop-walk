@@ -8,7 +8,7 @@ namespace CoopWalk.Levels.Elements;
 /// Once broken it stays broken and counts as an active trigger. Origin at floor level.
 /// The host breaks it and replicates <see cref="Broken"/>. It can carry a painted <see cref="Mark"/>.
 /// </summary>
-public partial class Jar : StaticBody3D, ITrigger, IKept
+public partial class Jar : StaticBody3D, ITrigger, IKept, IBreakable
 {
     /// <summary>Times the normal jar, 0.8 m wide and 1 m tall.</summary>
     [Export] public float Size { get; set; } = 1f;
