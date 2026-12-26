@@ -246,7 +246,7 @@ Still open:
 
 **Title screen (first version):** a cordel woodcut, the Brazilian pamphlet print: ink on cool paper, colour only on flowers and fairies, the Mother Tree dry on one side and blooming on the other. The home buttons sit on the blank paper; other menu pages keep the plain layout for now.
 
-**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; the level choice is shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back).
+**Menus (decided):** the title screen shows one page per way to play (local co-op, host online, join online), each with only the choices it needs; the level choice is shared between pages. The pause menu really pauses local split-screen, but online the world keeps running for the other players and only this machine's controls are suspended. Leaving and quitting ask for confirmation, with the safe choice focused. Every menu works with a gamepad (focus outline, `B` / `Esc` goes back). Only one choice is ever marked: the focus follows the mouse, and a mouse at rest marks nothing while the keyboard or a gamepad is in use.
 
 ## 5. Technical notes
 

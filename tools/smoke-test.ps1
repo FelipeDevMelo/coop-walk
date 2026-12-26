@@ -93,6 +93,11 @@ $split = Run-Game "split" @("--level=mandacaru", "--split=4", "--report", "--pau
 $split | Wait-Process -Timeout 120
 Expect "split" @("Window opened \| .* mode=","Loaded level Mandacaru", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 1 \(seat 4\)", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
 
+Write-Host "Main menu (mouse and keyboard taking turns)..."
+$menu = Run-Game "menu" @("--menu-pointer-test") 1500 @("--max-fps", "60")
+$menu | Wait-Process -Timeout 120
+Expect "menu" @(@("the mouse takes the focus", "a key moves on and leaves the mouse's line unmarked", "the mouse takes the focus back", "a click opens the page", "going back by key marks one line", "a page opening under the mouse marks one line", "the mouse leaves a text field its focus") | ForEach-Object { "Menu pointer test: $_ ok" })
+
 Write-Host "Split-screen devices (join, unplug and plug back, with fake gamepads)..."
 $devices = Run-Game "devices" @("--level=test", "--split=4", "--device-test") 600 @("--fixed-fps", "60")
 $devices | Wait-Process -Timeout 120
