@@ -129,6 +129,7 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--auto-swap[=seconds]` | Swap to the next free fairy after a delay (default 1 s; for automated tests) |
 | `--press=magic` / `grab` / `a,b` | Hold input actions one second after spawning (for automated tests) |
 | `--cliff-gate-test` | (`mandacaru`, hosting, `--fairy=lantern`) Play the cliff and gate puzzles with three bots, and check the shortcuts that must not exist |
+| `--pillar-test` | (`mandacaru` or `forest`, hosting) No fairy can fly onto the valley's chest pillar from anywhere around it |
 | `--fallen-test` | (`mandacaru`, hosting, `--fairy=heavy`) The fallen cactus: shut from the south, its flower, moth, chest and lid |
 | `--progress-test` | (`forest`, hosting) The saved game: what comes back after loading again, a finished area, starting over, a damaged file |
 | `--progress=<file>` | Load and save the group's progress in that file. Sessions started from the command line otherwise do neither, so tests never touch your saved game |

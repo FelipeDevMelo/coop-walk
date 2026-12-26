@@ -37,6 +37,7 @@ namespace CoopWalk.Debugging;
 ///   --root-test         (forest, hosting as Heavy) the hall under the Mother Tree: the four seeds, the way down, each fairy's part, the water
 ///   --progress=&lt;file&gt;   save and load the group's progress there; without it, sessions started from here do neither
 ///   --juice-test        (test course, hosting) every fairy's jump, landing and flight: dust, squash, sounds, camera shake
+///   --pillar-test       (mandacaru or forest, hosting) no fairy can fly onto the valley's chest pillar from anywhere around it
 ///   --forest-walk-test  (forest, hosting) a fairy put along Level 1's trail inside the forest stays there
 ///   --ui-tour=<dir>     (windowed) screenshots of every page of the main menu, or with --host of the HUD and pause menu
 ///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
@@ -84,6 +85,7 @@ public partial class DebugShortcuts : Node
         ["--jump-reel"] = () => new JumpReel(),
         ["--juice-test"] = () => new JuiceTest(),
         ["--forest-walk-test"] = () => new ForestWalkTest(),
+        ["--pillar-test"] = () => new PillarTest(),
         ["--nest-test"] = () => new NestTest(),
         ["--cave-test"] = () => new DetourTest(),
         ["--fruit-test"] = () => new FruitTest(),

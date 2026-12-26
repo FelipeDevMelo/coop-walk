@@ -101,7 +101,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - 🟡 Level 1 cliff and thorn gate: built and solved by bots (`--cliff-gate-test`); to playtest with people. Each solved puzzle heals its stretch
 - 🟡 The climb up the colossus in three sections: the first built (`--nest-test`), two to design
 - ✅ Every fairy climbs the cliff's root stair and the colossus with plain jumps (`--climb-test`); Level 1's checkpoints wait for the bridge to be locked
-- ✅ Decided: Jaru cannot jump or fly while holding Sumare (like a carried stone), which closes the throw over the canyon. Optional shortcuts (a full throw onto the chest pillar from the slope) are welcome
+- ✅ Decided: Jaru cannot jump or fly while holding Sumare (like a carried stone), which closes the throw over the canyon. Optional shortcuts are welcome, but the valley's chest is for Ipe's lift: no fairy flies onto its pillar (`--pillar-test`)
 - ✅ The trail, the canyon fall and the stones hold inside the forest (`--forest-walk-test`); Level 1 tests that run it alone do not cover the world as played
 - ⬜ **Next (next session):** playtest the valley, the cliff and the thorn gate, then design the plateau and the climb; tune physics and mechanics
 - ⬜ Puzzles that scale from 2 to 4 players
@@ -205,6 +205,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 ## Changelog
 
 - **2026-12-26:** The moths are real moths now, instead of a purple ball with two boards. The one that hunts Irupe's light is a black witch moth, the "mariposa-bruxa" of Brazilian folklore: plum wings with pale zigzags and burning eyespots, feathered antennae and a heavy ruff; on the hunt it beats faster and its eyes light up. The one that pollinates the old mandacaru is a sand and pink hawkmoth, a real visitor of cactus flowers, which hovers over the flower and uncurls its long tongue to drink. They turn to where they fly; how they hunt has not changed.
+- **2026-12-26:** Closed a shortcut in Level 1's valley: Ipe and Irupe could fly from the overlook slope straight onto the chest pillar. The pillar, its chest and its seed moved to the flat ground by the pond, and it is 17 m tall instead of 15. New `--pillar-test` works out every fairy's best flight from all the ground around it, on both sides of the canyon. The scenery along the level shifted a little with it.
 - **2026-12-26:** Fixed the valley's gourd, which nothing could break. It had no body, so the crosshair saw through it and the frog's tongue never caught it, and thrown things ignored it. Now the tongue sticks to it and pulls it until it breaks, and Jaru's stone (or a thrown Sumare) breaks it too; it is whole again the next time the level loads. The crosshair also shows at full strength while riding the frog. New `--gourd-test`, which aims like a player.
 - **2026-12-26:** Fixed Jaru getting locked in the hub's rope nook: she could let go of the rope, run in before the gate closed, and nobody else can pull it. The gate now stays open while she is in the nook or its doorway and closes once she is out (also in the Heavy lab). `--hub-test` covers it.
 - **2026-12-26:** Fixed menus marking two choices at once, one for the mouse and one for the keyboard or gamepad. The focus now follows the mouse, and a mouse left lying over a button marks nothing while you use the keyboard or a gamepad.
