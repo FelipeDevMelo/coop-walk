@@ -72,7 +72,7 @@ public partial class LocalPlayers : Node
                 Bindings.HintsForPad = slot.Controls.OnGamepad;
                 slot.Rig.ContextHint = Game.Strength.HintFor(fairy) ?? Game.Carry.HintFor(fairy) ?? Game.Bots.HintFor(slot) ?? Game.Magic.HintFor(fairy)
                     ?? (slot.Rig.JustSwapped ? Game.Magic.TipFor(fairy) : "");
-                slot.Rig.Aiming = Game.Strength.CanThrow(fairy);
+                slot.Rig.Aiming = Game.Strength.CanThrow(fairy) || fairy.Riding >= 0; // the throw, or the frog's tongue
             }
         }
     }

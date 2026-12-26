@@ -59,13 +59,18 @@ public sealed class FairyMagic
     private const float TongueSeconds = 0.2f;
     private float _shot;    // > 0 while flying out
     private float _back;    // > 0 while snapping back after a miss
-    private bool _hits;
+    private TongueTarget _caught; // what it lands on, or null for a miss
 
     private void StepTongue(FairyCharacter f, float dt)
     {
         var c = f.Controls;
         if (f.MagicActive)
         {
+            if (_caught is { Gone: true })
+            {
+                DropTongue(f);
+                return;
+            }
             f.Reeling = c?.Held(GameAction.Grab) ?? false;
             if (c?.Consume(GameAction.Throw) ?? false)
             {
@@ -79,7 +84,7 @@ public sealed class FairyMagic
             _shot -= dt;
             TongueReach = 1f - Mathf.Max(_shot, 0) / TongueSeconds;
             if (_shot > 0) return;
-            if (_hits)
+            if (_caught != null)
             {
                 f.MagicAim = TongueTip.Value;
                 f.MagicActive = true;
@@ -100,7 +105,7 @@ public sealed class FairyMagic
         var mouth = f.GlobalPosition + Vector3.Up * 0.8f;
         var aim = f.Rig?.AimPoint ?? f.GlobalPosition + f.Forward * 5;
         TongueTip = mouth + (aim - mouth).LimitLength(TongueTarget.Range);
-        _hits = TongueTarget.Catching(f, TongueTip.Value) != null;
+        _caught = TongueTarget.Catching(f, TongueTip.Value);
         _shot = TongueSeconds;
         TongueReach = 0;
     }
@@ -109,6 +114,7 @@ public sealed class FairyMagic
     {
         f.MagicActive = f.Reeling = false;
         _shot = _back = 0;
+        _caught = null;
         TongueTip = null;
     }
 

@@ -97,11 +97,11 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Editor-ready puzzle nodes: plates (fairy or stone-only), doors with trigger lists, checkpoints, sprout
 - ✅ Caatinga second version: five beats around Jaru, with an automatic test of her throws, creeping and rope
 - 🟡 Level 1 (Mandacaru), first pass: layout and art walkable from the overlook to the sprout in the colossal cactus; its puzzles are not built yet
-- 🟡 Level 1 valley, a tutorial in disguise: a coin chest reached on Ipe's lift, a pond with a sleeping saddled frog woken by Irupe's light, a gourd the frog's tongue tips over, and the canyon bridge (tongue hauls it up, Jaru's stone locks it)
+- 🟡 Level 1 valley, a tutorial in disguise: a coin chest reached on Ipe's lift, a pond with a sleeping saddled frog woken by Irupe's light, a gourd that the frog's tongue or Jaru's stone breaks, and the canyon bridge (tongue hauls it up, Jaru's stone locks it)
 - 🟡 Level 1 cliff and thorn gate: built and solved by bots (`--cliff-gate-test`); to playtest with people. Each solved puzzle heals its stretch
 - 🟡 The climb up the colossus in three sections: the first built (`--nest-test`), two to design
 - ✅ Every fairy climbs the cliff's root stair and the colossus with plain jumps (`--climb-test`); Level 1's checkpoints wait for the bridge to be locked
-- ✅ Decided: Jaru cannot jump or fly while holding Sumare (like a carried stone), which closes the throw over the canyon. Optional shortcuts (a full throw onto the chest pillar from the slope) are welcome
+- ✅ Decided: Jaru cannot jump or fly while holding Sumare (like a carried stone), which closes the throw over the canyon. Optional shortcuts are welcome, but the valley's chest is for Ipe's lift: no fairy flies onto its pillar (`--pillar-test`)
 - ✅ The trail, the canyon fall and the stones hold inside the forest (`--forest-walk-test`); Level 1 tests that run it alone do not cover the world as played
 - ⬜ **Next (next session):** playtest the valley, the cliff and the thorn gate, then design the plateau and the climb; tune physics and mechanics
 - ⬜ Puzzles that scale from 2 to 4 players
@@ -204,6 +204,8 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-26:** Closed a shortcut in Level 1's valley: Ipe and Irupe could fly from the overlook slope straight onto the chest pillar. The pillar, its chest and its seed moved to the flat ground by the pond, and it is 17 m tall instead of 15. New `--pillar-test` works out every fairy's best flight from all the ground around it, on both sides of the canyon. The scenery along the level shifted a little with it.
+- **2026-12-26:** Fixed the valley's gourd, which nothing could break. It had no body, so the crosshair saw through it and the frog's tongue never caught it, and thrown things ignored it. Now the tongue sticks to it and pulls it until it breaks, and Jaru's stone (or a thrown Sumare) breaks it too; it is whole again the next time the level loads. The crosshair also shows at full strength while riding the frog. New `--gourd-test`, which aims like a player.
 - **2026-12-26:** Fixed Jaru getting locked in the hub's rope nook: she could let go of the rope, run in before the gate closed, and nobody else can pull it. The gate now stays open while she is in the nook or its doorway and closes once she is out (also in the Heavy lab). `--hub-test` covers it.
 - **2026-12-26:** Fixed menus marking two choices at once, one for the mouse and one for the keyboard or gamepad. The focus now follows the mouse, and a mouse left lying over a button marks nothing while you use the keyboard or a gamepad.
 - **2026-12-26:** Split-screen now works online: every machine in a game can hold several players, up to 4 in all (2 + 2, 3 + 1...), hosting or joining. Plugging in a gamepad mid-game offers a place, and `Start` on it splits the screen; the pause menu's new "Players on this PC" page adds or removes players at any time. A full game now says so instead of leaving a fifth player without a fairy. Also fixed: offline, Sumare did not fly when thrown if player 2, 3 or 4 was playing her.

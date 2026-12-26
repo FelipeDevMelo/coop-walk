@@ -23,7 +23,7 @@ public partial class StrengthSystem : Node
     public Game Game { get; set; }
 
     private readonly List<PullRope> _ropes = new();
-    private readonly List<Jar> _jars = new();
+    private readonly List<IBreakable> _breakables = new();
     private bool _holdingSmall;
     private float _charge; // local player's throw charge, 0 = not charging
 
@@ -35,12 +35,12 @@ public partial class StrengthSystem : Node
     private FairyCharacter Small => Game.Roster[FairyType.Small];
 
     /// <summary>Called by the level manager when a level loads.</summary>
-    public void SetTargets(IEnumerable<PullRope> ropes, IEnumerable<Jar> jars)
+    public void SetTargets(IEnumerable<PullRope> ropes, IEnumerable<IBreakable> breakables)
     {
         _ropes.Clear();
         _ropes.AddRange(ropes);
-        _jars.Clear();
-        _jars.AddRange(jars);
+        _breakables.Clear();
+        _breakables.AddRange(breakables);
         ApplyHold(false);
         _charge = 0;
     }
@@ -198,20 +198,20 @@ public partial class StrengthSystem : Node
         GD.Print($"Heavy throws {thrown.DisplayName}");
     }
 
-    /// <summary>Host: ropes follow whoever hangs on them, and thrown things break jars.</summary>
+    /// <summary>Host: ropes follow whoever hangs on them, and thrown things break jars and gourds.</summary>
     public void Simulate(float dt)
     {
         var heavy = Heavy;
         foreach (var rope in _ropes) rope.Step(heavy.Hanging && FairySpecialMoves.CanReach(heavy, rope), dt);
 
         var small = Small;
-        foreach (var jar in _jars.Where(j => !j.Broken))
+        foreach (var target in _breakables.Where(b => !b.Broken))
         {
-            bool bySmall = small.Launched && jar.IsHitBy(small.GlobalPosition + Vector3.Up * small.BodyHeight / 2, small.Radius);
-            var stone = Game.Carry.Objects.FirstOrDefault(o => o.Thrown && jar.IsHitBy(o.GlobalPosition, o.Size / 2));
+            bool bySmall = small.Launched && target.IsHitBy(small.GlobalPosition + Vector3.Up * small.BodyHeight / 2, small.Radius);
+            var stone = Game.Carry.Objects.FirstOrDefault(o => o.Thrown && target.IsHitBy(o.GlobalPosition, o.Size / 2));
             if (!bySmall && stone == null) continue;
-            jar.Broken = true;
-            if (jar.ReturnsStone) stone?.GoHome();
+            target.Broken = true;
+            if (target.ReturnsStone) stone?.GoHome();
         }
     }
 

@@ -21,6 +21,9 @@ public abstract partial class TongueTarget : Node3D
     /// <summary>Whether a tongue landing at this world point catches it.</summary>
     public abstract bool Catches(Vector3 point);
 
+    /// <summary>It is no longer there to hold (it broke), so the tongue lets go.</summary>
+    public virtual bool Gone => false;
+
     /// <summary>Host only, every physics frame: stuck to it, and reeling in.</summary>
     public abstract void Step(bool held, bool reeling, float dt);
 
@@ -30,7 +33,7 @@ public abstract partial class TongueTarget : Node3D
 
     /// <summary>The target a tongue landing at <paramref name="point"/> catches, if any.</summary>
     public static TongueTarget Catching(Node from, Vector3 point) =>
-        from.GetTree().GetNodesInGroup(Group).OfType<TongueTarget>().FirstOrDefault(t => t.Catches(point));
+        from.GetTree().GetNodesInGroup(Group).OfType<TongueTarget>().FirstOrDefault(t => !t.Gone && t.Catches(point));
 
     /// <summary>Local only, every frame: whether the riding player's crosshair is on it.</summary>
     public void SetAimed(bool aimed)
