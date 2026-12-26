@@ -76,6 +76,8 @@ public partial class IpeModel : ToonFairyModel
         Pose(dt, new State(airborne, speed, airborne && speed > DashSpeed, Me.MagicActive));
     }
 
+    public override void Idle(float dt) => Pose(dt, default);
+
     /// <summary>Poses the skeleton for this frame's state, easing from the previous one.</summary>
     public void Pose(float dt, State s)
     {

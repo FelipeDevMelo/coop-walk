@@ -16,6 +16,7 @@ uniform float rim_strength = 0.35;
 uniform float gloss = 0.0;          // 0: matte, 1: a small hard highlight
 uniform float emission = 0.0;
 uniform float use_vertex_color = 1.0; // 0: ignore the mesh's vertex colors (materials that never used them)
+uniform float withered = 0.0;       // 1: dried up, with no color or light of its own (a fairy nobody plays, in the lobby)
 uniform vec3 glow : source_color = vec3(0.0); // light of its own, added as is (a lit plate, a lantern)
 
 // Healed stretches of the world (see HealingZone): center x and z, radius, and how much the edge glows
@@ -53,8 +54,9 @@ void fragment() {
 		own = mix(albedo, restored, heal.x);
 	}
 	vec3 base = own * mix(vec3(1.0), COLOR.rgb, use_vertex_color);
+	base = mix(base, dot(base, vec3(0.3, 0.55, 0.15)) * vec3(0.52, 0.37, 0.24), withered);
 	ALBEDO = base;
-	EMISSION = pow(base, vec3(1.25)) * shadow_tint * 1.15 * shadow_fill + base * emission + glow + vec3(1.0, 0.7, 0.25) * heal.y;
+	EMISSION = pow(base, vec3(1.25)) * shadow_tint * 1.15 * shadow_fill + base * emission * (1.0 - withered) + glow + vec3(1.0, 0.7, 0.25) * heal.y;
 #ifdef TRANSLUCENT
 	ALPHA = alpha;
 #endif

@@ -828,3 +828,36 @@ msgstr "O jogador {0} vai parar de jogar? A fada dele fica como bot, e dá para 
 
 msgid "A player has no device yet. Go back to the game and press a button on an unused gamepad."
 msgstr "Um jogador ainda está sem controle. Volte ao jogo e aperte um botão num controle livre."
+
+msgid "Choose your fairy"
+msgstr "Escolha sua fada"
+
+msgid "{0} of {1} players"
+msgstr "{0} de {1} jogadores"
+
+msgid "F2: invite friends"
+msgstr "F2: convidar amigos"
+
+msgid "The walk starts in {0}"
+msgstr "A caminhada começa em {0}"
+
+msgid "Ready"
+msgstr "Pronta"
+
+msgid "Free"
+msgstr "Livre"
+
+msgid "Strong. Lifts and throws stones, and clings to spiny walls."
+msgstr "Forte. Ergue e arremessa pedras e escala espinhos."
+
+msgid "Tiny. Fits through small gaps and rides animals."
+msgstr "Miudinha. Passa por frestas e monta em animais."
+
+msgid "Fast. Dashes through the air and makes plants grow."
+msgstr "Veloz. Dispara pelo ar e faz as plantas crescerem."
+
+msgid "Carries the moonlight, which reveals hidden things."
+msgstr "Carrega o luar, que revela o que está escondido."
+
+msgid "Left / Right: look    Enter / A: choose    Esc / B: back"
+msgstr "Esquerda / Direita: olhar    Enter / A: escolher    Esc / B: voltar"

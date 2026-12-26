@@ -270,9 +270,17 @@ def carvings(shapes):
             *[line(c, 11) for c in cracks], frame=False)
 
 
+def lobby():
+    """The lobby's booklets hang from a string, as cordel is sold: the wooden peg that holds them."""
+    write("Ui/peg", 26, 64, cut([(6, 2), (20, 2), (23, 30), (20, 62), (6, 62), (3, 30)], INK, .7),
+          cut([(8.5, 5), (17.5, 5), (20, 30), (17.5, 59), (8.5, 59), (6, 30)], YELLOW, .5),
+          gouge((13, 8), (13, 56), 3.5, INK), cut([(3, 25), (23, 25), (23, 31), (3, 31)], INK, .5))
+
+
 if __name__ == "__main__":
     frames()
     widgets()
     fairies = emblem_shapes()
     emblems(fairies)
     carvings(fairies)
+    lobby()

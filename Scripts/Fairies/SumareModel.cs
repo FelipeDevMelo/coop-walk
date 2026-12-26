@@ -29,6 +29,8 @@ public partial class SumareModel : ToonFairyModel
             Me.MagicActive || riding));
     }
 
+    public override void Idle(float dt) => Pose(dt, default);
+
     /// <summary>Poses the skeleton for this frame's state, easing from the previous one.</summary>
     public void Pose(float dt, State s)
     {

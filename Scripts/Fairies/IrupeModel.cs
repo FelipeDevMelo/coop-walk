@@ -26,6 +26,8 @@ public partial class IrupeModel : ToonFairyModel
         Pose(dt, new State(airborne, speed, Me.MagicActive));
     }
 
+    public override void Idle(float dt) => Pose(dt, default);
+
     /// <summary>Poses the skeleton for this frame's state, easing from the previous one.</summary>
     public void Pose(float dt, State s)
     {

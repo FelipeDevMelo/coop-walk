@@ -51,6 +51,37 @@ public abstract partial class ToonFairyModel : Node3D
     /// <summary>Called every frame with what the fairy is doing, as observed from her motion.</summary>
     public abstract void Animate(float dt, bool airborne, float speed);
 
+    /// <summary>Stands at ease, outside the game (the lobby's stage).</summary>
+    public abstract void Idle(float dt);
+
+    /// <summary>
+    /// 0 in bloom, 1 dried up: no color or light of her own and her head hanging, as the lobby shows a fairy
+    /// nobody has chosen.
+    /// </summary>
+    public float Withered
+    {
+        get => _withered;
+        set
+        {
+            if (Mathf.IsEqualApprox(value, _withered)) return;
+            _withered = value;
+            foreach (var list in _materials.Values)
+                foreach (var m in list)
+                {
+                    m.SetShaderParameter("withered", value);
+                    if (m.NextPass is not ShaderMaterial line) continue;
+                    if (!_lines.TryGetValue(line, out var ink)) _lines[line] = ink = line.GetShaderParameter("color").AsVector3();
+                    line.SetShaderParameter("color", ink.Lerp(DriedLine, value));
+                }
+            foreach (var (material, color) in _selfLit) material.AlbedoColor = color.Lerp(DriedLight, value);
+        }
+    }
+    private float _withered;
+    private readonly List<(StandardMaterial3D Material, Color Color)> _selfLit = new();
+    private readonly Dictionary<ShaderMaterial, Vector3> _lines = new(); // outlines and their own color
+    private static readonly Vector3 DriedLine = new(0.03f, 0.028f, 0.03f);
+    private static readonly Color DriedLight = new("5a5148");
+
     private static Skeleton3D FindSkeleton(Node n)
     {
         if (n is Skeleton3D s) return s;
@@ -99,6 +130,8 @@ public abstract partial class ToonFairyModel : Node3D
     /// <summary>Sets every bone from its rest pose plus this frame's skeleton-space turn and shift.</summary>
     protected void Apply()
     {
+        if (_withered > 0 && _bones.TryGetValue("Head", out int head))
+            _turn[head] = new Quaternion(Vector3.Right, -0.42f * _withered) * _turn.GetValueOrDefault(head, Quaternion.Identity);
         for (int i = 0; i < Skeleton.GetBoneCount(); i++)
         {
             var rest = Skeleton.GetBoneRest(i);
@@ -185,11 +218,13 @@ public abstract partial class ToonFairyModel : Node3D
                 string name = source?.ResourceName ?? "";
                 if (SelfLit.Contains(name))
                 {
-                    mesh.SetSurfaceOverrideMaterial(i, new StandardMaterial3D
+                    var lit = new StandardMaterial3D
                     {
                         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true,
                         AlbedoColor = color, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-                    });
+                    };
+                    mesh.SetSurfaceOverrideMaterial(i, lit);
+                    _selfLit.Add((lit, color));
                     continue;
                 }
                 var material = ToonMaterial(color, name);

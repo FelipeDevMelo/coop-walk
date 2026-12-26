@@ -56,6 +56,8 @@ public partial class JaruModel : ToonFairyModel
         else _rockThrow = 0;
     }
 
+    public override void Idle(float dt) => Pose(dt, default);
+
     /// <summary>Poses the skeleton for this frame's state, easing from the previous one.</summary>
     public void Pose(float dt, State s)
     {
