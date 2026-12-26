@@ -57,6 +57,8 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
 - Cel shading (replacing the flat style, one character at a time): `Assets/Shaders/toon.gdshaderinc` gives two hard
   light bands, a cool tinted shadow, a rim and an optional small highlight, multiplying the material color by the
   vertex colors the models are painted with; `toon_outline.gdshader` draws a constant-width outline (inverted hull).
+  Lamps fade with distance on every toon surface; only the sun keeps fully flat bands. Lamps cast no shadows here,
+  so a strong one also reaches through floors and walls: keep its range inside its room.
   Shared Blender building blocks are in `tools/art/toon_kit.py`. Jaru comes from `tools/art/make_jaru.py`: overlapping volumes fused by a voxel remesh, ribs carved per limb,
   colors painted into vertices, and a rig with weights from each bone's axis. Her poses are checked with
   `godot --path . res://Scripts/Debugging/FairyPoses.tscn -- --fairy=heavy|small|swift|lantern` (`--side` films her from the side) (one picture per pose in

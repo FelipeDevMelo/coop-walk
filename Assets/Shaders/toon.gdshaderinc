@@ -62,11 +62,14 @@ void fragment() {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	float shade = mix(smoothstep(0.2, 0.8, ATTENUATION), ATTENUATION, soft_shadows);
+	// A lamp always fades with distance. Only the sun keeps the flat bands: its ATTENUATION is just the
+	// shadow, while a lamp's nears 0 at the end of its reach, where the half-lit band would still be half on.
+	float soft = LIGHT_IS_DIRECTIONAL ? soft_shadows : 1.0;
+	float shade = mix(smoothstep(0.2, 0.8, ATTENUATION), ATTENUATION, soft);
 	float lit = min(ndl, 1.0) * shade;
 	float full = smoothstep(full_at - band_edge, full_at + band_edge, lit);
 	float half_ = smoothstep(-band_edge, band_edge, lit);
-	float tone = (mid_tone * half_ + (1.0 - mid_tone) * full) * mix(1.0, shade, soft_shadows);
+	float tone = (mid_tone * half_ + (1.0 - mid_tone) * full) * mix(1.0, shade, soft);
 	DIFFUSE_LIGHT += tone * LIGHT_COLOR / PI;
 
 	float fres = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
