@@ -46,6 +46,7 @@ public partial class HubTest : LevelOneTest
             await StepInto(fairy, bed);
             Report($"{bedName} takes the seed of its chest only", bare && waits && bed.Planted);
         }
+        await TheNookChest(level);
         await TheNook(level);
         await TheHollow(level);
     }
@@ -77,6 +78,20 @@ public partial class HubTest : LevelOneTest
         await Wait(2);
         Report("the nook's gate waits for Jaru to come out, then closes", shut && ran && stays && left && !gate.Open);
         if (!stays || !left) GD.Print($"{Label}: shut {shut} ran {ran} stays {stays} left {left} open {gate.Open} at {Me.GlobalPosition}");
+    }
+
+    /// <summary>The warm-up's chest: nothing there until Irupe shines, then it opens at a touch like any other.</summary>
+    private async Task TheNookChest(Node level)
+    {
+        var chest = level.GetNode<TreasureChest>("NookChest");
+        await Become(FairyType.Lantern);
+        Place(Me, chest.GlobalTransform * new Vector3(0, 0.2f, 0.9f));
+        await Wait(0.5);
+        bool unseen = chest.Veiled && !chest.Visible && !chest.Opened;
+        Input.ActionPress(InputSetup.Magic);
+        await Wait(1);
+        Input.ActionRelease(InputSetup.Magic);
+        Report("Irupe's light finds the chest in the nook, and it opens at a touch", unseen && chest.Visible && chest.Opened);
     }
 
     /// <summary>The hollow in the trunk: only from Jaru's head, and she clings only once her spines have grown.</summary>

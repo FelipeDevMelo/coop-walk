@@ -57,11 +57,17 @@ public static class AffordanceCatalog
             New(b, AffordanceKind.CarryStone, Heavy, "bridge end", () => b.Locked, () => b.RestEnd),
         }),
         Read<Gourd>(g => new[] { New(g, AffordanceKind.Tongue, Small, "gourd", () => g.Broken) }),
-        Read<TreasureChest>(c => new[]
+        Read<TreasureChest>(c => c switch
         {
             // One nobody has found yet is nothing to act on
-            c.Relic ? New(c, AffordanceKind.StandOn, Anyone, "chest", () => c.Opened || c.Veiled)
-                : New(c, AffordanceKind.RideLift, Riders, "chest", () => c.Opened),
+            { Relic: true } => new[] { New(c, AffordanceKind.StandOn, Anyone, "chest", () => c.Opened || c.Veiled) },
+            // The hub's nook is practice, so there the bots do know where to shine
+            { Veiled: true } => new[]
+            {
+                New(c, AffordanceKind.Channel, Lantern, "dark nook", () => !c.Veiled),
+                New(c, AffordanceKind.StandOn, Anyone, "chest", () => c.Opened || c.Veiled),
+            },
+            _ => new[] { New(c, AffordanceKind.RideLift, Riders, "chest", () => c.Opened) },
         }),
     };
 
