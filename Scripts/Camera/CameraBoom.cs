@@ -11,6 +11,7 @@ public sealed class CameraBoom
 {
     private const float Clearance = 0.25f; // kept from walls, so the picture never cuts them open
     private const float CloseRise = 2f;    // full height from half the distance on
+    private const float LookingDown = 0.3f; // how steep the view is when it comes down all the way
     private const float HeadRoom = 1.15f;  // kept from her head while there is room, in heights of the rise
 
     private readonly SphereShape3D _ball = new() { Radius = Clearance };
@@ -37,7 +38,9 @@ public sealed class CameraBoom
         // Close behind her it comes down too, or she would be under the edge of the picture; not into her, though
         float near = back.Length() * away / Mathf.Max(0.001f, up.Length());
         float over = Mathf.Sqrt(Mathf.Max(0, HeadRoom * HeadRoom - near * near));
-        var eye = head + up * Mathf.Min(rise, Mathf.Max(over, away * CloseRise)) + back * away;
+        // Looking up it is the ground that is near, and the full height keeps the crosshair over her friends
+        float down = Mathf.Clamp(back.Normalized().Y / LookingDown, 0, 1);
+        var eye = head + up * Mathf.Min(rise, Mathf.Lerp(1, Mathf.Max(over, away * CloseRise), down)) + back * away;
         // In a doorway both ways can be free with the wall over it in between
         return head + (eye - head) * Reach(space, head, eye - head);
     }
