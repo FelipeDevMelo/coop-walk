@@ -198,6 +198,11 @@ $walk = Run-Game "forestwalk" @("--level=forest", "--fairy=heavy", "--forest-wal
 $walk | Wait-Process -Timeout 200
 Expect "forestwalk" (@(-10, -30, -60, -90, -140, -180, -225 | ForEach-Object { "Forest walk test: a fairy stands on the trail at z $_ ok" }) + @("Forest walk test: a fall into the canyon sends her back to the hub ok", "Forest walk test: the stone StonePond rests on the ground ok", "Forest walk test: the stone StoneBridge rests on the ground ok"))
 
+Write-Host "Level 1's chest pillar (no flight lands on it)..."
+$pillar = Run-Game "pillar" @("--level=forest", "--fairy=swift", "--pillar-test", "--host") 6000 @("--fixed-fps", "60")
+$pillar | Wait-Process -Timeout 200
+Expect "pillar" (@(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Pillar test: $_ cannot fly onto the pillar ok" }) + @("Pillar test: the ground around the pillar is found ok", "Pillar test: Swift's real flight does not end on the pillar ok"))
+
 Write-Host "Level 1 climbs (every fairy, real input)..."
 $climb = Run-Game "climb" @("--level=mandacaru", "--fairy=heavy", "--climb-test", "--host") 30000 @("--fixed-fps", "60")
 $climb | Wait-Process -Timeout 300

@@ -16,12 +16,12 @@ namespace CoopWalk.Levels.Mandacaru;
 /// </summary>
 public static class Valley
 {
-    public static readonly Vector2 Pillar = new(-10.6f, -50f);
+    public static readonly Vector2 Pillar = new(-20f, -80f);
     private static readonly Vector2 Hollow = Terrain.Pond + new Vector2(6.5f, -1.5f);
     private static readonly Vector2 GourdAt = new(Terrain.PathX(-66f), -66f);
-    // Higher than any jump or flight. Not than every throw: from the overlook slope beside it (up to 5 m
-    // higher), or with Jaru in the air, a full throw can land Sumare on top
-    private const float PillarHeight = 15f;
+    // Out of reach of every jump and flight, also from the overlook slope and the canyon's far side: Ipe
+    // glides some 45 m from up there, so the pillar stands well between them. "--pillar-test" guards it
+    private const float PillarHeight = 17f;
 
     /// <summary>Whether the dressing must leave a spot free for these pieces.</summary>
     public static bool Occupies(float x, float z)
@@ -52,11 +52,11 @@ public static class Valley
         // The look: a weathered column of rock, wider at the foot
         Organic.Add(level, Organic.Shell(PillarHeight + 1.95f, y => (2.55f + 0.9f * Mathf.Exp(-y * 0.5f)) * (y > PillarHeight + 1.85f ? 0 : 1), 0.16f, 6f), rock, foot + Vector3.Down * 2);
         // A lip on the seed's side, so stepping off the risen pad onto the pillar has no gap
-        Blocks.Box(level, "PillarLip", new Vector3(Pillar.X - 2.35f, top - 0.15f, Pillar.Y), new Vector3(0.2f, 0.3f, 2.5f), rock);
-        level.AddChild(new TreasureChest { Name = "Chest", Position = new Vector3(Pillar.X, top, Pillar.Y), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
+        Blocks.Box(level, "PillarLip", new Vector3(Pillar.X + 2.35f, top - 0.15f, Pillar.Y), new Vector3(0.2f, 0.3f, 2.5f), rock);
+        level.AddChild(new TreasureChest { Name = "Chest", Position = new Vector3(Pillar.X, top, Pillar.Y), Rotation = new Vector3(0, Mathf.Pi / 2, 0) });
 
         // Ipe's seed at the foot, on the trail side: its pad rises level with the top
-        var seed = Terrain.On(Pillar.X - 3.3f, Pillar.Y);
+        var seed = Terrain.On(Pillar.X + 3.3f, Pillar.Y);
         level.AddChild(new GrowPlant { Name = "ChestSeed", Position = seed, MaxHeight = top - seed.Y - 0.1f });
     }
 
