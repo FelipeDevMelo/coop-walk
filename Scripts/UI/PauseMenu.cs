@@ -1,11 +1,12 @@
 using Godot;
+using System.Linq;
 
 namespace CoopWalk.UI;
 
 /// <summary>
 /// In-game pause menu (Esc / Start): resume, controls, problem report, leave, quit. Leaving and
-/// quitting ask for confirmation first. Local split-screen really pauses the game; online the world
-/// keeps running for the other players, so only this player's controls are suspended.
+/// quitting ask for confirmation first. Offline it really pauses the game; online the world keeps
+/// running for the others, so only the controls at this machine are suspended.
 /// </summary>
 public partial class PauseMenu : Node
 {
@@ -23,7 +24,7 @@ public partial class PauseMenu : Node
 
     public override void _Ready()
     {
-        // Must keep handling input while the tree is paused (split-screen)
+        // Must keep handling input while the tree is paused (offline)
         ProcessMode = ProcessModeEnum.Always;
         Build();
     }
@@ -54,11 +55,11 @@ public partial class PauseMenu : Node
     {
         _root.Visible = true;
         Game.Menu.HideBanner();
-        _subtitle.Text = Game.SplitScreen
+        _subtitle.Text = Game.Offline
             ? "The game is paused."
             : "Online games keep running for the other players while this menu is open.";
         _pages.OpenHome();
-        if (Game.SplitScreen) GetTree().Paused = true;
+        if (Game.Offline) GetTree().Paused = true;
         PlayerInput.Suspended = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
@@ -71,7 +72,7 @@ public partial class PauseMenu : Node
         _root.Visible = false;
         GetTree().Paused = false;
         PlayerInput.Suspended = false;
-        if (Game.Locals.Slots[0].Controls.UsesMouse) Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (Game.Locals.Slots.Any(s => s.Controls.UsesMouse)) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
     private void Confirm(string text, string action, System.Action onConfirm)
@@ -81,6 +82,14 @@ public partial class PauseMenu : Node
         _confirmAction = onConfirm;
         _pages.Open("confirm");
     }
+
+    private void AskToLeave(int seat) => Confirm(
+        Loc.T("Player {0} stops playing? Their fairy stays as a bot, and they can come back at any time.", seat + 1),
+        "Leave", () =>
+        {
+            Resume();
+            Game.Couch.Leave(seat);
+        });
 
     /// <summary>The table scrolls when the window is too short for it.</summary>
     private void BuildControlsTable(Node page)
@@ -127,19 +136,24 @@ public partial class PauseMenu : Node
 
         var home = _pages.AddPage("home");
         UiTheme.AddButton(home, "Resume", Resume);
+        UiTheme.AddButton(home, "Players on this PC", () => _pages.Open("couch"));
         UiTheme.AddButton(home, "Controls", () => _pages.Open("controls"));
         UiTheme.AddButton(home, "Settings", () => _pages.Open("settings"));
         UiTheme.AddButton(home, "Report a problem", () => Game.ReportForm.Open());
         UiTheme.AddButton(home, "Leave to main menu", () => Confirm(
-            Game.IsServer && !Game.SplitScreen
+            Game.IsServer && !Game.Offline
                 ? "Leave the game? You are the host: everyone else will be disconnected too."
                 : "Leave the game and go back to the main menu?",
             "Leave", () => Game.Session.LeaveSession()));
         UiTheme.AddButton(home, "Quit to desktop", () => Confirm(
-            Game.IsServer && !Game.SplitScreen
+            Game.IsServer && !Game.Offline
                 ? "Quit CoopWalk? You are the host: everyone else will be disconnected too."
                 : "Quit CoopWalk?",
             "Quit", () => Game.Session.QuitGame()));
+
+        var couch = _pages.AddPage("couch");
+        couch.AddChild(new CouchPage { Game = Game, LeaveAsked = AskToLeave });
+        UiTheme.AddButton(couch, "Back", () => _pages.Back());
 
         var controls = _pages.AddPage("controls");
         BuildControlsTable(controls);

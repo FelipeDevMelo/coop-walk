@@ -31,6 +31,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Online co-op over Steam:** friends-only Steam lobbies, invites from the Steam overlay (`F2`) or the friends list, or joining by lobby ID. Traffic goes peer-to-peer through Valve's relay network with a custom Godot multiplayer transport (`SteamPeer`), so nobody opens ports. Development uses Valve's test app 480 (Spacewar).
 - **LAN / direct IP co-op for up to 4 players** over ENet, with the host deciding puzzle state.
 - **Local split-screen for 2 to 4 players** on one machine, offline: one view, camera and HUD per player, one device each (gamepads, plus keyboard + mouse for player 1 when there are not enough gamepads).
+- **Split-screen online:** each machine in an online game can hold several players, up to 4 in all in any mix (2 + 2, 3 + 1...). Choose how many on the Host and Join pages, or add friends mid-game: a gamepad plugged in is offered a place (`Start` accepts), and the pause menu's "Players on this PC" page adds or removes players at any time.
 - **Split-screen devices:** the Local co-op page shows which device each player gets and lets them change it; an unplugged gamepad can be plugged back in, and a player without a device joins by pressing a button.
 - **Disconnects:** a lost or failed connection returns to the menu with a message, and a Rejoin button brings you back after an unexpected drop.
 - **Bots and live swapping:** fairies without a player are bots. Aim at a bot fairy and swap into her at any time; the fairy you leave keeps doing what she was doing (pressing a plate, holding a stone, keeping her light on until her energy slowly runs out). Bots can be told to follow you or wait, and a following bot keeps carrying what she holds. Bots are also companions: they know what each fairy can do but not the solution, so the longer the group is stuck the more they look around, try things and finally act, with a thought bubble over the head; aim at something and press `G` / D-pad right to ask the best-suited bot to help with it, or aim at a bot to call her over. This lets 1 or 2 players handle puzzles designed for 4.
@@ -153,6 +154,9 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--heavy-test` | On the test course, hosting as Heavy: act out cling, rope and throws and log the outcomes |
 | `--lab-test` | In the Small, Swift or Lantern lab, as that fairy: act out her mechanics and log the outcomes |
 | `--settings-test` | Hosting: check camera inversion, volume, graphics options and that settings save and load (uses its own files) |
+| `--couch=<1..4>` | With `--host` or `--join`: how many players share this screen |
+| `--port=<n>` | Host or join on another LAN port, to test beside another running session |
+| `--couch-test` | On the test course, with `--host`, or `--join` and `--couch=2`: friends joining, playing, leaving and coming back on a shared screen online, with fake gamepads |
 | `--device-test` | With `--split=4`: check device assignment, joining, unplugging and plugging back with fake gamepads |
 | `--quit-with-client` | Hosting: quit four seconds after a client connects |
 | `--rejoin-test` | Joining: press Rejoin once disconnected |

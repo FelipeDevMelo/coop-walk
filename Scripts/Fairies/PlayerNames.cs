@@ -6,7 +6,8 @@ namespace CoopWalk.Fairies;
 
 /// <summary>
 /// What each player is called, shown over their fairy: the Steam name in a Steam session,
-/// otherwise "Player N". Keyed by controller id (peer id online, slot id in split-screen).
+/// otherwise "Player N". Keyed by player id (<see cref="PlayerId"/>); a friend sharing a Steam player's
+/// screen is "Name (2)".
 /// A client sends its own name (<c>RequestName</c>) before asking for a fairy; the host cleans it
 /// up, fills in the fallback and broadcasts it.
 /// </summary>
@@ -22,7 +23,17 @@ public partial class PlayerNames : Node
     public void Announce() => RpcId(1, nameof(RequestName), OwnSteamName());
 
     /// <summary>Host: name one of its own players.</summary>
-    public void RegisterLocal(long controller) => Assign(controller, Game.SplitScreen ? "" : OwnSteamName());
+    public void RegisterLocal(long controller) => Assign(controller, Game.Offline ? "" : OwnSteamName());
+
+    /// <summary>Host: name a friend who sits at another player's machine (or this one).</summary>
+    public void RegisterGuest(long player)
+    {
+        if (_names.ContainsKey(player)) return;
+        string suffix = $" ({PlayerId.SeatOf(player) + 1})";
+        string owner = Multiplayer.MultiplayerPeer is SteamPeer ? _names.GetValueOrDefault(PlayerId.PeerOf(player), "") : "";
+        if (owner.Length > MaxLength - suffix.Length) owner = owner[..(MaxLength - suffix.Length)];
+        Assign(player, owner == "" ? "" : owner + suffix);
+    }
 
     /// <summary>Host: bring a joining peer up to date.</summary>
     public void SendStateTo(long peer)
@@ -31,9 +42,9 @@ public partial class PlayerNames : Node
     }
 
     /// <summary>Host: forget a player who left.</summary>
-    public void OnPeerLeft(long peer)
+    public void Forget(long player)
     {
-        if (_names.ContainsKey(peer)) Rpc(nameof(SetName), peer, "");
+        if (_names.ContainsKey(player)) Rpc(nameof(SetName), player, "");
     }
 
     /// <summary>Puts each player's name over the fairy they control. Call when fairies change hands.</summary>

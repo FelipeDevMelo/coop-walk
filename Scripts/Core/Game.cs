@@ -20,8 +20,11 @@ public partial class Game : Node3D
     /// <summary>This instance's peer id (1 for the host), or 0 before any session starts.</summary>
     public long LocalPeer { get; set; }
 
-    /// <summary>Offline local split-screen session (several local players, no network).</summary>
-    public bool SplitScreen { get; set; }
+    /// <summary>
+    /// A session with no network: everyone plays at this machine, so it can really pause and needs no
+    /// voice chat. Whether the screen is split is another matter (<see cref="LocalPlayers.IsSplit"/>).
+    /// </summary>
+    public bool Offline { get; set; }
 
     public VideoOptions Video { get; private set; }
     public BotNavigation Navigation { get; private set; }
@@ -35,6 +38,7 @@ public partial class Game : Node3D
     public LevelManager Levels { get; private set; }
     public VoiceChat Voice { get; private set; }
     public LocalPlayers Locals { get; private set; }
+    public CouchPlayers Couch { get; private set; }
     public MainMenu Menu { get; private set; }
     public Music Music { get; private set; }
     public Sfx Sfx { get; private set; }
@@ -72,13 +76,14 @@ public partial class Game : Node3D
         Voice = Add(new VoiceChat
         {
             Name = "Voice",
-            FairyOfPeer = Roster.FairyOfPeer,
-            // No voice in local split-screen: everyone is in the same room
-            CanTalk = () => !SplitScreen && Locals.Primary.Target != null &&
+            FairyOfPeer = Roster.FairyOf,
+            // No voice offline: everyone is in the same room
+            CanTalk = () => !Offline && Locals.Primary.Target != null &&
                             Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
             IsTyping = () => ReportForm.IsOpen,
         });
         Locals = Add(new LocalPlayers { Name = "LocalPlayers", Game = this });
+        Couch = Add(new CouchPlayers { Name = "Couch", Game = this });
         Updater = Add(new Updater { Name = "Updater" });
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
         Pause = Add(new PauseMenu { Name = "Pause", Game = this });

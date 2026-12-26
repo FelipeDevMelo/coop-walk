@@ -23,7 +23,7 @@ public partial class VoiceChat : Node
     private const string MicBus = "Mic";
     private const float FairyPitch = 1.45f;       // higher, "small" fairy voices
 
-    /// <summary>The fairy a peer currently controls, or null. Set by Main.</summary>
+    /// <summary>The fairy a machine's voice comes from: its first player's, or null. Set by Main.</summary>
     public Func<long, FairyCharacter> FairyOfPeer { get; set; } = _ => null;
 
     /// <summary>Whether we are in a game and controlling a fairy. Set by Main.</summary>

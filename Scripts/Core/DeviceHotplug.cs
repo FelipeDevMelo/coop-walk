@@ -5,9 +5,10 @@ using System.Collections.Generic;
 namespace CoopWalk.Core;
 
 /// <summary>
-/// Split-screen devices while playing. An unplugged gamepad's player is told in their view; a
-/// gamepad plugged in goes to them, and any waiting player can press a button on an unused device.
-/// Which player gets what is decided by <see cref="DeviceSeats"/>.
+/// Devices coming and going while playing. In split-screen an unplugged gamepad's player is told in
+/// their view; a gamepad plugged in goes to them, and any waiting player can press a button on an unused
+/// device. Which player gets what is decided by <see cref="DeviceSeats"/>. A gamepad nobody was missing
+/// is offered to a new player (<see cref="CouchPlayers"/>).
 /// It pauses with the game, so pressing buttons in the pause menu claims nothing.
 /// </summary>
 public partial class DeviceHotplug : Node
@@ -21,7 +22,7 @@ public partial class DeviceHotplug : Node
     /// <summary>The gamepads that can be handed out. Only tests replace it, to fake hardware.</summary>
     public Func<List<int>> UsablePads { get; set; } = InputSetup.Gamepads;
 
-    private DeviceSeats _seats;
+    private DeviceSeats _seats; // null while one player uses every device
     private readonly List<int> _arrived = new();
     private double _settle;
 
@@ -37,6 +38,21 @@ public partial class DeviceHotplug : Node
         Apply();
     }
 
+    /// <summary>A friend joined at this place in the list.</summary>
+    public void Insert(int index, InputDevice device)
+    {
+        _seats.Insert(index, device);
+        Apply();
+    }
+
+    public void RemoveAt(int index) => _seats?.RemoveAt(index);
+
+    /// <summary>One player is left, who uses every device.</summary>
+    public void Clear() => _seats = null;
+
+    /// <summary>A split-screen player has no device.</summary>
+    public bool AnyoneWaiting => _seats?.AnyoneWaiting ?? false;
+
     public void OnJoyConnectionChanged(long device, bool connected)
     {
         int pad = (int)device;
@@ -47,9 +63,9 @@ public partial class DeviceHotplug : Node
             _settle = SettleSeconds;
             return;
         }
-        int player = _seats.Disconnect(pad);
+        int player = _seats?.Disconnect(pad) ?? -1;
         if (player < 0) return;
-        GD.Print($"P{player + 1} lost {InputDevice.Gamepad(pad).Name}");
+        GD.Print($"P{Locals.Slots[player].Seat + 1} lost {InputDevice.Gamepad(pad).Name}");
         Apply();
     }
 
@@ -58,13 +74,18 @@ public partial class DeviceHotplug : Node
         if (_arrived.Count == 0 || (_settle -= delta) > 0) return;
         var usable = UsablePads();
         foreach (int pad in _arrived)
-            if (usable.Contains(pad)) Announce(_seats.Connect(pad));
+        {
+            if (!usable.Contains(pad)) continue;
+            int player = _seats?.Connect(pad) ?? -1;
+            if (player >= 0) Announce(player);
+            else Locals.Game.Couch.Offer(pad);
+        }
         _arrived.Clear();
     }
 
     public override void _Input(InputEvent @event)
     {
-        if (PlayerInput.Suspended || !_seats.AnyoneWaiting) return;
+        if (PlayerInput.Suspended || !AnyoneWaiting) return;
         var device = @event switch
         {
             InputEventJoypadButton { Pressed: true } button when UsablePads().Contains(button.Device) =>
@@ -80,8 +101,7 @@ public partial class DeviceHotplug : Node
 
     private void Announce(int player)
     {
-        if (player < 0) return;
-        GD.Print($"P{player + 1} now uses {_seats[player].Name}");
+        GD.Print($"P{Locals.Slots[player].Seat + 1} now uses {_seats[player].Name}");
         Apply();
     }
 

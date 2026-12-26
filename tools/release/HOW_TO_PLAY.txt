@@ -14,6 +14,9 @@ GAME MODES (main menu)
   game to invite) or "Host on LAN / direct IP" (UDP port 7777).
 - Join online game: accept a Steam invite, or type an IP address or Steam lobby ID.
   If the connection drops, a "Rejoin" button appears in the menu.
+- Split-screen online: choose "Players on this PC" when hosting or joining. Up to
+  4 players in all. In game, plug in a gamepad and press Start on it to join, or
+  use "Players on this PC" in the pause menu, where friends can also leave.
 
 SETTINGS (main menu or pause menu, saved on your PC)
 - Video: screen mode, window size, VSync, FPS limit, shadows, anti-aliasing and

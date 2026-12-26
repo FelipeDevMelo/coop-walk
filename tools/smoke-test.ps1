@@ -13,6 +13,8 @@
 # Fails (exit 1) on build errors, on any ERROR / exception in the logs, or when an expected line is missing.
 #
 # Usage (from the project root):  powershell -ExecutionPolicy Bypass -File tools/smoke-test.ps1
+# -Port runs it beside another session or smoke test on this machine (each checkout builds its own copy).
+param([int]$Port = 7777)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -27,12 +29,12 @@ if (-not $godot -and $env:LOCALAPPDATA) {
 }
 if (-not $godot) { throw "Godot .NET not found. Set `$env:GODOT to the Godot .NET binary (Godot_v4.x_mono_win64_console.exe on Windows)." }
 
-$logs = Join-Path ([IO.Path]::GetTempPath()) "coopwalk-smoke"
+$logs = Join-Path ([IO.Path]::GetTempPath()) $(if ($Port -eq 7777) { "coopwalk-smoke" } else { "coopwalk-smoke-$Port" })
 New-Item -ItemType Directory -Force $logs | Out-Null
 $failures = @()
 
 function Run-Game([string]$name, [string[]]$gameArgs, [int]$frames, [string[]]$engineArgs = @()) {
-    $all = @("--headless", "--path", $root, "--quit-after", "$frames") + $engineArgs + @("--") + $gameArgs
+    $all = @("--headless", "--path", $root, "--quit-after", "$frames") + $engineArgs + @("--", "--port=$Port") + $gameArgs
     # -WindowStyle exists only on Windows; elsewhere the headless instances have no window anyway
     $window = if ($IsLinux -or $IsMacOS) { @{} } else { @{ WindowStyle = "Hidden" } }
     Start-Process $godot -ArgumentList $all -PassThru @window `
@@ -89,12 +91,29 @@ Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy s
 Write-Host "2/5 Local split-screen (4 players)..."
 $split = Run-Game "split" @("--level=mandacaru", "--split=4", "--report", "--pause", "--report-form") 1200
 $split | Wait-Process -Timeout 120
-Expect "split" @("Window opened \| .* mode=","Loaded level Mandacaru", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
+Expect "split" @("Window opened \| .* mode=","Loaded level Mandacaru", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 1 \(seat 4\)", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
 
 Write-Host "Split-screen devices (join, unplug and plug back, with fake gamepads)..."
 $devices = Run-Game "devices" @("--level=test", "--split=4", "--device-test") 600 @("--fixed-fps", "60")
 $devices | Wait-Process -Timeout 120
-Expect "devices" @(@("default devices", "choosing devices", "unplug and replug rules", "gamepad presses menu buttons", "waiting player is told", "button press claims a gamepad", "unplugged player is told", "plugging back in returns the gamepad") | ForEach-Object { "Device test: $_ ok" })
+Expect "devices" @(@("default devices", "choosing devices", "unplug and replug rules", "gamepad presses menu buttons", "every player's fairy is moved by this machine", "waiting player is told", "button press claims a gamepad", "unplugged player is told", "plugging back in returns the gamepad") | ForEach-Object { "Device test: $_ ok" })
+
+Write-Host "Shared screens online (2 + 2 players, a third machine refused)..."
+$couchHost = Run-Game "couchhost" @("--level=test", "--couch-test", "--host") 4200 @("--max-fps", "60")
+Start-Sleep 10
+$couchClient = Run-Game "couchclient" @("--couch=2", "--couch-test", "--join=127.0.0.1") 2000 @("--max-fps", "60")
+Start-Sleep 9
+$couchThird = Run-Game "couchthird" @("--join=127.0.0.1") 400 @("--max-fps", "60")
+$couchHost, $couchClient, $couchThird | Wait-Process -Timeout 180
+Expect "couchhost" (@("Refused player \d+: every fairy has a player") + @(@("a gamepad plugged in is offered a place, and nothing splits yet", "Start on it joins, without pausing", "each keeps a device", "the friend has a fairy of this machine", "the friend walks alone", "the pause menu does not stop an online game", "the friend leaves, her fairy is a bot and the screen is whole", "a friend joins from the pause menu", "two from another machine: four players, no bots", "everyone has a name of their own", "a full game offers no place", "the other machine's second player is seen walking", "she leaves, and only her fairy becomes a bot", "their machine leaves, and this one's players stay") | ForEach-Object { "Couch test: $_ ok" }))
+Expect "couchclient" @(@("two players arrive together", "the second player walks alone", "the second player leaves", "and comes back with another gamepad") | ForEach-Object { "Couch test: $_ ok" })
+Expect "couchthird" @("Left the session: The game is full")
+$swapHost = Run-Game "swaphost" @("--level=test", "--host") 1500 @("--max-fps", "60")
+Start-Sleep 6
+$swapClient = Run-Game "swapclient" @("--couch=2", "--couch-test", "--join=127.0.0.1") 900 @("--max-fps", "60")
+$swapHost, $swapClient | Wait-Process -Timeout 120
+Expect "swaphost" @("Swift -> peer \d+ \(seat 2\)")
+Expect "swapclient" @("Couch test: the second player swaps fairies, the first keeps theirs ok")
 
 Write-Host "3/5 Version mismatch (host and client on different release builds)..."
 $vhost = Run-Game "vhost" @("--level=test", "--fake-build=aaaaaaa1111", "--host") 900

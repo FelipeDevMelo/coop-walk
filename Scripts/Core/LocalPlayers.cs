@@ -5,38 +5,38 @@ using System.Linq;
 namespace CoopWalk.Core;
 
 /// <summary>
-/// The players sitting at this machine. Online and single-player there is one slot driven by
-/// every device; in split-screen there are up to four, each with a device, a viewport and a camera.
+/// The players sitting at this machine, online or not. A player alone is driven by every device; from
+/// two to four, each has a device, a view and a camera. Players come and go through <see cref="CouchPlayers"/>.
 /// Every frame it reads each slot's controls and forwards swap, bot and grab requests.
 /// </summary>
 public partial class LocalPlayers : Node
 {
     public Game Game { get; set; }
 
+    /// <summary>In seat order. The first one is always there.</summary>
     public List<LocalSlot> Slots { get; } = new();
 
-    /// <summary>The devices chosen in the menu for the next split-screen game.</summary>
+    public bool IsSplit => Slots.Count > 1;
+
+    /// <summary>The devices chosen in the menu for the next game with several players here.</summary>
     public DevicePlan DevicePlan { get; } = new();
 
-    /// <summary>Handles unplugged and newly plugged devices; only exists in split-screen.</summary>
+    /// <summary>Handles unplugged and newly plugged devices.</summary>
     public DeviceHotplug Hotplug { get; private set; }
 
     /// <summary>The first local player's camera (the only one outside split-screen).</summary>
     public CameraRig Primary => Slots[0].Rig;
 
+    private readonly SplitViews _views = new() { Name = "Views" };
+
     public override void _Ready()
     {
+        AddChild(_views);
         var controls = new ActionInput();
-        var rig = new CameraRig { Name = "CameraRig", Controls = controls };
-        AddChild(rig);
-        Slots.Add(new LocalSlot { Id = 0, Controls = controls, Rig = rig });
-    }
-
-    // The pause menu only takes the mouse back for player 1, but any player may be on keyboard + mouse
-    public override void _Notification(int what)
-    {
-        if (what == NotificationUnpaused && Game.SplitScreen && Slots.Any(s => s.Controls.UsesMouse))
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+        Slots.Add(new LocalSlot { Controls = controls, Rig = new CameraRig { Name = "CameraRig", Controls = controls } });
+        _views.Show(Slots);
+        Hotplug = new DeviceHotplug { Name = "Hotplug", Locals = this };
+        AddChild(Hotplug);
     }
 
     // Read here and not in the camera rigs: in split-screen those sit inside SubViewports, which only
@@ -52,8 +52,9 @@ public partial class LocalPlayers : Node
 
     public override void _Process(double delta)
     {
+        // One microphone per machine, heard from its first player's fairy
         var voice = Game.Voice;
-        Primary.Mic = Game.SplitScreen ? MicState.Hidden
+        Primary.Mic = Game.Offline ? MicState.Hidden
             : voice.IsTalking ? MicState.Talking
             : voice.OpenMic ? MicState.Open : MicState.Muted;
 
@@ -76,79 +77,82 @@ public partial class LocalPlayers : Node
         }
     }
 
+    // ---------------------------------------------------------------- coming and going
+
     /// <summary>
-    /// Replaces the single camera with one viewport per player (2 side by side, 3 or 4 in a 2x2 grid),
-    /// with the devices of <see cref="DevicePlan"/>. Returns whether anyone uses keyboard + mouse.
+    /// Opens a view for a friend at this machine. When the first player was alone until now, they keep
+    /// only <paramref name="firstDevice"/>.
     /// </summary>
-    public bool SetupSplitScreen(int players)
+    public void Add(int seat, InputDevice device, InputDevice firstDevice)
     {
-        var devices = DevicePlan.Resolve(players, InputSetup.Gamepads());
-
-        Primary.QueueFree();
-        Slots.Clear();
-
-        var layer = new CanvasLayer { Name = "SplitScreen", Layer = -1 };
-        AddChild(layer);
-        var gaps = new ColorRect { Color = UiTheme.Ink }; // shows as the lines between the views
-        gaps.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        layer.AddChild(gaps);
-        var grid = new GridContainer { Columns = players == 1 ? 1 : 2 };
-        grid.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        grid.AddThemeConstantOverride("h_separation", 4);
-        grid.AddThemeConstantOverride("v_separation", 4);
-        layer.AddChild(grid);
-
-        for (int i = 0; i < players; i++)
+        bool wasAlone = !IsSplit;
+        var slot = new LocalSlot
         {
-            var container = new SubViewportContainer
-            {
-                Stretch = true,
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            };
-            grid.AddChild(container);
-            var viewport = new SubViewport { Name = $"Player{i + 1}View", AudioListenerEnable3D = i == 0 };
-            container.AddChild(viewport);
+            Seat = seat,
+            Device = device,
+            Controls = device.CreateInput(),
+            Rig = new CameraRig { Name = "CameraRig" },
+        };
+        int index = Slots.FindIndex(s => s.Seat > seat);
+        if (index < 0) index = Slots.Count;
+        Slots.Insert(index, slot);
+        Dress(slot);
+        // Starts by looking the same way as the first player
+        slot.Rig.SetLook(Primary.Yaw, Primary.Pitch);
+        _views.Show(Slots);
 
-            var controls = devices[i].CreateInput();
-            var rig = new CameraRig { Name = "CameraRig", Controls = controls, PlayerLabel = Label(i, controls) };
-            viewport.AddChild(rig);
-            Slots.Add(new LocalSlot { Id = i + 1, Controls = controls, Device = devices[i], Rig = rig });
-        }
-        if (players == 3)
+        if (wasAlone)
         {
-            // Fill the fourth quarter so the layout stays a clean 2x2 grid
-            grid.AddChild(new ColorRect
-            {
-                Color = UiTheme.Ink,
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-            });
+            Slots[0].Device = firstDevice;
+            Slots[0].Controls = firstDevice.CreateInput();
+            Dress(Slots[0]);
+            Hotplug.Seat(Slots.Select(s => s.Device).ToList());
         }
-
-        Hotplug = new DeviceHotplug { Name = "Hotplug", Locals = this };
-        AddChild(Hotplug);
-        Hotplug.Seat(devices);
-
-        GD.Print($"Split-screen started: {string.Join(", ", devices.Select((d, i) => $"P{i + 1} {d.Name}"))}");
-        return devices.Any(d => d.IsKeyboard);
+        else Hotplug.Insert(index, device);
+        if (Slots.Any(s => s.Controls.UsesMouse) && !PlayerInput.Suspended) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
-    /// <summary>Gives a split-screen player a device (or none) and the notice to show in their view.</summary>
-    public void SetDevice(int player, InputDevice device, string notice)
+    /// <summary>Closes a friend's view. The last player left is driven by every device again.</summary>
+    public void Remove(int seat)
     {
-        var slot = Slots[player];
+        int index = Slots.FindIndex(s => s.Seat == seat);
+        if (index <= 0) return; // the first player leaves by leaving the game
+        var slot = Slots[index];
+        slot.Rig.SetTarget(null);
+        Slots.RemoveAt(index);
+        Hotplug.RemoveAt(index);
+        if (!IsSplit)
+        {
+            Hotplug.Clear();
+            Slots[0].Controls = new ActionInput();
+            Dress(Slots[0]);
+        }
+        slot.Rig.GetParent().RemoveChild(slot.Rig);
+        slot.Rig.QueueFree();
+        _views.Show(Slots);
+        Game.Roster.UpdateRoles();
+    }
+
+    /// <summary>Gives a split-screen player (index in <see cref="Slots"/>) a device, or none, and the notice to show in their view.</summary>
+    public void SetDevice(int index, InputDevice device, string notice)
+    {
+        var slot = Slots[index];
         slot.Rig.DeviceNotice = notice;
         if (slot.Device == device) return;
 
-        var controls = device.CreateInput();
-        controls.Prime();
         slot.Device = device;
-        slot.Controls = slot.Rig.Controls = controls;
-        slot.Rig.PlayerLabel = Label(player, controls);
+        slot.Controls = device.CreateInput();
+        Dress(slot);
         Game.Roster.UpdateRoles(); // the fairy holds a reference to its player's controls
         if (device.IsKeyboard) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
-    private static string Label(int player, PlayerInput controls) => $"P{player + 1}: {controls.DeviceName}";
+    /// <summary>Hands the slot's controls to its view.</summary>
+    private void Dress(LocalSlot slot)
+    {
+        slot.Controls.Prime(); // the button pressed to join is not a jump
+        slot.Rig.Controls = slot.Controls;
+        slot.Rig.PlayerLabel = IsSplit ? $"P{slot.Seat + 1}: {slot.Controls.DeviceName}" : "";
+        if (!IsSplit) slot.Rig.DeviceNotice = "";
+    }
 }

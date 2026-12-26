@@ -11,6 +11,8 @@ namespace CoopWalk.Debugging;
 ///   --level=&lt;id&gt;        pick the level to host (forest, mandacaru, test, heavylab, smalllab, swiftlab, lanternlab)
 ///   --fairy=&lt;name&gt;      pick the starting fairy
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
+///   --port=&lt;n&gt;          host or join on another LAN port, to test beside another running session
+///   --couch=&lt;1..4&gt;      with --host or --join: how many players share this screen
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
 ///   --press=&lt;a,b&gt;       hold input actions (e.g. magic, grab, move_forward) after one second
 ///   --invite-test       with --host-steam: press the F2 invite once the lobby exists
@@ -41,6 +43,7 @@ namespace CoopWalk.Debugging;
 ///   --jump-reel         (test course, hosting, windowed; with --write-movie) every fairy taps, jumps and flies by a ruler
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
+///   --couch-test        (test course, --host or --join with --couch=2) friends joining and leaving a shared screen online, with fake gamepads
 ///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
 ///   --rejoin-test       (joining) once disconnected, press Rejoin
 ///   --voice-tone        send a 440 Hz tone as voice instead of the microphone
@@ -71,6 +74,7 @@ public partial class DebugShortcuts : Node
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
         ["--fix-test"] = () => new RegressionTest(),
+        ["--couch-test"] = () => new CouchTest(),
         ["--device-test"] = () => new DeviceTest(),
         ["--rejoin-test"] = () => new RejoinTest(),
         ["--climb-test"] = () => new ClimbTest(),
@@ -123,6 +127,8 @@ public partial class DebugShortcuts : Node
         {
             if (arg.StartsWith("--fairy=") && Enum.TryParse<FairyType>(arg[8..], true, out var fairy))
                 Game.Menu.SelectFairy(fairy);
+            else if (arg.StartsWith("--port=")) SessionManager.Port = int.Parse(arg[7..]);
+            else if (arg.StartsWith("--couch=")) Game.Menu.SetOnlinePlayers(int.Parse(arg[8..]));
             else if (arg.StartsWith("--level=")) Game.Menu.SelectLevel(arg[8..]);
             else if (arg.StartsWith("--progress=")) Progress.Path = arg[11..];
             else if (arg == "--auto-swap") _autoSwap = true;
@@ -283,7 +289,7 @@ public partial class DebugShortcuts : Node
         if (_photoPath == null) return;
         _photoTimer += delta;
         // In split-screen the photo is just the whole screen (all views); with no level, the menu
-        if (_photoCamera == null && _photoTimer > 1.5 && level != null && !Game.SplitScreen && !Game.Pause.IsOpen)
+        if (_photoCamera == null && _photoTimer > 1.5 && level != null && !Game.Locals.IsSplit && !Game.Pause.IsOpen)
         {
             var spawn = level.SpawnPoint;
             _photoCamera = new Camera3D { Current = true, Fov = 40 };

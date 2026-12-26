@@ -34,7 +34,7 @@ public partial class UiTour : TestScenario
         await Shot("home");
 
         Node menu = inGame ? Game.Pause : Game.Menu;
-        foreach (var page in inGame ? new[] { "Controls" } : new[] { "Local co-op", "Host online game", "Join online game", "Controls" })
+        foreach (var page in inGame ? new[] { "Players on this PC", "Controls" } : new[] { "Local co-op", "Host online game", "Join online game", "Controls" })
         {
             Press(menu, page);
             await Shot(page);

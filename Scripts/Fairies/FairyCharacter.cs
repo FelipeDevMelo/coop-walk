@@ -12,7 +12,7 @@ public enum ControlRole
 
 /// <summary>
 /// One of the four fairies. All four always exist on every peer (node name = fairy type).
-/// Control can move between players and bots at runtime: the controlling peer has
+/// Control can move between players and bots at runtime: the controlling player's machine has
 /// network authority and replicates position, rotation and magic input; bots are simulated by the host.
 /// A bot keeps whatever she was doing when her player left (standing on a plate, holding an object,
 /// keeping her magic on), which is how fewer than four players can solve four-fairy puzzles.
@@ -30,7 +30,7 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Must be set before the node enters the tree.</summary>
     public FairyType Fairy { get; set; }
 
-    /// <summary>Peer id controlling this fairy, or 0 when she is a bot.</summary>
+    /// <summary>Id of the player controlling this fairy (see <see cref="PlayerId"/>), or 0 when she is a bot.</summary>
     public long Controller { get; private set; }
     public bool IsBot => Controller == 0;
 
@@ -91,8 +91,8 @@ public partial class FairyCharacter : CharacterBody3D
     /// <summary>Host only: the fairy this bot follows, or null to wait in place. Set by Main each frame.</summary>
     public FairyCharacter FollowTarget { get; set; }
 
-    /// <summary>Peer id of the player this bot follows (0 = waiting). Set on every peer by the roster.</summary>
-    public long FollowPeer { get; set; }
+    /// <summary>Id of the player this bot follows (0 = waiting). Set on every peer by the roster.</summary>
+    public long FollowPlayer { get; set; }
 
     public FairyStats Stats => _stats;
     /// <summary>Flight/magic energy. Replicated, so the host knows it when the fairy becomes a bot.</summary>
@@ -150,13 +150,13 @@ public partial class FairyCharacter : CharacterBody3D
     public int OwnershipEpoch => _sync.Epoch;
     private readonly FairySync _sync = new() { Name = "Sync" };
 
-    /// <summary>Give this fairy to a peer (or to the bots with 0). Must be applied on every peer.</summary>
-    public void SetController(long peer, int epoch)
+    /// <summary>Give this fairy to a player (or to the bots with 0). Must be applied on every peer.</summary>
+    public void SetController(long player, int epoch)
     {
-        Controller = peer;
+        Controller = player;
         _sync.SetEpoch(epoch);
         // Bots are simulated by the host (peer 1). Recursive, so the synchronizer follows.
-        SetMultiplayerAuthority(peer == 0 ? 1 : (int)peer, true);
+        SetMultiplayerAuthority(player == 0 ? 1 : (int)PlayerId.PeerOf(player), true);
         UpdateTag();
     }
 

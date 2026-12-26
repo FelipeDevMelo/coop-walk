@@ -1,18 +1,21 @@
 using Godot;
 using Steamworks;
+using System.Linq;
 
 namespace CoopWalk.Networking;
 
 /// <summary>
 /// Starts and ends play sessions, whatever the transport:
-/// LAN / direct IP (ENet), Steam lobbies (<see cref="SteamPeer"/>) or offline local split-screen.
+/// LAN / direct IP (ENet), Steam lobbies (<see cref="SteamPeer"/>) or offline on one machine.
+/// Every kind can have several players at a machine; the friends are seated by <see cref="CouchPlayers"/>.
 /// Also reacts to the multiplayer signals (peers joining and leaving, connection lost) and
 /// hands joining peers to the systems that must bring them up to date.
 /// How a client's side of it ends (failed join, lost connection) is <see cref="ClientConnection"/>'s job.
 /// </summary>
 public partial class SessionManager : Node
 {
-    public const int Port = 7777;
+    /// <summary>The LAN port. Only tests change it, to run several sessions on one machine.</summary>
+    public static int Port { get; set; } = 7777;
     // Longest wait from asking to join until the level is loaded. Steam's is above SteamPeer's own timeout.
     private const double LanJoinSeconds = 12;
     private const double SteamJoinSeconds = 30;
@@ -169,30 +172,22 @@ public partial class SessionManager : Node
     // ---------------------------------------------------------------- local split-screen
 
     /// <summary>
-    /// Offline local co-op for 2 to 4 players on one machine. The game is its own host with no
-    /// network; local players use controller ids 1 to 4.
+    /// Offline local co-op for 2 to 4 players on one machine. The game is its own host with no network.
     /// </summary>
     public void StartSplitScreen(int players)
     {
         _client.Forget();
         players = Mathf.Clamp(players, 1, Game.MaxPlayers);
-        Game.SplitScreen = true;
+        Game.Offline = true;
         Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
         Game.LocalPeer = 1;
         Game.IsServer = true;
         Game.Levels.Load(Game.Menu.ChosenLevelId);
 
-        bool keyboardFirst = Game.Locals.SetupSplitScreen(players);
-        // Each local player takes a fairy, in order
+        SeatEveryone(players);
         var slots = Game.Locals.Slots;
-        for (int i = 0; i < slots.Count; i++)
-        {
-            Game.Names.RegisterLocal(slots[i].Id);
-            Game.Roster.HandleFairyRequest(slots[i].Id, ((int)Game.Menu.ChosenFairy + i) % FairyCatalog.Count);
-        }
-        Game.Roster.UpdateRoles();
-
-        Game.Menu.Close(captureMouse: keyboardFirst);
+        GD.Print($"Split-screen started: {string.Join(", ", slots.Select(s => $"P{s.Seat + 1} {s.Controls.DeviceName}"))}");
+        Game.Menu.Close(captureMouse: slots.Any(s => s.Controls.UsesMouse));
         Game.Menu.SetStatus(Loc.T("Local split-screen: {0} players on {1}", players, Game.Levels.Current.DisplayName));
     }
 
@@ -207,14 +202,22 @@ public partial class SessionManager : Node
         Game.IsServer = true;
         Game.Levels.Load(Game.Menu.ChosenLevelId);
         Game.Menu.Close(captureMouse: true);
+        SeatEveryone(Game.Menu.OnlinePlayers);
+    }
+
+    /// <summary>Host: each player at this machine takes a fairy, in order.</summary>
+    private void SeatEveryone(int players)
+    {
         Game.Roster.UpdateRoles();
         Game.Names.RegisterLocal(1);
-        Game.Roster.HandleFairyRequest(1, (int)Game.Menu.ChosenFairy);
+        Game.Roster.AskForFairy(0, (int)Game.Menu.ChosenFairy);
+        Game.Couch.Seat(players);
     }
 
     private void StartJoining(MultiplayerPeer peer, string status)
     {
         Multiplayer.MultiplayerPeer = peer;
+        Game.Couch.Plan(Game.Menu.OnlinePlayers);
         Game.Menu.Close(captureMouse: true);
         Game.Menu.SetStatus(status);
     }
@@ -231,7 +234,6 @@ public partial class SessionManager : Node
     {
         if (!Game.IsServer) return;
         Game.Levels.OnPeerLeft(id);
-        Game.Names.OnPeerLeft(id);
         Game.Roster.OnPeerLeft(id);
     }
 
@@ -243,6 +245,14 @@ public partial class SessionManager : Node
         Game.Roster.UpdateRoles();
         // The host answers with the level to load; we get a fairy once it is loaded
         Game.Levels.AskForLevel();
+    }
+
+    /// <summary>Client: four players are in already, counting the ones who share a screen.</summary>
+    public void OnGameFull()
+    {
+        string message = Loc.T("The game is full: every fairy has a player.");
+        if (Game.Levels.Current == null) _client.LeaveWithMessage(message);
+        else _client.LeaveLoadedWithMessage(message); // the last place went while we were loading
     }
 
     /// <summary>

@@ -16,6 +16,7 @@ public partial class PlayerHud : Control
     private const float LowEnergy = 0.2f;
     private const int HintSize = 15;
     private const float BadgeWidth = 200; // the emblem with her name and energy
+    private const float MicWidth = 58;
     private const float NarrowWidth = 700;
     private const float RestAlpha = 0.7f;
     private const float FadePerSecond = 2.5f;
@@ -118,7 +119,11 @@ public partial class PlayerHud : Control
     {
         if (_corner.Text != text) _cornerLeft = CornerSeconds;
         _corner.Text = text;
-        _micSeal.Visible = mic != MicState.Hidden;
+        if (_micSeal.Visible != (mic != MicState.Hidden))
+        {
+            _micSeal.Visible = mic != MicState.Hidden;
+            FitHint(); // narrow views have no room for both on the same spot
+        }
         // Crossed out: push-to-talk, not sending. White: open mic listening. Gold: sending
         _micIcon.Texture = mic == MicState.Muted ? GameArt.MicOff : GameArt.Mic;
         _micIcon.Modulate = mic == MicState.Talking ? UiTheme.Gold : UiTheme.Cream;
@@ -160,7 +165,7 @@ public partial class PlayerHud : Control
     private void FitHint()
     {
         bool narrow = Size.X < NarrowWidth;
-        _hint.OffsetRight = narrow ? -14 : -BadgeWidth;
+        _hint.OffsetRight = !narrow ? -BadgeWidth : _micSeal is { Visible: true } ? -MicWidth : -14;
         _hint.HorizontalAlignment = narrow ? HorizontalAlignment.Right : HorizontalAlignment.Center;
     }
 

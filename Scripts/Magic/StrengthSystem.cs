@@ -123,19 +123,19 @@ public partial class StrengthSystem : Node
     private void AskHold(long sender, bool hold)
     {
         if (Game.IsServer) HandleHold(sender, hold);
-        else RpcId(1, nameof(RequestHold), hold);
+        else RpcId(1, nameof(RequestHold), PlayerId.SeatOf(sender), hold);
     }
 
     private void AskThrow(long sender, float charge, Vector3 direction)
     {
         if (Game.IsServer) HandleThrow(sender, charge, direction);
-        else RpcId(1, nameof(RequestThrow), charge, direction);
+        else RpcId(1, nameof(RequestThrow), PlayerId.SeatOf(sender), charge, direction);
     }
 
     private void AskEscape(long sender)
     {
         if (Game.IsServer) HandleEscape(sender);
-        else RpcId(1, nameof(RequestEscape));
+        else RpcId(1, nameof(RequestEscape), PlayerId.SeatOf(sender));
     }
 
     // ---------------------------------------------------------------- host rules
@@ -218,13 +218,13 @@ public partial class StrengthSystem : Node
     // ---------------------------------------------------------------- RPCs
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestHold(bool hold) => HandleHold(Multiplayer.GetRemoteSenderId(), hold);
+    private void RequestHold(int seat, bool hold) => HandleHold(PlayerId.OfSender(this, seat), hold);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestThrow(float charge, Vector3 direction) => HandleThrow(Multiplayer.GetRemoteSenderId(), charge, direction);
+    private void RequestThrow(int seat, float charge, Vector3 direction) => HandleThrow(PlayerId.OfSender(this, seat), charge, direction);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestEscape() => HandleEscape(Multiplayer.GetRemoteSenderId());
+    private void RequestEscape(int seat) => HandleEscape(PlayerId.OfSender(this, seat));
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SetHold(bool hold)

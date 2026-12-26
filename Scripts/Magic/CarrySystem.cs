@@ -93,7 +93,7 @@ public partial class CarrySystem : Node
     private void AskToGrab(long sender, int fairy, int obj)
     {
         if (Game.IsServer) HandleGrab(sender, fairy, obj);
-        else RpcId(1, nameof(RequestGrab), fairy, obj);
+        else RpcId(1, nameof(RequestGrab), PlayerId.SeatOf(sender), fairy, obj);
     }
 
     private static float ReachOf(FairyCharacter f, HeavyObject o) => o.Size / 2 + f.Radius + GrabReach;
@@ -153,7 +153,7 @@ public partial class CarrySystem : Node
     // ---------------------------------------------------------------- RPCs
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestGrab(int fairy, int obj) => HandleGrab(Multiplayer.GetRemoteSenderId(), fairy, obj);
+    private void RequestGrab(int seat, int fairy, int obj) => HandleGrab(PlayerId.OfSender(this, seat), fairy, obj);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SetGrab(int fairy, int obj)

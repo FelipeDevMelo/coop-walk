@@ -18,7 +18,11 @@ public partial class MainMenu : Node
     public FairyType ChosenFairy { get; private set; }
     public string ChosenLevelId => LevelCatalog.All[_level].Id;
 
+    /// <summary>How many players share this screen in the next online game.</summary>
+    public int OnlinePlayers { get; private set; } = LostSession.Players;
+
     private int _level;
+    private readonly List<OptionButton> _onlinePlayerPickers = new();
     private readonly List<OptionButton> _levelPickers = new();
     private readonly List<ProgressPicker> _progressPickers = new();
 
@@ -189,6 +193,7 @@ public partial class MainMenu : Node
         var page = _pages.AddPage("host");
         UiTheme.AddLabel(page, "Host online game", UiTheme.Header);
         AddLevelPicker(page);
+        AddOnlinePlayersPicker(page);
         _steamHost = UiTheme.AddButton(page, "Host on Steam (friends only)", () => Game.Session.HostSteam(), UiTheme.Primary);
         UiTheme.AddLabel(page, "Then press F2 / Back in game to invite friends. No port forwarding needed.", UiTheme.Hint);
         UiTheme.AddButton(page, "Host on LAN / direct IP", () => Game.Session.HostLan());
@@ -207,6 +212,7 @@ public partial class MainMenu : Node
             PlaceholderText = "IP address or Steam lobby ID",
             SelectAllOnFocus = true,
         });
+        AddOnlinePlayersPicker(page);
         _address.TextSubmitted += _ => Game.Session.JoinLan(_address.Text.Trim());
         UiTheme.AddButton(page, "Join by IP", () => Game.Session.JoinLan(_address.Text.Trim()), UiTheme.Primary);
         _steamJoin = UiTheme.AddButton(page, "Join Steam lobby ID", () => Game.Session.JoinSteamLobby(_address.Text));
@@ -270,6 +276,24 @@ public partial class MainMenu : Node
         var progress = new ProgressPicker { Game = Game, LevelId = () => ChosenLevelId };
         page.AddChild(progress);
         _progressPickers.Add(progress);
+    }
+
+    /// <summary>Online, friends can share this screen too; their devices show once there is more than one player.</summary>
+    private void AddOnlinePlayersPicker(Node page)
+    {
+        var picker = UiRows.AddRow(page, "Players on this PC", new OptionButton());
+        picker.AddItem("1 player");
+        for (int n = 2; n <= Game.MaxPlayers; n++) picker.AddItem(Loc.T("{0} players", n));
+        picker.Select(OnlinePlayers - 1);
+        picker.ItemSelected += index => SetOnlinePlayers((int)index + 1);
+        _onlinePlayerPickers.Add(picker);
+        page.AddChild(new DevicePicker { Plan = Game.Locals.DevicePlan, PlayerCount = () => OnlinePlayers, HideWhenAlone = true });
+    }
+
+    public void SetOnlinePlayers(int players)
+    {
+        OnlinePlayers = Mathf.Clamp(players, 1, Game.MaxPlayers);
+        foreach (var picker in _onlinePlayerPickers) picker.Select(OnlinePlayers - 1);
     }
 
     private void SetLevel(int index)

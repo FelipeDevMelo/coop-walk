@@ -140,16 +140,16 @@ public partial class BotDirector : Node
         if (slot.Rig.Target == null || !slot.Controls.Consume(GameAction.Help)) return;
         int bot = slot.Rig.Highlighted != null ? (int)slot.Rig.Highlighted.Fairy : -1;
         if (Game.IsServer) Ask(slot.Id, bot, slot.Rig.AimPoint);
-        else RpcId(1, nameof(RequestHelp), bot, slot.Rig.AimPoint);
+        else RpcId(1, nameof(RequestHelp), PlayerId.SeatOf(slot.Id), bot, slot.Rig.AimPoint);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestHelp(int bot, Vector3 point) => Ask(Multiplayer.GetRemoteSenderId(), bot, point);
+    private void RequestHelp(int seat, int bot, Vector3 point) => Ask(PlayerId.OfSender(this, seat), bot, point);
 
     /// <summary>Host: aimed at a bot, she comes over; aimed at an element, the best free bot sees to it.</summary>
     public void Ask(long sender, int bot, Vector3 point)
     {
-        var player = Game.Roster.FairyOfPeer(sender);
+        var player = Game.Roster.FairyOf(sender);
         if (!Game.IsServer || player == null || _minds.Length == 0 || !point.IsFinite()) return;
         if (bot >= 0 && bot < _minds.Length)
         {

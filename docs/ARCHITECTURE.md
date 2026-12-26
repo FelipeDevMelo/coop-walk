@@ -3,6 +3,9 @@
 `Core/Game.cs` is the composition root: it creates the systems and orders each host frame. The host
 is authoritative; clients send requests and the host replicates the result.
 
+A player is not a peer: one machine can hold up to four. Systems identify players by `PlayerId` (peer
+and seat); a request RPC carries the seat and the host adds the peer it came from (`PlayerId.OfSender`).
+
 ## Where things go
 
 | Adding | Do this |

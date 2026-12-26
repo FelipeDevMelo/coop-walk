@@ -6,8 +6,8 @@ namespace CoopWalk.Fairies;
 
 /// <summary>
 /// The four fairies and who drives each one. All four always exist on every peer.
-/// <c>_controllers[i]</c> is the controller id driving fairy i (a peer id online, a local slot id
-/// in split-screen) or 0 for a bot. <c>_botFollow[i]</c> is the controller a bot follows, or 0 to wait.
+/// <c>_controllers[i]</c> is the id of the player driving fairy i (machine and seat, see
+/// <see cref="PlayerId"/>) or 0 for a bot. <c>_botFollow[i]</c> is the player a bot follows, or 0 to wait.
 /// The host validates every change (starting fairy, swap, bot order) and broadcasts it.
 ///
 /// RPC naming: Request* (client to host), Set* (host to everyone), Sync* (host to a joining peer).
@@ -26,8 +26,11 @@ public partial class FairyRoster : Node
     public bool IsBot(int index) => _controllers[index] == 0;
     public bool IsControlledBy(int index, long controller) => _controllers[index] == controller;
 
-    /// <summary>The fairy a controller currently drives, or null.</summary>
-    public FairyCharacter FairyOfPeer(long controller)
+    /// <summary>Fairies nobody plays, i.e. how many more players fit in the session.</summary>
+    public int BotCount => _controllers.Count(c => c == 0);
+
+    /// <summary>The fairy a player currently drives, or null. A peer id is its first player.</summary>
+    public FairyCharacter FairyOf(long controller)
     {
         int index = System.Array.IndexOf(_controllers, controller);
         return index >= 0 ? _fairies[index] : null;
@@ -76,19 +79,37 @@ public partial class FairyRoster : Node
         RpcId(peer, nameof(SyncBotOrders), _botFollow.ToArray());
     }
 
+    /// <summary>Host: everyone at a machine that left.</summary>
+    public void OnPeerLeft(long peer)
+    {
+        for (int seat = 0; seat < Game.MaxPlayers; seat++) Dismiss(PlayerId.Of(peer, seat));
+    }
+
     /// <summary>Host: the leaving player's fairy becomes a bot (and keeps doing what she was doing);
     /// bots that followed them wait in place.</summary>
-    public void OnPeerLeft(long peer)
+    private void Dismiss(long player)
     {
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
-            if (_controllers[i] == peer) Rpc(nameof(SetController), i, 0L);
-            if (_botFollow[i] == peer) Rpc(nameof(SetBotOrder), i, 0L);
+            if (_controllers[i] == player) Rpc(nameof(SetController), i, 0L);
+            if (_botFollow[i] == player) Rpc(nameof(SetBotOrder), i, 0L);
         }
+        Game.Names.Forget(player);
     }
 
-    /// <summary>Client: ask the host for a starting fairy once the level is loaded.</summary>
-    public void RequestStartingFairy(FairyType wanted) => RpcId(1, nameof(RequestFairy), (int)wanted);
+    /// <summary>Ask the host for a fairy for someone at this machine, once the level is loaded. -1: any.</summary>
+    public void AskForFairy(int seat, int wanted)
+    {
+        if (Game.IsServer) HandleFairyRequest(PlayerId.Of(Game.LocalPeer, seat), wanted);
+        else RpcId(1, nameof(RequestFairy), seat, wanted);
+    }
+
+    /// <summary>Tell the host that a friend sharing this screen stopped playing.</summary>
+    public void LeaveSeat(int seat)
+    {
+        if (Game.IsServer) Dismiss(PlayerId.Of(Game.LocalPeer, seat));
+        else RpcId(1, nameof(RequestLeave), seat);
+    }
 
     // ---------------------------------------------------------------- local input
 
@@ -105,7 +126,7 @@ public partial class FairyRoster : Node
         if (controls.Consume(GameAction.BotToggle) && slot.Rig.Highlighted != null)
         {
             var bot = slot.Rig.Highlighted;
-            AskBotOrder(slot.Id, (int)bot.Fairy, bot.FollowPeer != slot.Id);
+            AskBotOrder(slot.Id, (int)bot.Fairy, bot.FollowPlayer != slot.Id);
         }
         bool followAll = controls.Consume(GameAction.BotsFollowAll);
         bool waitAll = controls.Consume(GameAction.BotsWaitAll);
@@ -128,18 +149,18 @@ public partial class FairyRoster : Node
         }
     }
 
-    // The host handles its local players' requests directly (sender = the local slot id);
-    // a client sends them over the network (the host sees the client's peer id).
+    // The host handles its local players' requests directly; a client sends the seat over the network
+    // and the host adds the peer it came from.
     private void AskToSwap(long sender, int target)
     {
         if (Game.IsServer) HandleSwap(sender, target);
-        else RpcId(1, nameof(RequestSwap), target);
+        else RpcId(1, nameof(RequestSwap), PlayerId.SeatOf(sender), target);
     }
 
     private void AskBotOrder(long sender, int fairy, bool follow)
     {
         if (Game.IsServer) HandleBotOrder(sender, fairy, follow);
-        else RpcId(1, nameof(RequestBotOrder), fairy, follow);
+        else RpcId(1, nameof(RequestBotOrder), PlayerId.SeatOf(sender), fairy, follow);
     }
 
     // ---------------------------------------------------------------- host rules
@@ -147,14 +168,25 @@ public partial class FairyRoster : Node
     /// <summary>Host: give the requested fairy if she is a bot, otherwise the first bot fairy.</summary>
     public void HandleFairyRequest(long sender, int requested)
     {
-        if (!Game.IsServer || _controllers.Contains(sender)) return;
-        int wanted = Mathf.Clamp(requested, 0, FairyCatalog.Count - 1);
-        if (_controllers[wanted] != 0)
+        if (!Game.IsServer || sender <= 0 || _controllers.Contains(sender)) return;
+        int given = requested >= 0 && requested < FairyCatalog.Count && _controllers[requested] == 0
+            ? requested
+            : System.Array.IndexOf(_controllers, 0L);
+        if (given < 0)
         {
-            wanted = System.Array.IndexOf(_controllers, 0L);
-            if (wanted < 0) return; // cannot happen while there are at most 4 players
+            Refuse(sender);
+            return;
         }
-        Rpc(nameof(SetController), wanted, sender);
+        if (PlayerId.SeatOf(sender) > 0) Game.Names.RegisterGuest(sender); // before the fairy, so her tag is right
+        Rpc(nameof(SetController), given, sender);
+    }
+
+    /// <summary>Host: four players are in, on however many machines.</summary>
+    public void Refuse(long player)
+    {
+        GD.Print($"Refused player {PlayerId.Describe(player)}: every fairy has a player");
+        if (PlayerId.PeerOf(player) == Game.LocalPeer) FairyRefused(PlayerId.SeatOf(player));
+        else RpcId(PlayerId.PeerOf(player), nameof(FairyRefused), PlayerId.SeatOf(player));
     }
 
     /// <summary>Host: move a player into a bot fairy; their old fairy becomes a bot.</summary>
@@ -163,7 +195,8 @@ public partial class FairyRoster : Node
         if (!Game.IsServer || target < 0 || target >= FairyCatalog.Count) return;
         if (_controllers[target] != 0) return; // someone else took her first
         int old = System.Array.IndexOf(_controllers, sender);
-        if (old >= 0) Rpc(nameof(SetController), old, 0L);
+        if (old < 0) return; // not in the game (yet): fairies are given out by HandleFairyRequest
+        Rpc(nameof(SetController), old, 0L);
         Rpc(nameof(SetController), target, sender);
     }
 
@@ -182,7 +215,7 @@ public partial class FairyRoster : Node
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
             FairyCharacter target = null;
-            if (_controllers[i] == 0 && _botFollow[i] != 0) target = FairyOfPeer(_botFollow[i]);
+            if (_controllers[i] == 0 && _botFollow[i] != 0) target = FairyOf(_botFollow[i]);
             _fairies[i].FollowTarget = target;
         }
     }
@@ -190,13 +223,26 @@ public partial class FairyRoster : Node
     // ---------------------------------------------------------------- RPCs
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestFairy(int requested) => HandleFairyRequest(Multiplayer.GetRemoteSenderId(), requested);
+    private void RequestFairy(int seat, int requested) => HandleFairyRequest(PlayerId.OfSender(this, seat), requested);
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestSwap(int target) => HandleSwap(Multiplayer.GetRemoteSenderId(), target);
+    private void RequestLeave(int seat)
+    {
+        if (Game.IsServer && seat > 0) Dismiss(PlayerId.OfSender(this, seat));
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void FairyRefused(int seat)
+    {
+        if (seat == 0) Game.Session.OnGameFull();
+        else Game.Couch.OnRefused(seat);
+    }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RequestBotOrder(int fairy, bool follow) => HandleBotOrder(Multiplayer.GetRemoteSenderId(), fairy, follow);
+    private void RequestSwap(int seat, int target) => HandleSwap(PlayerId.OfSender(this, seat), target);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestBotOrder(int seat, int fairy, bool follow) => HandleBotOrder(PlayerId.OfSender(this, seat), fairy, follow);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void SetController(int fairy, long controller)
@@ -205,7 +251,8 @@ public partial class FairyRoster : Node
         _fairies[fairy].SetController(controller, _fairies[fairy].OwnershipEpoch + 1);
         // A fairy that changes hands starts with no bot order: a freshly parked bot waits in place
         _botFollow[fairy] = 0;
-        GD.Print($"{(FairyType)fairy} -> {(controller == 0 ? "bot" : $"peer {controller}")}");
+        GD.Print($"{(FairyType)fairy} -> {(controller == 0 ? "bot" : $"peer {PlayerId.Describe(controller)}")}");
+        Game.Couch.OnFairyGiven(controller);
         UpdateRoles();
         RefreshFollowing();
         Game.Names.Refresh();
@@ -229,7 +276,7 @@ public partial class FairyRoster : Node
     {
         _botFollow[fairy] = leader;
         RefreshFollowing();
-        GD.Print($"{(FairyType)fairy} {(leader == 0 ? "waits" : $"follows peer {leader}")}");
+        GD.Print($"{(FairyType)fairy} {(leader == 0 ? "waits" : $"follows peer {PlayerId.Describe(leader)}")}");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -245,8 +292,7 @@ public partial class FairyRoster : Node
     public void UpdateRoles()
     {
         var slots = Game.Locals.Slots;
-        // Online / single player: the one local slot is this peer
-        if (!Game.SplitScreen) slots[0].Id = Game.LocalPeer;
+        foreach (var slot in slots) slot.Id = Game.LocalPeer == 0 ? 0 : PlayerId.Of(Game.LocalPeer, slot.Seat);
 
         var targets = new Dictionary<LocalSlot, FairyCharacter>();
         for (int i = 0; i < FairyCatalog.Count; i++)
@@ -267,13 +313,13 @@ public partial class FairyRoster : Node
         }
         foreach (var slot in slots)
         {
-            slot.Rig.LocalPeer = slot.Id;
+            slot.Rig.PlayerId = slot.Id;
             slot.Rig.SetTarget(targets.GetValueOrDefault(slot));
         }
     }
 
     private void RefreshFollowing()
     {
-        for (int i = 0; i < FairyCatalog.Count; i++) _fairies[i].FollowPeer = _botFollow[i];
+        for (int i = 0; i < FairyCatalog.Count; i++) _fairies[i].FollowPlayer = _botFollow[i];
     }
 }

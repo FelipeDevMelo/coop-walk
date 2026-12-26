@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace CoopWalk.UI;
 
 /// <summary>
-/// The split-screen page's list of which device each player will get. A row is changed with its
+/// The list of which device each player at this machine will get. A row is changed with its
 /// button (click, A or Enter) or with left and right; the rules live in <see cref="DevicePlan"/>.
 /// It follows gamepads being plugged in and out while shown.
 /// </summary>
@@ -16,6 +16,9 @@ public partial class DevicePicker : VBoxContainer
 
     public DevicePlan Plan { get; set; }
     public Func<int> PlayerCount { get; set; }
+
+    /// <summary>One player uses every device, so there is nothing to choose.</summary>
+    public bool HideWhenAlone { get; set; }
 
     private readonly List<Button> _buttons = new();
     private Label _hint;
@@ -44,10 +47,12 @@ public partial class DevicePicker : VBoxContainer
     {
         var pads = InputSetup.Gamepads();
         int players = PlayerCount();
+        bool alone = HideWhenAlone && players == 1;
+        _hint.Visible = !alone;
         var devices = Plan.Resolve(players, pads);
         for (int i = 0; i < _buttons.Count; i++)
         {
-            _buttons[i].GetParent<Control>().Visible = i < players;
+            _buttons[i].GetParent<Control>().Visible = i < players && !alone;
             if (i < players) _buttons[i].Text = $"<   {Describe(devices[i])}   >";
         }
         _hint.Text = Loc.T("Gamepads connected: {0}. Left / right, A or Enter changes a device.", pads.Count);

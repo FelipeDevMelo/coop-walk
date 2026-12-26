@@ -75,7 +75,7 @@ public partial class ReportDialog : Node
         _mouseMode = Input.MouseMode;
         _focus = GetViewport().GuiGetFocusOwner();
 
-        if (Game.SplitScreen) GetTree().Paused = true;
+        if (Game.Offline) GetTree().Paused = true;
         PlayerInput.Suspended = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         _description.Text = "";

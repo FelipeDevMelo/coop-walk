@@ -141,12 +141,14 @@ Volume depends on distance in the world. Gestures and emotes support it.
 - Push-to-talk (`T` / left stick click) by default; `M` / D-pad left toggles open mic with voice activation. A microphone icon shows over a speaking fairy, and the HUD mic is icon only (crossed out: push-to-talk idle; white: open mic; gold: sending). Voice settings (microphone, talk mode, sensitivity with a level meter, microphone and friends' volume) are under Settings in the main and pause menus and saved per player.
 - Later: Opus compression for lower bandwidth, noise gate tuning, per-player volume, mute.
 
-### 3.9 Local split-screen co-op (first version done)
-Besides online play, up to 4 players can play on one machine with **split-screen** (2 to 4 views), each with their own device. No internet needed, and no voice chat (everyone is in the same room).
+### 3.9 Split-screen co-op, local and online (first version done)
+Up to 4 players can play on one machine with **split-screen** (2 to 4 views), each with their own device. Offline it needs no internet and has no voice chat (everyone is in the same room).
+- **Online too (decided):** a session holds 4 players on any number of machines, so a split screen can host or join (2 + 2, 2 + 1 + 1, 3 + 1). A machine has one microphone, heard from its first player's fairy. A fifth player is told the game is full.
+- **Joining mid-game (decided):** plugging in a gamepad only *offers* a place; `Start` on it accepts, and only then does the screen split, because many players plug one in just to change what they play with. The pause menu adds players at any time (also on the keyboard) and lets friends leave. Whoever joins takes a bot's fairy and gives her back on leaving.
 - Layout: 2 players side by side; 3 or 4 players in a 2x2 grid (the fourth quarter is empty with 3).
 - Devices: gamepads first; if there are fewer gamepads than players, player 1 uses keyboard + mouse. A slot with no device shows "connect a gamepad" and its fairy stands still. Extra USB entries without a button mapping (some controllers expose them) are ignored when a mapped gamepad is present.
 - Each view has its own camera, HUD, swap targeting and hints. Fairies left without a player are bots, as online.
-- Still open: hot-plugging gamepads mid-game, picking devices in a lobby screen, split-screen combined with online play.
+- Still open: trying it with real gamepads and over Steam.
 
 ### 3.6 Danger and failure (decided: light hazards)
 No combat or enemies that defeat players. Hazards (falls, traps, creatures that catch players) send whoever is caught or falls back to a checkpoint without a heavy penalty.

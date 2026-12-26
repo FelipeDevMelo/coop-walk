@@ -96,16 +96,29 @@ public sealed class DevicePlan
 /// </summary>
 public sealed class DeviceSeats
 {
-    private readonly InputDevice[] _devices;
-    private readonly InputDevice?[] _lost;
+    private readonly List<InputDevice> _devices;
+    private readonly List<InputDevice?> _lost;
 
     public DeviceSeats(IEnumerable<InputDevice> devices)
     {
-        _devices = devices.ToArray();
-        _lost = new InputDevice?[_devices.Length];
+        _devices = devices.ToList();
+        _lost = _devices.Select(_ => (InputDevice?)null).ToList();
     }
 
-    public int Players => _devices.Length;
+    public int Players => _devices.Count;
+
+    public void Insert(int player, InputDevice device)
+    {
+        _devices.Insert(player, device);
+        _lost.Insert(player, null);
+    }
+
+    public void RemoveAt(int player)
+    {
+        _devices.RemoveAt(player);
+        _lost.RemoveAt(player);
+    }
+
     public InputDevice this[int player] => _devices[player];
 
     /// <summary>This player's gamepad was unplugged and they have no replacement yet.</summary>
@@ -116,7 +129,7 @@ public sealed class DeviceSeats
 
     public int Disconnect(int pad)
     {
-        int player = System.Array.IndexOf(_devices, InputDevice.Gamepad(pad));
+        int player = _devices.IndexOf(InputDevice.Gamepad(pad));
         if (player < 0) return -1;
         _lost[player] = _devices[player];
         _devices[player] = InputDevice.None;
@@ -135,14 +148,14 @@ public sealed class DeviceSeats
     {
         if (device.IsNone || InUse(device)) return -1;
         int player = LostPlayerFor(device);
-        return Give(player >= 0 ? player : System.Array.FindIndex(_devices, d => d.IsNone), device);
+        return Give(player >= 0 ? player : _devices.FindIndex(d => d.IsNone), device);
     }
 
     // The player whose own gamepad is coming back, otherwise the first one who lost any
     private int LostPlayerFor(InputDevice device)
     {
-        int owner = System.Array.IndexOf(_lost, device);
-        return owner >= 0 ? owner : System.Array.FindIndex(_lost, d => d != null);
+        int owner = _lost.IndexOf(device);
+        return owner >= 0 ? owner : _lost.FindIndex(d => d != null);
     }
 
     private int Give(int player, InputDevice device)

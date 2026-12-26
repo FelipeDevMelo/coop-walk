@@ -21,7 +21,7 @@ public partial class DeviceTest : TestScenario
     private static readonly InputDevice B = InputDevice.Gamepad(PadB);
 
     protected override string Label => "Device test";
-    protected override bool CanStart => Game.SplitScreen && Game.Locals.Slots.Count == 4 && Game.Roster.FairyOfPeer(4) != null;
+    protected override bool CanStart => Game.Offline && Game.Locals.Slots.Count == 4;
 
     protected override async Task Run()
     {
@@ -29,6 +29,8 @@ public partial class DeviceTest : TestScenario
         Report("choosing devices", ChoosingDevices());
         Report("unplug and replug rules", UnplugAndReplug());
         Report("gamepad presses menu buttons", Presses(JoyButton.A, "ui_accept") && Presses(JoyButton.B, "ui_cancel"));
+        // Otherwise a thrown Sumare only flies when player 1 plays her
+        Report("every player's fairy is moved by this machine", Game.Roster.All.All(f => f.IsMultiplayerAuthority()));
         await LiveSession();
     }
 
@@ -87,7 +89,7 @@ public partial class DeviceTest : TestScenario
         hotplug.Seat(new[] { Kb, None, None, None });
         var rig = Game.Locals.Slots[1].Rig;
         bool Uses(InputDevice device) =>
-            Game.Roster.FairyOfPeer(2).Controls is { } c && c == rig.Controls && c.DeviceName == device.Name;
+            Game.Roster.FairyOf(PlayerId.Of(1, 1)).Controls is { } c && c == rig.Controls && c.DeviceName == device.Name;
 
         Report("waiting player is told", Uses(None) && rig.DeviceNotice.StartsWith("No device"));
 

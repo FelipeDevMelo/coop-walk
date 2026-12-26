@@ -238,6 +238,12 @@ public partial class LevelManager : Node
             return;
         }
 
+        if (Game.Roster.BotCount == 0)
+        {
+            Game.Roster.Refuse(peer);
+            return;
+        }
+
         // Same reliable channel and order as before: level first, then roster, then carry state.
         SendLevelTo(peer);
         Game.Names.SendStateTo(peer);
@@ -259,7 +265,7 @@ public partial class LevelManager : Node
         Game.Menu.SetStatus(Loc.T("Playing {0}", Current.DisplayName));
         RpcId(1, nameof(LevelReady));
         Game.Names.Announce(); // before the fairy, so her tag is right from the start
-        Game.Roster.RequestStartingFairy(Game.Menu.ChosenFairy);
+        Game.Roster.AskForFairy(0, (int)Game.Menu.ChosenFairy);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

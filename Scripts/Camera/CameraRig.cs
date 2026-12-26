@@ -3,8 +3,8 @@ using Godot;
 namespace CoopWalk.Camera;
 
 /// <summary>
-/// The local player's camera and HUD. There is one rig per game instance; it follows whichever
-/// fairy this player currently controls, so swapping fairies just changes the target.
+/// A local player's camera and HUD. There is one rig per player at this machine; it follows whichever
+/// fairy they currently control, so swapping fairies just changes the target.
 /// It also finds the bot fairy under the crosshair, which is the swap target.
 /// </summary>
 public partial class CameraRig : Node3D
@@ -78,8 +78,8 @@ public partial class CameraRig : Node3D
     /// <summary>Context help shown at the bottom when no swap target is highlighted. Set by Main.</summary>
     public string ContextHint { get; set; } = "";
 
-    /// <summary>This instance's peer id, to word the bot order hint. Set by Main.</summary>
-    public long LocalPeer { get; set; }
+    /// <summary>This player's id, to word the bot order hint. Set by the roster.</summary>
+    public long PlayerId { get; set; }
 
     /// <summary>This view's player controls (camera stick, and whether the mouse turns this camera).</summary>
     public PlayerInput Controls { get; set; }
@@ -90,7 +90,10 @@ public partial class CameraRig : Node3D
     /// <summary>Split-screen: what to tell this player about their device (empty: nothing).</summary>
     public string DeviceNotice { get; set; } = "";
 
-    /// <summary>The microphone icon on this view (hidden in split-screen).</summary>
+    /// <summary>How to join with a gamepad just plugged in (empty: no offer). Set by CouchPlayers.</summary>
+    public string JoinOffer { get; set; } = "";
+
+    /// <summary>The microphone icon on this view: the first player's, and only online.</summary>
     public MicState Mic { get; set; }
 
     /// <summary>The player took this fairy a moment ago.</summary>
@@ -135,6 +138,13 @@ public partial class CameraRig : Node3D
         AddChild(layer);
         _hud = new PlayerHud { Visible = false };
         layer.AddChild(_hud);
+    }
+
+    /// <summary>Looks and listens in the viewport it was just moved to.</summary>
+    public void TakeView()
+    {
+        _camera.MakeCurrent();
+        _listener.MakeCurrent();
     }
 
     /// <summary>Follow a new fairy (or none). The camera keeps its angle so the swap feels continuous.</summary>
@@ -187,16 +197,13 @@ public partial class CameraRig : Node3D
             _hud.SetFairy(Target.Fairy, Target.Stats);
         }
         _hud.SetEnergy(Target.Energy, Target.Stats.MaxEnergy);
-        _hud.SetNotice(DeviceNotice);
+        _hud.SetNotice(string.IsNullOrEmpty(DeviceNotice) ? JoinOffer : DeviceNotice);
         Bindings.HintsForPad = Controls?.OnGamepad ?? false;
-        bool split = !string.IsNullOrEmpty(PlayerLabel);
-        // Split-screen: the corner names the player
-        if (split) _hud.SetCorner(PlayerLabel, MicState.Hidden);
-        else _hud.SetCorner("", Mic);
+        _hud.SetCorner(PlayerLabel, Mic);
 
         // Bot hint wins; otherwise show what the player can do here
         _hud.SetHint(Highlighted != null
-            ? Loc.T("{0}: swap to {1}   |   {2}: {3}   |   {4}: help here", Bindings.Hint(InputSetup.Swap), Highlighted.Stats.DisplayName, Bindings.Hint(InputSetup.BotToggle), Highlighted.FollowPeer == LocalPeer ? "wait here" : "follow me", Bindings.Hint(InputSetup.Help))
+            ? Loc.T("{0}: swap to {1}   |   {2}: {3}   |   {4}: help here", Bindings.Hint(InputSetup.Swap), Highlighted.Stats.DisplayName, Bindings.Hint(InputSetup.BotToggle), Highlighted.FollowPlayer == PlayerId ? "wait here" : "follow me", Bindings.Hint(InputSetup.Help))
             : ContextHint, Highlighted != null);
         _hud.SetAiming(Aiming || Target.MagicActive || Highlighted != null);
     }

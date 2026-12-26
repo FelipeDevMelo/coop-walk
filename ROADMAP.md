@@ -134,7 +134,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Authority handoff on swap/disconnect: fairy state packets carry an ownership epoch, so late ones from the old owner are dropped
 - ✅ Local split-screen co-op for 2 to 4 players (per-player viewports, cameras, HUD and device input)
 - 🟡 Split-screen: device picker and gamepad hot-plug done, to be tried with real gamepads
-- ⬜ Split-screen combined with online
+- 🟡 Split-screen combined with online: up to 4 players in any mix of machines, friends joining and leaving mid-game; verified on LAN with fake gamepads, to be tried on Steam with real ones
 - ⬜ Host migration or graceful host-leave
 
 ### 8. Proximity voice chat 🟡
@@ -204,6 +204,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-26:** Split-screen now works online: every machine in a game can hold several players, up to 4 in all (2 + 2, 3 + 1...), hosting or joining. Plugging in a gamepad mid-game offers a place, and `Start` on it splits the screen; the pause menu's new "Players on this PC" page adds or removes players at any time. A full game now says so instead of leaving a fifth player without a fairy. Also fixed: offline, Sumare did not fly when thrown if player 2, 3 or 4 was playing her.
 - **2026-12-26:** Fixed the fairies and the stones glowing white in the hub. In the toon shader a lamp's half-lit band never faded with distance on characters and props, so every lamp nearby added about a third of its full energy even where it hardly reached; the root hall's strong lamps, right under the hub, made it blinding. Lamps now fade with distance on everything; sunlight looks as before.
 - **2026-12-25:** Level 1's secret, the **root hall** under the Mother Tree. A vein of root runs from each ancient seed's bed and lights with it; the fourth opens the ground. Below: three painted stones (Irupe's light tells the figure, Jaru's weight on a rope turns them) open a crack where only Sumare gets to the source, and Ipe's plant lifts a friend to the plate on the ledge; then the water runs for good, in the hall and in the roots above. Saved like the rest. Bots walk down too, leave the hall alone until it is open, and a bot Jaru lets go of the rope at the right painting. New `--root-test`. Fixed: rocks of the level's scenery no longer stick out of the hub's ground.
 - **2026-12-25:** The hub's wooden signs became wordless carvings in the woodcut style: flat stones on the ground for swapping, throwing, the rope and the gathering circle, the sprout on the Mother Tree's trunk and a mandacaru on the cliffs beside the way out. Their grooves light up in gold when a player comes near. `--forest-tour` photographs each one.

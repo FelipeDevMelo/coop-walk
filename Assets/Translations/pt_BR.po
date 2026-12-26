@@ -804,3 +804,27 @@ msgstr "A floresta lembra: vocês continuam de onde o grupo parou."
 
 msgid "The four seeds are awake, and the ground opens under the Mother Tree"
 msgstr "As quatro sementes acordaram, e o chão se abre embaixo da Árvore-Mãe"
+
+msgid "Players on this PC"
+msgstr "Jogadores neste PC"
+
+msgid "1 player"
+msgstr "1 jogador"
+
+msgid "The game is full: every fairy has a player."
+msgstr "O jogo está cheio: todas as fadas têm jogador."
+
+msgid "Gamepad connected.\nPress Start on it to play together on this screen."
+msgstr "Controle conectado.\nAperte Start nele para jogar junto nesta tela."
+
+msgid "To add a player, press Start on another gamepad, or Enter on the keyboard."
+msgstr "Para adicionar um jogador, aperte Start em outro controle ou Enter no teclado."
+
+msgid "To add a player, press Start on the gamepad they will use."
+msgstr "Para adicionar um jogador, aperte Start no controle que ele vai usar."
+
+msgid "Player {0} stops playing? Their fairy stays as a bot, and they can come back at any time."
+msgstr "O jogador {0} vai parar de jogar? A fada dele fica como bot, e dá para voltar quando quiser."
+
+msgid "A player has no device yet. Go back to the game and press a button on an unused gamepad."
+msgstr "Um jogador ainda está sem controle. Volte ao jogo e aperte um botão num controle livre."

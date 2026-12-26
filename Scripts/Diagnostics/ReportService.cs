@@ -138,7 +138,7 @@ public partial class ReportService : Node
         sb.AppendLine($"GPU: {RenderingServer.GetVideoAdapterName()} ({RenderingServer.GetVideoAdapterVendor()})");
         sb.AppendLine($"Godot: {Engine.GetVersionInfo()["string"]}");
         sb.AppendLine(SteamService.IsReady ? $"Steam: ready, in lobby: {SteamService.InLobby}" : $"Steam: {SteamService.InitError}");
-        sb.Append($"Session: server={Game.IsServer} split={Game.SplitScreen} peer={Game.LocalPeer} " +
+        sb.Append($"Session: server={Game.IsServer} offline={Game.Offline} players here={Game.Locals?.Slots.Count} peer={Game.LocalPeer} " +
                   $"level={Game.Levels?.CurrentId ?? "none"}");
         return sb.ToString();
     }
