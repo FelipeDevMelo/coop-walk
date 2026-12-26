@@ -6,13 +6,10 @@ namespace CoopWalk.Bots;
 /// <summary>
 /// Small catches something with the frog's tongue: she gets on the saddled frog (if it is awake),
 /// stands where she can reach the knot, sticks the tongue on it and reels it in. A bridge she then
-/// holds up until it is locked; a gourd she just tips over once, to see what happens.
+/// holds up until it is locked; a gourd she pulls until it breaks.
 /// </summary>
 public sealed class TongueTask : BotTask
 {
-    private const float GourdSeconds = 1.6f;
-    private float _reeled;
-
     public TongueTask(Affordance target) : base(target) { }
 
     public override string Describe => $"catches the {Target.Label} with the frog's tongue";
@@ -57,10 +54,7 @@ public sealed class TongueTask : BotTask
             return TaskStatus.Holding;
         }
         Me.Reeling = true;
-        _reeled += dt;
-        if (_reeled < GourdSeconds) return TaskStatus.Working;
-        Stop();
-        return TaskStatus.Done;
+        return TaskStatus.Working; // done once it breaks
     }
 
     public override void Stop() => Me.MagicActive = Me.Reeling = false;

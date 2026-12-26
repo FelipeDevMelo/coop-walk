@@ -73,6 +73,7 @@ public partial class DebugShortcuts : Node
         ["--lobby-test"] = () => new LobbyTest(),
         ["--bots-test"] = () => new BotCompanionTest(),
         ["--mandacaru-test"] = () => new MandacaruTest(),
+        ["--gourd-test"] = () => new GourdTest(),
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
         ["--fix-test"] = () => new RegressionTest(),

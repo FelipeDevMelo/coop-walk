@@ -9,7 +9,7 @@ namespace CoopWalk.Levels.Mandacaru;
 /// before the canyon asks for all of them together:
 /// - a chest on a rock pillar: Ipe grows a seed into a lift, and someone else rides it up;
 /// - a pond with frogs; the saddled one sleeps in a hollow log until Irupe's light wakes it;
-/// - a gourd over the trail: the frog's tongue tips it onto whoever stands below;
+/// - a gourd over the trail: the frog's tongue pulls it, or Jaru's stone hits it, and it breaks on whoever stands below;
 /// - stones lying about, for Jaru;
 /// - the canyon: a broken bridge hangs down the far wall, out of flying reach. The tongue hauls it
 ///   up, but it falls back unless Jaru puts a stone on its loose end.

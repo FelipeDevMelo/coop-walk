@@ -191,7 +191,12 @@ Expect "botforest" @("Bots test: a friend rides the seed to the chest .* ok", "B
 Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
-Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue tips the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue breaks the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+
+Write-Host "The valley's gourd, through the crosshair..."
+$gourd = Run-Game "gourd" @("--level=mandacaru", "--fairy=heavy", "--gourd-test", "--host") 4000 @("--fixed-fps", "60")
+$gourd | Wait-Process -Timeout 200
+Expect "gourd" @(@("Jaru's stone breaks it", "Sumare rides the frog", "the crosshair lands on it from 7 m", "the crosshair lands on it from 14 m", "the tongue sticks", "pulling breaks it, and the tongue lets go") | ForEach-Object { "Gourd test: $_ ok" })
 
 Write-Host "Level 1 inside the forest (the world players actually play)..."
 $walk = Run-Game "forestwalk" @("--level=forest", "--fairy=heavy", "--forest-walk-test", "--host") 1800 @("--fixed-fps", "60")

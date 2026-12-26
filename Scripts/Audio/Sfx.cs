@@ -101,7 +101,10 @@ public partial class Sfx : Node
                 break;
             case SeedBed bed: At(bed, "bloom", () => bed.Planted); break;
             case TreasureChest treasure: At(treasure, "chest", () => treasure.Opened); break;
-            case Gourd gourd: At(gourd, "splash", () => gourd.Tip >= 0.99f); break;
+            case Gourd gourd:
+                At(gourd, "jar", () => gourd.Broken);
+                At(gourd, "splash", () => gourd.Broken);
+                break;
             case AnimalMount mount:
                 At(mount, "croak", () => !mount.Asleep);
                 At(mount, "croak", () => mount.Stirring);

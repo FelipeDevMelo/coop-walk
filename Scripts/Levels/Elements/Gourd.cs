@@ -3,41 +3,49 @@ using Godot;
 namespace CoopWalk.Levels.Elements;
 
 /// <summary>
-/// A water gourd hanging from a branch on a cord. The frog's tongue tips it over and it pours on
-/// whoever stands below: a harmless first try of the tongue. Origin where the cord is tied; the
-/// gourd swings toward local +Z. The host replicates <see cref="Tip"/> and <see cref="Splashes"/>.
+/// A water gourd hanging from a branch on a cord. It breaks and pours on whoever stands below, either
+/// pulled over by the frog's tongue or hit by something thrown: a harmless first try of both. Nothing
+/// depends on it, so it is not saved. Origin where the cord is tied; the gourd swings toward local +Z.
+/// The host replicates <see cref="Tip"/> and <see cref="Broken"/>.
 /// </summary>
-public partial class Gourd : TongueTarget, IHostSimulated
+public partial class Gourd : TongueTarget, IHostSimulated, IBreakable
 {
     [Export] public float CordLength { get; set; } = 3f;
 
-    /// <summary>0 = hanging still, 1 = upside down, pouring.</summary>
+    /// <summary>0 = hanging still, 1 = upside down, where it breaks.</summary>
     [Export] public float Tip { get; set; }
 
-    /// <summary>Counts every pour; each change splashes on every peer.</summary>
     [Export]
-    public int Splashes
+    public bool Broken
     {
-        get => _splashes;
+        get => _broken;
         set
         {
-            if (value == _splashes) return;
-            _splashes = value;
-            if (_water == null) return;
+            if (value == _broken) return;
+            _broken = value;
+            if (_gourd == null) return;
+            Apply();
+            if (!value) return;
             _water.Restart();
-            GD.Print($"{Name} splashes");
+            _shards.Restart();
+            GD.Print($"{Name} breaks");
         }
     }
 
     public bool Simulate { get; set; }
+    public bool ReturnsStone => false;
+    public override bool Gone => _broken;
     public override Vector3 GrabPoint => _gourd.GlobalPosition;
     public override bool Catches(Vector3 point) => point.DistanceTo(GrabPoint) < 1.6f;
 
-    private int _splashes;
-    private bool _poured;
+    private const float Belly = 0.6f, Neck = 0.38f, NeckAt = 0.75f;
+    private const float HitMargin = 0.35f; // covers the distance a projectile travels between checks
+
+    private bool _broken;
+    private CollisionShape3D[] _shapes;
     private Node3D _swing;
     private Node3D _gourd;
-    private CpuParticles3D _water;
+    private CpuParticles3D _water, _shards;
 
     public override void _Ready()
     {
@@ -52,14 +60,24 @@ public partial class Gourd : TongueTarget, IHostSimulated
         });
         _gourd = new Node3D { Position = new Vector3(0, -CordLength - 0.6f, 0) };
         _swing.AddChild(_gourd);
-        _gourd.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.6f, Height = 1.2f }, MaterialOverride = shell });
+        _gourd.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = Belly, Height = Belly * 2 }, MaterialOverride = shell });
         _gourd.AddChild(new MeshInstance3D
         {
-            Mesh = new SphereMesh { Radius = 0.38f, Height = 0.76f },
+            Mesh = new SphereMesh { Radius = Neck, Height = Neck * 2 },
             MaterialOverride = shell,
-            Position = new Vector3(0, 0.75f, 0),
+            Position = new Vector3(0, NeckAt, 0),
         });
         AddKnot(_gourd, new Vector3(0, 0.95f, 0), 0.9f);
+        // Solid, or the crosshair would see through it and the tongue could never land on it
+        var body = new AnimatableBody3D { SyncToPhysics = false };
+        _shapes = new[]
+        {
+            new CollisionShape3D { Shape = new SphereShape3D { Radius = Belly } },
+            new CollisionShape3D { Shape = new SphereShape3D { Radius = Neck }, Position = new Vector3(0, NeckAt, 0) },
+        };
+        foreach (var shape in _shapes) body.AddChild(shape);
+        _gourd.AddChild(body);
+
         _water = new CpuParticles3D
         {
             Emitting = false,
@@ -86,26 +104,42 @@ public partial class Gourd : TongueTarget, IHostSimulated
             EmissionSphereRadius = 0.25f,
         };
         AddChild(_water);
-        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.Always, ":Tip", ":Splashes"));
+        _shards = new CpuParticles3D
+        {
+            Emitting = false, OneShot = true, Amount = 14, Lifetime = 1.2f, Explosiveness = 1f,
+            Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.06f, 0.24f), Material = shell },
+            Direction = Vector3.Up, Spread = 120, InitialVelocityMin = 2f, InitialVelocityMax = 5f, Gravity = new Vector3(0, -14, 0),
+            AngleMin = 0, AngleMax = 360, AngularVelocityMin = -300, AngularVelocityMax = 300,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = 0.4f,
+        };
+        AddChild(_shards);
+        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.Always, ":Tip", ":Broken"));
+        Apply();
     }
 
     public override void Step(bool held, bool reeling, float dt)
     {
-        // Reeling tips it toward the frog; just held, it stays tipped; let go, it swings back
-        if (reeling) Tip = Mathf.MoveToward(Tip, 1f, 1.6f * dt);
-        else if (!held) Tip = Mathf.MoveToward(Tip, 0f, 0.7f * dt);
-        if (Tip >= 1f && !_poured)
-        {
-            _poured = true;
-            Splashes++;
-        }
-        else if (Tip < 0.3f) _poured = false;
+        // Reeling tips it toward the frog; just held, it stays tipped; let go (or broken), it swings back
+        if (reeling && !_broken) Tip = Mathf.MoveToward(Tip, 1f, 1.6f * dt);
+        else if (!held || _broken) Tip = Mathf.MoveToward(Tip, 0f, 0.7f * dt);
+        if (Tip >= 1f) Broken = true;
+    }
+
+    public bool IsHitBy(Vector3 point, float radius) =>
+        point.DistanceTo(GrabPoint) < Belly + radius + HitMargin ||
+        point.DistanceTo(_gourd.ToGlobal(new Vector3(0, NeckAt, 0))) < Neck + radius + HitMargin;
+
+    /// <summary>Broken, only the cord is left.</summary>
+    private void Apply()
+    {
+        _gourd.Visible = !_broken;
+        foreach (var shape in _shapes) shape.SetDeferred(CollisionShape3D.PropertyName.Disabled, _broken);
     }
 
     public override void _Process(double delta)
     {
         _swing.Rotation = new Vector3(-Tip * 0.7f, 0, 0);
         _gourd.Rotation = new Vector3(-Tip * 2.6f, 0, 0);
-        _water.GlobalPosition = _gourd.GlobalPosition;
+        _water.GlobalPosition = _shards.GlobalPosition = _gourd.GlobalPosition;
     }
 }

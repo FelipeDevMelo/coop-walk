@@ -56,7 +56,7 @@ public static class AffordanceCatalog
             New(b, AffordanceKind.Tongue, Small, "broken bridge", () => b.Locked, () => b.TongueSpot),
             New(b, AffordanceKind.CarryStone, Heavy, "bridge end", () => b.Locked, () => b.RestEnd),
         }),
-        Read<Gourd>(g => new[] { New(g, AffordanceKind.Tongue, Small, "gourd", null) }),
+        Read<Gourd>(g => new[] { New(g, AffordanceKind.Tongue, Small, "gourd", () => g.Broken) }),
         Read<TreasureChest>(c => new[]
         {
             // One nobody has found yet is nothing to act on
