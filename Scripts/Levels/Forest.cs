@@ -160,7 +160,7 @@ public partial class Forest : CodeLevel
         _kit.Place(this, "rock", at + new Vector3(4.7f, 0, -1.2f), 2.1f, 2.4f);
         _kit.Place(this, "rock", at + new Vector3(4.6f, 0, 1.8f), 4f, 1.8f);
         _kit.Place(this, "moss", at + new Vector3(2, 4.6f, 0), 1f, 6f);
-        AddChild(new LightChest { Name = "NookChest", Position = at + new Vector3(2.5f, 0, 0) });
+        AddChild(new TreasureChest { Name = "NookChest", Veiled = true, Position = at + new Vector3(2.5f, 0, 0), Rotation = new Vector3(0, -Mathf.Pi / 2, 0) });
 
         Stone("HubStone", new Vector3(-12, 0.6f, 42));
         AddChild(new Jar { Name = "HubJar", Position = new Vector3(-12, 0, 32) });
