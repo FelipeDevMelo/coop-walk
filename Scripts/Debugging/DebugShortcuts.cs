@@ -210,8 +210,9 @@ public partial class DebugShortcuts : Node
             _sendReport = false;
             Game.Reports.SendReport("Test report");
         }
-        // After the photo camera is placed, so the form's screenshot shows the same view
-        if (_openReportForm && Game.Levels.Current != null && (_reportFormTimer += delta) > 2.5)
+        // After the photo camera is placed, so the form's screenshot shows the same view. The form does not open
+        // while a report is being sent (--report, slow on a cold CI machine), so it waits for that
+        if (_openReportForm && Game.Levels.Current != null && (_reportFormTimer += delta) > 2.5 && !Game.Reports.IsBusy)
         {
             _openReportForm = false;
             Game.ReportForm.Open();

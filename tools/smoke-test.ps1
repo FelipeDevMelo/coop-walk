@@ -87,7 +87,7 @@ Expect "host" @("Loaded level Test course", "Heavy -> peer 1", "Swift -> peer \d
 Expect "client" @("Loaded level Test course", "Swift -> peer \d+", "Tag: Heavy shows Player 1", "Tag: Swift shows Player 2", "Test: holding 'bots_follow_all'")
 
 Write-Host "2/5 Local split-screen (4 players)..."
-$split = Run-Game "split" @("--level=mandacaru", "--split=4", "--report", "--pause", "--report-form") 600
+$split = Run-Game "split" @("--level=mandacaru", "--split=4", "--report", "--pause", "--report-form") 1200
 $split | Wait-Process -Timeout 120
 Expect "split" @("Window opened \| .* mode=","Loaded level Mandacaru", "Split-screen started: P1", "Tag: Lantern shows Player 4", "Lantern -> peer 4", "Test: pause menu opened", "Report form opened", "Report saved: .*report-.*\.zip")
 
