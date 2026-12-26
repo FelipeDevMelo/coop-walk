@@ -25,6 +25,12 @@ public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger, IKept
     /// <summary>Another door on the way to this one: until that is open, bots do not see this as something to do.</summary>
     [Export] public NodePath After { get; set; } = "";
 
+    /// <summary>
+    /// The closed room behind a gate that only Jaru can open (a rope), relative to the closed gate and with
+    /// the doorway in it: the gate stays open while she is there, or nobody could let her out.
+    /// </summary>
+    [Export] public Aabb HeavyRoom { get; set; }
+
     /// <summary>True on the host, which decides when the door opens.</summary>
     public bool Simulate { get; set; }
 
@@ -124,8 +130,18 @@ public partial class Door : AnimatableBody3D, IHostSimulated, ITrigger, IKept
     public override void _PhysicsProcess(double delta)
     {
         if (!Simulate) return;
-        Open = Latched || _triggers.Count > 0 && _triggers.All(t => t.IsActive);
+        Open = Latched || _triggers.Count > 0 && _triggers.All(t => t.IsActive) || HeavyInside();
         if (Open && StaysOpen) Latched = true;
+    }
+
+    private bool HeavyInside()
+    {
+        if (!HeavyRoom.HasVolume()) return false;
+        var heavy = GetTree().GetNodesInGroup(FairyCharacter.Group).OfType<FairyCharacter>().FirstOrDefault(f => f.Fairy == FairyType.Heavy);
+        if (heavy == null) return false;
+        // Leaving, she must be clear of the logs before they rise; from outside, touching them is not being in
+        var room = Open ? HeavyRoom.Grow(heavy.Radius + 0.2f) : HeavyRoom;
+        return room.HasPoint(ClosedTransform.AffineInverse() * heavy.GlobalPosition);
     }
 
     /// <summary>Moves toward the state in <see cref="Open"/>.</summary>

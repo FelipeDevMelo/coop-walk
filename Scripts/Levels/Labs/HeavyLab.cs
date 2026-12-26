@@ -130,7 +130,7 @@ public partial class HeavyLab : CodeLevel
         Box($"{name}South", at + new Vector3(2, 2, 2), new Vector3(4, 4, 0.5f), _wall);
         Box($"{name}Back", at + new Vector3(4, 2, 0), new Vector3(0.5f, 4, 4.5f), _wall);
         Box($"{name}Roof", at + new Vector3(2, 4.2f, 0), new Vector3(4.5f, 0.4f, 4.5f), _wall);
-        AddDoor($"{name}Gate", at, new Vector3(0.5f, 4, 3.5f), triggers);
+        AddNookDoor($"{name}Gate", at, triggers);
     }
 
     private void Floor(string name, float west, float east, float north, float south) =>

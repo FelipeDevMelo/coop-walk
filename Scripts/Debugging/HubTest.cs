@@ -46,7 +46,37 @@ public partial class HubTest : LevelOneTest
             await StepInto(fairy, bed);
             Report($"{bedName} takes the seed of its chest only", bare && waits && bed.Planted);
         }
+        await TheNook(level);
         await TheHollow(level);
+    }
+
+    /// <summary>Only Jaru can pull the nook's rope, so its gate must never shut her in; behind anyone else it does close.</summary>
+    private async Task TheNook(Node level)
+    {
+        var gate = level.GetNode<Door>("NookGate");
+        var rope = level.GetNode<PullRope>("NookRope");
+        gate.Latched = false; // the sprout has opened every gate for good
+        await Become(FairyType.Heavy);
+        var inside = new Vector2(gate.GlobalPosition.X + 1.6f, gate.GlobalPosition.Z);
+        var outside = new Vector2(gate.GlobalPosition.X - 2.5f, gate.GlobalPosition.Z);
+        async Task PullAndLetGo()
+        {
+            Place(Me, rope.GlobalPosition + Vector3.Up * 0.1f);
+            await Wait(0.3);
+            Input.ActionPress(InputSetup.Magic);
+            await Wait(2);
+            Input.ActionRelease(InputSetup.Magic);
+        }
+        await Until(() => !gate.Open, 6);
+        bool shut = !gate.Open;
+        await PullAndLetGo();
+        bool ran = await Walk(4, inside);
+        await Wait(5);
+        bool stays = gate.Open && !rope.IsActive;
+        bool left = await Walk(4, outside);
+        await Wait(2);
+        Report("the nook's gate waits for Jaru to come out, then closes", shut && ran && stays && left && !gate.Open);
+        if (!stays || !left) GD.Print($"{Label}: shut {shut} ran {ran} stays {stays} left {left} open {gate.Open} at {Me.GlobalPosition}");
     }
 
     /// <summary>The hollow in the trunk: only from Jaru's head, and she clings only once her spines have grown.</summary>
