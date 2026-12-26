@@ -47,6 +47,14 @@ public partial class CodeLevel : Level
         AddChild(new Door { Name = name, Position = at, Size = size, Triggers = paths });
     }
 
+    /// <summary>The gate of a 4 m deep nook to its east, which never shuts Jaru in: only she can pull its rope.</summary>
+    protected void AddNookDoor(string name, Vector3 at, params string[] triggers)
+    {
+        var size = new Vector3(0.5f, 4, 3.5f);
+        AddDoor(name, at, size, triggers);
+        GetNode<Door>(name).HeavyRoom = new Aabb(new Vector3(-size.X / 2, -0.5f, -size.Z / 2), new Vector3(4, size.Y + 0.5f, size.Z));
+    }
+
     /// <summary>The standard stone: heavy enough that only Heavy lifts it alone.</summary>
     protected void Stone(string name, Vector3 at) =>
         AddChild(new HeavyObject { Name = name, DisplayName = "Stone", Weight = 3, Size = 1.2f, Position = at });

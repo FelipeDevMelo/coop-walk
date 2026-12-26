@@ -185,7 +185,7 @@ A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:**
 4. **All together:** Jaru breaks a jar over a screen, then hangs on a rope. Sumare walks into the caged flower, and Ipe holds a branch so Irupe reaches a high plate.
 5. **Sprout:** on an 11 m pillar. Ipe lifts a friend on a seed, and Jaru clings to the pillar as a place to recharge on the way up.
 
-Gates opened from far away or by several fairies stay open, so nobody who held one is left behind. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
+Gates opened from far away or by several fairies stay open, so nobody who held one is left behind; the gate of a rope nook closes again, but never while Jaru is inside, since only she can pull its rope. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
 
 This first Caatinga greybox (an editor scene) is retired: Level 1 is now the Mandacaru (`Scripts/Levels/Mandacaru/`), joined to the hub through the root gate. To playtest: heights and distances, and the moth (left out of this version).
 
