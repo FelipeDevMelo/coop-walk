@@ -17,9 +17,13 @@ public partial class CameraRig : Node3D
     private const float SwapRange = 40f;
     // The camera frames from above the fairy, so the screen centre is clear of her head
     private const float FramingHeight = 1.3f;
+    private const float Distance = 6f;
+    private const float TooClose = 1.05f; // to her head, for her size: she would fill the picture
 
     private const float ShakeSeconds = 0.3f;
     private const float KickReturnPerSecond = 40f; // degrees of field of view
+
+    private const uint AllLayers = 0xFFFFF;
 
     private float _shake, _kick, _baseFov;
 
@@ -106,7 +110,7 @@ public partial class CameraRig : Node3D
     private FairyCharacter _shownFairy;
 
     private float _pitch = -0.35f;
-    private SpringArm3D _arm;
+    private readonly CameraBoom _boom = new();
     private Camera3D _camera;
     private PlayerHud _hud;
 
@@ -115,12 +119,9 @@ public partial class CameraRig : Node3D
         // Overview position until the player controls a fairy
         Position = new Vector3(0, 2, 8);
 
-        // The spring arm pulls the camera in when walls are behind the fairy
-        _arm = new SpringArm3D { SpringLength = 6f, Margin = 0.3f };
-        AddChild(_arm);
         AddToGroup(Group);
         _camera = new Camera3D { Current = true };
-        _arm.AddChild(_camera);
+        AddChild(_camera);
         _baseFov = _camera.Fov;
 
         // We hear the world from the fairy's head, not from the camera behind her,
@@ -153,8 +154,7 @@ public partial class CameraRig : Node3D
         if (Target == target) return;
         Target = target;
         _sinceSwap = 0;
-        _arm.ClearExcludedObjects();
-        if (target != null) _arm.AddExcludedObject(target.GetRid());
+        _boom.Ignore(target);
         _hud.Visible = target != null;
         if (target == null) SetHighlighted(null);
     }
@@ -181,12 +181,37 @@ public partial class CameraRig : Node3D
             _kick = Mathf.MoveToward(_kick, 0f, KickReturnPerSecond * (float)delta);
             _camera.Fov = _baseFov + _kick;
             _camera.HOffset = (float)GD.RandRange(-1.0, 1.0) * _shake;
-            _camera.VOffset = FramingHeight * Target.Stats.Scale + (float)GD.RandRange(-1.0, 1.0) * _shake;
+            _camera.VOffset = (float)GD.RandRange(-1.0, 1.0) * _shake;
             // Listener faces where the camera looks, so left/right voices pan correctly
             _listener.GlobalRotation = new Vector3(0, Yaw, 0);
             UpdateHud();
         }
-        _arm.Rotation = new Vector3(_pitch, Yaw, 0);
+        PlaceCamera();
+    }
+
+    /// <summary>Behind and above the fairy, or as near to that as walls and ceilings allow.</summary>
+    private void PlaceCamera()
+    {
+        var look = Basis.FromEuler(new Vector3(_pitch, Yaw, 0));
+        var up = look.Y * (Target == null ? 0 : FramingHeight * Target.Stats.Scale);
+        var at = _boom.Place(GetWorld3D().DirectSpaceState, GlobalPosition, up, look.Z * Distance);
+        _camera.GlobalTransform = new Transform3D(look, at);
+        HideTarget(Target != null && at.DistanceTo(GlobalPosition) < TooClose * Target.Stats.Scale);
+    }
+
+    /// <summary>With no room at all, this view (and no other) leaves out the fairy it looks past.</summary>
+    private void HideTarget(bool hide)
+    {
+        if (hide)
+        {
+            // A layer of her own, which every other camera shows
+            uint layer = 1u << (16 + (int)Target.Fairy);
+            if (_camera.CullMask == (AllLayers & ~layer)) return;
+            foreach (var node in Target.FindChildren("*", nameof(VisualInstance3D), true, false))
+                if (node is GeometryInstance3D part) part.Layers = layer;
+            _camera.CullMask = AllLayers & ~layer;
+        }
+        else if (_camera.CullMask != AllLayers) _camera.CullMask = AllLayers;
     }
 
     private void UpdateHud()

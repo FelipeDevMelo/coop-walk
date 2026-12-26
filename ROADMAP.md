@@ -54,11 +54,11 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ⬜ Exact numbers: carry weight, flight, energy, magic ranges
 
 ### 2. Core gameplay (movement and camera) ✅
-- ✅ Free third-person camera with spring arm
+- ✅ Free third-person camera that stays inside closed rooms
 - ✅ Keyboard + mouse and gamepad
 - ✅ Jump and limited flight with an energy bar
 - ✅ Forgiving jump: coyote time (0.12 s) and jump buffering (0.15 s); playtest the values
-- 🧊 Later: animations, camera assists in tight spaces
+- 🧊 Later: animations
 
 ### 3. Fairies and magic 🟡
 - ✅ Four fairies with size, speed, jump, flight and strength
@@ -207,6 +207,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 ## Changelog
 
 - **2026-12-26:** New **lobby**: everyone chooses a fairy on one screen before the game starts, instead of swapping in the hub. The fairies wait dried out in the night and bloom when chosen. The first to confirm has her, a countdown runs once all are ready, friends sharing a screen choose together (also online), and whoever joins later picks among the fairies left. Voice chat works there too. The hub's flower circle and roots are gone, so the way north is always open.
+- **2026-12-26:** In closed rooms the camera no longer ends up outside the walls (reported from a split-screen game in the painted cave). The spring arm did not look at the way up over the fairy's head, worked a frame late when the view turned, and ignored a wall it already touched. `CameraBoom` replaces it: checked up, back and in a straight line to the head, for every picture drawn. Close to a wall the camera comes down so the fairy stays in the picture, and with no room at all only that view leaves her out. The fallen cactus' ceiling now follows its round trunk, and its thorns and the nook's boulders no longer reach inside. New `--camera-test` looks all around in the eight closed rooms.
 - **2026-12-26:** Closed a shortcut in Level 1's valley: Ipe and Irupe could fly from the overlook slope straight onto the chest pillar. The pillar, its chest and its seed moved to the flat ground by the pond, and it is 17 m tall instead of 15. New `--pillar-test` works out every fairy's best flight from all the ground around it, on both sides of the canyon. The scenery along the level shifted a little with it.
 - **2026-12-26:** Fixed the valley's gourd, which nothing could break. It had no body, so the crosshair saw through it and the frog's tongue never caught it, and thrown things ignored it. Now the tongue sticks to it and pulls it until it breaks, and Jaru's stone (or a thrown Sumare) breaks it too; it is whole again the next time the level loads. The crosshair also shows at full strength while riding the frog. New `--gourd-test`, which aims like a player.
 - **2026-12-26:** Fixed Jaru getting locked in the hub's rope nook: she could let go of the rope, run in before the gate closed, and nobody else can pull it. The gate now stays open while she is in the nook or its doorway and closes once she is out (also in the Heavy lab). `--hub-test` covers it.
