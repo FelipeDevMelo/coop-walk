@@ -42,6 +42,7 @@ namespace CoopWalk.Debugging;
 ///   --forest-tour=<dir> (forest, hosting, windowed) screenshots of the hub and Level 1 at its main places, for looking at the world
 ///   --jump-reel         (test course, hosting, windowed; with --write-movie) every fairy taps, jumps and flies by a ruler
 ///   --fix-test          (test course, hosting) bots at a precipice, dropping a stone inside a fairy, voice after rejoin
+///   --menu-pointer-test (main menu) mouse and keyboard take turns, and only one line is ever marked
 ///   --device-test       (--split=4) check device assignment, joining, unplugging and plugging back with fake gamepads
 ///   --couch-test        (test course, --host or --join with --couch=2) friends joining and leaving a shared screen online, with fake gamepads
 ///   --quit-with-client  (hosting) quit like the menu does, four seconds after a client connects
@@ -75,6 +76,7 @@ public partial class DebugShortcuts : Node
         ["--settings-test"] = () => new SettingsTest(),
         ["--fix-test"] = () => new RegressionTest(),
         ["--couch-test"] = () => new CouchTest(),
+        ["--menu-pointer-test"] = () => new MenuPointerTest(),
         ["--device-test"] = () => new DeviceTest(),
         ["--rejoin-test"] = () => new RejoinTest(),
         ["--climb-test"] = () => new ClimbTest(),

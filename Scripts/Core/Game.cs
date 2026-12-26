@@ -91,6 +91,7 @@ public partial class Game : Node3D
         Sfx = Add(new Sfx { Name = "Sfx", Game = this });
         Reports = Add(new ReportService { Name = "Reports", Game = this });
         ReportForm = Add(new ReportDialog { Name = "ReportForm", Game = this });
+        Add(new MenuPointer { Name = "MenuPointer" });
         Add(new WindowLog { Name = "WindowLog" });
         Session = Add(new SessionManager { Name = "Session", Game = this });
         // Last: it may start a session from the command line, which needs everything above
