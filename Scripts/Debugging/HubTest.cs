@@ -92,6 +92,7 @@ public partial class HubTest : LevelOneTest
         await Wait(1);
         Input.ActionRelease(InputSetup.Magic);
         Report("Irupe's light finds the chest in the nook, and it opens at a touch", unseen && chest.Visible && chest.Opened);
+        Place(Me, chest.GlobalPosition + new Vector3(-6, 0.2f, 6)); // out of Jaru's way in the nook
     }
 
     /// <summary>The hollow in the trunk: only from Jaru's head, and she clings only once her spines have grown.</summary>
