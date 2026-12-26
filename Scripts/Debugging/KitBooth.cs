@@ -9,6 +9,8 @@ namespace CoopWalk.Debugging;
 /// <summary>
 /// Photo booth for the forest kit: one asset, as the dying forest has it (left) and restored (right),
 /// with Jaru beside each for scale, under the hub's light. Saves user://kit-booth/&lt;asset&gt;.png and quits.
+/// The moths (witch_moth, hawk_moth) are filmed instead, from all around, at rest and then hunting or
+/// drinking: every frame goes to user://kit-booth/&lt;asset&gt;/, 20 a second.
 ///   godot --path . res://Scripts/Debugging/KitBooth.tscn -- --asset=mushroom [--scale=3]
 /// </summary>
 public partial class KitBooth : Node3D
@@ -20,6 +22,12 @@ public partial class KitBooth : Node3D
         float scale = float.Parse(Arg(args, "--scale=") ?? "3", CultureInfo.InvariantCulture);
 
         Atmosphere.Build(this, 0.004f);
+        if (asset is "witch_moth" or "hawk_moth")
+        {
+            await Moth(asset);
+            GetTree().Quit();
+            return;
+        }
         AddChild(new MeshInstance3D
         {
             Mesh = new CylinderMesh { TopRadius = 14, BottomRadius = 14, Height = 0.1f },
@@ -59,6 +67,30 @@ public partial class KitBooth : Node3D
         GetViewport().GetTexture().GetImage().SavePng(path);
         GD.Print("Kit booth: saved ", ProjectSettings.GlobalizePath(path));
         GetTree().Quit();
+    }
+
+    private async System.Threading.Tasks.Task Moth(string asset)
+    {
+        bool gentle = asset == "hawk_moth";
+        var moth = new MothModel(gentle);
+        AddChild(moth);
+        var cam = new Camera3D { Fov = 36 };
+        AddChild(cam);
+        string dir = $"user://kit-booth/{asset}";
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        const int frames = 120;
+        for (int f = 0; f < frames; f++)
+        {
+            bool busy = f >= frames / 2;
+            for (int k = 0; k < 3; k++) moth.Pose(1f / 60, new MothModel.State(busy && !gentle ? 3 : 0, busy && !gentle, busy && gentle));
+            moth.Position = Vector3.Up * moth.Bob;
+            float turn = f * Mathf.Tau * 2 / frames;                   // once around at rest, once at work
+            cam.Position = new Vector3(-Mathf.Sin(turn) * 4.4f, 1.3f * Mathf.Cos(turn * 0.5f) + 0.5f, -Mathf.Cos(turn) * 4.4f);
+            cam.LookAt(Vector3.Down * 0.1f);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/f{f:000}.png");
+        }
+        GD.Print("Kit booth: saved ", ProjectSettings.GlobalizePath(dir));
     }
 
     private static string Arg(string[] args, string prefix) =>

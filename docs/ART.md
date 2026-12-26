@@ -72,6 +72,12 @@ Accents: firefly gold `#FFD36B` marks things worth walking to; each fairy keeps 
   Irupe comes from `tools/art/make_irupe.py`: tall and serene, floating in a gown of lily petals that blushes pink
   toward the hem, a full moon in a lily pad rim as a halo (self-lit, so no shadows fall on it, and turned to the
   camera in code so it is never seen edge on), an orb of moonlight and luna moth wings.
+- Moths: `tools/art/make_moths.py` builds both, `Scripts/Levels/Art/MothModel.cs` moves them. The hazard is a black
+  witch moth (plum, pale zigzags, magenta eyespots that brighten as it hunts); the pollinator is a pink-spotted
+  hawkmoth (sand and pink, long swept wings, a tongue that uncurls to drink), so danger and friend differ in
+  silhouette as well as color. A wing is a fan of veins from its joint: bands follow the margin, folds the veins.
+  They fly chest up so the wings show from the front. Film one from all around with
+  `KitBooth.tscn -- --asset=witch_moth` (or `hawk_moth`).
 
 ## Interface
 

@@ -227,7 +227,7 @@ Where this section differs from the fairy descriptions elsewhere in this documen
 First version of the other three (values to playtest):
 - Sumare: frog only; the magic button mounts and dismounts; mounted she is faster, leaps about 5.5 m, cannot fly or use small gaps, and cannot be picked up. A bot left mounted stays mounted. Flight is now 1 m for 0.5 s. The caged flower is pollinated by walking in through a low gap and stays pollinated.
 - Ipe: seeds and branches wither when released; her magic drains 0.2/s; the air dash (right mouse / `RB`) works once per time in the air.
-- Irupe: clues show within her 10 m light; chests stay once found; one moth hazard flies at her light and sends her to the checkpoint.
+- Irupe: clues show within her 10 m light; chests stay once found; one moth hazard (a black witch moth, the "mariposa-bruxa" of folklore) flies at her light and sends her to the checkpoint.
 
 Follow-ups (the Caatinga no longer relies on the swarm or Small's long flight): rework the test course stations that still do; give Ipe enough energy to hold a plant while the group crosses; define what a bot Sumare does when left mounted.
 
