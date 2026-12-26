@@ -113,7 +113,13 @@ Still open:
 - Which gates lock which areas, and the order of shortcuts.
 - Exactly where hub checkpoints and shortcut checkpoints sit in each area.
 
-**Lobby (first version):** there is no lobby screen; the hub is the lobby. Fairies are chosen by swapping into a free one, and roots close the Caatinga entrance until every player (bots do not count) stands in the flower circle for 3 s. One petal per player shows how many are missing, and each controlled fairy shows the player's name (Steam name in Steam sessions, otherwise "Player N"). The way then stays open, so late joiners just take a free fairy.
+**Lobby (decided):** before playing, everyone meets on one screen, *Choose your fairy*: the four fairies stand in the night in front of a colossus, dried out until someone looks at them and in bloom once chosen, with a cordel booklet for each hanging on a string. It replaces the hub's flower circle and roots, so the way north is always open.
+- **Choosing:** each player moves a name tag over the fairies. Two may look at the same one; the first to confirm has her, and can give her back until the game starts.
+- **Starting:** once everyone is ready a 3 s countdown runs, and any change stops it. An online host alone does not start by accident: they confirm once more to go without waiting. Fairies nobody chose are bots.
+- **One screen, several players:** friends at one machine all choose on the same screen, each with their own device, also when playing online. `Start` on a free gamepad joins.
+- **Joining later:** the same screen, where the fairies in play are taken, then straight into the game.
+- **Voice:** heard in the lobby too, not from a place in the world.
+- **Later:** players swapping fairies with each other during the game. Swapping with bots works as before.
 
 **Hub (first version, with a first art pass at insect scale, see [docs/ART.md](docs/ART.md)):** the Mother Tree clearing, with the Caatinga entrance on its north side, in one continuous world. The sprout is carried back (the area's gates stay open once it is collected, and a shortcut opens from the sprout arena back to the entrance, through a gully behind the east wall) and planted at the foot of the tree, which blooms along with the area. The Caatinga has been reworked around Jaru (3.8).
 
@@ -187,7 +193,7 @@ A narrow canyon (walls too high to fly over). **Jaru is the lead of this area:**
 
 Gates opened from far away or by several fairies stay open, so nobody who held one is left behind; the gate of a rope nook closes again, but never while Jaru is inside, since only she can pull its rope. The hub has an optional warm-up for Jaru: a rope that holds a nook open for a friend (with a chest that Irupe's light reveals), and a jar to throw at.
 
-This first Caatinga greybox (an editor scene) is retired: Level 1 is now the Mandacaru (`Scripts/Levels/Mandacaru/`), joined to the hub through the root gate. To playtest: heights and distances, and the moth (left out of this version).
+This first Caatinga greybox (an editor scene) is retired: Level 1 is now the Mandacaru (`Scripts/Levels/Mandacaru/`), joined to the hub through the gap in its cliffs. To playtest: heights and distances, and the moth (left out of this version).
 
 ### 3.10 Fairy mechanics redesign (decided; first version of all four)
 Where this section differs from the fairy descriptions elsewhere in this document, this section is the target design; the technical notes still describe the current prototype.
@@ -254,7 +260,7 @@ Still open:
 - Network: the host runs the puzzle logic; clients receive results through RPCs and synchronizers. Each fairy's position, rotation, energy and action state are replicated by the peer that controls her.
 - Testing: Debug > Customize Run Instances. Instance 1 argument `--host`, instance 2 argument `--join=127.0.0.1`. Add `--fairy=heavy|small|swift|lantern` to pick a fairy. Launch arguments work in editor and debug builds only (full list in [README.md](README.md)).
 - Fairies: types and stats live in `Scripts/Fairies/FairyStats.cs` (code layout: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). All four fairies always exist in the world. Each one is controlled by a player or is a bot; the controlling peer has network authority, and bots are simulated by the host.
-- There is no fairy choice in the menus: the host gives each player a free fairy and they swap in the hub. A player who leaves turns their fairy back into a bot.
+- Fairies are chosen in the lobby (`Scripts/Networking/Lobby.cs` keeps the seats on the host, `Scripts/Core/LobbyPlayers.cs` is the local side), over a level that is already loaded; only then does the host give each player their fairy. A player who leaves turns their fairy back into a bot.
 - Swapping (prototype): aim at a bot fairy (she is highlighted) and press `E` / gamepad `Y`, or press `Q` / gamepad `LB` to jump to the next free fairy. The host validates every swap, so two players cannot take the same fairy. The fairy left behind becomes a bot and stays where she was (the "park" behavior).
 - Bots have two orders: **wait** (the default) and **follow**. A fairy that a player swaps away from waits in place and keeps whatever she was doing: standing on a plate, holding an object, keeping her magic on, clinging, hanging on a rope or sitting on the frog. Parked magic drains energy at 0.15/s (a player's drains 0.2/s for Swift and 0.5/s for Lantern), so it eventually runs out: few-player groups can still solve big puzzles, but under time pressure.
 - Bot orders (prototype): aim at a bot and press `C` / gamepad `B` to toggle "follow me" / "wait here"; `Z` / D-pad up orders all bots to follow, `V` / D-pad down orders all to wait. Any player can order any bot; the host validates. A bot follows the *player*, so she keeps following after the player swaps fairies.

@@ -4,8 +4,8 @@ using Godot;
 
 namespace CoopWalk.UI;
 
-/// <summary>One player in the lobby: who they are, the fairy they look at and whether they chose her.</summary>
-public sealed record LobbyPlayer(int Number, string Name, FairyType Fairy, bool Ready);
+/// <summary>One player in the lobby: who they are, the fairy they look at, whether they chose her and whether they sit at this machine.</summary>
+public sealed record LobbyPlayer(int Number, string Name, FairyType Fairy, bool Ready, bool Here = false);
 
 /// <summary>
 /// The lobby screen, where players choose their fairies before the game: the stage with the four fairies
@@ -20,20 +20,30 @@ public partial class LobbyView : Node
 
     private static readonly Vector2 Sheet = new(1600, 900); // laid out in these units and scaled as one piece
     private const float StringY = 634;
+    private const float Margin = 58, Column = 378; // of the booklets
 
     public FairyStage Stage { get; } = new() { Name = "Stage" };
 
     private readonly Control _sheet = new() { Size = Sheet, Theme = UiTheme.Shared };
     private readonly LobbyBooklet[] _booklets = new LobbyBooklet[FairyCatalog.Count];
     private readonly Control _tags = new();
+    private SubViewport _stageView;
+    private IReadOnlyList<LobbyPlayer> _shown = System.Array.Empty<LobbyPlayer>();
     private Label _count, _message, _help;
     private Control _messageRibbon;
+    private int? _countdown;
 
     public override void _Ready()
     {
-        AddChild(Stage);
-        var layer = new CanvasLayer { Layer = 10 };
+        // Over the game's views and under the menus. The stage is a world of its own: the level is loaded already
+        var layer = new CanvasLayer { Layer = 8 };
         AddChild(layer);
+        var frame = new SubViewportContainer { Stretch = true, MouseFilter = Control.MouseFilterEnum.Ignore };
+        frame.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(frame);
+        _stageView = new SubViewport { OwnWorld3D = true, HandleInputLocally = false };
+        frame.AddChild(_stageView);
+        _stageView.AddChild(Stage);
         layer.AddChild(_sheet);
 
         var title = UiTheme.AddLabel(_sheet, "Choose your fairy", UiTheme.Header, wrap: false);
@@ -42,7 +52,7 @@ public partial class LobbyView : Node
         title.AddThemeColorOverride("font_color", UiTheme.Cream);
         title.AddThemeConstantOverride("shadow_offset_x", 3);
         title.AddThemeConstantOverride("shadow_offset_y", 3);
-        _help = UiTheme.AddLabel(_sheet, "Left / Right: look    Enter / A: choose    Esc / B: back", UiTheme.Floating, wrap: false);
+        _help = UiTheme.AddLabel(_sheet, "", UiTheme.Floating, wrap: false);
         _help.Position = new Vector2(60, 104);
         _help.AddThemeFontSizeOverride("font_size", 19);
         _count = UiTheme.AddLabel(_sheet, "", UiTheme.Floating, wrap: false);
@@ -56,7 +66,7 @@ public partial class LobbyView : Node
         {
             var booklet = _booklets[i] = new LobbyBooklet { Fairy = (FairyType)i };
             _sheet.AddChild(booklet);
-            float x = 58 + i * 378;
+            float x = Margin + i * Column;
             booklet.Position = new Vector2(x, StringY + LobbyString.Sag(x + LobbyBooklet.Width / 2) + 8);
         }
         _sheet.AddChild(_tags);
@@ -69,15 +79,18 @@ public partial class LobbyView : Node
         _message.AddThemeFontSizeOverride("font_size", 32);
         _sheet.AddChild(_messageRibbon);
 
-        GetViewport().SizeChanged += Fit;
+        _stageView.SizeChanged += Fit;
         Fit();
     }
 
-    public override void _ExitTree() => GetViewport().SizeChanged -= Fit;
-
-    /// <summary>Shows who is here and what each one is choosing; countdown is null until everyone is ready.</summary>
-    public void Show(IReadOnlyList<LobbyPlayer> players, int? countdown = null, bool atOnce = false)
+    /// <summary>Shows who is here and what each one is choosing; countdown is null until everyone is ready. Help is
+    /// the line under the title, side the lines in the other corner.</summary>
+    public void Show(IReadOnlyList<LobbyPlayer> players, int? countdown, string help, string side, bool atOnce = false)
     {
+        _help.Text = help;
+        _count.Text = side;
+        if (countdown == _countdown && players.SequenceEqual(_shown) && !atOnce) return;
+        (_shown, _countdown) = (players, countdown);
         for (int i = 0; i < FairyCatalog.Count; i++)
         {
             var fairy = (FairyType)i;
@@ -86,8 +99,6 @@ public partial class LobbyView : Node
             Stage.SetLife(fairy, owner != null ? 1 : watched ? 0.45f : 0, atOnce);
             _booklets[i].Show(owner, watched, bot: countdown != null && owner == null);
         }
-        _count.Text = Loc.T("{0} of {1} players", players.Count, FairyCatalog.Count)
-            + (players.Count < FairyCatalog.Count ? "\n" + Loc.T("F2: invite friends") : "");
         _messageRibbon.Visible = countdown != null;
         _help.Visible = countdown == null;
         if (countdown != null) _message.Text = Loc.T("The walk starts in {0}", countdown.Value);
@@ -113,11 +124,20 @@ public partial class LobbyView : Node
         FairyType.Heavy => 2.08f, FairyType.Small => 1.95f, FairyType.Swift => 2.05f, _ => 2.2f,
     };
 
+    /// <summary>The fairy, or her booklet, under a point of the screen.</summary>
+    public FairyType? FairyAt(Vector2 point)
+    {
+        var at = _sheet.GetTransform().AffineInverse() * point;
+        int column = Mathf.FloorToInt((at.X - Margin) / Column);
+        return at.Y is > 210 and < 860 && column is >= 0 and < FairyCatalog.Count ? (FairyType)column : null;
+    }
+
     private void Fit()
     {
-        var size = GetViewport().GetVisibleRect().Size;
+        var size = (Vector2)_stageView.Size;
         float scale = Mathf.Min(size.X / Sheet.X, size.Y / Sheet.Y);
         _sheet.Scale = Vector2.One * scale;
         _sheet.Position = (size - Sheet * scale) / 2;
+        PlaceTags(_shown);
     }
 }

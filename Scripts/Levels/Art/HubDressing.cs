@@ -17,8 +17,6 @@ public static class HubDressing
     private static readonly (string Picture, Vector3 At, float Size)[] FloorCarvings =
     {
         ("swap", new(0, 0, 41.3f), 2.6f),
-        // On both sides of the ring: the way down to the root hall opens between it and the tree
-        ("gather", new(5.4f, 0, 17.6f), 3f), ("gather", new(-5.4f, 0, 17.6f), 3f),
         ("rope", new(11.4f, 0, 40), 2.4f),
         ("throw", new(-12, 0, 37), 2.6f),
     };

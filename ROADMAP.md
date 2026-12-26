@@ -111,10 +111,10 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ First biome area greybox: Caatinga (`Levels/Caatinga.tscn`), blooms green when its sprout is collected (retired 2026-12-17)
 - ✅ Level loading over the network, checkpoints and per-fairy respawn
 - ✅ Greybox of the central hub (Mother Tree clearing), connected to the Caatinga
-- ✅ Hub as the lobby, first part: flower circle and root gate
+- ✅ Hub as the lobby, first part: flower circle and root gate (retired 2026-12-26 for the lobby screen)
 - ✅ Hub lobby, second part: player names over the fairies, fairy pickers removed from the menus
 - ✅ Caatinga reworked around the new mechanics, with Jaru as its lead; hub warm-up
-- ✅ Level 1 (Mandacaru) is the official first level, joined to the hub through the root gate in one continuous world
+- ✅ Level 1 (Mandacaru) is the official first level, joined to the hub in one continuous world
 - ✅ The hub is green (the blight has not reached it): its own palette, a lawn with a worn trail
 - ⬜ **Next:** a way home from the colossus to the hub (the old gully shortcut went with the Caatinga)
 - 🟡 Sprout planting and the hub blooming as progress (first version, one sprout)
@@ -152,7 +152,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Cel-shaded characters: all four fairies (rigged models, toon shader with outlines, animations for each one's states)
 - ✅ Cel-shaded world: every kit asset rebuilt (`tools/art/make_kit.py`), game objects outlined, code-built scenery converted at load (`ToonWorld`)
 - ✅ Jump juice: dust, squash and stretch, per-fairy movement sounds, camera shake and dash FOV
-- ⬜ Polish: the hub's root gate and the test labs with their wooden signs are still simple shapes
+- ⬜ Polish: the test labs with their wooden signs are still simple shapes
 - ⬜ Lighting and post-processing for the mysterious mood
 - ⬜ VFX: swarm, growth, light reveal, blooming (jump dust done)
 
@@ -166,7 +166,9 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ✅ Main menu (local co-op, host, join, controls) and pause menu, with gamepad navigation
 - ✅ Game icon, fairy emblems and a styled HUD (fairy card, energy, crosshair, hint chips, mic)
 - ✅ Styled 3D labels: fixed-size tags, hint signs that fade with distance, level name banner
-- ✅ Lobby inside the hub instead of a screen (see World); the gathering circle passed its first Steam playtest, player names still to be tried
+- ✅ Lobby screen to choose fairies before playing: split-screen, online and joining later
+- ⬜ Playtest the lobby with real gamepads and on Steam, with voice
+- 🧊 Swapping fairies between players during the game
 - 🟡 Settings in tabs: video (screen, window size, VSync, FPS limit, shadows, anti-aliasing, render scale), audio, camera, key rebinding and language done
 - ✅ One look for every menu and the HUD: the title screen's cordel woodcut (ink on paper), with new fairy emblems
 - ✅ Language option: English (base) and Brazilian Portuguese; test labs stay in English
@@ -204,6 +206,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-26:** New **lobby**: everyone chooses a fairy on one screen before the game starts, instead of swapping in the hub. The fairies wait dried out in the night and bloom when chosen. The first to confirm has her, a countdown runs once all are ready, friends sharing a screen choose together (also online), and whoever joins later picks among the fairies left. Voice chat works there too. The hub's flower circle and roots are gone, so the way north is always open.
 - **2026-12-26:** Closed a shortcut in Level 1's valley: Ipe and Irupe could fly from the overlook slope straight onto the chest pillar. The pillar, its chest and its seed moved to the flat ground by the pond, and it is 17 m tall instead of 15. New `--pillar-test` works out every fairy's best flight from all the ground around it, on both sides of the canyon. The scenery along the level shifted a little with it.
 - **2026-12-26:** Fixed the valley's gourd, which nothing could break. It had no body, so the crosshair saw through it and the frog's tongue never caught it, and thrown things ignored it. Now the tongue sticks to it and pulls it until it breaks, and Jaru's stone (or a thrown Sumare) breaks it too; it is whole again the next time the level loads. The crosshair also shows at full strength while riding the frog. New `--gourd-test`, which aims like a player.
 - **2026-12-26:** Fixed Jaru getting locked in the hub's rope nook: she could let go of the rope, run in before the gate closed, and nobody else can pull it. The gate now stays open while she is in the nook or its doorway and closes once she is out (also in the Heavy lab). `--hub-test` covers it.

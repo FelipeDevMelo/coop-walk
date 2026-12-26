@@ -48,9 +48,9 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 - **Main menu and pause menu:** a title screen drawn as a Brazilian cordel woodcut (rebuild its images with `tools/make-title.ps1`), with one page per way to play (local co-op, host online, join online) plus controls and settings pages, and an in-game pause menu (`Esc` / `Start`) with resume, controls, settings, problem report, leave and quit (both confirmed). Everything works with mouse, keyboard or gamepad. Local split-screen really pauses; online the world keeps running for the others while your controls are suspended.
 - **Game icon and HUD art:** an original icon (four petal-wings, one per fairy flower, around a fairy light) used for the window and the Windows executable, a flower emblem per fairy (mandacaru, orchid, ipe, water lily), and a quiet HUD (a small fairy emblem in the corner; her name after a swap and flight energy only while it is not full, red when low), a crosshair that turns gold on a swap target, hints that fade and a microphone icon (also shown above a fairy who is talking). Text in the 3D world shares that look: friends' names (and a bot's, while aimed at) keep a small fixed size on screen, while the hub teaches with pictures carved in its stones, bark and cliffs (the test labs use painted wooden boards) and fairy emblems mark the objects meant for her. The level name appears as a banner on arrival. All drawn as SVG in `Assets/`.
 - **Flower-fairy models:** first Blender versions of the four humanoid flower creatures, with simple walk, jump and flight animation.
-- **The forest:** the Mother Tree hub with Level 1 (Mandacaru) through its root gate, one continuous world at insect scale, with first art ([art direction](docs/ART.md)). Bring the area's sprout back and plant it at the tree to make both bloom.
+- **The forest:** the Mother Tree hub with Level 1 (Mandacaru) through the gap in its cliffs, one continuous world at insect scale, with first art ([art direction](docs/ART.md)). Bring the area's sprout back and plant it at the tree to make both bloom.
 - **Saved game:** the host's machine saves the group's progress by itself (`user://progress.cfg`): opened ways, chests, planted seeds, Jaru's grown spines and the checkpoint. Before hosting or playing local co-op, the menu offers to continue or start over; whoever joins gets the host's progress. Only the forest is saved, and puzzles left halfway start again.
-- **Lobby inside the world:** a session starts in the hub with the way north closed by roots. Players pick a fairy by swapping into a free one, each fairy shows who is playing her (Steam name, or "Player N"), and the roots open once everyone has stood in the flower circle together.
+- **Lobby:** before playing, everyone chooses a fairy on one screen, online and split-screen friends together. The first to confirm has her, a countdown starts once all are ready, and whoever joins later chooses among the fairies left. The ones nobody chose are played by bots.
 - **Labs for the other fairies:** the Small, Swift and Lantern labs, one level each with numbered stations for her mechanics.
 - **Heavy lab:** a level picked in the menu with twelve numbered situations for the Heavy fairy (cling west, throws in the middle, ropes east).
 - **Music:** an original baião theme on the main menu and a lighter version of it in the hub, both looping with cross-fades and following the game volume.
@@ -99,7 +99,7 @@ Each fairy pairs a physical identity (body type with a strength and flight trade
 
 1. Open the project folder in the Godot editor.
 2. Build the C# solution (`Alt+B`, or the hammer icon).
-3. Press `F5`. Then choose **Local co-op**, **Host online game** (Steam, or LAN / direct IP) or **Join online game** (default IP `127.0.0.1`). The default level is the forest; fairies are swapped in game.
+3. Press `F5`. Then choose **Local co-op**, **Host online game** (Steam, or LAN / direct IP) or **Join online game** (default IP `127.0.0.1`). The default level is the forest; next, everyone chooses a fairy in the lobby.
 
 **Playtest tooling**
 
@@ -164,7 +164,8 @@ Use *Debug > Customize Run Instances*, enable multiple instances and give each o
 | `--quit-with-client` | Hosting: quit four seconds after a client connects |
 | `--rejoin-test` | Joining: press Rejoin once disconnected |
 | `--view=x,y,z,tx,ty,tz` / `--bloom` | With `--photo`, place the camera; `--bloom` shows the level restored |
-| `--lobby-test` | In the forest, hosting or split-screen: check that the root gate waits for every player |
+| `--lobby` | Choose fairies in the lobby, as players do; without it a session started from the command line skips it |
+| `--lobby-test` | With `--lobby`, on the test course: choosing fairies, the countdown and joining later, with fake gamepads (`--split=2`, `--host`, or `--join` and `--couch=2`) |
 | `--checkpoint-test` | In the forest, hosting: reach a checkpoint and walk back, so a client joining later must get it from the host |
 | `--hub-test` | In the forest, hosting: collect the sprout and the four ancient seeds and plant them at the Mother Tree, then reach the hollow in its trunk |
 
@@ -187,8 +188,9 @@ Assets/                  2D art as SVG (game icon + icon.ico for the .exe, fairy
                          and 3D models (Models/)
 Levels/                  Level scenes, built with CSG blocks and puzzle element nodes
 Scripts/
-  Core/                  Game (composition root), LocalPlayers (local players, split-screen views), settings
-  Networking/            SessionManager (LAN, Steam, split-screen sessions), level sync gating
+  Core/                  Game (composition root), LocalPlayers (local players, split-screen views),
+                         LobbyPlayers (choosing fairies at this machine), settings
+  Networking/            SessionManager (LAN, Steam, split-screen sessions), Lobby, level sync gating
     Steam/               Steamworks init, lobbies and invites; Godot transport over Steam
   Fairies/               FairyCharacter (movement, magic input, sync), flight, special moves, stats, models,
                          FairyRoster (who controls which fairy, swaps, bot orders), player names
@@ -197,14 +199,14 @@ Scripts/
   Magic/                 Magic simulation, carrying heavy objects, Heavy's throws and ropes
   Levels/                Level root, level catalog and loading, the forest hub and Level 1 (Mandacaru/)
     Labs/                Code-built test course, mechanics playgrounds and style lab
-    Elements/            Puzzle elements: plates, doors, checkpoints, sprout and planting spot, flower circle,
+    Elements/            Puzzle elements: plates, doors, checkpoints, sprout and planting spot,
                          seeds, branches, hidden platforms, clues, chests, moths, mounts, flower switch,
                          cling walls, pull ropes, jars
     Art/                 Environment kit, hub dressing, atmosphere, carvings, wooden signs
   Controls/              Input map and per-player devices
   Camera/                Camera, HUD and swap targeting
   Audio/                 Proximity voice chat and music
-  UI/                    Main menu, pause menu, settings, report form, shared theme
+  UI/                    Main menu, lobby screen (Lobby/), pause menu, settings, report form, shared theme
   Diagnostics/           Build info, problem reports, window log
   Updates/               Self-update
   Debugging/             Command-line test shortcuts and scripted tests (not in release builds)

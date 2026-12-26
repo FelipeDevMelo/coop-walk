@@ -3,7 +3,7 @@ using Godot;
 namespace CoopWalk.Audio;
 
 /// <summary>
-/// Background music: the menu theme while the main menu is open, the lighter hub theme while a local
+/// Background music: the menu theme while the main menu or the lobby is open, the lighter hub theme while a local
 /// player is in the hub, silence elsewhere. Changes cross-fade, and a theme that faded out restarts
 /// from the top. Follows the game volume (everything plays on the master bus).
 /// </summary>
@@ -37,7 +37,7 @@ public partial class Music : Node
 
     public override void _Process(double delta)
     {
-        var wanted = Game.Menu.IsOpen ? _menu : InHub() ? _hub : null;
+        var wanted = Game.Menu.IsOpen || Game.LobbyPlayers.IsOpen ? _menu : InHub() ? _hub : null;
         if (wanted != _current)
         {
             _current = wanted;

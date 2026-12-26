@@ -9,7 +9,8 @@ namespace CoopWalk.Audio;
 /// the microphone is captured from a muted audio bus, resampled to 16 kHz mono, compressed with
 /// mu-law (8 bits per sample, 128 kbps per speaker), and sent in 40 ms packets on an unreliable
 /// channel. Each receiver plays the voice from a 3D audio source on the speaker's fairy, so the
-/// volume falls off with distance in the world. Transport-agnostic: works over ENet or Steam.
+/// volume falls off with distance in the world; someone still in the lobby has no fairy and is
+/// heard flat. Transport-agnostic: works over ENet or Steam.
 /// The player's microphone choices live in <see cref="VoiceSettings"/>.
 /// </summary>
 public partial class VoiceChat : Node
@@ -23,10 +24,10 @@ public partial class VoiceChat : Node
     private const string MicBus = "Mic";
     private const float FairyPitch = 1.45f;       // higher, "small" fairy voices
 
-    /// <summary>The fairy a machine's voice comes from: its first player's, or null. Set by Main.</summary>
+    /// <summary>The fairy a machine's voice comes from: its first player's, or null to hear it flat. Set by Main.</summary>
     public Func<long, FairyCharacter> FairyOfPeer { get; set; } = _ => null;
 
-    /// <summary>Whether we are in a game and controlling a fairy. Set by Main.</summary>
+    /// <summary>Whether we are in a game, controlling a fairy or choosing one. Set by Main.</summary>
     public Func<bool> CanTalk { get; set; } = () => false;
     /// <summary>A text field has the keyboard, so the voice keys are just letters.</summary>
     public System.Func<bool> IsTyping { get; set; } = () => false;
@@ -57,6 +58,7 @@ public partial class VoiceChat : Node
     private double _hangover;
     private double _tonePhase;
     private readonly Dictionary<FairyCharacter, AudioStreamGeneratorPlayback> _playbacks = new();
+    private readonly Dictionary<long, AudioStreamGeneratorPlayback> _flat = new(); // by peer
 
     public override void _Ready()
     {
@@ -183,16 +185,14 @@ public partial class VoiceChat : Node
     {
         long sender = Multiplayer.GetRemoteSenderId();
         var fairy = FairyOfPeer(sender);
-        if (fairy == null) return;
-
-        var playback = PlaybackFor(fairy);
+        var playback = fairy != null ? PlaybackFor(fairy) : FlatPlayback(sender);
         var frames = Decode(packet);
         if (playback.CanPushBuffer(frames.Length)) playback.PushBuffer(frames);
-        fairy.MarkTalking();
+        fairy?.MarkTalking();
 
         PacketsReceived++;
         if (PacketsReceived == 1 || PacketsReceived % 50 == 0)
-            GD.Print($"Voice: {PacketsReceived} packets received (last from {fairy.Stats.DisplayName})");
+            GD.Print($"Voice: {PacketsReceived} packets received (last from {fairy?.Stats.DisplayName ?? "the lobby"})");
     }
 
     /// <summary>A 3D voice source on the fairy: the voice comes from where she stands.</summary>
@@ -214,6 +214,20 @@ public partial class VoiceChat : Node
         var playback = (AudioStreamGeneratorPlayback)player.GetStreamPlayback();
         _playbacks[fairy] = playback;
         return playback;
+    }
+
+    /// <summary>The voice of a machine whose players are in the lobby, or heard from there.</summary>
+    private AudioStreamGeneratorPlayback FlatPlayback(long peer)
+    {
+        if (_flat.TryGetValue(peer, out var existing)) return existing;
+        var player = new AudioStreamPlayer
+        {
+            Name = $"LobbyVoice{peer}", Bus = FairyVoiceBus,
+            Stream = new AudioStreamGenerator { MixRate = SampleRate, BufferLength = 0.5f },
+        };
+        AddChild(player);
+        player.Play();
+        return _flat[peer] = (AudioStreamGeneratorPlayback)player.GetStreamPlayback();
     }
 
     private static float Rms(float[] frame)

@@ -1,5 +1,4 @@
 using Godot;
-using System.Linq;
 
 namespace CoopWalk.UI;
 
@@ -17,6 +16,7 @@ public partial class PauseMenu : Node
     private CanvasLayer _layer;
     private Control _root;
     private PageStack _pages;
+    private Button _couchButton;
     private Label _subtitle;
     private Label _confirmText;
     private Button _confirmButton;
@@ -58,6 +58,7 @@ public partial class PauseMenu : Node
         _subtitle.Text = Game.Offline
             ? "The game is paused."
             : "Online games keep running for the other players while this menu is open.";
+        _couchButton.Visible = !Game.LobbyPlayers.IsOpen; // there friends come and go on the screen itself
         _pages.OpenHome();
         if (Game.Offline) GetTree().Paused = true;
         PlayerInput.Suspended = true;
@@ -72,7 +73,7 @@ public partial class PauseMenu : Node
         _root.Visible = false;
         GetTree().Paused = false;
         PlayerInput.Suspended = false;
-        if (Game.Locals.Slots.Any(s => s.Controls.UsesMouse)) Input.MouseMode = Input.MouseModeEnum.Captured;
+        Game.CaptureMouse();
     }
 
     private void Confirm(string text, string action, System.Action onConfirm)
@@ -136,7 +137,7 @@ public partial class PauseMenu : Node
 
         var home = _pages.AddPage("home");
         UiTheme.AddButton(home, "Resume", Resume);
-        UiTheme.AddButton(home, "Players on this PC", () => _pages.Open("couch"));
+        _couchButton = UiTheme.AddButton(home, "Players on this PC", () => _pages.Open("couch"));
         UiTheme.AddButton(home, "Controls", () => _pages.Open("controls"));
         UiTheme.AddButton(home, "Settings", () => _pages.Open("settings"));
         UiTheme.AddButton(home, "Report a problem", () => Game.ReportForm.Open());

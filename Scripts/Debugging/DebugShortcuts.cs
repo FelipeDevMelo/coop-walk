@@ -13,6 +13,7 @@ namespace CoopWalk.Debugging;
 ///   --host / --join=&lt;ip&gt; / --split=&lt;2..4&gt;   start a session
 ///   --port=&lt;n&gt;          host or join on another LAN port, to test beside another running session
 ///   --couch=&lt;1..4&gt;      with --host or --join: how many players share this screen
+///   --lobby             choose fairies in the lobby, as players do; without it a session started from here skips it
 ///   --auto-swap[=s]     swap to the next free fairy s seconds (default 1) after getting one
 ///   --press=&lt;a,b&gt;       hold input actions (e.g. magic, grab, move_forward) after one second
 ///   --invite-test       with --host-steam: press the F2 invite once the lobby exists
@@ -22,7 +23,7 @@ namespace CoopWalk.Debugging;
 ///   --heavy-test        (test course, as Heavy) act out cling, rope and throws and log the outcomes
 ///   --lab-test          (small, swift or lantern lab, as that fairy) act out her mechanics
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
-///   --lobby-test        (forest, hosting or split-screen) check that the root gate waits for every player
+///   --lobby-test        (with --lobby: --split=2, --host or --join --couch=2) choosing fairies, the countdown and who joins later, with fake gamepads
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
 ///   --bots-test         (heavylab as Swift, or mandacaru as Lantern, hosting) bot companions: pacing, solving alone, help requests
@@ -127,6 +128,8 @@ public partial class DebugShortcuts : Node
         var args = OS.GetCmdlineUserArgs();
         // A test must neither start from the player's saved game nor write over it
         if (args.Any(a => a is "--host" or "--host-steam" || a.StartsWith("--split="))) Progress.Path = "";
+        // Tests start with a fairy in hand, unless the lobby is what they are about
+        Game.Lobby.Skip = args.Any(a => a is "--host" or "--host-steam" || a.StartsWith("--split=") || a.StartsWith("--join=")) && !args.Contains("--lobby");
         // Options first, then the session start, so the options apply to it
         foreach (var arg in args)
         {

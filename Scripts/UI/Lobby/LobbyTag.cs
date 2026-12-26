@@ -26,6 +26,7 @@ public partial class LobbyTag : Control
             at + new Vector2(width / 2 + 10 + grow, High + grow), at + new Vector2(width / 2, High + 12 + grow * 1.5f),
             at + new Vector2(width / 2 - 10 - grow, High + grow), at + new Vector2(1 - grow, High - 1 + grow),
         };
+        if (Player.Here) DrawColoredPolygon(Ticket(6.5f), UiTheme.Cream); // yours stands out
         DrawColoredPolygon(Ticket(3.5f), UiTheme.Ink);
         DrawColoredPolygon(Ticket(0), Player.Ready ? ink : UiTheme.Paper);
         DrawColoredPolygon(new[] { at, at + new Vector2(Block - 4, 0), at + new Vector2(Block - 9, High), at + new Vector2(1, High - 1) }, Player.Ready ? UiTheme.Ink : ink);

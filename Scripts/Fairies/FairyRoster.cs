@@ -169,9 +169,11 @@ public partial class FairyRoster : Node
     public void HandleFairyRequest(long sender, int requested)
     {
         if (!Game.IsServer || sender <= 0 || _controllers.Contains(sender)) return;
-        int given = requested >= 0 && requested < FairyCatalog.Count && _controllers[requested] == 0
-            ? requested
-            : System.Array.IndexOf(_controllers, 0L);
+        // Players choosing in the lobby keep their places, and those who chose keep their fairies
+        bool Free(int fairy) => _controllers[fairy] == 0 && !Game.Lobby.Reserved((FairyType)fairy);
+        int given = Game.Lobby.Room <= 0 ? -1
+            : requested >= 0 && requested < FairyCatalog.Count && Free(requested) ? requested
+            : Enumerable.Range(0, FairyCatalog.Count).Where(Free).DefaultIfEmpty(-1).First();
         if (given < 0)
         {
             Refuse(sender);
@@ -193,7 +195,7 @@ public partial class FairyRoster : Node
     private void HandleSwap(long sender, int target)
     {
         if (!Game.IsServer || target < 0 || target >= FairyCatalog.Count) return;
-        if (_controllers[target] != 0) return; // someone else took her first
+        if (_controllers[target] != 0 || Game.Lobby.Reserved((FairyType)target)) return; // someone else took her first
         int old = System.Array.IndexOf(_controllers, sender);
         if (old < 0) return; // not in the game (yet): fairies are given out by HandleFairyRequest
         Rpc(nameof(SetController), old, 0L);
@@ -235,6 +237,7 @@ public partial class FairyRoster : Node
     private void FairyRefused(int seat)
     {
         if (seat == 0) Game.Session.OnGameFull();
+        else if (Game.LobbyPlayers.IsOpen) Game.LobbyPlayers.OnRefused(seat);
         else Game.Couch.OnRefused(seat);
     }
 

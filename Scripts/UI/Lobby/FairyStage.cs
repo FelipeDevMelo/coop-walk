@@ -168,7 +168,7 @@ public partial class FairyStage : Node3D
         {
             Position = new Vector3(0, 2.2f, -9.4f), LightColor = new Color("FFC46B"), LightEnergy = 5, OmniRange = 13,
         });
-        AddMoon(new Vector3(9.6f, 8.1f, -24));
+        AddMoon(new Vector3(8.3f, 8.1f, -24));
 
         // Perches: a mushroom for the smallest, a stone and a slab for the others
         kit.Place(this, "mushroom", new Vector3(-1.45f, 0, -0.4f), 0.6f, 0.95f);

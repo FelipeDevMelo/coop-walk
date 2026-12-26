@@ -147,18 +147,21 @@ $lab | Wait-Process -Timeout 120
 Expect "lab" @("Loaded level Heavy lab", "Settings test: inverted camera ok", "Settings test: camera effects can be turned off ok", "Settings test: camera effects choice is saved ok", "Settings test: volume ok", "Settings test: save and load ok", "Settings test: graphics apply ok", "Settings test: graphics save and load ok", "Settings test: rebinding ok", "Settings test: bindings save and load ok", "Settings test: language ok")
 $forest = Run-Game "forest" @("--level=forest", "--hub-test", "--host") 6000 @("--fixed-fps", "60")
 $forest | Wait-Process -Timeout 120
-Expect "forest" @("Loaded level Mother Tree: 9 objects, 10 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the root gate leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the nook's gate waits for Jaru to come out, then closes ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
+Expect "forest" @("Loaded level Mother Tree: 9 objects, 9 doors, 5 checkpoints", "Bot navigation: [1-9]", "Hub test: the way north leads onto the Level 1 overlook ok", "Hub test: planting the sprout ok", "Hub test: CaveSeedBed takes the seed of its chest only ok", "Hub test: LajedoSeedBed takes the seed of its chest only ok", "Hub test: SpringSeedBed takes the seed of its chest only ok", "Hub test: FallenSeedBed takes the seed of its chest only ok", "Hub test: the nook's gate waits for Jaru to come out, then closes ok", "Hub test: the hollow in the trunk is out of reach at first ok", "Hub test: with grown spines Jaru clings, and from her head a friend gets there ok", "Music: hub", "Music: off", "Sfx: sprout", "Sfx: bloom", "Ambience: caatinga")
 
-Write-Host "Hub lobby (gathering circle, late join)..."
-$lobby = Run-Game "lobby" @("--level=forest", "--split=2", "--lobby-test") 2500
+Write-Host "Lobby (two at one screen; online, with two more and one who joins later)..."
+$lobby = Run-Game "lobby" @("--level=test", "--lobby", "--split=2", "--lobby-test") 1500 @("--max-fps", "60")
 $lobby | Wait-Process -Timeout 120
-Expect "lobby" @("Lobby test: gate waits for every player ok", "Lobby test: gate opens and stays open ok")
-$lhost = Run-Game "lhost" @("--level=forest", "--lobby-test", "--host") 3000
-Start-Sleep 15
-$lclient = Run-Game "lclient" @("--join=127.0.0.1") 600
-$lhost, $lclient | Wait-Process -Timeout 180
-Expect "lhost" @("Lobby test: gate opens and stays open ok")
-Expect "lclient" @("RootGate opens")
+Expect "lobby" @(@("two at one screen look at different fairies, and nobody has one", "the first to confirm has her", "who has chosen stays with her", "everyone ready starts the countdown", "giving her back stops it", "a third friend joins with the keyboard", "and leaves again, without pausing", "nobody plays before the countdown ends", "each gets the fairy they chose, with their own gamepad") | ForEach-Object { "Lobby test: $_ ok" })
+$lhost = Run-Game "lhost" @("--level=test", "--lobby", "--lobby-test", "--host") 3000 @("--max-fps", "60")
+Start-Sleep 9
+$ltwo = Run-Game "ltwo" @("--lobby", "--couch=2", "--lobby-test", "--join=127.0.0.1") 2100 @("--max-fps", "60")
+Start-Sleep 16
+$llate = Run-Game "llate" @("--lobby", "--lobby-test", "--join=127.0.0.1") 700 @("--max-fps", "60")
+$lhost, $ltwo, $llate | Wait-Process -Timeout 180
+Expect "lhost" @(@("an online host alone waits for friends", "the game starts once the friends are ready", "who joins later chooses while the others play", "and gets the fairy that was left") | ForEach-Object { "Lobby test: $_ ok" })
+Expect "ltwo" @(@("the host's fairy is taken", "the group waits for the second one here", "the countdown is seen here too", "both get their fairies") | ForEach-Object { "Lobby test: $_ ok" })
+Expect "llate" @(@("a late friend sees who is taken", "a fairy in play cannot be chosen", "and goes straight in with the one left") | ForEach-Object { "Lobby test: $_ ok" })
 
 Write-Host "Late joiner gets the checkpoint..."
 $chost = Run-Game "chost" @("--level=forest", "--checkpoint-test", "--host") 3000
@@ -248,7 +251,7 @@ Expect "fallen" (@($fairies | ForEach-Object { "Fallen test: from the south $_ g
 Write-Host "Saved game..."
 $progress = Run-Game "progress" @("--level=forest", "--fairy=heavy", "--progress-test", "--host") 6000 @("--fixed-fps", "60")
 $progress | Wait-Process -Timeout 300
-Expect "progress" (@(@("without a save the group begins in the hub, with nothing done", "everything that is saved has a name of its own", "all \d+ come back", "the group is at its last checkpoint, on the ground", "the seed not yet planted still waits for its bed", "the bridge is across and holds", "Jaru's grown spines last", "starting over begins from nothing, and keeps the save until there is progress", "the sprout still waits to be planted, with the way back open", "a finished area begins in the hub, planted", "the game before starting over is set aside", "a save this build cannot read is no save") | ForEach-Object { "Progress test: $_ ok" }))
+Expect "progress" (@(@("without a save the group begins in the hub, with nothing done", "everything that is saved has a name of its own", "all \d+ come back", "the group is at its last checkpoint, on the ground", "the seed not yet planted still waits for its bed", "the bridge is across and holds", "Jaru's grown spines last", "starting over begins from nothing, and keeps the save until there is progress", "the sprout still waits to be planted", "a finished area begins in the hub, planted", "the game before starting over is set aside", "a save this build cannot read is no save") | ForEach-Object { "Progress test: $_ ok" }))
 
 Write-Host "The hall under the Mother Tree..."
 $rootHall = Run-Game "root" @("--level=forest", "--fairy=heavy", "--root-test", "--host") 16000 @("--fixed-fps", "60")

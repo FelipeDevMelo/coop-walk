@@ -232,7 +232,8 @@ def carvings(shapes):
     carving("swap", put("heavy", 150, 262, 170), put("swift", 362, 262, 150),
             arrow(arc(256, 190, 100, 85, math.pi * 1.08, math.pi * 1.86)), arrow(arc(256, 335, 100, 85, math.pi * .08, math.pi * .86)))
 
-    # Gather: the four in the ring of flowers, and the roots part
+    # Gather: the four in the ring of flowers, and the roots part. No longer placed, but the drawings after
+    # it share its random numbers and would change without it
     circle = arc(256, 330, 150, 104, 0, TAU, 14)[:-1]
     roots = [line([(256 + d * (30 + i * 26), 62 + i * 16), (256 + d * (44 + i * 30), 120), (256 + d * (34 + i * 34), 178)], 15)
              for d in (-1, 1) for i in range(3)]

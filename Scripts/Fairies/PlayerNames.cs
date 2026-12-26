@@ -19,6 +19,13 @@ public partial class PlayerNames : Node
 
     private readonly Dictionary<long, string> _names = new();
 
+    /// <summary>The name to show in a menu: a made-up one in the player's language.</summary>
+    public string Display(long player)
+    {
+        string name = _names.GetValueOrDefault(player, "");
+        return name.StartsWith("Player ") && int.TryParse(name[7..], out int n) ? Loc.T("Player {0}", n) : name;
+    }
+
     /// <summary>Client: tell the host our name. Send before the fairy request.</summary>
     public void Announce() => RpcId(1, nameof(RequestName), OwnSteamName());
 

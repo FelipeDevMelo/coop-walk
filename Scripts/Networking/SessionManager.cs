@@ -184,10 +184,10 @@ public partial class SessionManager : Node
         Game.IsServer = true;
         Game.Levels.Load(Game.Menu.ChosenLevelId);
 
+        Game.Menu.Close();
         SeatEveryone(players);
-        var slots = Game.Locals.Slots;
-        GD.Print($"Split-screen started: {string.Join(", ", slots.Select(s => $"P{s.Seat + 1} {s.Controls.DeviceName}"))}");
-        Game.Menu.Close(captureMouse: slots.Any(s => s.Controls.UsesMouse));
+        Game.CaptureMouse();
+        GD.Print($"Split-screen started: {string.Join(", ", Game.Locals.Slots.Select(s => $"P{s.Seat + 1} {s.Controls.DeviceName}"))}");
         Game.Menu.SetStatus(Loc.T("Local split-screen: {0} players on {1}", players, Game.Levels.Current.DisplayName));
     }
 
@@ -201,15 +201,22 @@ public partial class SessionManager : Node
         Game.LocalPeer = 1;
         Game.IsServer = true;
         Game.Levels.Load(Game.Menu.ChosenLevelId);
-        Game.Menu.Close(captureMouse: true);
+        Game.Menu.Close();
         SeatEveryone(Game.Menu.OnlinePlayers);
+        Game.CaptureMouse();
     }
 
-    /// <summary>Host: each player at this machine takes a fairy, in order.</summary>
+    /// <summary>Host: the players at this machine choose their fairies in the lobby, or without it take them in order.</summary>
     private void SeatEveryone(int players)
     {
         Game.Roster.UpdateRoles();
         Game.Names.RegisterLocal(1);
+        if (!Game.Lobby.Skip)
+        {
+            Game.Lobby.Gather();
+            Game.LobbyPlayers.Open(players);
+            return;
+        }
         Game.Roster.AskForFairy(0, (int)Game.Menu.ChosenFairy);
         Game.Couch.Seat(players);
     }
@@ -217,8 +224,9 @@ public partial class SessionManager : Node
     private void StartJoining(MultiplayerPeer peer, string status)
     {
         Multiplayer.MultiplayerPeer = peer;
-        Game.Couch.Plan(Game.Menu.OnlinePlayers);
-        Game.Menu.Close(captureMouse: true);
+        if (Game.Lobby.Skip) Game.Couch.Plan(Game.Menu.OnlinePlayers);
+        Game.Menu.Close();
+        Game.CaptureMouse();
         Game.Menu.SetStatus(status);
     }
 
@@ -234,6 +242,7 @@ public partial class SessionManager : Node
     {
         if (!Game.IsServer) return;
         Game.Levels.OnPeerLeft(id);
+        Game.Lobby.OnPeerLeft(id);
         Game.Roster.OnPeerLeft(id);
     }
 

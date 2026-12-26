@@ -6,7 +6,7 @@ namespace CoopWalk.UI;
 /// <summary>
 /// The title screen (local co-op, host, join, controls, quit). It also passes status lines and banners on to
 /// <see cref="GameMessages"/>. Each way to play has its own page with only the choices it needs;
-/// the level choice is shared between pages. Fairies are chosen in the hub, by swapping. Buttons only call the session manager.
+/// the level choice is shared between pages. Fairies are chosen next, in the lobby (<see cref="LobbyPlayers"/>). Buttons only call the session manager.
 /// Works with mouse, keyboard or gamepad: the first button of each page takes focus, Esc / B goes back.
 /// </summary>
 public partial class MainMenu : Node
@@ -55,7 +55,7 @@ public partial class MainMenu : Node
             : updater.Message;
         _updateButton.Visible = updater.State == Updater.UpdateState.Available;
         _notice.Visible = _notice.Text != "";
-        _messages.Update(playing: !IsOpen, loaded: Game.Levels.Current != null, Game.Pause.IsOpen, (float)delta);
+        _messages.Update(playing: !IsOpen && !Game.LobbyPlayers.IsOpen, loaded: Game.Levels.Current != null, Game.Pause.IsOpen, (float)delta);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -93,11 +93,7 @@ public partial class MainMenu : Node
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
-    public void Close(bool captureMouse)
-    {
-        _menu.Visible = false;
-        if (captureMouse) Input.MouseMode = Input.MouseModeEnum.Captured;
-    }
+    public void Close() => _menu.Visible = false;
 
     /// <summary>A big message at the top of the screen that fades out.</summary>
     public void ShowBanner(string text) => _messages.ShowBanner(text);

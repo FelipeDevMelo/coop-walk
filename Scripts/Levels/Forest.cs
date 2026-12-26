@@ -8,7 +8,7 @@ namespace CoopWalk.Levels;
 
 /// <summary>
 /// The main world: the Mother Tree clearing (the hub) with Level 1, the Mandacaru, attached to its north
-/// side, one continuous map with no loading. Through the root gate the trail comes out on the level's
+/// side, one continuous map with no loading. Through the gap in the cliffs the trail comes out on the level's
 /// overlook, which is placed level with the hub's floor. The hub's sun lights both; each camera gets the
 /// sky and fog of the area it is in (the hub's soft dusk, or the Mandacaru's deep purple one).
 /// </summary>
@@ -51,7 +51,6 @@ public partial class Forest : CodeLevel
         HubDressing.Build(this, _kit, TreeAt);
         TreeHollow.Build(this, TreeAt);
         BuildWarmUp();
-        BuildLobby();
         AddChild(new PlantingSpot { Name = "PlantingSpot", Position = TreeAt + new Vector3(0, 0, 6.8f) });
         // Seen on the way out through the roots and first on the way back: bare stones that wait for something
         SeedBed("CaveSeedBed", "CaveChest", new Vector3(6.5f, 0, 24.6f), "mandacaru", 1.1f);
@@ -115,33 +114,6 @@ public partial class Forest : CodeLevel
         // The north side, with the 5 m gap that leads out to Level 1 (drawn as cliffs)
         foreach (float side in new[] { -1f, 1f })
             Solid(new Vector3(side * 11.5f, WallHeight / 2, 11.5f), new BoxShape3D { Size = new Vector3(18, WallHeight, 1) });
-    }
-
-    /// <summary>The lobby is part of the world: roots close the way north until every player has gathered
-    /// in the flower circle, so friends have time to join and pick a fairy.</summary>
-    private void BuildLobby()
-    {
-        AddChild(new FlowerCircle { Name = "GatherCircle", Position = new Vector3(0, 0, 17) });
-
-        var roots = new Door
-        {
-            Name = "RootGate",
-            Position = new Vector3(0, 0, 11.5f),
-            Size = new Vector3(5, WallHeight, 0.6f),
-            Color = new Color(0.24f, 0.17f, 0.11f),
-            StaysOpen = true,
-            Triggers = new Godot.Collections.Array<NodePath> { new NodePath("../GatherCircle") },
-        };
-        AddChild(roots);
-        var bark = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.26f, 0.16f) };
-        for (int i = 0; i < 6; i++)
-            roots.AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.3f, Height = 5f, RadialSegments = 6 },
-                MaterialOverride = bark,
-                Position = new Vector3(i * 0.9f - 2.25f, 2.2f, 0.4f),
-                RotationDegrees = new Vector3(0, 0, i % 2 == 0 ? 18 : -22),
-            });
     }
 
     /// <summary>Optional practice for Heavy: a rope that holds a nook open for a friend, and a jar to throw at.</summary>

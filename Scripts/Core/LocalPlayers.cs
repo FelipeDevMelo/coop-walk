@@ -109,7 +109,7 @@ public partial class LocalPlayers : Node
             Hotplug.Seat(Slots.Select(s => s.Device).ToList());
         }
         else Hotplug.Insert(index, device);
-        if (Slots.Any(s => s.Controls.UsesMouse) && !PlayerInput.Suspended) Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (!PlayerInput.Suspended) Game.CaptureMouse();
     }
 
     /// <summary>Closes a friend's view. The last player left is driven by every device again.</summary>
@@ -144,7 +144,7 @@ public partial class LocalPlayers : Node
         slot.Controls = device.CreateInput();
         Dress(slot);
         Game.Roster.UpdateRoles(); // the fairy holds a reference to its player's controls
-        if (device.IsKeyboard) Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (device.IsKeyboard) Game.CaptureMouse();
     }
 
     /// <summary>Hands the slot's controls to its view.</summary>

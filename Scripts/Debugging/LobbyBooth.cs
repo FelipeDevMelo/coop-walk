@@ -40,9 +40,12 @@ public partial class LobbyBooth : Node
         GetTree().Quit();
     }
 
+    private static string Help => Loc.T("Left / Right: look    Enter / A: choose    Esc / B: back");
+    private static string Side(LobbyPlayer[] players) => Loc.T("{0} of {1} players", players.Length, 4);
+
     private async Task Still(LobbyView view, string name, int? countdown, params LobbyPlayer[] players)
     {
-        view.Show(players, countdown, atOnce: true);
+        view.Show(players, countdown, Help, Side(players), atOnce: true);
         for (int i = 0; i < 70; i++) view.Stage.Advance(1f / 60);
         for (int i = 0; i < 8; i++) await Frame();
         Save(name);
@@ -64,7 +67,7 @@ public partial class LobbyBooth : Node
         int n = 0;
         foreach (var (seconds, countdown, players) in steps)
         {
-            view.Show(players, countdown);
+            view.Show(players, countdown, Help, Side(players));
             for (float t = 0; t < seconds; t += 0.05f)
             {
                 view.Stage.Advance(0.05f);

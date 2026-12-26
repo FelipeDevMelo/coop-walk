@@ -14,7 +14,7 @@ public static class Terrain
     /// <summary>The plateau, above the far shelf.</summary>
     public const float PlateauHeight = 12f;
     public const float CanyonSouth = -101f, CanyonNorth = -117f;
-    /// <summary>Where the trail meets the hub's root gate when the level is part of the forest.</summary>
+    /// <summary>Where the trail meets the hub's way north when the level is part of the forest.</summary>
     public static readonly Vector2 HubGate = new(0, 11.5f);
     public static readonly Vector2 Pond = new(4.6f, -80f);
     /// <summary>Where the colossus stands on the trail; the ground is flat under its thorn steps.</summary>

@@ -861,3 +861,18 @@ msgstr "Carrega o luar, que revela o que está escondido."
 
 msgid "Left / Right: look    Enter / A: choose    Esc / B: back"
 msgstr "Esquerda / Direita: olhar    Enter / A: escolher    Esc / B: voltar"
+
+msgid "Player {0}: press a button on a gamepad to join"
+msgstr "Jogador {0}: aperte um botão em um controle para entrar"
+
+msgid "Waiting for friends    Enter / A: start without them    Esc / B: back"
+msgstr "Esperando os amigos    Enter / A: começar sem eles    Esc / B: voltar"
+
+msgid "Waiting for the others    Esc / B: back"
+msgstr "Esperando os outros    Esc / B: voltar"
+
+msgid "Start on a gamepad: join here"
+msgstr "Start em um controle: entrar aqui"
+
+msgid "Enter / A: go without them"
+msgstr "Enter / A: ir sem eles"

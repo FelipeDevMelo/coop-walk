@@ -100,7 +100,7 @@ public partial class ClientConnection : Node
             return;
         }
         LostSession.Target = _target;
-        LostSession.Players = Game.Locals.Slots.Count;
+        LostSession.Players = Mathf.Max(Game.Locals.Slots.Count, Game.LobbyPlayers.Count);
         LostSession.Notice = Loc.T("Disconnected: the host left the game or the connection was lost.");
         GD.Print($"Lost the connection to {_target}");
         // The dead peer is not closed: there is nobody left to tell

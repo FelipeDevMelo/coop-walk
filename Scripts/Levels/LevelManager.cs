@@ -28,6 +28,7 @@ public partial class LevelManager : Node
     private SpineFruit _fruit; // only in Level 1
     private readonly List<ClingSurface> _spiny = new();
     private int _respawnOrder;
+    private bool _continues; // the host brought back a saved game
 
     /// <summary>The highest checkpoint reached (0: none yet).</summary>
     public int RespawnOrder => _respawnOrder;
@@ -105,9 +106,14 @@ public partial class LevelManager : Node
         // Only the host simulates bots, so only the host needs the walkable map
         if (host) Game.Navigation.Bake(Current);
         GD.Print($"Loaded level {Current.DisplayName}: {objects.Count} objects, {_doors.Count} doors, {_checkpoints.Count} checkpoints");
-        Game.Menu.ShowBanner(Current.Tagline == "" ? Current.DisplayName : $"{Loc.T(Current.DisplayName)}: {Loc.T(Current.Tagline)}");
-        if (continues) Game.Menu.ShowBanner("The forest remembers: you continue where the group stopped.");
+        _continues = continues;
+        Announce();
     }
+
+    /// <summary>The ribbon with where the group is: as the level loads, and again when the lobby closes.</summary>
+    public void Announce() => Game.Menu.ShowBanner(
+        _continues ? "The forest remembers: you continue where the group stopped."
+        : Current.Tagline == "" ? Current.DisplayName : $"{Loc.T(Current.DisplayName)}: {Loc.T(Current.Tagline)}");
 
     /// <summary>
     /// Host: brings the saved game back, if any, and puts the fairies where the group stopped: its last
@@ -238,7 +244,7 @@ public partial class LevelManager : Node
             return;
         }
 
-        if (Game.Roster.BotCount == 0)
+        if (Game.Lobby.Room <= 0)
         {
             Game.Roster.Refuse(peer);
             return;
@@ -248,6 +254,7 @@ public partial class LevelManager : Node
         SendLevelTo(peer);
         Game.Names.SendStateTo(peer);
         Game.Roster.SendStateTo(peer);
+        Game.Lobby.SendStateTo(peer);
         Game.Carry.SendStateTo(peer);
         Game.Strength.SendStateTo(peer);
         SendStateTo(peer);
@@ -265,7 +272,8 @@ public partial class LevelManager : Node
         Game.Menu.SetStatus(Loc.T("Playing {0}", Current.DisplayName));
         RpcId(1, nameof(LevelReady));
         Game.Names.Announce(); // before the fairy, so her tag is right from the start
-        Game.Roster.AskForFairy(0, (int)Game.Menu.ChosenFairy);
+        if (Game.Lobby.Skip) Game.Roster.AskForFairy(0, (int)Game.Menu.ChosenFairy);
+        else Game.LobbyPlayers.Open(Game.Menu.OnlinePlayers);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

@@ -9,6 +9,7 @@ namespace CoopWalk.Core;
 /// is offered a place (Start on it accepts), and the pause menu's page can add a player at any time.
 /// Joining takes a bot's fairy: the host decides, and only then does the screen split. It never splits
 /// just because a gamepad was plugged in, since many players only change what they play with.
+/// Before the game, friends come in through the lobby (<see cref="LobbyPlayers"/>).
 /// </summary>
 public partial class CouchPlayers : Node
 {
@@ -32,10 +33,11 @@ public partial class CouchPlayers : Node
 
     /// <summary>What the first player holds, or would keep if a friend joined now.</summary>
     public InputDevice FirstDevice => Locals.IsSplit ? Locals.Slots[0].Device
+        : Game.LobbyPlayers.IsOpen && Game.LobbyPlayers.Count > 0 ? Game.LobbyPlayers.FirstDevice
         : _first.IsAvailable(Locals.Hotplug.UsablePads()) ? _first : InputDevice.Keyboard;
 
     /// <summary>In a game, with a fairy left for one more player.</summary>
-    public bool HasRoom => !Game.Menu.IsOpen && Locals.Primary.Target != null && Game.Roster.BotCount > _pending.Count;
+    public bool HasRoom => !Game.Menu.IsOpen && Locals.Primary.Target != null && Game.Lobby.Room > _pending.Count;
 
     // Always: the pause menu's page works while the tree is paused
     public override void _Ready() => ProcessMode = ProcessModeEnum.Always;
@@ -80,7 +82,7 @@ public partial class CouchPlayers : Node
     {
         if (player == 0 || PlayerId.PeerOf(player) != Game.LocalPeer) return;
         int seat = PlayerId.SeatOf(player);
-        if (_pending.Remove(seat, out var device))
+        if (_pending.Remove(seat, out var device) || (seat > 0 && Game.LobbyPlayers.TryDevice(seat, out device)))
         {
             GD.Print($"Player {seat + 1} joins this screen: {device.Name}");
             Locals.Add(seat, device, FirstDevice);
@@ -135,6 +137,7 @@ public partial class CouchPlayers : Node
     // Before the pause menu and the focused button, which would also take the press
     public override void _Input(InputEvent @event)
     {
+        if (Game.LobbyPlayers.IsOpen) return; // it has its own way in
         var device = DeviceOf(@event);
         if (device.IsNone) return;
         bool start = @event is InputEventJoypadButton { ButtonIndex: JoyButton.Start };

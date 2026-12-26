@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 namespace CoopWalk.Core;
 
@@ -39,6 +40,8 @@ public partial class Game : Node3D
     public VoiceChat Voice { get; private set; }
     public LocalPlayers Locals { get; private set; }
     public CouchPlayers Couch { get; private set; }
+    public Lobby Lobby { get; private set; }
+    public LobbyPlayers LobbyPlayers { get; private set; }
     public MainMenu Menu { get; private set; }
     public Music Music { get; private set; }
     public Sfx Sfx { get; private set; }
@@ -76,14 +79,17 @@ public partial class Game : Node3D
         Voice = Add(new VoiceChat
         {
             Name = "Voice",
-            FairyOfPeer = Roster.FairyOf,
+            // In the lobby nobody has a place in the world yet: voices are heard flat
+            FairyOfPeer = peer => LobbyPlayers.IsOpen ? null : Roster.FairyOf(peer),
             // No voice offline: everyone is in the same room
-            CanTalk = () => !Offline && Locals.Primary.Target != null &&
+            CanTalk = () => !Offline && (Locals.Primary.Target != null || LobbyPlayers.IsOpen) &&
                             Multiplayer.MultiplayerPeer?.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected,
             IsTyping = () => ReportForm.IsOpen,
         });
         Locals = Add(new LocalPlayers { Name = "LocalPlayers", Game = this });
         Couch = Add(new CouchPlayers { Name = "Couch", Game = this });
+        Lobby = Add(new Lobby { Name = "Lobby", Game = this });
+        LobbyPlayers = Add(new LobbyPlayers { Name = "LobbyPlayers", Game = this });
         Updater = Add(new Updater { Name = "Updater" });
         Menu = Add(new MainMenu { Name = "Menu", Game = this });
         Pause = Add(new PauseMenu { Name = "Pause", Game = this });
@@ -136,6 +142,12 @@ public partial class Game : Node3D
     {
         // Esc opens the pause menu (PauseMenu), which frees the mouse; clicking the game captures it again
         if (@event is InputEventMouseButton { Pressed: true } && !Menu.IsOpen && !Pause.IsOpen && !ReportForm.IsOpen)
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            CaptureMouse();
+    }
+
+    /// <summary>Gives the mouse to the camera of whoever uses it. The lobby keeps it free: there it points at fairies.</summary>
+    public void CaptureMouse()
+    {
+        if (!LobbyPlayers.IsOpen && Locals.Slots.Any(s => s.Controls.UsesMouse)) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 }

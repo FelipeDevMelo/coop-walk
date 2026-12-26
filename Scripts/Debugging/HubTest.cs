@@ -5,7 +5,7 @@ namespace CoopWalk.Debugging;
 
 /// <summary>
 /// "--hub-test" (forest level, hosting): checks that Level 1 is joined to the hub (the trail through the
-/// root gate has ground under it and comes out on the Mandacaru overlook), then teleports the player's
+/// gap in the cliffs has ground under it and comes out on the Mandacaru overlook), then teleports the player's
 /// fairy to the sprout on the colossus and back to the Mother Tree, where carrying it plants it.
 /// Then the same for the ancient seeds of the two chests off the trail.
 /// </summary>
@@ -22,7 +22,7 @@ public partial class HubTest : LevelOneTest
         var fairy = Game.Locals.Primary.Target;
         await Wait(1);
 
-        Report("the root gate leads onto the Level 1 overlook", GroundAcrossGate(fairy));
+        Report("the way north leads onto the Level 1 overlook", GroundToTheNorth(fairy));
 
         fairy.GlobalPosition = spot.GlobalPosition + Vector3.Up * 0.2f;
         await Wait(0.5);
@@ -133,8 +133,8 @@ public partial class HubTest : LevelOneTest
         await Wait(0.3);
     }
 
-    /// <summary>Ground within a step of the hub's floor all the way from the gather circle out onto the overlook.</summary>
-    private static bool GroundAcrossGate(FairyCharacter fairy)
+    /// <summary>Ground within a step of the hub's floor all the way from the clearing out onto the overlook.</summary>
+    private static bool GroundToTheNorth(FairyCharacter fairy)
     {
         var space = fairy.GetWorld3D().DirectSpaceState;
         for (float z = 16; z >= -4; z -= 1)

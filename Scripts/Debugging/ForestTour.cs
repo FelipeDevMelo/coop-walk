@@ -41,7 +41,7 @@ public partial class ForestTour : TestScenario
         {
             ("swap", new(1.8f, 0.2f, 44), 0.2f, -0.55f), ("sprout", new(1.5f, 0.2f, 41), 0.15f, 0f),
             ("rope", new(9.8f, 0.2f, 43), 0f, -0.5f), ("throw", new(-10.2f, 0.2f, 39.5f), 0.2f, -0.55f),
-            ("gather", new(7.2f, 0.2f, 19.8f), 0.2f, -0.55f), ("gate", new(0, 0.2f, 17), 0f, 0f),
+            ("gate", new(0, 0.2f, 17), 0f, 0f),
         };
         foreach (var (name, at, yaw, pitch) in carvings)
         {
