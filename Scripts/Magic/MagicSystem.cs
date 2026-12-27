@@ -149,7 +149,7 @@ public partial class MagicSystem : Node
     /// <summary>What the fairy's magic button does, for the HUD.</summary>
     public string HintFor(FairyCharacter fairy) => fairy.Fairy switch
     {
-        FairyType.Small when fairy.Riding >= 0 && fairy.MagicActive => Loc.T("Hold {0}: pull   |   {1}: let go", Bindings.Hint(InputSetup.Grab), Bindings.Hint(InputSetup.Throw)),
+        FairyType.Small when fairy.Riding >= 0 && fairy.MagicActive => Loc.T("Hold {0} or walk back: pull   |   {1}: let go", Bindings.Hint(InputSetup.Grab), Bindings.Hint(InputSetup.Throw)),
         FairyType.Small when fairy.Riding >= 0 => Loc.T("{0}: leap   |   {1}: shoot the tongue   |   {2}: get off", Bindings.Hint(InputSetup.Jump), Bindings.Hint(InputSetup.Throw), Bindings.Hint(InputSetup.Magic)),
         FairyType.Small when FairyMagic.MountInReach(fairy) >= 0 => Loc.T("{0}: talk to the animal and ride it", Bindings.Hint(InputSetup.Magic)),
         _ => null,

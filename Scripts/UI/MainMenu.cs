@@ -105,6 +105,7 @@ public partial class MainMenu : Node
     {
         _messages = new GameMessages();
         AddChild(_messages);
+        AddChild(new CollectedTally { Game = Game });
 
         var layer = new CanvasLayer { Layer = 10 };
         AddChild(layer);

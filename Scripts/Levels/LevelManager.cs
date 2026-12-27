@@ -164,11 +164,18 @@ public partial class LevelManager : Node
 
     private void OnChestOpened(TreasureChest chest)
     {
-        var alike = _chests.Where(c => c.Relic == chest.Relic).ToList();
+        var (found, total) = Chests(chest.Relic);
         string text = chest.Relic ? "An ancient seed and a piece of the old painting! {0}/{1} in this area" : "Found a coin! {0}/{1} in this area";
         if (chest.Relic && _beds.Count > 0) text = "An ancient seed and a piece of the old painting! {0}/{1}. Plant it at the Mother Tree.";
-        Game.Menu.ShowBanner(Loc.T(text, alike.Count(c => c.Opened), alike.Count));
+        Game.Menu.ShowBanner(Loc.T(text, found, total));
     }
+
+    /// <summary>Chests of the level opened and in all: those with an ancient seed, or those with a coin.</summary>
+    public (int Found, int Total) Chests(bool relics) =>
+        (_chests.Count(c => c.Relic == relics && c.Opened), _chests.Count(c => c.Relic == relics));
+
+    /// <summary>The group has the sprout and has not planted it yet.</summary>
+    public bool CarriesSprout => _plantingSpot is { Planted: false } && _sprouts.Any(s => s.IsCollected);
 
     private void OnSeedPlanted() =>
         Game.Menu.ShowBanner(_beds.All(b => b.Planted)

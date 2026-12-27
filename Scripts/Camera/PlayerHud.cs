@@ -93,13 +93,16 @@ public partial class PlayerHud : Control
         _energyFill.BgColor = value < max * LowEnergy ? UiTheme.Red.Lightened(0.15f) : _fairyColor;
     }
 
-    /// <summary>The line at the bottom. A swap target is shown in gold and tints the crosshair.</summary>
-    public void SetHint(string text, bool swapTarget)
+    /// <summary>
+    /// The line at the bottom. A swap target is shown in gold and tints the crosshair. It fades after a while
+    /// unless it <paramref name="stays"/>.
+    /// </summary>
+    public void SetHint(string text, bool swapTarget, bool stays = false)
     {
         text = (text ?? "").Replace("   |   ", "  \u00b7  ");
         if (text != _hintText) _hintLeft = HintSeconds;
         _hint.Text = _hintText = text;
-        _hintStays = swapTarget;
+        _hintStays = swapTarget || stays;
         _hint.AddThemeColorOverride("font_color", swapTarget ? UiTheme.Gold : UiTheme.Cream);
         _crosshair.Modulate = swapTarget ? UiTheme.Gold : Colors.White;
     }

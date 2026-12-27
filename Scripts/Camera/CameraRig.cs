@@ -229,7 +229,7 @@ public partial class CameraRig : Node3D
         // Bot hint wins; otherwise show what the player can do here
         _hud.SetHint(Highlighted != null
             ? Loc.T("{0}: swap to {1}   |   {2}: {3}   |   {4}: help here", Bindings.Hint(InputSetup.Swap), Highlighted.Stats.DisplayName, Bindings.Hint(InputSetup.BotToggle), Highlighted.FollowPlayer == PlayerId ? "wait here" : "follow me", Bindings.Hint(InputSetup.Help))
-            : ContextHint, Highlighted != null);
+            : ContextHint, Highlighted != null, stays: Target.Riding >= 0 && Target.MagicActive);
         _hud.SetAiming(Aiming || Target.MagicActive || Highlighted != null);
     }
 

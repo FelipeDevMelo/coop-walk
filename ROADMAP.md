@@ -157,9 +157,9 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 - ⬜ VFX: swarm, growth, light reveal, blooming (jump dust done)
 
 ### 10. Audio 🟡
-- 🟡 Ambience per biome: first Caatinga loop (wind, cicadas, birds); other areas to come
+- 🟡 Ambience per biome: first Caatinga loop (wind, cicadas, birds), louder since the last playtest; other areas to come
 - 🟡 Magic and interaction sounds: first synthesized set (`tools/make_sfx.py`); to be heard and tuned in game
-- 🟡 Music direction: Northeastern Brazilian sound (viola, pife, rabeca, zabumba); first menu and hub themes in, areas still silent
+- 🟡 Music direction: Northeastern Brazilian sound (viola, pife, rabeca, zabumba); menu, hub and healed-land themes in; to be heard and tuned in game
 
 ### 11. UI and UX 🟡
 - ✅ Placeholder menu (fairy pick, host, join) and HUD (energy, hints, swap target)
@@ -206,6 +206,7 @@ Done in Milestone 5: proximity voice chat, Steam online play (lobbies, invites, 
 
 ## Changelog
 
+- **2026-12-27:** Fixes from a playtest of Level 1. (1) **Collectibles** show on the HUD: coins and seeds found so far, with a pop when one is picked up, and the sprout while it is carried. (2) **The frog** stays where Sumare gets off instead of going home, and comes back by itself only when it would be lost. With its tongue stuck she can walk, and walking away pulls; the gourd leans toward her. (3) **The rope bridge** is ropes and planks now (`RopeDeck`): it hangs over the rock, dips and tilts under each fairy, bounces and falls loose; a plank landing keeps its end out of the ground (`--bridge-test`). (4) **Sound:** the Caatinga's ambience is louder, the frog leaps and lands with sounds of its own, Sumare and Irupe land without a bell, and healed land has its own music. (5) **Bots** understand a request at the old mandacaru's golden mark or flower: Jaru sees to the gourd if it was forgotten, Irupe climbs Ipe's branch and lights the flower (`--flower-test`). (6) The painted hand by the ledge became the figure of someone above a stair down to a lit cave.
 - **2026-12-26:** New **lobby**: everyone chooses a fairy on one screen before the game starts, instead of swapping in the hub. The fairies wait dried out in the night and bloom when chosen. The first to confirm has her, a countdown runs once all are ready, friends sharing a screen choose together (also online), and whoever joins later picks among the fairies left. Voice chat works there too. The hub's flower circle and roots are gone, so the way north is always open.
 - **2026-12-26:** In closed rooms the camera no longer ends up outside the walls (reported from a split-screen game in the painted cave). The spring arm did not look at the way up over the fairy's head, worked a frame late when the view turned, and ignored a wall it already touched. `CameraBoom` replaces it: checked up, back and in a straight line to the head, for every picture drawn. Close to a wall the camera comes down so the fairy stays in the picture, and with no room at all only that view leaves her out. The fallen cactus' ceiling now follows its round trunk, and its thorns and the nook's boulders no longer reach inside. New `--camera-test` looks all around in the eight closed rooms.
 - **2026-12-26:** The moths are real moths now, instead of a purple ball with two boards. The one that hunts Irupe's light is a black witch moth, the "mariposa-bruxa" of Brazilian folklore: plum wings with pale zigzags and burning eyespots, feathered antennae and a heavy ruff; on the hunt it beats faster and its eyes light up. The one that pollinates the old mandacaru is a sand and pink hawkmoth, a real visitor of cactus flowers, which hovers over the flower and uncurls its long tongue to drink. They turn to where they fly; how they hunt has not changed.

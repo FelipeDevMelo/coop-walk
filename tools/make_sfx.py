@@ -1,8 +1,9 @@
 """Synthesizes the sound effects and ambience into Assets/Sfx. Requires numpy and ffmpeg.
 
-Usage (from the project root): python tools/make_sfx.py
+Usage (from the project root): python tools/make_sfx.py [name ...]     (only those files; all without names)
 """
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -178,6 +179,8 @@ def ambience():
 
 
 def save(name, x, peak):
+    if sys.argv[1:] and name not in sys.argv[1:]:
+        return  # still made, so the random draws of the others stay the same
     x = x * peak / np.max(np.abs(x))
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / f"{name}.wav"
@@ -234,13 +237,6 @@ def jump_small():
     return fade(x)
 
 
-def land_small():
-    x = np.zeros(int(0.2 * SR))
-    place(x, bell(1320, 0.1, 55), 0, 0.5)
-    place(x, 0.3 * noise(0.05, 2000, 7000) * np.exp(-t_axis(0.05) * 60), 0)
-    return fade(x)
-
-
 def fly_small():
     return flutter(0.35, 2500, 9000, 36)
 
@@ -274,15 +270,43 @@ def jump_lantern():
     return fade(x)
 
 
-def land_lantern():
-    x = np.zeros(int(0.5 * SR))
-    place(x, bell(392, 0.4, 9), 0, 0.5)
-    place(x, 0.25 * noise(0.08, 300, 2500) * np.exp(-t_axis(0.08) * 40), 0)
+def fly_lantern():
+    return fade(notes((784, 988, 1319), 0.07, 0.6, 7) * 0.6)
+
+
+def jump_frog():
+    """A big animal pushes off: a taut, falling-then-rising spring in the legs, a grunt, air after it."""
+    x = np.zeros(int(0.6 * SR))
+    t = t_axis(0.34)
+    glide = 95 + 150 * (t / 0.34) ** 1.6
+    spring = np.sin(2 * np.pi * np.cumsum(glide) / SR + 1.6 * np.sin(2 * np.pi * 21 * t) * np.exp(-t * 7))
+    place(x, fade(spring * np.exp(-t * 7), 0.006), 0, 0.8)
+    place(x, thump(95, 0.16, 26), 0, 0.5)
+    u = t_axis(0.13)
+    grunt = (np.sin(2 * np.pi * 142 * u) + 0.5 * np.sin(2 * np.pi * 288 * u)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 34 * u)))
+    place(x, fade(grunt * np.sin(np.pi * u / 0.13), 0.01, 0.03), 0.02, 0.35)
+    place(x, 0.22 * noise(0.4, 300, 1800) * np.sin(np.pi * t_axis(0.4) / 0.4) ** 1.5, 0.1)
     return fade(x)
 
 
-def fly_lantern():
-    return fade(notes((784, 988, 1319), 0.07, 0.6, 7) * 0.6)
+def land_frog():
+    """Its weight on dry ground, two broad wet feet just apart, and scattered grit."""
+    x = np.zeros(int(0.55 * SR))
+    place(x, thump(78, 0.3, 16), 0, 1.0)
+    for at, gain in ((0.0, 0.5), (0.045, 0.38)):
+        place(x, noise(0.09, 250, 1500) * np.exp(-t_axis(0.09) * 45), at, gain)
+    for _ in range(9):
+        place(x, noise(0.03, 1200, 4500) * np.exp(-t_axis(0.03) * 120), rng.uniform(0.06, 0.32), rng.uniform(0.04, 0.12))
+    return fade(x)
+
+
+def step_down(low, high, body, weight):
+    """Light feet on dry earth: a soft tap and a brush of leaves, no bell."""
+    x = np.zeros(int(0.24 * SR))
+    place(x, thump(body, 0.12, 42), 0, weight)
+    place(x, noise(0.12, low, high) * np.exp(-t_axis(0.12) * 38), 0, 0.45)
+    place(x, noise(0.1, low * 1.5, high) * np.exp(-t_axis(0.1) * 50), 0.05, 0.16)
+    return fade(x)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -305,5 +329,11 @@ save("tongue", tongue(), 0.45)
 save("ambience_caatinga", ambience(), 0.3)
 for fairy, peak in (("heavy", 0.65), ("small", 0.5), ("swift", 0.5), ("lantern", 0.45)):
     save(f"jump_{fairy}", globals()[f"jump_{fairy}"](), peak * 0.8)
-    save(f"land_{fairy}", globals()[f"land_{fairy}"](), peak)
+    if f"land_{fairy}" in globals():
+        save(f"land_{fairy}", globals()[f"land_{fairy}"](), peak)
     save(f"fly_{fairy}", globals()[f"fly_{fairy}"](), peak * 0.7)
+# New ones go last, so that the random draws of those above stay as they are
+save("jump_frog", jump_frog(), 0.6)
+save("land_frog", land_frog(), 0.7)
+save("land_small", step_down(900, 5000, 210, 0.5), 0.35)
+save("land_lantern", step_down(500, 3200, 160, 0.6), 0.35)

@@ -58,10 +58,11 @@ public static class PaintedCave
 
         CaveLoft.Build(level);
 
-        // Seen from the trail: a painted stone and a light where the ledge starts, another over the mouth
+        // Seen from the trail: a stone painted with the way down to the cave, which leads off to the right like the
+        // real one, and a light where the ledge starts, another over the mouth
         var sign = Terrain.On(-11, -91.6f);
         ForestKit.Solidify(kit.Place(level, "rock", sign, 0.6f, 2.2f));
-        RockArt.Paint(level, "hand", sign + new Vector3(2.4f, 1.7f, 0.3f), Mathf.Pi / 2, 1.5f, RockArt.Ochre);
+        RockArt.Paint(level, "descent", sign + new Vector3(2.4f, 1.7f, 0.3f), Mathf.Pi / 2, 1.9f, RockArt.Ochre);
         Blocks.Beacon(level, Terrain.On(-12, -97.5f), 3f);
         Blocks.Beacon(level, new Vector3(MouthX - 3.6f, Floor, Rim - 1.6f), 2.6f);
         Blocks.Beacon(level, Terrain.On(-79, -96.5f), 3f);

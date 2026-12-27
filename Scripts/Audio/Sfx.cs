@@ -14,7 +14,7 @@ public partial class Sfx : Node
     // A level's first moments (and a late joiner's catch-up state) settle without making noise
     private const float SettleSeconds = 1f;
     private const float AmbienceFadeSeconds = 2f;
-    private const float AmbienceVolumeDb = -12f;
+    private const float AmbienceVolumeDb = -3f;
 
     public Game Game { get; set; }
 

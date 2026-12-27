@@ -164,12 +164,51 @@ public partial class BotDirector : Node
                 .OrderBy(m => m.Available ? 0 : 1).ThenBy(m => m.Me.GlobalPosition.DistanceTo(point)).FirstOrDefault();
             if (helper == null) continue;
             helper.Command(a, player);
+            CallAbove(a, player, helper);
             return;
         }
+        // It is the player's own part: a friend takes the one that goes with it
+        if (near.Any(a => a.CanBeDoneBy(player.Fairy) && CallAbove(a, player, null))) return;
         // Nothing (doable) there: the nearest free bot comes over and looks around
         var nearest = _minds.Where(m => m.Available).OrderBy(m => m.Me.GlobalPosition.DistanceTo(player.GlobalPosition)).FirstOrDefault();
         if (nearest != null) nearest.ComeHelp(player);
         else GD.Print("Bots: nobody is free to help");
+    }
+
+    /// <summary>
+    /// A branch or a seed is there for somebody else: a free friend sees to what it leads to (the flower Irupe
+    /// lights, the chest on a pillar), or to what must come before that (the gourd that waters the flower).
+    /// </summary>
+    private bool CallAbove(Affordance mark, FairyCharacter player, BotMind grower)
+    {
+        if (mark.Element is not (GrowBranch or GrowPlant)) return false;
+        foreach (var a in Oracle.Above(mark))
+        {
+            if (a.Kind == AffordanceKind.ThrowAt && grower != null) continue; // asked for the branch, not for the whole puzzle
+            var friend = _minds.Where(m => m != grower && m.Me.IsBot && CanAttempt(m.Me, a) && ReservedBy(m.Me) == null &&
+                                          (m.Task?.Target == a || m.Available)) // never away from what a player asked of her
+                .OrderBy(m => m.Task?.Target == a ? 0 : 1).ThenBy(m => m.Me.GlobalPosition.DistanceTo(a.Spot)).FirstOrDefault();
+            if (friend == null) continue;
+            if (friend.Task?.Target != a) friend.Command(a, player);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>A bot needs another for her own task. True when she comes, or is at it already.</summary>
+    public bool CallPartner(FairyType who, Affordance a, FairyCharacter by, bool asked)
+    {
+        var mind = _minds[(int)who];
+        if (!mind.Me.IsBot || mind.Task?.Target == a) return false;
+        if (ReservedBy(mind.Me) != null || !(asked ? mind.Interruptible : mind.Available)) return false;
+        mind.Command(a, by);
+        return true;
+    }
+
+    /// <summary>The bot she called is no longer needed there.</summary>
+    public void Dismiss(FairyType who, Node3D element)
+    {
+        if (_minds[(int)who] is { Me.IsBot: true } mind && mind.Task?.Target?.Element == element) mind.Dismiss();
     }
 
     /// <summary>Heavy may throw Small when Small is a free bot, or the player asking to be thrown.</summary>

@@ -24,6 +24,7 @@ namespace CoopWalk.Debugging;
 ///   --lab-test          (small, swift or lantern lab, as that fairy) act out her mechanics
 ///   --hub-test          (forest, hosting) collect the sprout and plant it at the Mother Tree
 ///   --lobby-test        (with --lobby: --split=2, --host or --join --couch=2) choosing fairies, the countdown and who joins later, with fake gamepads
+///   --bridge-test       (mandacaru as Heavy, hosting) the rope bridge: over the ground, dips under weight, every fairy walks it
 ///   --checkpoint-test   (forest, hosting) reach a checkpoint and walk back, for a late joiner to receive
 ///   --camera-test       (mandacaru or forest, hosting) in closed rooms no wall comes between a fairy and the camera
 ///   --settings-test     (hosting) check camera inversion, volume and that settings save and load
@@ -32,6 +33,7 @@ namespace CoopWalk.Debugging;
 ///   --cliff-gate-test   (mandacaru as Lantern, hosting) the cliff and gate puzzles with three bots, and the shortcuts that must not exist
 ///   --cave-test         (mandacaru as Heavy, hosting) the painted cave, and that nobody crosses the canyon from it
 ///   --fruit-test        (mandacaru as Heavy, hosting) the old mandacaru's fruit, and Jaru clings only after it
+///   --flower-test       (mandacaru as Swift or Heavy, hosting) bots understand a request at the golden mark or the flower
 ///   --jars-test         (mandacaru as Heavy, hosting) the jars on the rocks
 ///   --nest-test         (mandacaru as Lantern, hosting) the colossus' first puzzle with Small as a bot, and the shortcuts that must not exist
 ///   --solved            every door open and the bridge locked, to look at the world after its puzzles
@@ -76,6 +78,7 @@ public partial class DebugShortcuts : Node
         ["--bots-test"] = () => new BotCompanionTest(),
         ["--mandacaru-test"] = () => new MandacaruTest(),
         ["--gourd-test"] = () => new GourdTest(),
+        ["--bridge-test"] = () => new BridgeTest(),
         ["--checkpoint-test"] = () => new CheckpointTest(),
         ["--settings-test"] = () => new SettingsTest(),
         ["--camera-test"] = () => new CameraTest(),
@@ -92,6 +95,7 @@ public partial class DebugShortcuts : Node
         ["--nest-test"] = () => new NestTest(),
         ["--cave-test"] = () => new DetourTest(),
         ["--fruit-test"] = () => new FruitTest(),
+        ["--flower-test"] = () => new FlowerBotsTest(),
         ["--fallen-test"] = () => new FallenTest(),
         ["--progress-test"] = () => new ProgressTest(),
         ["--root-test"] = () => new RootTest(),
@@ -208,7 +212,7 @@ public partial class DebugShortcuts : Node
             _solved = false;
             foreach (var node in level.FindChildren("*", "", true, false))
                 if (node is Door door) door.Latched = true;
-                else if (node is SwingBridge bridge) bridge.Locked = true;
+                else if (node is SwingBridge bridge) bridge.Kept = 1; // laid across at once
         }
         if (_inviteTest && SteamService.InLobby)
         {

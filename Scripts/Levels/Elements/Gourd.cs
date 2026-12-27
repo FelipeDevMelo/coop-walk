@@ -39,6 +39,7 @@ public partial class Gourd : TongueTarget, IHostSimulated, IBreakable
     public override bool Catches(Vector3 point) => point.DistanceTo(GrabPoint) < 1.6f;
 
     private const float Belly = 0.6f, Neck = 0.38f, NeckAt = 0.75f;
+    private const float CaughtTip = 0.22f;
     private const float HitMargin = 0.35f; // covers the distance a projectile travels between checks
 
     private bool _broken;
@@ -119,8 +120,9 @@ public partial class Gourd : TongueTarget, IHostSimulated, IBreakable
 
     public override void Step(bool held, bool reeling, float dt)
     {
-        // Reeling tips it toward the frog; just held, it stays tipped; let go (or broken), it swings back
+        // Reeling tips it toward the frog; just caught, it already leans that way; let go (or broken), it swings back
         if (reeling && !_broken) Tip = Mathf.MoveToward(Tip, 1f, 1.6f * dt);
+        else if (held && !_broken) Tip = Mathf.Max(Tip, Mathf.MoveToward(Tip, CaughtTip, 1.2f * dt));
         else if (!held || _broken) Tip = Mathf.MoveToward(Tip, 0f, 0.7f * dt);
         if (Tip >= 1f) Broken = true;
     }
@@ -138,7 +140,9 @@ public partial class Gourd : TongueTarget, IHostSimulated, IBreakable
 
     public override void _Process(double delta)
     {
-        _swing.Rotation = new Vector3(-Tip * 0.7f, 0, 0);
+        // Straining against the cord while something holds it
+        float strain = Tip > 0.01f ? Mathf.Sin(Time.GetTicksMsec() / 1000f * 22f) * 0.035f : 0f;
+        _swing.Rotation = new Vector3(-Tip * 0.7f, 0, strain);
         _gourd.Rotation = new Vector3(-Tip * 2.6f, 0, 0);
         _water.GlobalPosition = _shards.GlobalPosition = _gourd.GlobalPosition;
     }

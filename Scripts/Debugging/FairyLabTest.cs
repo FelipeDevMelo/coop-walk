@@ -42,6 +42,9 @@ public partial class FairyLabTest : TestScenario
         await Wait(1);
         await Tap(InputSetup.Magic);
         Report("getting off", me.Riding < 0);
+        await Wait(1.5);
+        var frog = Game.Levels.Current.GetNode<AnimalMount>("FrogLedge");
+        Report("the frog stays there", frog.GlobalPosition.DistanceTo(me.GlobalPosition) < 1.8f);
 
         var gate = Game.Levels.Current.GetNode<Door>("FlowerGate");
         Place(me, new Vector3(15, 0.1f, -1));

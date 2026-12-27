@@ -34,8 +34,8 @@ public sealed class FairyMagic
 
     /// <summary>
     /// Magic mounts and leaves. On the frog, Throw shoots the tongue at the crosshair; if it lands on
-    /// something it can catch it sticks (MagicActive, MagicAim) and held Grab reels it in (Reeling);
-    /// Throw again lets go. A bot keeps her tongue as her player left it, so she can hold a bridge.
+    /// something it can catch it sticks (MagicActive, MagicAim); held Grab, or walking away from it, reels it
+    /// in (Reeling). Throw again lets go. A bot keeps her tongue as her player left it, so she can hold a bridge.
     /// </summary>
     private void StepMount(FairyCharacter f, bool local, float dt)
     {
@@ -71,7 +71,7 @@ public sealed class FairyMagic
                 DropTongue(f);
                 return;
             }
-            f.Reeling = c?.Held(GameAction.Grab) ?? false;
+            f.Reeling = (c?.Held(GameAction.Grab) ?? false) || Tugs(f);
             if (c?.Consume(GameAction.Throw) ?? false)
             {
                 DropTongue(f);
@@ -108,6 +108,25 @@ public sealed class FairyMagic
         _caught = TongueTarget.Catching(f, TongueTip.Value);
         _shot = TongueSeconds;
         TongueReach = 0;
+    }
+
+    private const float TugSpeed = 0.25f; // of her riding speed
+
+    /// <summary>Whether the player steers the frog away from what its tongue holds.</summary>
+    private static bool Tugs(FairyCharacter f) => f.Steering() is var way && way != Vector3.Zero && AwayFrom(f).Dot(way.Normalized()) > 0.4f;
+
+    private static Vector3 AwayFrom(FairyCharacter f)
+    {
+        var away = f.GlobalPosition - f.MagicAim;
+        return new Vector3(away.X, 0, away.Z).Normalized();
+    }
+
+    /// <summary>With its tongue stuck the frog walks, slowly when it pulls and never farther than the tongue reaches.</summary>
+    public static Vector3 OnTongue(FairyCharacter f, Vector3 way)
+    {
+        float out_ = AwayFrom(f).Dot(way);
+        if (out_ > 0 && f.GlobalPosition.DistanceTo(f.MagicAim) > TongueTarget.Range) way -= AwayFrom(f) * out_;
+        return way * (f.Reeling ? TugSpeed : 0.6f);
     }
 
     private void DropTongue(FairyCharacter f)

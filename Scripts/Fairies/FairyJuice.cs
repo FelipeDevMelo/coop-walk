@@ -184,8 +184,9 @@ public partial class FairyJuice : Node
         _dust.Emitting = true;
     }
 
+    /// <summary>With her own timbre, or the frog's while it is the frog that leaps.</summary>
     private void Play(string what, float volumeDb) =>
-        Game?.Sfx?.PlayAt($"{what}_{_fairy.Fairy.ToString().ToLowerInvariant()}", _fairy, volumeDb);
+        Game?.Sfx?.PlayAt($"{what}_{(_fairy.Riding >= 0 && what != "fly" ? "frog" : _fairy.Fairy.ToString().ToLowerInvariant())}", _fairy, volumeDb);
 
     /// <summary>A damped spring pulls the deformation back to nothing; the model is scaled around her feet.</summary>
     private void Spring(float dt)

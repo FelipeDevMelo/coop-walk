@@ -42,6 +42,7 @@ public sealed class BotIdeas
         AffordanceKind.Hang => new HangTask(target),
         AffordanceKind.ThrowAt or AffordanceKind.ThrowSmall => new ThrowTask(target),
         AffordanceKind.CarryStone => new CarryStoneTask(target),
+        AffordanceKind.Channel when target.Element is NightFlower => new LightFlowerTask(target),
         AffordanceKind.Channel => new ChannelTask(target),
         AffordanceKind.Cling => new ClingTask(target),
         AffordanceKind.Tongue => new TongueTask(target),

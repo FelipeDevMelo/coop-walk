@@ -196,11 +196,17 @@ Write-Host "Level 1 (Mandacaru)..."
 $manda = Run-Game "mandacaru" @("--level=mandacaru", "--fairy=heavy", "--mandacaru-test", "--host") 3000 @("--max-fps", "60")
 $manda | Wait-Process -Timeout 180
 Expect "mandacaru" @(@("ground along the trail", "chest opens on the pillar", "light wakes the frog", "tongue breaks the gourd", "tongue catches the knots and nothing else", "canyon checkpoint waits for the bridge", "stuck tongue holds the bridge up", "bridge falls back when let go", "stone locks the bridge", "canyon checkpoint counts once the bridge is locked", "bridge deck is walkable", "standing on the crown", "sprout collected on the crown") | ForEach-Object { "Mandacaru test: $_ ok" })
+Expect "mandacaru" @("Tally: 1/2")
 
 Write-Host "The valley's gourd, through the crosshair..."
 $gourd = Run-Game "gourd" @("--level=mandacaru", "--fairy=heavy", "--gourd-test", "--host") 4000 @("--fixed-fps", "60")
 $gourd | Wait-Process -Timeout 200
-Expect "gourd" @(@("Jaru's stone breaks it", "Sumare rides the frog", "the crosshair lands on it from 7 m", "the crosshair lands on it from 14 m", "the tongue sticks", "pulling breaks it, and the tongue lets go") | ForEach-Object { "Gourd test: $_ ok" })
+Expect "gourd" @(@("Jaru's stone breaks it", "Sumare rides the frog", "the crosshair lands on it from 7 m", "the crosshair lands on it from 14 m", "the tongue sticks", "pulling breaks it, and the tongue lets go", "caught, the gourd leans toward her", "she walks with the tongue stuck", "walking back pulls it until it breaks", "the frog stays where she gets off", "left on a ledge, it hops down to her", "fallen in the canyon, it is back at the edge") | ForEach-Object { "Gourd test: $_ ok" })
+
+Write-Host "The valley's rope bridge..."
+$bridge = Run-Game "bridge" @("--level=mandacaru", "--fairy=heavy", "--bridge-test", "--host") 9000 @("--fixed-fps", "60")
+$bridge | Wait-Process -Timeout 200
+Expect "bridge" (@(@("Heavy", "Small", "Swift", "Lantern") | ForEach-Object { "Bridge test: $_ walks up it ok"; "Bridge test: $_ walks down it ok" }) + @(@("hanging, its knot is in sight and in the tongue's reach", "hanging, no part of it is in the rock", "let go, it falls loose", "across, no part of it is under the ground", "it dips under Jaru, more as she lands", "and comes back up without her", "it carries all four") | ForEach-Object { "Bridge test: $_ ok" }))
 
 Write-Host "Level 1 inside the forest (the world players actually play)..."
 $walk = Run-Game "forestwalk" @("--level=forest", "--fairy=heavy", "--forest-walk-test", "--host") 1800 @("--fixed-fps", "60")
@@ -238,6 +244,13 @@ Write-Host "The old mandacaru's fruit..."
 $fruit = Run-Game "fruit" @("--level=mandacaru", "--fairy=heavy", "--fruit-test", "--host") 14000 @("--fixed-fps", "60")
 $fruit | Wait-Process -Timeout 300
 Expect "fruit" @(@("her spines are too short for the cliff", "a path leads from the bridge to the old mandacaru", "Jaru's stone breaks the gourd, and it blooms", "from the ground her light does not reach the flower", "nor in one flight", "Irupe lands on Ipe's branch", "her light brings the moth to the flower .*", "the fruit falls among the thorns", "the top of the trunk is out of reach", "only Sumare fits among the thorns", "she takes the fruit", "and gives it to Jaru", "now she clings to the cliff", "and the land around the old mandacaru heals") | ForEach-Object { "Fruit test: $_ ok" })
+
+Expect "fruit" @("Music: healed")
+$flowerSwift = Run-Game "flowerswift" @("--level=mandacaru", "--fairy=swift", "--flower-test", "--host") 6000 @("--fixed-fps", "60")
+$flowerHeavy = Run-Game "flowerheavy" @("--port=$($Port + 1)", "--level=mandacaru", "--fairy=heavy", "--flower-test", "--host") 6000 @("--fixed-fps", "60")
+$flowerSwift, $flowerHeavy | Wait-Process -Timeout 200
+Expect "flowerswift" @(@("asked at the mark too early, Jaru breaks the gourd first", "while Ipe holds the branch, Irupe flies up and lights the flower") | ForEach-Object { "Flower test: $_ ok" })
+Expect "flowerheavy" @(@("asked at the flower, Irupe and Ipe do it together", "and Ipe lets the branch go") | ForEach-Object { "Flower test: $_ ok" })
 
 Write-Host "The places to come back to..."
 $return = Run-Game "return" @("--level=mandacaru", "--fairy=heavy", "--return-test", "--host") 14000 @("--fixed-fps", "60")
@@ -279,7 +292,7 @@ Expect "fix" @("Fix test: bot stops at a precipice ok", "Fix test: stone dropped
 
 Write-Host "Fairy labs..."
 $labs = @{
-    small = @("mounting the frog", "frog leap", "getting off", "caged flower opens the gate")
+    small = @("mounting the frog", "frog leap", "getting off", "the frog stays there", "caged flower opens the gate")
     swift = @("branch grows while held", "branch withers on release", "air dash")
     lantern = @("clue shows only in the light", "chest stays found", "moth catches the light")
 }
@@ -288,6 +301,8 @@ foreach ($fairy in $labs.Keys) {
     $run | Wait-Process -Timeout 120
     Expect "${fairy}lab" @($labs[$fairy] | ForEach-Object { "Lab test: $_ ok" })
 }
+
+Expect "smalllab" @("Sfx: jump_frog", "Sfx: land_frog")
 
 if ($failures.Count -gt 0) {
     Write-Host "SMOKE TEST FAILED ($($failures.Count)):" -ForegroundColor Red

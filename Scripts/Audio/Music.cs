@@ -4,7 +4,7 @@ namespace CoopWalk.Audio;
 
 /// <summary>
 /// Background music: the menu theme while the main menu or the lobby is open, the lighter hub theme while a local
-/// player is in the hub, silence elsewhere. Changes cross-fade, and a theme that faded out restarts
+/// player is in the hub, a bright one from the moment the land around a player heals, silence elsewhere. Changes cross-fade, and a theme that faded out restarts
 /// from the top. Follows the game volume (everything plays on the master bus).
 /// </summary>
 public partial class Music : Node
@@ -23,6 +23,8 @@ public partial class Music : Node
 
     private Track _menu;
     private Track _hub;
+    private Track _healed;
+    private const float EdgeMargin = 6f; // how far out of the healed land its music still plays on
     private Track _current;
     // Headless test runs have nobody listening, and a sound still playing at quit is logged as an error
     private readonly bool _silent = DisplayServer.GetName() == "headless";
@@ -33,11 +35,12 @@ public partial class Music : Node
         ProcessMode = ProcessModeEnum.Always;
         _menu = Add("menu", -4f);
         _hub = Add("hub", -6f);
+        _healed = Add("healed", -9f);
     }
 
     public override void _Process(double delta)
     {
-        var wanted = Game.Menu.IsOpen || Game.LobbyPlayers.IsOpen ? _menu : InHub() ? _hub : null;
+        var wanted = Game.Menu.IsOpen || Game.LobbyPlayers.IsOpen ? _menu : InHub() ? _hub : InHealedLand() ? _healed : null;
         if (wanted != _current)
         {
             _current = wanted;
@@ -45,15 +48,19 @@ public partial class Music : Node
         }
         Step(_menu, (float)delta);
         Step(_hub, (float)delta);
+        Step(_healed, (float)delta);
     }
 
-    private bool InHub()
+    private bool InHub() => AnyLocal((level, at) => level.IsInHub(at));
+    private bool InHealedLand() => AnyLocal((level, at) => level.IsAlive(at, _current == _healed ? EdgeMargin : 0));
+
+    // Split-screen shares the speakers: one player there is enough
+    private bool AnyLocal(System.Func<Level, Vector3, bool> there)
     {
         var level = Game.Levels.Current;
         if (level == null) return false;
-        // Split-screen shares the speakers: one player at home is enough
         foreach (var slot in Game.Locals.Slots)
-            if (slot.Rig.Target is { } fairy && level.IsInHub(fairy.GlobalPosition)) return true;
+            if (slot.Rig.Target is { } fairy && there(level, fairy.GlobalPosition)) return true;
         return false;
     }
 

@@ -25,6 +25,10 @@ public partial class HealingZone : Node3D
 
     public bool Healed { get; private set; }
 
+    /// <summary>Whether a place is in this zone, and it has healed.</summary>
+    public bool Covers(Vector3 position, float margin = 0) =>
+        Healed && new Vector2(position.X - GlobalPosition.X, position.Z - GlobalPosition.Z).Length() < Radius + margin;
+
     /// <summary>The zone has just started to heal.</summary>
     public event Action HealedNow;
 

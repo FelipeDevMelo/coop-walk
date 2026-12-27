@@ -501,8 +501,8 @@ msgstr "{0}: falar com o animal e montar"
 msgid "{0}: leap   |   {1}: shoot the tongue   |   {2}: get off"
 msgstr "{0}: pular   |   {1}: atirar a língua   |   {2}: descer"
 
-msgid "Hold {0}: pull   |   {1}: let go"
-msgstr "Segure {0}: puxar   |   {1}: soltar"
+msgid "Hold {0} or walk back: pull   |   {1}: let go"
+msgstr "Segure {0} ou ande para trás: puxar   |   {1}: soltar"
 
 msgid "Found a coin! {0}/{1} in this area"
 msgstr "Achou uma moeda! {0}/{1} nesta área"

@@ -18,6 +18,7 @@ public sealed class PuzzleOracle
     // A goal counts as "where the group is" within this distance of a player
     private const float GoalRange = 22f;
     // Helpers (seeds, branches, lights, spiny walls) this close to a goal's triggers belong to it
+    private const float AboveRange = 8f;             // a branch and what it leads to are this close, seen from above
     private const float SupportRange = 14f;
 
     // Things farther under her feet than this are in another place: the hall under the hub, a cave under a hill
@@ -121,6 +122,15 @@ public sealed class PuzzleOracle
     /// <summary>The unfinished affordance whose element is nearest to an aimed point (for the help prompt), or null.</summary>
     public Affordance At(Vector3 point, float radius) =>
         _all.Where(a => !a.IsDone && Distance(a, point) < radius).OrderBy(a => Distance(a, point)).FirstOrDefault();
+
+    /// <summary>What a seed or a golden mark leads up to: the unfinished parts of a puzzle over it, nearest first.</summary>
+    public IEnumerable<Affordance> Above(Affordance mark)
+    {
+        var from = mark.Element.GlobalPosition;
+        return _all.Where(a => a.Opens != null && !a.IsDone && a.Element.GlobalPosition.Y > from.Y + 0.5f &&
+                               new Vector2(a.Element.GlobalPosition.X - from.X, a.Element.GlobalPosition.Z - from.Z).Length() < AboveRange)
+            .OrderBy(a => a.Element.GlobalPosition.DistanceTo(from));
+    }
 
     /// <summary>
     /// Somewhere a flyer can land on the way up to a point too high to reach in one flight: a grown

@@ -188,6 +188,12 @@ public sealed class BotMind
         Begin(target, trial: false, commanded: true);
     }
 
+    /// <summary>What she was called for is done: back to her own ideas.</summary>
+    public void Dismiss()
+    {
+        if (_task != null) Finish(20f);
+    }
+
     /// <summary>A player asked her to come and help: she walks over and looks for something to do there.</summary>
     public void ComeHelp(FairyCharacter friend)
     {

@@ -124,20 +124,29 @@ public static class Valley
         level.AddChild(new Gourd { Name = "Gourd", Position = tip, CordLength = 3.5f, Rotation = new Vector3(0, Mathf.Pi, 0) });
     }
 
+    // Low enough for the smallest fairy to step on without a jump
+    private const float DeckLift = 0.05f, LandingReach = 1.45f;
+
     private static void BuildBridge(Node level)
     {
-        var near = Terrain.OnPath(Terrain.CanyonSouth + 2f);
-        near.Y = 0;
-        var hinge = Terrain.OnPath(Terrain.CanyonNorth - 1.5f);
-        hinge.Y = Terrain.FarShelf;
-        var flat = new Vector3(near.X - hinge.X, 0, near.Z - hinge.Z);
+        // The ground is made of 2 m squares, so its edges are at -100 and -118
+        var near = Terrain.OnPath(Terrain.CanyonSouth + 2.4f);
+        near.Y = DeckLift;
+        var lip = Terrain.OnPath(Terrain.CanyonNorth - 1f);
+        lip.Y = Terrain.FarShelf + DeckLift;
+        var flat = new Vector3(near.X - lip.X, 0, near.Z - lip.Z);
+        var facing = Basis.LookingAt(-flat.Normalized(), Vector3.Up);
+        // The trail meets the edge at an angle: a landing of planks reaches past it on both sides, and the ropes start there
+        var hinge = lip + flat.Normalized() * LandingReach;
+        BuildLanding(level, lip, facing);
+        flat = new Vector3(near.X - hinge.X, 0, near.Z - hinge.Z);
         var bridge = new SwingBridge
         {
             Name = "Bridge",
             Position = hinge,
-            Basis = Basis.LookingAt(-flat.Normalized(), Vector3.Up),
-            Length = hinge.DistanceTo(near) + 1f,
-            RestPitchDegrees = Mathf.RadToDeg(Mathf.Atan2(hinge.Y - near.Y, flat.Length())),
+            Basis = facing,
+            Across = new Vector3(0, near.Y - hinge.Y, flat.Length()),
+            OnShore = 1.4f * flat.Length() / Mathf.Abs(flat.Z),
         };
         level.AddChild(bridge);
 
@@ -161,6 +170,36 @@ public static class Valley
                 Rotation = new Vector3(0.5f, 0, 0.3f * s),
             });
         }
+    }
+
+    /// <summary>Planks on two beams, level with the shelf, from firm ground to where the bridge hangs.</summary>
+    private static void BuildLanding(Node level, Vector3 lip, Basis facing)
+    {
+        const float back = 2.4f, width = 6.4f;
+        var wood = Props.Rough(new Color("5B4433"), 0.5f);
+        var size = new Vector3(width, 0.3f, back + LandingReach);
+        var body = new StaticBody3D { Name = "BridgeLanding", Basis = facing, Position = lip, CollisionLayer = 1 | BotNavigation.BakedBodyLayer };
+        body.AddToGroup(BotNavigation.GeometryGroup);
+        var middle = new Vector3(0, -size.Y / 2, (LandingReach - back) / 2);
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Position = middle });
+        const int planks = 6;
+        for (int i = 0; i < planks; i++)
+            body.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(width - 0.25f * (i * 2 % 3), size.Y, size.Z / planks * 0.9f) },
+                MaterialOverride = wood,
+                Position = middle + new Vector3(0.1f * (i % 3 - 1), 0, size.Z * ((i + 0.5f) / planks - 0.5f)),
+                Rotation = new Vector3(0, (i % 3 - 1) * 0.02f, 0),
+            });
+        foreach (float side in new[] { -2.2f, 2.2f })
+            body.AddChild(new MeshInstance3D
+            {
+                Mesh = new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.24f, Height = 5.5f, RadialSegments = 7 },
+                MaterialOverride = wood,
+                Position = new Vector3(side, -0.5f, LandingReach - 2.9f),
+                Rotation = new Vector3(Mathf.Pi / 2, 0, 0),
+            });
+        level.AddChild(body);
     }
 
     private static void Stone(Node level, string name, Vector2 at) =>

@@ -69,6 +69,7 @@ public partial class Forest : CodeLevel
 
     public override bool IsInHub(Vector3 position) => position.Z > NorthWallZ;
     public override bool IsInCaatinga(Vector3 position) => !IsInHub(position);
+    public override bool IsAlive(Vector3 position, float margin) => !IsInHub(position) && _level1.IsAlive(position, margin);
 
     private static readonly CameraAttributesPractical FarSight = new(); // no close-up blur out on the open land
 

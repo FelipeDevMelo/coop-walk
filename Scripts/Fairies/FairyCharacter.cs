@@ -280,8 +280,7 @@ public partial class FairyCharacter : CharacterBody3D
         bool jumpHeld, jumpPressed;
         if (local)
         {
-            var input = Controls?.Move() ?? Vector2.Zero;
-            dir = new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Rig?.Yaw ?? 0f);
+            dir = Steering();
             jumpHeld = Controls?.Held(GameAction.Jump) ?? false;
             jumpPressed = Controls?.Consume(GameAction.Jump) ?? false;
         }
@@ -290,12 +289,11 @@ public partial class FairyCharacter : CharacterBody3D
             dir = _follower.Drive(this, Intent, Navigation, dt, out jumpPressed, out jumpHeld);
         }
 
-        // Swift stands still while she holds a plant, the frog while its tongue pulls
-        if (MagicActive && (Fairy == FairyType.Swift || Fairy == FairyType.Small && Riding >= 0))
-        {
-            dir = Vector3.Zero;
-            jumpHeld = jumpPressed = false;
-        }
+        // Swift stands still while she holds a plant; the frog cannot leap with its tongue stuck
+        bool tongue = MagicActive && Fairy == FairyType.Small && Riding >= 0;
+        if (tongue) dir = local ? FairyMagic.OnTongue(this, dir) : Vector3.Zero;
+        else if (MagicActive && Fairy == FairyType.Swift) dir = Vector3.Zero;
+        if (tongue || MagicActive && Fairy == FairyType.Swift) jumpHeld = jumpPressed = false;
 
         // On an animal the animal moves her: faster, a great leap, no flying
         var stats = _stats;
@@ -316,13 +314,22 @@ public partial class FairyCharacter : CharacterBody3D
 
         if (dir != Vector3.Zero)
         {
-            float target = Mathf.Atan2(-dir.X, -dir.Z);
+            // Pulling, the frog walks backward: its face stays toward what it holds
+            var face = tongue ? MagicAim - GlobalPosition : dir;
+            float target = Mathf.Atan2(-face.X, -face.Z);
             Rotation = new Vector3(0, Mathf.LerpAngle(Rotation.Y, target, 12f * dt), 0);
         }
 
         if (!local && Intent.Goal == null) _follower.Unstick(this, FollowTarget, dir, dt);
 
         RespawnIfFallen();
+    }
+
+    /// <summary>Where her player steers, relative to the camera.</summary>
+    public Vector3 Steering()
+    {
+        var input = Controls?.Move() ?? Vector2.Zero;
+        return new Vector3(input.X, 0, input.Y).Rotated(Vector3.Up, Rig?.Yaw ?? 0f);
     }
 
     /// <summary>Falling out of the world: only this fairy respawns.</summary>

@@ -3,7 +3,7 @@
     python tools/art/make_ui.py
 
 Writes Assets/Ui (frames, strips and widgets), Assets/Fairies (emblems), Assets/Carvings (the hub's
-pictures cut in stone) and the HUD wing. Needs only Python.
+pictures cut in stone), the HUD wing and the icons of what is picked up. Needs only Python.
 Frames are nine-patches: their middles tile, so every edge passes through its exact line where tiles meet.
 UiTheme.cs holds the matching margins and the same colours.
 """
@@ -278,6 +278,26 @@ def lobby():
           gouge((13, 8), (13, 56), 3.5, INK), cut([(3, 25), (23, 25), (23, 31), (3, 31)], INK, .5))
 
 
+def tally():
+    """What the group has picked up, at the top of the screen (CollectedTally.cs): rimmed in paper, to show on dark ground."""
+    write("Hud/coin", 64, 64, disc(32, 32, 31.5, CREAM, .6), disc(32, 32, 28.5, INK, .8), disc(32, 32, 25.5, YELLOW, .7),
+          path([ring_at(32, 32, 21.5), ring_at(32, 32, 19.5)], INK), flower(32, 33, 15, INK, outline=0, heart=YELLOW))
+    husk = [(12, 47), (13, 30), (25, 14), (50, 7), (53, 32), (42, 48), (24, 55)]
+    write("Hud/seed", 64, 64, cut(husk, CREAM, .5, stroke=12), cut(husk, INK, .5, stroke=6), cut(husk, GREEN, .5),
+          *[gouge(a, b, 4.5, CREAM) for a, b in (((18, 46), (44, 13)), ((27, 50), (49, 24)), ((16, 35), (30, 17)))],
+          line([(4, 60), (10, 54), (15, 48)], 7))
+    leaves = [((32, 34), 27, -2.65), ((32, 30), 29, -.5)]
+    write("Hud/sprout", 64, 64, line([(31, 60), (33, 46), (32, 30)], 15, CREAM),
+          *[petal(x, y, n + 8, a, CREAM, .55) for (x, y), n, a in leaves], cut([(12, 63), (18, 55), (32, 52), (46, 55), (52, 63)], CREAM, .5, stroke=5),
+          line([(31, 60), (33, 46), (32, 30)], 10),
+          *[petal(x, y, n + 4, a, INK, .5) for (x, y), n, a in leaves], *[petal(x, y, n - 1, a, GREEN, .38) for (x, y), n, a in leaves],
+          cut([(12, 63), (18, 55), (32, 52), (46, 55), (52, 63)], INK, .5))
+
+
+def ring_at(x, y, r):
+    return rough(arc(x, y, r, r, 0, TAU, 24)[:-1], .4)
+
+
 if __name__ == "__main__":
     frames()
     widgets()
@@ -285,3 +305,4 @@ if __name__ == "__main__":
     emblems(fairies)
     carvings(fairies)
     lobby()
+    tally()

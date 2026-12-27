@@ -1,8 +1,9 @@
 """Synthesizes the game music into Assets/Music. Original compositions; requires numpy and ffmpeg.
 
-Usage (from the project root): python tools/make_music.py
+Usage (from the project root): python tools/make_music.py [name ...]     (only those files; all without names)
 """
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
@@ -287,5 +288,87 @@ def hub():
     song.save("hub", wet=0.24, peak=0.6)
 
 
-menu()
-hub()
+# ---------- healed: where the caatinga lives again ----------
+
+def healed():
+    """The menu theme's call, now in a clear major, over a rocking viola: it wakes up, sings, and rests."""
+    song = Song(bpm=88, beats_per_bar=4, bars=32)
+    chords = {"D": ("D3", "A3", "D4", "F#4"), "G": ("G2", "D3", "B3", "D4"), "A": ("A2", "E3", "A3", "C#4"),
+              "Bm": ("B2", "F#3", "B3", "D4"), "Em": ("E3", "B3", "E4", "G4")}
+    prog = ("D G D A  D G D A  Bm G D A  G A D D "
+            "Bm G D A  Em G A A  D G D A  G A D D").split()
+    for bar, name in enumerate(prog):
+        root, fifth, octave, third = chords[name]
+        full = bar >= 4
+        for beat, note in ((0, root), (0.5, fifth), (1, octave), (1.5, third), (2, fifth), (2.5, octave), (3, third), (3.5, octave)):
+            song.add(viola(note, 2.0), bar, beat, 0.46 if beat in (0, 2) else 0.3, -0.2)
+        if full and bar < 30:
+            song.add(zabumba(), bar, 0, 0.3)
+            song.add(zabumba(0.7), bar, 1.5, 0.26)
+            song.add(zabumba(0.8), bar, 2.5, 0.22)
+        if 8 <= bar < 30:
+            for i in range(8):
+                song.add(triangle(i % 4 == 2), bar, i * 0.5, 0.42 if i % 4 == 2 else 0.26, 0.45)
+
+    def pipe(bar, line, gain=0.42):
+        song.melody(pife, bar, line, gain, 0.3)
+
+    def bow(bar, line, gain=0.5):
+        song.melody(rabeca, bar, line, gain, -0.35)
+
+    # waking: one voice, then the other
+    pipe(0, "A4:0.75 A4:0.75 B4:0.5 D5:2", 0.36)
+    pipe(1, "B4:1 D5:1 G5:2", 0.36)
+    bow(2, "F#4:1.5 E4:0.5 D4:2", 0.42)
+    bow(3, "E4:1 F#4:1 E4:2", 0.42)
+    # the call and its answer
+    pipe(4, "A4:0.75 A4:0.75 B4:0.5 C#5:0.5 D5:1.5")
+    pipe(5, "D5:0.75 B4:0.75 D5:0.5 G5:2")
+    bow(6, "F#4:0.75 E4:0.75 D4:0.5 A4:2")
+    bow(7, "C#4:1 E4:1 A4:2")
+    pipe(8, "F#5:1.5 E5:0.5 D5:1 B4:1")
+    pipe(9, "D5:1.5 B4:0.5 G4:1 B4:1")
+    bow(10, "A4:0.75 F#4:0.75 A4:0.5 D5:2")
+    bow(11, "C#5:1 B4:1 A4:2")
+    pipe(12, "G4:0.75 B4:0.75 D5:0.5 G5:1 F#5:1")
+    pipe(13, "E5:1 C#5:1 A4:1 C#5:1")
+    pipe(14, "D5:4")
+    bow(14, "F#4:3 A4:1")
+    bow(15, "D4:3 -:1")
+    # both together, wider
+    bow(16, "D4:2 F#4:2")
+    pipe(16, "F#5:3 E5:1")
+    bow(17, "G4:2 B4:2")
+    pipe(17, "D5:3 B4:1")
+    bow(18, "A4:3 F#4:1")
+    pipe(18, "A4:1 D5:1 F#5:2")
+    bow(19, "E4:4")
+    pipe(19, "E5:3 -:1")
+    bow(20, "G4:2 B4:2")
+    pipe(20, "G5:1.5 F#5:0.5 E5:2")
+    bow(21, "D4:2 G4:2")
+    pipe(21, "D5:1.5 E5:0.5 D5:1 B4:1")
+    bow(22, "C#4:2 E4:2")
+    pipe(22, "C#5:2 E5:2")
+    bow(23, "A4:4")
+    pipe(23, "A5:2 -:2", 0.34)
+    pipe(24, "A4:0.75 A4:0.75 B4:0.5 C#5:0.5 D5:1.5")
+    bow(24, "F#4:0.75 F#4:0.75 G4:0.5 A4:2")
+    pipe(25, "D5:0.75 B4:0.75 D5:0.5 G5:2")
+    bow(25, "B4:0.75 G4:0.75 B4:0.5 D5:2")
+    pipe(26, "F#5:1.5 E5:0.5 D5:2")
+    bow(26, "D5:1.5 C#5:0.5 A4:2")
+    pipe(27, "C#5:1 D5:1 E5:2")
+    bow(27, "A4:1 B4:1 C#5:2")
+    pipe(28, "B4:1 D5:1 G5:1 F#5:1")
+    bow(28, "G4:2 B4:2")
+    pipe(29, "E5:1.5 D5:0.5 C#5:2")
+    bow(29, "C#5:2 A4:2")
+    pipe(30, "D5:4", 0.34)
+    bow(30, "F#4:4", 0.42)
+    song.save("healed", wet=0.26, peak=0.75)
+
+
+for theme in (menu, hub, healed):
+    if not sys.argv[1:] or theme.__name__ in sys.argv[1:]:
+        theme()

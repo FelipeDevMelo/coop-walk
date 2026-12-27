@@ -1,4 +1,6 @@
 using Godot;
+using System.Collections.Generic;
+using System.Linq;
 using CoopWalk.Levels.Art;
 
 namespace CoopWalk.Levels.Mandacaru;
@@ -31,7 +33,10 @@ public partial class MandacaruLevel : CodeLevel
     private Tween _clearing;
     private bool _restored;
 
+    private readonly List<HealingZone> _zones = new();
+
     public override bool IsInCaatinga(Vector3 position) => true;
+    public override bool IsAlive(Vector3 position, float margin) => _restored || _zones.Any(z => z.Covers(position, margin));
 
     /// <summary>
     /// Part of the forest: the hub owns the sun and the world's sky, so this level keeps its dusk as an
@@ -195,6 +200,7 @@ public partial class MandacaruLevel : CodeLevel
             Dressing.Flowers(zone, _kit, at, radius, (ulong)(60 + i));
             zone.HealedNow += ClearSky;
             AddChild(zone);
+            _zones.Add(zone);
         }
     }
 

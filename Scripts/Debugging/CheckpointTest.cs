@@ -19,7 +19,7 @@ public partial class CheckpointTest : TestScenario
         var checkpoint = level.FindChildren("*", "", true, false).OfType<Checkpoint>().OrderBy(c => c.Order).First();
         var fairy = Game.Locals.Primary.Target;
         // Level 1's checkpoints wait for its bridge to be locked
-        foreach (var bridge in level.FindChildren("*", "", true, false).OfType<SwingBridge>()) bridge.Locked = true;
+        foreach (var bridge in level.FindChildren("*", "", true, false).OfType<SwingBridge>()) bridge.Kept = 1;
         await Wait(1);
 
         Place(fairy, checkpoint.GlobalPosition + Vector3.Up * 0.2f);

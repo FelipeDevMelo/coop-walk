@@ -1,16 +1,18 @@
 using Godot;
+using System.Linq;
 
 namespace CoopWalk.Levels.Elements;
 
 /// <summary>
 /// An animal the Small fairy can talk to and ride, waiting at a fixed spot (only the frog so far).
 /// Which mount she rides is replicated on the fairy herself, so every peer just moves the model
-/// under her; once she gets off it goes back home. Only a saddled animal can be ridden; the others
+/// under her; once she gets off it waits right there, on the ground beside her (host decides,
+/// <see cref="Rest"/> is replicated). Left up on a ledge, it hops down when she stands below. Only a saddled animal can be ridden; the others
 /// just hop about. One may be asleep until the Lantern fairy's light wakes it (host decides,
 /// <see cref="Asleep"/> is replicated). While ridden, the frog's tongue can catch a
 /// <see cref="TongueTarget"/>. Origin at floor level.
 /// </summary>
-public partial class AnimalMount : Node3D
+public partial class AnimalMount : Node3D, IHostSimulated
 {
     public const string Group = "mounts";
 
@@ -28,6 +30,21 @@ public partial class AnimalMount : Node3D
             GD.Print($"{Name} wakes up");
             // Awake, it hops out of its hiding place to where it can be ridden
             _home += -Transform.Basis.Z * 3f;
+            Rest = _home;
+        }
+    }
+
+    public bool Simulate { get; set; }
+
+    /// <summary>Where it waits while nobody rides it, in its parent's space.</summary>
+    [Export]
+    public Vector3 Rest
+    {
+        get => _rest;
+        set
+        {
+            _rest = value;
+            _awaiting = 0;
         }
     }
 
@@ -37,7 +54,15 @@ public partial class AnimalMount : Node3D
     public bool Stirring { get; private set; }
 
     private bool _asleep;
-    private Vector3 _home;
+    private const float BesideHer = 1.1f, StepHeight = 0.6f;
+    private const float CallReach = 5f, CallDepth = 1.5f, CallSeconds = 0.8f; // she stands below it this long
+    private const float CheckSeconds = 0.5f;
+
+    private Vector3 _home, _rest;
+    private Vector3 _firm;    // the last ground it stood on, in world space
+    private bool _ridden;
+    private float _awaiting;  // a client: time left to hear from the host where it stays
+    private float _below, _check;
     private Node3D _body;
     private Node3D _eyes;
     private Label3D _snore;
@@ -51,7 +76,8 @@ public partial class AnimalMount : Node3D
     public override void _Ready()
     {
         AddToGroup(Group);
-        _home = Position;
+        _home = _rest = Position;
+        _firm = GlobalPosition;
         _hopOffset = Mathf.PosMod(Name.ToString().Hash() * 0.37f, 4f);
         _body = new Node3D();
         AddChild(_body);
@@ -82,18 +108,99 @@ public partial class AnimalMount : Node3D
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("E07A8A"), Roughness = 0.4f },
         };
         AddChild(_tongue);
-        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Asleep"));
+        AddChild(Net.LevelSync(SceneReplicationConfig.ReplicationMode.OnChange, ":Asleep", ":Rest"));
     }
 
     /// <summary>Called every frame on every peer with the fairy riding this animal, or null.</summary>
     public void Follow(FairyCharacter rider)
     {
+        float dt = (float)GetProcessDeltaTime();
         if (rider != null)
         {
             GlobalPosition = rider.GlobalPosition;
             Rotation = new Vector3(0, rider.Rotation.Y, 0);
+            _ridden = true;
+            return;
         }
-        else Position = _home;
+        if (_ridden)
+        {
+            _ridden = false;
+            if (Simulate) StayHere();
+            else _awaiting = 1f;
+        }
+        if (_awaiting > 0) _awaiting -= dt;
+        else Position = Position.MoveToward(Rest, Mathf.Max(4f, Position.DistanceTo(Rest) * 5f) * dt);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (!Simulate || !Saddled || _asleep) return;
+        if (_ridden)
+        {
+            if (GroundUnder(GlobalPosition, 0.5f) is { } under) _firm = under;
+            return;
+        }
+        float dt = (float)delta;
+        var small = GetTree().GetNodesInGroup(FairyCharacter.Group).OfType<FairyCharacter>().First(f => f.Fairy == FairyType.Small);
+        var away = small.GlobalPosition - GlobalPosition;
+        bool below = away.Y < -CallDepth && new Vector2(away.X, away.Z).Length() < CallReach && GroundUnder(small.GlobalPosition, 0.5f) != null;
+        _below = below ? _below + dt : 0;
+        if (_below > CallSeconds)
+        {
+            GD.Print($"{Name} hops down to her");
+            GlobalPosition = GroundUnder(small.GlobalPosition, 0.5f).Value;
+            StayHere();
+        }
+        // What it stood on may go away (a withered flower, a bridge let go)
+        if ((_check += dt) < CheckSeconds) return;
+        _check = 0;
+        var here = ToWorld(Rest);
+        if (GroundUnder(here, 0.3f) == null) Stay(GroundUnder(here, 200f) ?? Fallback());
+    }
+
+    /// <summary>Host: she got off (or fell). It steps aside onto level ground next to her, wherever that is.</summary>
+    private void StayHere()
+    {
+        if (GroundUnder(GlobalPosition, 200f) is not { } ground)
+        {
+            Stay(Fallback());
+            return;
+        }
+        foreach (float turn in new[] { 0f, 0.5f, -0.5f, 0.25f, -0.25f, 1f })
+        {
+            var aside = GlobalBasis.Z.Rotated(Vector3.Up, turn * Mathf.Pi) * BesideHer; // behind her first
+            var from = ground + Vector3.Up * StepHeight;
+            if (Hit(from, from + aside * 1.4f) != null) continue;
+            if (GroundUnder(ground + aside, StepHeight) is not { } spot) continue;
+            Stay(spot);
+            return;
+        }
+        Stay(ground);
+    }
+
+    private void Stay(Vector3 spot)
+    {
+        _firm = spot;
+        Rest = GetParent<Node3D>().ToLocal(spot);
+    }
+
+    /// <summary>The last ground it stood on, if it is still there, or where it lives.</summary>
+    private Vector3 Fallback() => GroundUnder(_firm, 0.5f) ?? ToWorld(_home);
+
+    private Vector3 ToWorld(Vector3 local) => GetParent<Node3D>().ToGlobal(local);
+
+    /// <summary>Ground at most this far below a point (or a step above it), and not down in a pit.</summary>
+    private Vector3? GroundUnder(Vector3 point, float depth) =>
+        Hit(point + Vector3.Up * StepHeight, point + Vector3.Down * depth) is { } hit && hit.Y > Level.ActiveFallLimit + 1f ? hit : null;
+
+    private Vector3? Hit(Vector3 from, Vector3 to)
+    {
+        using var query = PhysicsRayQueryParameters3D.Create(from, to);
+        var fairies = new Godot.Collections.Array<Rid>();
+        foreach (var fairy in GetTree().GetNodesInGroup(FairyCharacter.Group).OfType<FairyCharacter>()) fairies.Add(fairy.GetRid());
+        query.Exclude = fairies;
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+        return hit.Count > 0 ? hit["position"].AsVector3() : null;
     }
 
     /// <summary>Every frame on every peer: whether a soft light (Irupe's, magic off) reaches it.</summary>
